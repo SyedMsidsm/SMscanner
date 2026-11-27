@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 0 — Foundation (waiting for the owner's test)
-- **Current step:** Step 14 — `v0.00.0-beta.1` tagged; waiting for owner approval in GitHub Actions and phone test results
-- **Last test version:** `v0.00.0-beta.1`
+- **Current block:** Block 0 — Foundation (waiting for the owner's `beta.2` upgrade test)
+- **Current step:** Step 14 — `beta.1` passed on S24 Ultra ("all work"); tagged `v0.00.0-beta.2` (`versionCode=2`) for in-place upgrade test
+- **Last test version:** `v0.00.0-beta.2`
 
 ## Owner's phone
 

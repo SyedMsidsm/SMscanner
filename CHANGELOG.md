@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.00.0-beta.2 (Block 0 — Upgrade Test)
+
+- Version bump (`versionCode` 2) to verify installing an update over `0.00.0-beta.1` keeps your first-run choices without showing the welcome pages again.
+
 ## 0.00.0-beta.1 (Block 0 — Foundation)
 
 - First installable build of SMscanner with the approved D2 app icon (white viewfinder corners, green/white SM, and Android 13+ monochrome themed icon).
