@@ -68,3 +68,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | --- | --- |
 | 2026-11-27 | Designs approved. SPEC.md 1.0 written and pushed. Waiting to start Block 0. |
 | 2026-11-27 | SPEC.md 1.1: all 12 designs exported into `docs/design/` (84 boards as pictures and exact HTML, sources, notes); AGENTS.md and GEMINI.md added so any AI agent can build from the repository. |
+| 2026-11-27 | SPEC.md 1.2: every remaining screen designed: 07 Everyday screens (40 boards) and 08 Tool screens (43 boards), **waiting for the owner's approval** (SPEC 3.2, Q8). Old-app reusable pieces copied into `docs/reference/old-app/`. |

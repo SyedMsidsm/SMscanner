@@ -1,0 +1,498 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-27T09:08:32Z"
+  },
+  "title": "SMscanner 08 Tool screens",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Split"
+    },
+    "RemovePages.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Remove pages"
+    },
+    "ExtractPages.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Extract pages"
+    },
+    "OrganizePages.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Organize pages"
+    },
+    "Rotate.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Rotate"
+    },
+    "QrResult.dc.html": {
+      "x": 0,
+      "y": 1364,
+      "w": 390,
+      "h": 844,
+      "title": "6 · QR code: a link"
+    },
+    "QrWifi.dc.html": {
+      "x": 470,
+      "y": 1364,
+      "w": 390,
+      "h": 844,
+      "title": "7 · QR code: Wi-Fi"
+    },
+    "QrHistory.dc.html": {
+      "x": 940,
+      "y": 1364,
+      "w": 390,
+      "h": 844,
+      "title": "8 · QR history"
+    },
+    "IdCardResult.dc.html": {
+      "x": 1410,
+      "y": 1364,
+      "w": 390,
+      "h": 844,
+      "title": "9 · ID card result"
+    },
+    "BookSplit.dc.html": {
+      "x": 1880,
+      "y": 1364,
+      "w": 390,
+      "h": 844,
+      "title": "10 · Book: split at the fold"
+    },
+    "Collage.dc.html": {
+      "x": 2350,
+      "y": 1364,
+      "w": 390,
+      "h": 844,
+      "title": "11 · Collage"
+    },
+    "TranslateTo.dc.html": {
+      "x": 0,
+      "y": 2728,
+      "w": 390,
+      "h": 844,
+      "title": "12 · Translate to"
+    },
+    "Translating.dc.html": {
+      "x": 470,
+      "y": 2728,
+      "w": 390,
+      "h": 844,
+      "title": "13 · Translating"
+    },
+    "TranslationResult.dc.html": {
+      "x": 940,
+      "y": 2728,
+      "w": 390,
+      "h": 844,
+      "title": "14 · Translation in the Text view"
+    },
+    "PicturesToPdf.dc.html": {
+      "x": 0,
+      "y": 4092,
+      "w": 390,
+      "h": 844,
+      "title": "15 · Pictures to PDF"
+    },
+    "OfficeToPdf.dc.html": {
+      "x": 470,
+      "y": 4092,
+      "w": 390,
+      "h": 844,
+      "title": "16 · Word / Excel / PowerPoint to PDF"
+    },
+    "WebToPdf.dc.html": {
+      "x": 940,
+      "y": 4092,
+      "w": 390,
+      "h": 844,
+      "title": "17 · Web page to PDF"
+    },
+    "PdfToJpg.dc.html": {
+      "x": 0,
+      "y": 5456,
+      "w": 390,
+      "h": 844,
+      "title": "18 · PDF to JPG"
+    },
+    "PdfToWord.dc.html": {
+      "x": 470,
+      "y": 5456,
+      "w": 390,
+      "h": 844,
+      "title": "19 · PDF to Word"
+    },
+    "PdfToExcel.dc.html": {
+      "x": 940,
+      "y": 5456,
+      "w": 390,
+      "h": 844,
+      "title": "20 · PDF to Excel"
+    },
+    "PdfToPpt.dc.html": {
+      "x": 1410,
+      "y": 5456,
+      "w": 390,
+      "h": 844,
+      "title": "21 · PDF to PowerPoint"
+    },
+    "PdfToMarkdown.dc.html": {
+      "x": 1880,
+      "y": 5456,
+      "w": 390,
+      "h": 844,
+      "title": "22 · PDF to Markdown"
+    },
+    "PdfToPdfa.dc.html": {
+      "x": 2350,
+      "y": 5456,
+      "w": 390,
+      "h": 844,
+      "title": "23 · PDF to PDF/A"
+    },
+    "PageNumbers.dc.html": {
+      "x": 0,
+      "y": 6820,
+      "w": 390,
+      "h": 844,
+      "title": "24 · Page numbers"
+    },
+    "WatermarkTool.dc.html": {
+      "x": 470,
+      "y": 6820,
+      "w": 390,
+      "h": 844,
+      "title": "25 · Watermark (tool)"
+    },
+    "CropPages.dc.html": {
+      "x": 940,
+      "y": 6820,
+      "w": 390,
+      "h": 844,
+      "title": "26 · Crop pages"
+    },
+    "Forms.dc.html": {
+      "x": 1410,
+      "y": 6820,
+      "w": 390,
+      "h": 844,
+      "title": "27 · Fill a form"
+    },
+    "Compress.dc.html": {
+      "x": 0,
+      "y": 8184,
+      "w": 390,
+      "h": 844,
+      "title": "28 · Compress"
+    },
+    "Repair.dc.html": {
+      "x": 470,
+      "y": 8184,
+      "w": 390,
+      "h": 844,
+      "title": "29 · Repair"
+    },
+    "RepairDone.dc.html": {
+      "x": 940,
+      "y": 8184,
+      "w": 390,
+      "h": 844,
+      "title": "30 · Repaired"
+    },
+    "MakeSearchable.dc.html": {
+      "x": 1410,
+      "y": 8184,
+      "w": 390,
+      "h": 844,
+      "title": "31 · Make searchable"
+    },
+    "Protect.dc.html": {
+      "x": 0,
+      "y": 9548,
+      "w": 390,
+      "h": 844,
+      "title": "32 · Protect"
+    },
+    "Unlock.dc.html": {
+      "x": 470,
+      "y": 9548,
+      "w": 390,
+      "h": 844,
+      "title": "33 · Unlock"
+    },
+    "Redact.dc.html": {
+      "x": 940,
+      "y": 9548,
+      "w": 390,
+      "h": 844,
+      "title": "34 · Redact"
+    },
+    "RedactConfirm.dc.html": {
+      "x": 1410,
+      "y": 9548,
+      "w": 390,
+      "h": 844,
+      "title": "35 · Redact: confirm"
+    },
+    "Compare.dc.html": {
+      "x": 1880,
+      "y": 9548,
+      "w": 390,
+      "h": 844,
+      "title": "36 · Compare"
+    },
+    "Workflows.dc.html": {
+      "x": 0,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "37 · Workflows"
+    },
+    "WorkflowEdit.dc.html": {
+      "x": 470,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "38 · Edit a workflow"
+    },
+    "WorkflowAddStep.dc.html": {
+      "x": 940,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "39 · Add a step"
+    },
+    "WorkflowStepOptions.dc.html": {
+      "x": 1410,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "40 · A step’s options"
+    },
+    "WorkflowRunning.dc.html": {
+      "x": 1880,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "41 · Running a workflow"
+    },
+    "WorkflowDone.dc.html": {
+      "x": 2350,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "42 · Workflow done"
+    },
+    "WorkflowFailed.dc.html": {
+      "x": 2820,
+      "y": 10912,
+      "w": 390,
+      "h": 844,
+      "title": "43 · A step couldn’t finish"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "RemovePages.dc.html",
+    "ExtractPages.dc.html",
+    "OrganizePages.dc.html",
+    "Rotate.dc.html",
+    "QrResult.dc.html",
+    "QrWifi.dc.html",
+    "QrHistory.dc.html",
+    "IdCardResult.dc.html",
+    "BookSplit.dc.html",
+    "Collage.dc.html",
+    "TranslateTo.dc.html",
+    "Translating.dc.html",
+    "TranslationResult.dc.html",
+    "PicturesToPdf.dc.html",
+    "OfficeToPdf.dc.html",
+    "WebToPdf.dc.html",
+    "PdfToJpg.dc.html",
+    "PdfToWord.dc.html",
+    "PdfToExcel.dc.html",
+    "PdfToPpt.dc.html",
+    "PdfToMarkdown.dc.html",
+    "PdfToPdfa.dc.html",
+    "PageNumbers.dc.html",
+    "WatermarkTool.dc.html",
+    "CropPages.dc.html",
+    "Forms.dc.html",
+    "Compress.dc.html",
+    "Repair.dc.html",
+    "RepairDone.dc.html",
+    "MakeSearchable.dc.html",
+    "Protect.dc.html",
+    "Unlock.dc.html",
+    "Redact.dc.html",
+    "RedactConfirm.dc.html",
+    "Compare.dc.html",
+    "Workflows.dc.html",
+    "WorkflowEdit.dc.html",
+    "WorkflowAddStep.dc.html",
+    "WorkflowStepOptions.dc.html",
+    "WorkflowRunning.dc.html",
+    "WorkflowDone.dc.html",
+    "WorkflowFailed.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Organize (block 18)",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "s1": {
+      "x": 2350,
+      "y": 0,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Organize tools\n\nAll of them start with the common flow on the Tools canvas (where the files come from › pick › this screen › progress › done). The result is a new document; the original stays unless \"Keep the original\" is unticked (Split) or the result screen says otherwise.\n\n• Split: by page ranges (\"1-3, 4-10\"; a wrong range turns the field red: \"Pages go from 1 to 10\"), every N pages (a number field appears), or every page. The RESULT list updates as you type; the button names how many documents.\n• Remove pages and Extract pages open the same 3-column grid as Organize, in select mode. The button counts the ticked pages and is off at 0. Removing every page is refused: \"A document needs at least one page.\"\n• Organize pages: long-press and drag to move; tap to select; Rotate (90° right per tap), Blank page (white page after the selection, same size), Duplicate, Delete. SAVE writes it; CANCEL asks \"Discard your changes?\" if anything changed.\n• Rotate: all pages or the ticked ones; LEFT 90°, RIGHT 90°, 180°. Phone PDFs are rotated without re-encoding (page rotation setting), so quality never drops."
+    },
+    "t2": {
+      "x": 0,
+      "y": 1064,
+      "text": "Scan tools (block 19)",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "s2": {
+      "x": 2820,
+      "y": 1364,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Scan tools\n\n• QR code: opens by itself when the camera's QR Code mode reads a code (or Import reads one from a picture). The card shows the kind and the full content. Links never open without a tap, and the full address is shown. Actions by kind: link (OPEN LINK, COPY, SHARE), Wi-Fi (JOIN NETWORK through Android, COPY PASSWORD, password hidden until SHOW), phone (CALL, COPY), email (WRITE EMAIL, COPY), SMS (SEND SMS), location (OPEN MAP), contact (ADD CONTACT), text (COPY, SHARE).\n• QR history: newest first, kept on the phone, included in backups. Swipe a row away to delete it; the bin clears all (\"Clear all 7 codes?\" CANCEL | CLEAR).\n• ID card: after front and back are taken (camera boards 11), this result: one A4 page with both sides at 85.6 × 54 mm, or two pages. Retake the back or front from here. Saved with the tag ID Card.\n• Book: each photo of an open book shows this screen when the fold is found with low confidence (otherwise it is split automatically and the screen is skipped, like the crop screen). Drag the dashed line; A/B shows the page order; RIGHT TO LEFT swaps it.\n• To text: no screen of its own; the camera's To Text mode opens the Text view after Done.\n• Collage: from Tools or the Document screen (pages chosen). Layouts 2, 4, 6 or 1 big + 2 small; spacing; page size A4 / Letter. Tap a picture to swap it; drag to reorder. The result is a one-page document."
+    },
+    "t3": {
+      "x": 0,
+      "y": 2428,
+      "text": "Translate (block 20, GitHub version)",
+      "kind": "title1",
+      "maxW": 1330
+    },
+    "s3": {
+      "x": 1410,
+      "y": 2728,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Translate\n\n• Starts from Tools › Translate (pick a document) or the Text view ⋮ › Translate.\n• \"Translate to\" lists the four languages with their own names; the document's own language is greyed out. The first time a language is needed, the \"Download Urdu?\" dialog from the Tools canvas appears first (about 30 MB, once, Wi-Fi only by default).\n• Progress goes page by page with CANCEL; it runs on the phone.\n• The result opens in the Text view as a new text document linked to the original: green banner \"Translated from Urdu on this phone. It may contain mistakes.\" ORIGINAL switches to the original text. COPY ALL, SHARE and SAVE AS (.txt or .docx) work as in the Text view. Between two non-English languages it goes through English, and the banner says so."
+    },
+    "t4": {
+      "x": 0,
+      "y": 3792,
+      "text": "Convert to PDF (block 21)",
+      "kind": "title1",
+      "maxW": 1330
+    },
+    "s4": {
+      "x": 1410,
+      "y": 4092,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Convert to PDF\n\n• Pictures to PDF: pick pictures with Android's photo picker (no permission needed). Drag to reorder; long-press removes one. Page size: A4, Letter, or \"Same as the picture\". Margins: None, Small, Big. \"Read the text\" makes the result searchable (on by default when reading is on in Settings).\n• Word, Excel and PowerPoint to PDF share one screen; the title and options follow the file type. Word: page size only. Excel: orientation, fit to width, which sheets. PowerPoint: one slide per page, notes not included. The note lists honestly what is kept and what isn't.\n• Web page to PDF: http and https only; the preview loads as you type the address (after you stop typing for a second). The one tool that loads a web page; it uses the internet only for that page."
+    },
+    "t5": {
+      "x": 0,
+      "y": 5156,
+      "text": "Convert from PDF (block 22)",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "s5": {
+      "x": 2820,
+      "y": 5456,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Convert from PDF\n\n• Results are files (not documents): saved through Android's save screen or shared; JPGs go to the gallery (Pictures/SMscanner) or are shared.\n• PDF to JPG: all or chosen pages (the page grid), Standard or High quality.\n• PDF to Word: Editable text (paragraphs, headings, simple tables) or Text over the page picture (looks identical, text still copyable). Right-to-left kept.\n• PDF to Excel: shows the tables it found before making the file. If none are found: \"No tables were found in this PDF.\" and the button is off.\n• PDF to PowerPoint: one slide per page with the page picture; optional editable text boxes; 16:9 or 4:3.\n• PDF to Markdown: a preview of the text with headings and lists; saved as .md (UTF-8).\n• PDF to PDF/A: lists the checks before converting; a password-protected PDF must be unlocked first. Each result is checked against PDF/A-2b in CI on sample files."
+    },
+    "t6": {
+      "x": 0,
+      "y": 6520,
+      "text": "Edit tools (block 23)",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "s6": {
+      "x": 1880,
+      "y": 6820,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Edit tools\n\n• Page numbers: 6 positions, 3 formats, start number, skip the first page, Arabic-Indic digits, size 8–20 pt. The preview updates at once.\n• Watermark (tool): the page editor's watermark for several documents or phone PDFs at once. TEXT or PICTURE (pick an image; its strength and size can change), strength 5–60%, diagonal or straight, all pages or chosen pages.\n• Crop pages: drag the box or its 8 handles; outside is darkened. ALL PAGES applies the same box to every page; THIS PAGE only to the one shown. RESET returns to the full page. For phone PDFs this sets the crop box; nothing is re-encoded.\n• Fill a form: works on PDFs with form fields. Fields are highlighted on the page; tap one to fill it below (text, date, tick box, choice list). ‹ › on the keyboard move between fields. \"Flatten when saving\" makes the answers part of the page. PDFs without fields: \"This PDF has no form fields. To write on it, use Edit PDF › Text.\""
+    },
+    "t7": {
+      "x": 0,
+      "y": 7884,
+      "text": "Optimize (block 24)",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "s7": {
+      "x": 1880,
+      "y": 8184,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Optimize\n\n• Compress: four choices with the estimated size for this document (worked out from its pictures). The target sizes try lower quality, then lower resolution, until the file is small enough; if it can't reach the target: \"The smallest it could get was 5.6 MB.\" with the result kept.\n• Repair: for PDFs that won't open. The result says how many pages were recovered; pages that couldn't be are listed. The damaged file is never changed.\n• Make searchable: tick the languages on the pages (defaults from Settings). Progress per page; pages that already have text are skipped and counted (\"2 pages already had text\")."
+    },
+    "t8": {
+      "x": 0,
+      "y": 9248,
+      "text": "Security (block 25)",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "s8": {
+      "x": 2350,
+      "y": 9548,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Security tools\n\n• Sign has no screen of its own: Tools › Sign picks a phone PDF and opens the page editor's Sign tool (page editor boards 5 and 6); the signed copy is saved next to the original.\n• Protect: password at least 6 characters, typed twice; the eye shows it. Optional: block printing, block copying text. AES-256. The password is never stored.\n• Unlock: needs the current password; wrong: \"That password didn't open the PDF.\" The copy has no password.\n• Redact: MARK TEXT (drag over words; snaps to whole words using the text) or DRAW BOX (any rectangle, also over pictures). Tap a box to select, move, resize or delete it (✕). Swipe between pages. REDACT asks first, then works on a copy: scanned pages get the box burned into the picture and the words removed from the read text; text PDFs have those pages turned into pictures so nothing can be copied back.\n• Compare: pick two documents. Pages side by side; amber = changed, red = removed, green = added. The list shows this page's changes; Previous / Next change move through all of them."
+    },
+    "t9": {
+      "x": 0,
+      "y": 10612,
+      "text": "Workflows (block 27)",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "s9": {
+      "x": 3290,
+      "y": 10912,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Workflows\n\n• List: four ready-made workflows and your own. ▶ runs one: pick documents (the common pick screen), then it runs with progress and CANCEL. Tap a row to see or edit its steps; ready-made ones can be copied and changed, not deleted.\n• Edit: name, up to 5 steps, drag to reorder, ⋮ per step: Options, Remove. \"Add a step\" lists only tools that are built (Translate only in the GitHub version). A step's options are set once here (for example Compress › Under 2 MB); Protect asks for its password each time the workflow runs, never stored.\n• Run: one step after another per document; the result is a new document, originals kept. Cancel leaves no half-made files.\n• If a step fails, everything stops, nothing is saved, and the dialog names the step and the reason in plain words.\n• No timers, no watched folders: a workflow runs only when you tap ▶."
+    }
+  },
+  "designSystems": []
+}

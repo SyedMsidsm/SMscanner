@@ -15,10 +15,13 @@ const META = {
   'text-view': { name: 'Text view', url: 'https://claude.ai/artifact/EZNv3YsWQChF3FBzCqovsM', blocks: '8, 20' },
   'settings': { name: 'Settings', url: 'https://claude.ai/artifact/W6EibFCYAWbNimZ5wWL1ne', blocks: '9–13, 26' },
   'tools': { name: 'Tools', url: 'https://claude.ai/artifact/R9crnkUEQcf56qoC8rBZZ7', blocks: '17–27' },
-  'page-editor': { name: 'Page editor (Edit PDF)', url: 'https://claude.ai/artifact/AtgSHvzjmXXZ24cVrQJSg9', blocks: '15' }
+  'page-editor': { name: 'Page editor (Edit PDF)', url: 'https://claude.ai/artifact/AtgSHvzjmXXZ24cVrQJSg9', blocks: '15' },
+  '07-everyday': { name: '07 Everyday screens', url: 'https://claude.ai/artifact/Em1EFCTCdqnzEzKRRyFEep', blocks: '0, 2, 6, 7, 10, 11, 12, 13, 16, 26', approved: 'Designed 27 November 2026 to fill every gap in SPEC 3.2. **Waiting for the owner’s approval**: approve this canvas (or each block’s boards) before building from it.' },
+  '08-tool-screens': { name: '08 Tool screens', url: 'https://claude.ai/artifact/LWVtBSkW3miZkPRcfxAtNx', blocks: '18–25, 27', approved: 'Designed 27 November 2026: every tool’s own screen and Workflows. **Waiting for the owner’s approval**: approve this canvas (or each block’s boards) before building from it.' }
 };
 
 for (const folder of Object.keys(META)) {
+  if (!fs.existsSync(path.join(SRC, folder, 'canvas.json'))) continue;
   const m = META[folder];
   const canvas = JSON.parse(fs.readFileSync(path.join(SRC, folder, 'canvas.json'), 'utf8'));
   const dest = path.join(DEST, folder);

@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1 · Split</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@500&family=Montserrat:wght@800&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Nastaliq+Urdu&family=Noto+Sans+Kannada:wght@400;500&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{ bg }}; color: #F2F2F2; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+    <defs>
+      <linearGradient id="tileK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+      <clipPath id="topK"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+      <clipPath id="botK"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+      <symbol id="logoK" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#tileK)"></rect>
+        <g clip-path="url(#topK)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+        <g clip-path="url(#botK)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+        <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"></path></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.2" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M14.6 14.6 L20.5 20.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8" fill="currentColor"></circle><circle cx="12" cy="12" r="1.8" fill="currentColor"></circle><circle cx="12" cy="19" r="1.8" fill="currentColor"></circle></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="M8.3 10.8 L15.7 6.2 M8.3 13.2 L15.7 17.8"></path></g></symbol>
+      <symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7 H19 M9.5 7 V4.5 H14.5 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16 M13.5 11 V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-restore" viewBox="0 0 24 24"><path d="M5 12 A7 7 0 1 0 7.1 7 M4 3.5 V8 H8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5 V3.5 H12.5 L21 12 L12 21 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="8" cy="8" r="1.6" fill="currentColor"></circle></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20 L4.6 16.4 L15.5 5.5 L18.5 8.5 L7.6 19.4 Z M13.5 7.5 L16.5 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5" fill="none" stroke="currentColor" stroke-width="1.8"></path></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 15.6 5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+      <symbol id="i-fp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.2 6.4 A8 8 0 0 1 19.6 11"></path><path d="M4.4 10.2 A8 8 0 0 0 4.6 15.5"></path><path d="M7.6 18.8 A6 6 0 0 1 6.6 12 A5.4 5.4 0 0 1 17.4 12 V13.4"></path><path d="M10.4 20.4 A4.4 4.4 0 0 1 9.4 12.4 A2.6 2.6 0 0 1 14.6 12.4 V14 A3 3 0 0 0 17 17"></path><path d="M12 12.6 V14.6 A5.6 5.6 0 0 0 14.6 19.6"></path></g></symbol>
+      <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M8 5.5 H20.5 V18.5 H8 L2.5 12 Z M11.5 9 L17 15 M17 9 L11.5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6 H9.5 L11.5 8 H21 V19 H3 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5 H17.5 A4 4 0 0 0 17.8 10.5 A6 6 0 0 0 6.4 9.4 A4.6 4.6 0 0 0 7 18.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5 V19 M5 12 H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+      <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4.5 12 A7.5 7.5 0 1 0 7.2 6.2 M4.5 3.5 V7.5 H8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19 M9 12 H16 M9 15 H16 M9 18 H13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+      <symbol id="i-blank" viewBox="0 0 24 24"><path d="M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M12.5 11 V18 M9 14.5 H16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></g></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 L21.5 20 H2.5 Z M12 9.5 V14.5 M12 17 V17.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 11 V16.8 M12 7.6 V7.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path></symbol>
+      <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 H19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H17 V17 H14 Z M20 14 V20 H17 M6.8 6.9 H7.2 M16.8 6.9 H17.2 M6.8 16.9 H7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14 A4 4 0 0 0 15.7 14 L19 10.7 A4 4 0 0 0 13.3 5 L11.6 6.7 M14 10 A4 4 0 0 0 8.3 10 L5 13.3 A4 4 0 0 0 10.7 19 L12.4 17.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9 A14 14 0 0 1 21.5 9 M5.6 12.4 A9.6 9.6 0 0 1 18.4 12.4 M8.7 15.8 A5 5 0 0 1 15.3 15.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="12" cy="19" r="1.4" fill="currentColor"></circle></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8 H19 V20 H8 Z M5 16 V4 H15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-trans" viewBox="0 0 24 24"><path d="M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6.5 V4.5 H19 V6.5 M12 4.5 V19.5 M9 19.5 H15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12 C5 7 8.5 5 12 5 C15.5 5 19 7 21.5 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2.5 12 Z" fill="none" stroke="currentColor" stroke-width="1.8"></path><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></g></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 19 V5 M4.5 8.5 L8 5 L11.5 8.5 M16 5 V19 M12.5 15.5 L16 19 L19.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.5 8 H8 L9.6 5.6 H14.4 L16 8 H20.5 V19 H3.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"></circle></symbol>
+      <symbol id="i-img" viewBox="0 0 24 24"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z M3.5 16 L9 11 L13 15 L16 12.5 L20.5 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"></circle></symbol>
+      <symbol id="i-selall" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"></rect><rect x="8" y="8" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"></rect></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.8"></circle><path d="M3.2 12 H20.8 M12 3.2 C8.6 6.5 8.6 17.5 12 20.8 M12 3.2 C15.4 6.5 15.4 17.5 12 20.8"></path></g></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 L19 12 L7 19.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.5 L9.5 3.5 L11 8 L8.8 9.6 A11 11 0 0 0 14.4 15.2 L16 13 L20.5 14.5 V18 A2.5 2.5 0 0 1 18 20.5 A14.5 14.5 0 0 1 3.5 6 A2.5 2.5 0 0 1 6 3.5 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3.5 5.5 H20.5 V18.5 H3.5 Z M3.5 6 L12 13 L20.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-flow" viewBox="0 0 24 24"><path d="M3.5 4 H10 V9.5 H3.5 Z M14 14.5 H20.5 V20 H14 Z M6.75 9.5 V17.25 H14 M17.25 14.5 V6.75 H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-compress" viewBox="0 0 24 24"><path d="M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-ocr" viewBox="0 0 24 24"><path d="M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="15" cy="15" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M17.6 17.6 L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+      <symbol id="i-numbers" viewBox="0 0 24 24"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><text x="12.5" y="18" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="6" fill="currentColor">1</text></symbol>
+      <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3.5 C12 3.5 6 10.5 6 14.5 A6 6 0 0 0 18 14.5 C18 10.5 12 3.5 12 3.5 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-sign" viewBox="0 0 24 24"><path d="M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-redact" viewBox="0 0 24 24"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M8.5 12 H16.5 M8.5 16.5 H13.5" stroke="currentColor" stroke-width="3"></path></symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2.5 V17 H21.5 M2.5 7 H17 V21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-forms" viewBox="0 0 24 24"><path d="M4 3.5 H20 V20.5 H4 Z M7 7.5 H9.5 V10 H7 Z M12 8.75 H17 M7 13.5 H9.5 V16 H7 Z M12 14.75 H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 5 H10 V19 H3 Z M14 5 H21 V19 H14 Z M5.5 9 H7.5 M16.5 9 H18.5 M5.5 12.5 H7.5 M16.5 12.5 H18.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-repair" viewBox="0 0 24 24"><path d="M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+    </defs>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: #000000; z-index: 4"></div>
+
+  <sc-if value="{{ barUp }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="{{ backLabel }}" style="position: absolute; left: 0; top: 4px; width: 60px; height: 48px; padding: 0 0 0 6px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 4px">
+        <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 L1 7 L7 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logoK" width="1024" height="1024"></use></svg></span>
+      </button>
+      <h1 style="position: absolute; left: 66px; top: {{ titleTop }}px; width: {{ titleW }}px; margin: 0; font: 300 20px/24px Roboto, sans-serif; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ title }}</h1>
+      <sc-if value="{{ hasSub }}" hint-placeholder-val="{{ false }}">
+        <p style="position: absolute; left: 66px; top: 32px; width: {{ titleW }}px; margin: 0; font: 400 13px/16px Roboto, sans-serif; color: #A8A8A8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ sub }}</p>
+      </sc-if>
+      <sc-for list="{{ barIcons }}" as="bi" hint-placeholder-count="2">
+        <button type="button" aria-label="{{ bi.label }}" style="position: absolute; left: {{ bi.x }}px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: {{ bi.color }}; display: flex; align-items: center; justify-content: center">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ bi.icon }}"></use></svg>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ barHome }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Settings" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path></svg>
+      </button>
+      <span aria-hidden="true" style="position: absolute; left: 54px; top: 12px; width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024"><use href="#logoK" width="1024" height="1024"></use></svg></span>
+      <span style="position: absolute; left: 94px; top: 15px; font: 300 22px Roboto, sans-serif; color: #FFFFFF; letter-spacing: 0.01em">SMscanner</span>
+      <button type="button" aria-label="Search" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg></button>
+    </div>
+    <div style="position: absolute; left: 0; top: 84px; width: 390px; height: 52px; box-sizing: border-box; background: #0C0C0C; border-bottom: 2px solid #33D69B; z-index: 2">
+      <span style="position: absolute; left: 16px; top: 0; height: 50px; display: flex; align-items: center; gap: 6px; font: 700 14px Roboto, sans-serif; color: #33D69B; text-transform: uppercase; letter-spacing: 0.06em">{{ homeFilter }}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 3.5 L10.5 3.5 L6 9 Z" fill="#33D69B"></path></svg></span>
+      <span aria-hidden="true" style="position: absolute; left: 258px; top: 14px; color: #E0E0E0"><svg width="24" height="24" viewBox="0 0 24 24"><use href="#i-sort"></use></svg></span>
+      <span aria-hidden="true" style="position: absolute; left: 306px; top: 14px; color: #E0E0E0"><svg width="24" height="24" viewBox="0 0 24 24"><use href="#i-grid"></use></svg></span>
+      <span aria-hidden="true" style="position: absolute; left: 354px; top: 14px; color: #E0E0E0"><svg width="24" height="24" viewBox="0 0 24 24"><use href="#i-selall"></use></svg></span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ barDone }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; box-sizing: border-box; background: #1C1C1C; border-bottom: 2px solid #33D69B; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); z-index: 3">
+      <button type="button" style="padding: 0; border: 0; border-right: 1px solid #3A3A3A; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>{{ cancelLabel }}
+      </button>
+      <button type="button" style="padding: 0; border: 0; background: transparent; color: {{ doneColor }}; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color: {{ doneTick }}"><use href="#i-check"></use></svg>{{ doneLabel }}
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ barSelect }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; box-sizing: border-box; background: #1C1C1C; border-bottom: 2px solid #33D69B; z-index: 3">
+      <button type="button" aria-label="Leave select mode" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <span style="position: absolute; left: 64px; top: 15px; font: 500 20px Roboto, sans-serif; color: #FFFFFF">{{ title }}</span>
+      <sc-for list="{{ barIcons }}" as="bi" hint-placeholder-count="1">
+        <button type="button" aria-label="{{ bi.label }}" style="position: absolute; left: {{ bi.x }}px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: {{ bi.color }}; display: flex; align-items: center; justify-content: center">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ bi.icon }}"></use></svg>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ barSearch }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Close find" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: #E0E0E0; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+      </button>
+      <input type="search" aria-label="{{ title }}" value="{{ query }}" readonly="" style="position: absolute; left: 60px; top: 10px; width: 178px; height: 36px; box-sizing: border-box; padding: 0 4px; border: 0; border-bottom: 2px solid #33D69B; background: transparent; color: #F2F2F2; font: 400 18px Roboto, sans-serif; outline: none">
+      <span role="status" style="position: absolute; left: 246px; top: 19px; width: 52px; font: 400 13px Roboto, sans-serif; color: #A8A8A8; text-align: center">{{ sub }}</span>
+      <button type="button" aria-label="Previous match" style="position: absolute; left: 298px; top: 4px; width: 44px; height: 48px; padding: 0; border: 0; background: transparent; color: #E0E0E0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(-90deg)"><use href="#i-chev"></use></svg></button>
+      <button type="button" aria-label="Next match" style="position: absolute; left: 342px; top: 4px; width: 44px; height: 48px; padding: 0; border: 0; background: transparent; color: #E0E0E0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(90deg)"><use href="#i-chev"></use></svg></button>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; top: {{ bodyTop }}px; width: 390px; height: {{ bodyH }}px; overflow: hidden">
+    <sc-for list="{{ items }}" as="it" hint-placeholder-count="6">
+
+      <sc-if value="{{ it.isHdr }}" hint-placeholder-val="{{ false }}">
+        <div style="margin: 0 16px; height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 0 6px; border-bottom: 2px solid #33D69B">
+          <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">{{ it.text }}</h2>
+          <span style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">{{ it.aside }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isNote }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 10px 16px 12px; font: 400 13.5px/19px Roboto, sans-serif; color: {{ it.color }}; border-bottom: {{ it.line }}">{{ it.text }}</p>
+      </sc-if>
+
+      <sc-if value="{{ it.isPara }}" hint-placeholder-val="{{ false }}">
+        <p dir="{{ it.dir }}" style="{{ it.st }}">{{ it.text }}</p>
+      </sc-if>
+
+      <sc-if value="{{ it.isBanner }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 8px 6px 8px 16px; background: {{ it.bg }}; border-bottom: 1px solid {{ it.edge }}">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; color: {{ it.fg }}"><use href="#{{ it.icon }}"></use></svg>
+          <span style="flex: 1; font: 400 14px/19px Roboto, sans-serif; color: #F2F2F2">{{ it.text }}</span>
+          <sc-if value="{{ it.hasAct }}" hint-placeholder-val="{{ true }}">
+            <button type="button" style="flex: none; height: 40px; padding: 0 10px; border: 0; background: transparent; color: {{ it.fg }}; font: 500 13.5px Roboto, sans-serif; letter-spacing: 0.06em">{{ it.act }}</button>
+          </sc-if>
+          <sc-if value="{{ it.hasX }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="Hide" style="flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: #A8A8A8; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg></button>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isRow }}" hint-placeholder-val="{{ true }}">
+        <div role="{{ it.role }}" aria-checked="{{ it.aria }}" style="width: 100%; min-height: {{ it.h }}px; box-sizing: border-box; padding: 0 {{ it.padR }}px 0 {{ it.padL }}px; border-bottom: 1px solid #222222; background: {{ it.rowBg }}; display: flex; align-items: center; gap: 14px; opacity: {{ it.op }}">
+          <sc-if value="{{ it.leadGrip }}" hint-placeholder-val="{{ false }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; color: #8A8A8A; margin-left: -4px"><use href="#i-grip"></use></svg>
+          </sc-if>
+          <sc-if value="{{ it.leadNum }}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="flex: none; width: 26px; height: 26px; background: #33D69B; color: #06281C; font: 700 13px/26px Roboto, sans-serif; text-align: center">{{ it.num }}</span>
+          </sc-if>
+          <sc-if value="{{ it.leadIcon }}" hint-placeholder-val="{{ false }}">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; color: {{ it.iconColor }}"><use href="#{{ it.icon }}"></use></svg>
+          </sc-if>
+          <sc-if value="{{ it.leadThumb }}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 52px; box-sizing: border-box; border: 1px solid #3A3A3A; background: {{ it.thumbBg }}; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px">
+              <span style="height: 4px; width: 70%; background: {{ it.tone }}"></span>
+              <span style="height: 2px; background: #A0A0A0"></span>
+              <span style="height: 2px; width: 80%; background: #A0A0A0"></span>
+              <span style="height: 2px; background: #A0A0A0"></span>
+              <span style="height: 2px; width: 60%; background: #A0A0A0"></span>
+              <sc-if value="{{ it.locked }}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; left: 0; top: 0; width: 38px; height: 50px; background: linear-gradient(160deg, #B0B0B0, #8A8A8A); display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24"><use href="#i-lock"></use></svg></span>
+              </sc-if>
+              <sc-if value="{{ it.hasOrder }}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; left: -7px; top: -7px; width: 20px; height: 20px; background: #33D69B; color: #06281C; font: 700 12px/20px Roboto, sans-serif; text-align: center">{{ it.order }}</span>
+              </sc-if>
+            </span>
+          </sc-if>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 0">
+            <span dir="auto" style="font: {{ it.titleFont }}; color: {{ it.titleColor }}; text-align: start; white-space: {{ it.wrap }}; overflow: hidden; text-overflow: ellipsis">{{ it.title }}<sc-if value="{{ it.hasNative }}" hint-placeholder-val="{{ false }}"><bdi lang="{{ it.nativeLang }}" style="margin-left: 12px; font-family: {{ it.nativeFont }}; font-size: 16px; color: #BDBDBD">{{ it.native }}</bdi></sc-if></span>
+            <sc-if value="{{ it.hasSum }}" hint-placeholder-val="{{ true }}">
+              <span style="font: 400 13.5px/18px Roboto, sans-serif; color: {{ it.sumColor }}">{{ it.sum }}</span>
+            </sc-if>
+          </span>
+          <sc-if value="{{ it.rCheck }}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="position: relative; flex: none; width: 22px; height: 22px; box-sizing: border-box; margin-right: 4px; border: 2px solid #7A7A7A; background: #161616">
+              <sc-if value="{{ it.on }}" hint-placeholder-val="{{ true }}">
+                <svg width="26" height="24" viewBox="0 0 26 24" style="position: absolute; left: -1px; top: -9px"><path d="M3 13 L9.5 19.5 L23 3" fill="none" stroke="#33D69B" stroke-width="3.4" stroke-linecap="square"></path></svg>
+              </sc-if>
+            </span>
+          </sc-if>
+          <sc-if value="{{ it.rRadio }}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7A7A7A; border-radius: 50%; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #33D69B; opacity: {{ it.dot }}"></span></span>
+          </sc-if>
+          <sc-if value="{{ it.rSwitch }}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="position: relative; flex: none; width: 88px; height: 30px; box-sizing: border-box; border: 1px solid #3C3C3C; background: #262626">
+              <span style="position: absolute; top: 2px; left: {{ it.thumbLeft }}; width: 42px; height: 24px; display: flex; align-items: center; justify-content: center; background: {{ it.thumbBgS }}; color: {{ it.thumbColor }}; font: 700 12px Roboto, sans-serif; letter-spacing: 0.06em">{{ it.thumbText }}</span>
+            </span>
+          </sc-if>
+          <sc-if value="{{ it.rChev }}" hint-placeholder-val="{{ false }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; color: #8A8A8A"><use href="#i-chev"></use></svg>
+          </sc-if>
+          <sc-if value="{{ it.rVal }}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; font: 400 14px Roboto, sans-serif; color: #A8A8A8">{{ it.val }}</span>
+          </sc-if>
+          <sc-if value="{{ it.rAct }}" hint-placeholder-val="{{ false }}">
+            <button type="button" style="flex: none; height: 40px; padding: 0 8px; border: 0; background: transparent; color: {{ it.actColor }}; font: 500 13.5px Roboto, sans-serif; letter-spacing: 0.06em">{{ it.act }}</button>
+          </sc-if>
+          <sc-if value="{{ it.rIcon }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-label="{{ it.rIconLabel }}" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #BDBDBD; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ it.rIconId }}"></use></svg></button>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isField }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 4px; border-bottom: {{ it.line }}">
+          <label style="font: 400 12.5px Roboto, sans-serif; color: {{ it.labelColor }}">{{ it.label }}</label>
+          <div style="position: relative; height: 36px; box-sizing: border-box; border-bottom: {{ it.under }}; display: flex; align-items: center">
+            <span dir="auto" style="flex: 1; font: {{ it.font }}; color: {{ it.valColor }}; letter-spacing: {{ it.spacing }}; white-space: nowrap; overflow: hidden">{{ it.shown }}</span>
+            <sc-if value="{{ it.hasEye }}" hint-placeholder-val="{{ false }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Show" style="flex: none; color: #A8A8A8"><use href="#i-eye"></use></svg>
+            </sc-if>
+            <sc-if value="{{ it.hasSuffix }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: none; font: 400 14px Roboto, sans-serif; color: #A8A8A8">{{ it.suffix }}</span>
+            </sc-if>
+          </div>
+          <sc-if value="{{ it.hasHelp }}" hint-placeholder-val="{{ false }}">
+            <span style="font: 400 12.5px/17px Roboto, sans-serif; color: {{ it.helpColor }}">{{ it.help }}</span>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isSlider }}" hint-placeholder-val="{{ false }}">
+        <div style="height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #222222">
+          <span style="flex: none; width: 100px; font: 400 16px Roboto, sans-serif">{{ it.label }}</span>
+          <span aria-hidden="true" style="position: relative; flex: 1; height: 24px">
+            <span style="position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: #4A4A4A"></span>
+            <span style="position: absolute; left: 0; top: 11px; width: {{ it.pct }}%; height: 2px; background: #33D69B"></span>
+            <span style="position: absolute; left: calc({{ it.pct }}% - 9px); top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #33D69B; box-shadow: 0 0 0 6px rgba(51, 214, 155, 0.2)"></span>
+          </span>
+          <span style="flex: none; width: 52px; text-align: right; font: 400 14px Roboto, sans-serif; color: #A8A8A8">{{ it.val }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isSeg }}" hint-placeholder-val="{{ false }}">
+        <div role="radiogroup" style="display: flex; margin: 6px 16px; border-bottom: 1px solid #2A2A2A">
+          <sc-for list="{{ it.opts }}" as="so" hint-placeholder-count="2">
+            <span role="radio" aria-checked="{{ so.aria }}" style="flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em; color: {{ so.color }}; border-bottom: 3px solid {{ so.line }}">{{ so.t }}</span>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isTiles }}" hint-placeholder-val="{{ false }}">
+        <div role="radiogroup" style="display: grid; grid-template-columns: repeat({{ it.cols }}, minmax(0, 1fr)); gap: 8px; padding: 10px 16px 12px; border-bottom: 1px solid #222222">
+          <sc-for list="{{ it.opts }}" as="to" hint-placeholder-count="4">
+            <span role="radio" aria-checked="{{ to.aria }}" style="height: {{ it.tileH }}px; box-sizing: border-box; border: 2px solid {{ to.edge }}; background: {{ to.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+              <span aria-hidden="true" style="position: relative; width: {{ it.gw }}px; height: {{ it.gh }}px">
+                <sc-for list="{{ to.ovs }}" as="o" hint-placeholder-count="3">
+                  <span style="{{ o.st }}">{{ o.tx }}</span>
+                </sc-for>
+              </span>
+              <span style="font: 400 12px/15px Roboto, sans-serif; color: {{ to.color }}; text-align: center">{{ to.label }}</span>
+            </span>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isPv }}" hint-placeholder-val="{{ false }}">
+        <div aria-label="{{ it.alt }}" role="img" style="position: relative; width: 390px; height: {{ it.h }}px; background: {{ it.bg }}; overflow: hidden; border-bottom: {{ it.line }}">
+          <sc-for list="{{ it.ovs }}" as="o" hint-placeholder-count="6">
+            <span dir="{{ o.dir }}" style="{{ o.st }}">{{ o.tx }}<sc-if value="{{ o.hasIc }}" hint-placeholder-val="{{ false }}"><svg width="100%" height="100%" viewBox="{{ o.icvb }}" aria-hidden="true"><use href="#{{ o.ic }}" width="{{ o.icw }}" height="{{ o.icw }}"></use></svg></sc-if><sc-if value="{{ o.hasPath }}" hint-placeholder-val="{{ false }}"><svg width="100%" height="100%" viewBox="{{ o.vb }}" aria-hidden="true" style="overflow: visible"><path d="{{ o.d }}" fill="none" stroke="{{ o.pc }}" stroke-width="{{ o.pw }}" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></span>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isProg }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #222222">
+          <span style="display: flex; justify-content: space-between; font: 400 14px Roboto, sans-serif"><span>{{ it.label }}</span><span style="color: #A8A8A8">{{ it.meta }}</span></span>
+          <span aria-hidden="true" style="position: relative; display: block; height: 4px; background: #3A3A3A"><span style="position: absolute; left: 0; top: 0; width: {{ it.pct }}%; height: 4px; background: #33D69B"></span></span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isBtns }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: {{ it.justify }}; gap: 8px; padding: 8px 12px; border-bottom: {{ it.line }}">
+          <sc-for list="{{ it.btns }}" as="b" hint-placeholder-count="2">
+            <button type="button" style="height: 40px; padding: 0 14px; border: {{ b.edge }}; background: {{ b.bg }}; color: {{ b.color }}; display: flex; align-items: center; gap: 8px; font: 500 13.5px Roboto, sans-serif; letter-spacing: 0.06em">
+              <sc-if value="{{ b.hasIcon }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ b.icon }}"></use></svg></sc-if>{{ b.t }}
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ it.isSpace }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="height: {{ it.h }}px"></div>
+      </sc-if>
+
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ botBtn }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; z-index: 3">
+      <button type="button" disabled="{{ botDisabled }}" style="width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: {{ botColor }}; display: flex; align-items: center; justify-content: center; gap: 12px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color: {{ botTick }}"><use href="#{{ botIcon }}"></use></svg>{{ botLabel }}
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ botBar }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; display: grid; grid-template-columns: repeat({{ botCols }}, minmax(0, 1fr)); z-index: 3">
+      <sc-for list="{{ botItems }}" as="bb" hint-placeholder-count="4">
+        <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: {{ bb.color }}; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 10.5px Roboto, sans-serif; letter-spacing: 0.08em; text-transform: uppercase">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ bb.icon }}"></use></svg>{{ bb.t }}
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ botNav }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; z-index: 3">
+      <button type="button" aria-current="page" style="position: absolute; left: 18px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #33D69B; font: 500 12px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5 H14 L19.5 8 V21.5 H6 Z" fill="currentColor"></path><path d="M14 2.5 V8 H19.5" fill="none" stroke="#1C1C1C" stroke-width="1.4"></path><path d="M9 12.5 H16.5 M9 15.5 H16.5 M9 18.5 H13.5" stroke="#1C1C1C" stroke-width="1.4" stroke-linecap="round"></path></svg>Docs
+      </button>
+      <span aria-hidden="true" style="position: absolute; left: 38px; bottom: 0; width: 80px; height: 3px; background: #33D69B"></span>
+      <button type="button" style="position: absolute; left: 252px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #A8A8A8; font: 500 12px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"></use></svg>Tools
+      </button>
+    </div>
+    <button type="button" aria-label="Scan with the camera" style="position: absolute; left: 163px; top: 742px; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #13A06F; box-shadow: 0 0 0 4px rgba(51, 214, 155, 0.18); display: flex; align-items: center; justify-content: center; z-index: 4">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 H7 L9 5.5 H15 L17 8 H21 V19 H3 Z" fill="#FFFFFF"></path><circle cx="12" cy="13.2" r="3.6" fill="#13A06F"></circle><circle cx="12" cy="13.2" r="2.2" fill="#FFFFFF"></circle></svg>
+    </button>
+  </sc-if>
+
+  <sc-if value="{{ hasSnack }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 8px; top: {{ snackTop }}px; width: 374px; height: 52px; box-sizing: border-box; padding: 0 6px 0 16px; background: #2E2E2E; border: 1px solid #3A3A3A; display: flex; align-items: center; gap: 12px; z-index: 5">
+      <span style="flex: 1; font: 400 14.5px Roboto, sans-serif; color: #F2F2F2">{{ snackText }}</span>
+      <button type="button" style="height: 40px; padding: 0 12px; border: 0; border-left: 1px solid #4A4A4A; background: transparent; color: #33D69B; font: 500 13.5px Roboto, sans-serif; letter-spacing: 0.06em">{{ snackAct }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasMenu }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.25); z-index: 5"></div>
+    <div role="menu" style="position: absolute; left: {{ menuX }}px; top: {{ menuY }}px; width: {{ menuW }}px; box-sizing: border-box; background: #282828; border: 1px solid #3A3A3A; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6); z-index: 6">
+      <sc-for list="{{ menuItems }}" as="mi" hint-placeholder-count="4">
+        <div role="menuitem" style="min-height: 48px; box-sizing: border-box; padding: 0 14px 0 16px; border-bottom: {{ mi.line }}; display: flex; align-items: center; gap: 12px">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; padding: 9px 0"><span style="font: 400 16px Roboto, sans-serif; color: {{ mi.color }}">{{ mi.t }}</span><sc-if value="{{ mi.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">{{ mi.sub }}</span></sc-if></span>
+          <sc-if value="{{ mi.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font: 400 14px Roboto, sans-serif; color: #A8A8A8">{{ mi.count }}</span></sc-if>
+          <sc-if value="{{ mi.on }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="Chosen" style="color: #33D69B"><use href="#i-check"></use></svg></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasDlg }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 7"></div>
+    <div role="dialog" aria-label="{{ dlgTitle }}" style="position: absolute; left: 24px; top: {{ dlgTop }}px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; z-index: 8">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 style="margin: 0; font: 400 20px/26px Roboto, sans-serif; color: #33D69B">{{ dlgTitle }}</h2>
+      </div>
+      <sc-for list="{{ dlgItems }}" as="di" hint-placeholder-count="2">
+        <sc-if value="{{ di.isPara }}" hint-placeholder-val="{{ true }}">
+          <p dir="{{ di.dir }}" style="margin: 0; padding: {{ di.pad }}; font: {{ di.font }}; color: {{ di.color }}">{{ di.text }}</p>
+        </sc-if>
+        <sc-if value="{{ di.isOpt }}" hint-placeholder-val="{{ false }}">
+          <div role="{{ di.role }}" aria-checked="{{ di.aria }}" style="min-height: {{ di.h }}px; box-sizing: border-box; padding: 0 18px; border-bottom: 1px solid #2A2A2A; display: flex; align-items: center; gap: 14px; opacity: {{ di.op }}">
+            <sc-if value="{{ di.hasIcon }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; color: #FFFFFF"><use href="#{{ di.icon }}"></use></svg></sc-if>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 10px 0"><span dir="auto" style="font-size: 16px; text-align: start">{{ di.t }}<sc-if value="{{ di.hasNative }}" hint-placeholder-val="{{ false }}"><bdi lang="{{ di.nativeLang }}" style="margin-left: 10px; font-family: {{ di.nativeFont }}; color: #BDBDBD">{{ di.native }}</bdi></sc-if></span><sc-if value="{{ di.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #BDBDBD">{{ di.sub }}</span></sc-if></span>
+            <sc-if value="{{ di.radio }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7A7A7A; border-radius: 50%; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #33D69B; opacity: {{ di.dot }}"></span></span></sc-if>
+            <sc-if value="{{ di.check }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; flex: none; width: 22px; height: 22px; box-sizing: border-box; margin-right: 4px; border: 2px solid #7A7A7A; background: #161616"><sc-if value="{{ di.on }}" hint-placeholder-val="{{ true }}"><svg width="26" height="24" viewBox="0 0 26 24" style="position: absolute; left: -1px; top: -9px"><path d="M3 13 L9.5 19.5 L23 3" fill="none" stroke="#33D69B" stroke-width="3.4" stroke-linecap="square"></path></svg></sc-if></span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ di.isField }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 12px 18px 8px; display: flex; flex-direction: column; gap: 4px">
+            <label style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">{{ di.label }}</label>
+            <div style="height: 36px; box-sizing: border-box; border-bottom: {{ di.under }}; display: flex; align-items: center; gap: 8px">
+              <span dir="auto" style="flex: 1; font: {{ di.font }}; color: #F2F2F2; letter-spacing: {{ di.spacing }}; white-space: nowrap; overflow: hidden"><span style="background: {{ di.selBg }}">{{ di.shown }}</span></span>
+              <sc-if value="{{ di.hasEye }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" aria-label="Show" style="flex: none; color: #A8A8A8"><use href="#i-eye"></use></svg></sc-if>
+            </div>
+            <sc-if value="{{ di.hasHelp }}" hint-placeholder-val="{{ false }}"><span style="font: 400 12.5px/17px Roboto, sans-serif; color: {{ di.helpColor }}">{{ di.help }}</span></sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ di.isProg }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+            <span role="status" style="font: 400 15px Roboto, sans-serif; color: #E6E6E6">{{ di.label }}</span>
+            <span aria-hidden="true" style="position: relative; display: block; height: 4px; background: #3A3A3A"><span style="position: absolute; left: 0; top: 0; width: {{ di.pct }}%; height: 4px; background: #33D69B"></span></span>
+            <span style="display: flex; justify-content: space-between; font: 400 13px Roboto, sans-serif; color: #A8A8A8"><span>{{ di.left }}</span><span>{{ di.right }}</span></span>
+          </div>
+        </sc-if>
+      </sc-for>
+      <div style="display: grid; grid-template-columns: repeat({{ dlgCols }}, minmax(0, 1fr)); border-top: 1px solid #2A2A2A">
+        <sc-for list="{{ dlgBtns }}" as="db" hint-placeholder-count="2">
+          <button type="button" style="height: 48px; padding: 0; border: 0; border-right: {{ db.edge }}; background: transparent; color: {{ db.color }}; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">{{ db.t }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["split","removePages","extractPages","organizePages","rotate","qrResult","qrWifi","qrHistory","idCardResult","bookSplit","collage","translateTo","translating","translationResult","picturesToPdf","officeToPdf","webToPdf","pdfToJpg","pdfToWord","pdfToExcel","pdfToPpt","pdfToMarkdown","pdfToPdfa","pageNumbers","watermarkTool","cropPages","forms","compress","repair","repairDone","makeSearchable","protect","unlock","redact","redactConfirm","compare","workflows","workflowEdit","workflowAddStep","workflowStepOptions","workflowRunning","workflowDone","workflowFailed"],"default":"split","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = '#33D69B';
+    const AR = "'Noto Naskh Arabic', serif";
+    const UR = "'Noto Nastaliq Urdu', serif";
+    const KN = "'Noto Sans Kannada', sans-serif";
+
+    // ---------- overlays (absolutely placed pieces inside previews and tiles) ----------
+    const O = (x, y, w, h, p) => {
+      p = p || {};
+      const al = { left: 'flex-start', center: 'center', right: 'flex-end' }[p.al || 'center'];
+      const va = { top: 'flex-start', center: 'center', bottom: 'flex-end' }[p.va || 'center'];
+      let s = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;box-sizing:border-box;display:flex;align-items:' + va + ';justify-content:' + al + ';';
+      if (p.bg) s += 'background:' + p.bg + ';';
+      if (p.bd) s += 'border:' + p.bd + ';';
+      if (p.r != null) s += 'border-radius:' + p.r + 'px;';
+      s += 'color:' + (p.c || '#F2F2F2') + ';';
+      s += 'font:' + (p.fw || 400) + ' ' + (p.fs || 13) + 'px/' + (p.lh || 1.25) + ' ' + (p.ff || 'Roboto, sans-serif') + ';';
+      if (p.ls) s += 'letter-spacing:' + p.ls + ';';
+      if (p.pad) s += 'padding:' + p.pad + ';';
+      if (p.rot) s += 'transform:rotate(' + p.rot + 'deg);';
+      if (p.op != null) s += 'opacity:' + p.op + ';';
+      if (p.sh) s += 'box-shadow:' + p.sh + ';';
+      if (p.z) s += 'z-index:' + p.z + ';';
+      s += 'text-align:' + (p.al || 'center') + ';white-space:' + (p.wrap ? 'normal' : 'nowrap') + ';overflow:hidden;';
+      if (p.raw) s += p.raw;
+      return {
+        st: s, tx: p.tx || '', dir: p.dir || 'auto',
+        hasIc: !!p.ic, ic: p.ic || '', icvb: p.ic === 'logoK' ? '0 0 1024 1024' : '0 0 24 24', icw: p.ic === 'logoK' ? 1024 : 24,
+        hasPath: !!p.d, d: p.d || '', vb: p.vb || ('0 0 ' + w + ' ' + h), pc: p.pc || '#1F3F9A', pw: p.pw || 2
+      };
+    };
+    const flat = (a) => a.reduce((acc, v) => acc.concat(Array.isArray(v) ? flat(v) : [v]), []);
+
+    // A white page with a coloured heading bar and grey text lines.
+    const WIDTHS = [1, 0.86, 0.94, 0.7, 0.9, 0.62, 0.97, 0.8, 0.88, 0.55, 0.93, 0.75];
+    const sheet = (x, y, w, h, p) => {
+      p = p || {};
+      const out = [O(x, y, w, h, { bg: p.paper || '#FFFFFF', bd: p.bd || '0', sh: p.sh || '0 2px 6px rgba(0,0,0,0.45)' })];
+      const padX = Math.max(4, Math.round(w * 0.1));
+      const lh = Math.max(2, Math.round(h * 0.012));
+      out.push(O(x + padX, y + Math.round(h * 0.08), Math.round(w * 0.45), Math.max(3, Math.round(h * 0.03)), { bg: p.tone || '#1F6F52' }));
+      const n = p.lines != null ? p.lines : Math.max(3, Math.floor(h / 16));
+      const top = y + Math.round(h * 0.2);
+      const span = Math.round(h * 0.7);
+      for (let i = 0; i < n; i++) {
+        const ly = top + Math.round((span / n) * i);
+        out.push(O(x + padX, ly, Math.round((w - padX * 2) * WIDTHS[i % WIDTHS.length]), lh, { bg: p.ink || '#BDBDBD' }));
+      }
+      return out;
+    };
+    // A labelled page tile for page grids (num, selected, rotation, added badge).
+    const pageCell = (x, y, p) => {
+      const w = 96, h = 124;
+      const out = [];
+      if (p.add) {
+        out.push(O(x, y, w, h, { bd: '2px dashed #5A5A5A', c: '#A8A8A8', fs: 12, wrap: true, tx: p.addLabel || 'Add pages', pad: '8px' }));
+        return out;
+      }
+      out.push(sheet(x, y, w, h, { tone: p.tone, lines: 6 }));
+      if (p.rot) out.push(O(x + w - 30, y + h - 30, 24, 24, { bg: '#1C1C1C', c: '#FFFFFF', r: 12, ic: p.rot > 0 ? 'i-rotr' : 'i-rotl', pad: '4px' }));
+      if (p.on) {
+        out.push(O(x - 3, y - 3, w + 6, h + 6, { bd: '3px solid ' + G }));
+        out.push(O(x + w - 26, y + 4, 22, 22, { bg: G, c: '#06281C', ic: 'i-check', pad: '3px' }));
+      }
+      if (p.lift) out.push(O(x - 3, y - 3, w + 6, h + 6, { bd: '2px solid #FFFFFF', sh: '0 12px 24px rgba(0,0,0,0.7)' }));
+      out.push(O(x, y + h + 4, w, 18, { c: p.on ? G : '#A8A8A8', fs: 12, fw: 500, tx: p.label || String(p.n).padStart(2, '0') }));
+      return out;
+    };
+    const pageGrid = (cells, p) => {
+      p = p || {};
+      const cols = 3, cw = 120, x0 = 15, y0 = p.y0 || 14, rowH = p.rowH || 156;
+      const ovs = cells.map((c, i) => pageCell(x0 + (i % cols) * cw + 12, y0 + Math.floor(i / cols) * rowH, c));
+      const rows = Math.ceil(cells.length / cols);
+      return { k: 'pv', h: p.h || (y0 + rows * rowH + 4), ovs: flat(ovs), alt: p.alt || 'Pages of the document', bg: 'transparent' };
+    };
+
+    // ---------- items ----------
+    const hdr = (text, aside) => ({ k: 'hdr', text, aside });
+    const note = (text, p) => Object.assign({ k: 'note', text }, p || {});
+    const para = (text, p) => Object.assign({ k: 'para', text }, p || {});
+    const row = (title, sum, p) => Object.assign({ k: 'row', title, sum }, p || {});
+    const field = (label, value, p) => Object.assign({ k: 'field', label, value }, p || {});
+    const slider = (label, val, pct) => ({ k: 'slider', label, val, pct });
+    const seg = (opts, on) => ({ k: 'seg', opts, on });
+    const tiles = (opts, p) => Object.assign({ k: 'tiles', opts }, p || {});
+    const pv = (h, ovs, p) => Object.assign({ k: 'pv', h, ovs }, p || {});
+    const prog = (label, pct, meta) => ({ k: 'prog', label, pct, meta });
+    const banner = (text, p) => Object.assign({ k: 'banner', text }, p || {});
+    const btns = (list, p) => Object.assign({ k: 'btns', btns: list }, p || {});
+    const space = (h) => ({ k: 'space', h });
+    const doc = (name, meta, tone, p) => row(name, meta, Object.assign({ lead: 'thumb', tone, h: 76, titleFont: '400 16px/21px Roboto, sans-serif' }, p || {}));
+
+    // dialog pieces
+    const dp = (text, p) => Object.assign({ k: 'p', text }, p || {});
+    const dsmall = (text, p) => Object.assign({ k: 'p', text, small: true }, p || {});
+    const dopt = (t, sub, p) => Object.assign({ k: 'opt', t, sub }, p || {});
+    const dfield = (label, value, p) => Object.assign({ k: 'field', label, value }, p || {});
+    const dprog = (label, pct, left, right) => ({ k: 'prog', label, pct, left, right });
+
+    // shared backdrops
+    const HOME_DOCS = [
+      doc('Al Noor Stationery invoice 2026-0418', '27 Nov 2026 · 3 pages', '#1F6F52', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More' }),
+      doc('Electricity bill – EWA', '10 Nov 2026 · 2 pages', '#1565C0', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More' }),
+      doc('Passport copy', '08 Nov 2026 · 1 page', '#5D4037', { locked: true, r: 'icon', rIconId: 'i-more', rIconLabel: 'More' }),
+      doc('فاتورة الكهرباء', '05 Nov 2026 · 1 page', '#1565C0', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More', titleFont: "500 16px/22px " + AR }),
+      doc('ಕನ್ನಡ ಪಾಠ – ಅಧ್ಯಾಯ 3', '04 Nov 2026 · 12 pages', '#6A1B9A', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More', titleFont: "500 15px/22px " + KN }),
+      doc('کرایہ نامہ – دکان', '02 Nov 2026 · 4 pages', '#8D6E63', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More', titleFont: "400 15px/28px " + UR }),
+      doc('Whiteboard – supplier meeting', '01 Nov 2026 · 1 page', '#455A64', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More' }),
+      doc('School notice', '30 Oct 2026 · 2 pages', '#8A5A2B', { r: 'icon', rIconId: 'i-more', rIconLabel: 'More' })
+    ];
+    const home = (extra) => Object.assign({ bar: { kind: 'home', filter: 'All docs (8)' }, items: HOME_DOCS, bottom: { kind: 'nav' } }, extra || {});
+
+    const DEFAULT_VIEW = 'split';
+
+    // ---------- shared pieces for tool screens ----------
+    const up = (title, sub, icons) => ({ kind: 'up', title, sub, icons });
+    const chosen = (name, meta, tone, p) => doc(name, meta, tone, Object.assign({ r: 'act', act: 'CHANGE' }, p || {}));
+    const picCell = (x, y, n, shade) => [
+      O(x, y, 96, 96, { bg: 'linear-gradient(150deg, ' + shade + ', #2A2A2A)', c: 'rgba(255,255,255,0.55)', ic: 'i-img', pad: '30px' }),
+      O(x - 7, y - 7, 22, 22, { bg: G, c: '#06281C', fw: 700, fs: 12, tx: String(n) })
+    ];
+    const card = (x, y, w, h, label) => [
+      O(x, y, w, h, { bg: 'linear-gradient(135deg, #DDE6EE, #B9C7D3)', r: 6, bd: '1px solid #8A9BA8' }),
+      O(x + 6, y + 8, Math.round(h * 0.42), Math.round(h * 0.52), { bg: '#8FA3B3', r: 2 }),
+      O(x + Math.round(h * 0.42) + 12, y + 10, Math.round(w * 0.45), 4, { bg: '#5A6B78' }),
+      O(x + Math.round(h * 0.42) + 12, y + 20, Math.round(w * 0.35), 3, { bg: '#7A8B98' }),
+      O(x + Math.round(h * 0.42) + 12, y + 28, Math.round(w * 0.4), 3, { bg: '#7A8B98' }),
+      O(x, y + h + 2, w, 14, { c: '#6A6A6A', fs: 9, tx: label })
+    ];
+    const posTile = (label, px, py, on) => ({ label, on, ovs: [O(0, 0, 30, 40, { bg: '#FFFFFF' }), O(px, py, 8, 5, { bg: on ? G : '#5A5A5A' })] });
+    const layoutTile = (label, rects, on) => ({ label, on, ovs: [O(0, 0, 44, 58, { bg: '#FFFFFF' })].concat(rects.map((r) => O(r[0], r[1], r[2], r[3], { bg: on ? '#6FCFA9' : '#9A9A9A' }))) });
+    const textScreenUrdu = () => ({
+      bar: up('Text', 'کرایہ نامہ – دکان', [{ icon: 'i-search', label: 'Find' }, { icon: 'i-more', label: 'More' }]),
+      items: [
+        hdr('PAGE 1'),
+        para('کرایہ نامہ – دکان', { dir: 'rtl', font: '400 22px/44px ' + UR, al: 'right' }),
+        para('یہ معاہدہ یکم نومبر ۲۰۲۶ کو دکان نمبر ۱۴، مین مارکیٹ کے مالک اور کرایہ دار کے درمیان طے پایا۔', { dir: 'rtl', font: '400 18px/40px ' + UR, al: 'right' }),
+        para('ماہانہ کرایہ ۲۵۰ دینار ہے جو ہر مہینے کی ۵ تاریخ تک ادا کیا جائے گا۔', { dir: 'rtl', font: '400 18px/40px ' + UR, al: 'right' })
+      ],
+      bottom: { kind: 'bar', items: [{ t: 'Copy all', icon: 'i-copy' }, { t: 'Share', icon: 'i-share' }, { t: 'Save as', icon: 'i-dl' }] }
+    });
+    const workflowsList = () => ({
+      bar: up('Workflows'),
+      items: [
+        hdr('READY-MADE'),
+        row('Email-ready', 'Make searchable → Compress (under 5 MB)', { icon: 'i-flow', iconColor: G, r: 'icon', rIconId: 'i-play', rIconLabel: 'Run' }),
+        row('Office copy', 'Page numbers → Watermark “COPY” → Protect', { icon: 'i-flow', iconColor: G, r: 'icon', rIconId: 'i-play', rIconLabel: 'Run' }),
+        row('Receipt', 'Magic Color → Make searchable → Tag “Receipts” → Name with the date', { icon: 'i-flow', iconColor: G, r: 'icon', rIconId: 'i-play', rIconLabel: 'Run', h: 90, wrap: true }),
+        row('Read in English', 'To text → Translate to English → Save as Word', { icon: 'i-flow', iconColor: G, r: 'icon', rIconId: 'i-play', rIconLabel: 'Run' }),
+        hdr('YOUR WORKFLOWS'),
+        row('Send to accountant', 'Merge → Compress (under 2 MB) → Protect', { icon: 'i-flow', iconColor: G, r: 'icon', rIconId: 'i-play', rIconLabel: 'Run' }),
+        note('Tap a workflow to see or change its steps. ▶ runs it on the documents you pick.')
+      ],
+      bottom: { kind: 'btn', label: 'NEW WORKFLOW', icon: 'i-plus' }
+    });
+    const workflowEdit = () => ({
+      bar: { kind: 'done', cancel: 'CANCEL', done: 'SAVE' },
+      items: [
+        field('Name', 'Send to accountant'),
+        hdr('STEPS', '3 of 5'),
+        row('Merge', 'In the order you pick the documents', { lead: 'grip', r: 'icon', rIconId: 'i-more', rIconLabel: 'Step options' }),
+        row('Compress', 'Under 2 MB', { lead: 'grip', r: 'icon', rIconId: 'i-more', rIconLabel: 'Step options' }),
+        row('Protect', 'Password asked each time it runs', { lead: 'grip', r: 'icon', rIconId: 'i-more', rIconLabel: 'Step options' }),
+        row('Add a step', null, { icon: 'i-plus', iconColor: G, titleColor: G }),
+        note('Steps run from top to bottom. Drag the grip to reorder. The result is a new document; the originals stay.')
+      ]
+    });
+    const redactBase = (extra) => Object.assign({
+      bar: { kind: 'done', cancel: 'CANCEL', done: 'REDACT' },
+      items: [
+        banner('Redacting removes what is under the boxes for good. It works on a copy.', { tone: 'amber', icon: 'i-warn' }),
+        pv(470, [
+          sheet(45, 16, 300, 424, { tone: '#1565C0', lines: 20 }),
+          O(75, 138, 150, 14, { bg: '#000000' }),
+          O(75, 221, 210, 14, { bg: '#000000' }),
+          O(170, 324, 120, 14, { bg: '#000000' }),
+          O(166, 318, 128, 26, { bd: '2px dashed ' + G }),
+          O(160, 312, 12, 12, { bg: G, r: 6 }), O(288, 312, 12, 12, { bg: G, r: 6 }), O(160, 338, 12, 12, { bg: G, r: 6 }), O(288, 338, 12, 12, { bg: G, r: 6 }),
+          O(298, 300, 22, 22, { bg: '#1C1C1C', r: 11, c: '#FFFFFF', ic: 'i-close', pad: '5px' })
+        ], { bg: '#141414', alt: 'Page with three black redaction boxes' }),
+        seg(['MARK TEXT', 'DRAW BOX'], 0),
+        note('3 areas marked on page 1 of 2 · swipe for the next page')
+      ]
+    }, extra || {});
+    const comparePages = () => {
+      const left = sheet(20, 30, 165, 232, { tone: '#5B4B8A', lines: 14 });
+      const right = sheet(205, 30, 165, 232, { tone: '#5B4B8A', lines: 14 });
+      return [
+        O(20, 6, 165, 20, { fs: 12, c: '#A8A8A8', tx: '2025 · page 2' }), O(205, 6, 165, 20, { fs: 12, c: '#A8A8A8', tx: '2026 · page 2' }),
+        left, right,
+        O(34, 104, 120, 12, { bg: 'rgba(240, 176, 92, 0.6)' }), O(219, 104, 120, 12, { bg: 'rgba(240, 176, 92, 0.6)' }),
+        O(34, 186, 130, 12, { bg: 'rgba(255, 107, 107, 0.55)' }),
+        O(219, 152, 130, 26, { bg: 'rgba(51, 214, 155, 0.5)' }),
+        O(22, 274, 346, 18, { fs: 11.5, c: '#A8A8A8', tx: 'Amber: changed · Red: removed · Green: added' })
+      ];
+    };
+
+    const VIEWS = {
+      // ---------------- Organize ----------------
+      split: {
+        bar: up('Split PDF'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Rent agreement 2026', '10 pages · 1.8 MB', '#5B4B8A'),
+          hdr('SPLIT'),
+          row('By page ranges', null, { r: 'radio', on: true }),
+          field('Ranges', '1-3, 4-10', { focus: true }),
+          row('Every few pages', null, { r: 'radio' }),
+          row('Every page', null, { r: 'radio' }),
+          hdr('RESULT', '2 documents'),
+          row('Rent agreement 2026 (1)', 'Pages 1–3 · 3 pages', { lead: 'num', num: '1' }),
+          row('Rent agreement 2026 (2)', 'Pages 4–10 · 7 pages', { lead: 'num', num: '2' }),
+          row('Keep the original', null, { r: 'check', on: true })
+        ],
+        bottom: { kind: 'btn', label: 'SPLIT INTO 2 DOCUMENTS' }
+      },
+      removePages: {
+        bar: { kind: 'select', title: '2 selected', icons: [{ icon: 'i-selall', label: 'Select all' }] },
+        items: [
+          note('Tick the pages to remove. The result is a new document; the original stays.'),
+          pageGrid([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ n, tone: '#1565C0', on: n === 3 || n === 7 })))
+        ],
+        bottom: { kind: 'btn', label: 'REMOVE 2 PAGES', icon: 'i-del' }
+      },
+      extractPages: {
+        bar: { kind: 'select', title: '3 selected', icons: [{ icon: 'i-selall', label: 'Select all' }] },
+        items: [
+          note('Tick the pages to copy into a new document. The original stays as it is.'),
+          pageGrid([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ n, tone: '#5B4B8A', on: n === 2 || n === 5 || n === 6 })))
+        ],
+        bottom: { kind: 'btn', label: 'EXTRACT 3 PAGES', icon: 'i-page' }
+      },
+      organizePages: {
+        bar: { kind: 'done', cancel: 'CANCEL', done: 'SAVE' },
+        items: [
+          note('Drag a page to move it. Tap pages to select them, then rotate, delete or add a blank page after them.'),
+          pageGrid([{ n: 1 }, { n: 2 }, { n: 3, on: true }, { n: 5 }, { n: 4, lift: true, label: '04 · moving' }, { n: 6 }, { n: 7 }, { n: 8 }, { n: 9 }].map((c) => Object.assign({ tone: '#455A64' }, c)))
+        ],
+        bottom: { kind: 'bar', items: [{ t: 'Rotate', icon: 'i-rotr' }, { t: 'Blank page', icon: 'i-blank' }, { t: 'Duplicate', icon: 'i-copy' }, { t: 'Delete', icon: 'i-del' }] }
+      },
+      rotate: {
+        bar: up('Rotate pages'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Exam timetable', '4 pages · 1.1 MB', '#8A2B4E'),
+          hdr('PAGES'),
+          seg(['ALL PAGES', 'CHOSEN PAGES'], 1),
+          pageGrid([{ n: 1 }, { n: 2, on: true, rot: 90 }, { n: 3, on: true, rot: 90 }, { n: 4 }].map((c) => Object.assign({ tone: '#8A2B4E' }, c)), { h: 330 }),
+          hdr('TURN'),
+          seg(['LEFT 90°', 'RIGHT 90°', '180°'], 1)
+        ],
+        bottom: { kind: 'btn', label: 'ROTATE 2 PAGES' }
+      },
+
+      // ---------------- Scan tools ----------------
+      qrResult: {
+        bar: up('QR code', null, [{ icon: 'i-restore', label: 'QR history' }]),
+        items: [
+          pv(176, [
+            O(16, 16, 358, 144, { bg: '#141414', bd: '1px solid #2A2A2A' }),
+            O(32, 32, 40, 40, { r: 20, bg: 'rgba(51, 214, 155, 0.15)', c: G, ic: 'i-link', pad: '9px' }),
+            O(84, 34, 270, 18, { al: 'left', fs: 12, fw: 700, ls: '0.08em', c: '#A8A8A8', tx: 'WEBSITE' }),
+            O(84, 54, 274, 90, { al: 'left', va: 'top', fs: 17, lh: 1.4, wrap: true, tx: 'https://www.example.com/pay-bill?account=2290' })
+          ], { alt: 'QR code result: a website link' }),
+          note('Check the address before opening it. A QR code can point anywhere.', { color: '#F0B05C' }),
+          btns([{ t: 'OPEN LINK', icon: 'i-link', primary: true }, { t: 'COPY', icon: 'i-copy' }, { t: 'SHARE', icon: 'i-share' }], { justify: 'center' }),
+          hdr('ALSO'),
+          row('Scan another code', null, { icon: 'i-qr' }),
+          row('QR history', '12 codes, kept on this phone', { icon: 'i-restore', r: 'chev' })
+        ]
+      },
+      qrWifi: {
+        bar: up('QR code', null, [{ icon: 'i-restore', label: 'QR history' }]),
+        items: [
+          pv(176, [
+            O(16, 16, 358, 144, { bg: '#141414', bd: '1px solid #2A2A2A' }),
+            O(32, 32, 40, 40, { r: 20, bg: 'rgba(51, 214, 155, 0.15)', c: G, ic: 'i-wifi', pad: '9px' }),
+            O(84, 34, 270, 18, { al: 'left', fs: 12, fw: 700, ls: '0.08em', c: '#A8A8A8', tx: 'WI-FI NETWORK' }),
+            O(84, 56, 270, 26, { al: 'left', fs: 20, tx: 'AlNoor-Guest' }),
+            O(84, 90, 270, 20, { al: 'left', fs: 14, c: '#BDBDBD', tx: 'Security: WPA2' })
+          ], { alt: 'QR code result: a Wi-Fi network' }),
+          row('Password', '••••••••••', { r: 'act', act: 'SHOW' }),
+          btns([{ t: 'JOIN NETWORK', icon: 'i-wifi', primary: true }, { t: 'COPY PASSWORD', icon: 'i-copy' }], { justify: 'center' }),
+          note('Android asks before joining the network.')
+        ]
+      },
+      qrHistory: {
+        bar: up('QR history', '7 codes', [{ icon: 'i-del', label: 'Clear history' }]),
+        items: [
+          note('Codes you scanned, newest first. They stay on this phone. Tap one to open it again; swipe it away to delete it.'),
+          row('https://www.example.com/pay-bill?account=2290', 'Today 14:02 · camera', { icon: 'i-link' }),
+          row('AlNoor-Guest', 'Wi-Fi · today 09:15 · camera', { icon: 'i-wifi' }),
+          row('+973 1234 5678', 'Phone · yesterday · from a picture', { icon: 'i-phone' }),
+          row('info@example.com', 'Email · yesterday · camera', { icon: 'i-mail' }),
+          row('Table 7 · scan to order', 'Text · 24 Nov · camera', { icon: 'i-text' }),
+          row('26.2235, 50.5876', 'Location · 22 Nov · camera', { icon: 'i-globe' }),
+          row('Ahmed Ali · contact card', 'Contact · 20 Nov · camera', { icon: 'i-page' })
+        ]
+      },
+      idCardResult: {
+        bar: up('ID card', 'Front and back'),
+        items: [
+          pv(380, [
+            sheet(85, 16, 220, 311, { lines: 0, sh: '0 2px 8px rgba(0,0,0,0.6)' }),
+            card(140, 50, 110, 69, 'Front'),
+            card(140, 150, 110, 69, 'Back'),
+            O(20, 340, 350, 20, { fs: 12.5, c: '#A8A8A8', tx: 'A4 page · each side at real size, 85.6 × 54 mm' })
+          ], { bg: '#141414', alt: 'Both sides of an ID card on one A4 page' }),
+          seg(['ONE PAGE', 'TWO PAGES'], 0),
+          note('Print at 100% (“actual size”) and the card prints at its real size. The document gets the tag ID Card.'),
+          row('Retake the back', null, { icon: 'i-cam' })
+        ],
+        bottom: { kind: 'btn', label: 'SAVE ID CARD' }
+      },
+      bookSplit: {
+        bg: '#000000',
+        bar: up('Book', 'Spread 1 of 3'),
+        items: [
+          pv(430, [
+            O(0, 0, 390, 430, { bg: 'linear-gradient(160deg, #3A3129, #17130F)' }),
+            sheet(30, 50, 162, 320, { tone: '#6A1B9A', lines: 14, sh: '0 0 0 rgba(0,0,0,0)', paper: '#F4F0E8' }),
+            sheet(198, 50, 162, 320, { tone: '#6A1B9A', lines: 14, sh: '0 0 0 rgba(0,0,0,0)', paper: '#F4F0E8' }),
+            O(194, 20, 2, 390, { raw: 'border-left:2px dashed ' + G + ';' }),
+            O(181, 196, 28, 28, { r: 14, bg: G, c: '#06281C', ic: 'i-grip', pad: '4px' }),
+            O(95, 382, 32, 32, { bg: G, c: '#06281C', fw: 700, fs: 15, tx: 'A' }),
+            O(263, 382, 32, 32, { bg: G, c: '#06281C', fw: 700, fs: 15, tx: 'B' })
+          ], { bg: '#000000', alt: 'Open book split into two pages at the fold' }),
+          seg(['LEFT TO RIGHT', 'RIGHT TO LEFT'], 0),
+          note('Drag the line onto the fold if it isn’t there. Right to left puts the right-hand page first, for Arabic and Urdu books.')
+        ],
+        bottom: { kind: 'btn', label: 'CONTINUE · 2 PAGES' }
+      },
+      collage: {
+        bar: up('Collage', '4 pictures'),
+        items: [
+          pv(300, [
+            sheet(105, 12, 180, 255, { lines: 0 }),
+            O(117, 26, 75, 108, { bg: 'linear-gradient(150deg, #607D8B, #37474F)' }), O(198, 26, 75, 108, { bg: 'linear-gradient(150deg, #8D6E63, #4E342E)' }),
+            O(117, 140, 75, 108, { bg: 'linear-gradient(150deg, #43A047, #1B5E20)' }), O(198, 140, 75, 108, { bg: 'linear-gradient(150deg, #5C6BC0, #283593)' }),
+            O(20, 274, 350, 20, { fs: 12.5, c: '#A8A8A8', tx: 'Tap a picture to swap it; drag to change places' })
+          ], { bg: '#141414', alt: 'A4 page with four pictures' }),
+          tiles([
+            layoutTile('2 stacked', [[4, 4, 36, 23], [4, 31, 36, 23]], false),
+            layoutTile('2 side by side', [[4, 4, 17, 50], [23, 4, 17, 50]], false),
+            layoutTile('4', [[4, 4, 17, 23], [23, 4, 17, 23], [4, 31, 17, 23], [23, 31, 17, 23]], true),
+            layoutTile('6', [[4, 4, 17, 15], [23, 4, 17, 15], [4, 21, 17, 15], [23, 21, 17, 15], [4, 38, 17, 15], [23, 38, 17, 15]], false),
+            layoutTile('1 big, 2 small', [[4, 4, 36, 30], [4, 37, 17, 17], [23, 37, 17, 17]], false)
+          ], { cols: 5, tileH: 100 }),
+          hdr('SPACING'),
+          seg(['NONE', 'THIN', 'WIDE'], 1),
+          row('Page size', 'A4', { r: 'chev' })
+        ],
+        bottom: { kind: 'btn', label: 'MAKE COLLAGE' }
+      },
+
+      // ---------------- Translate ----------------
+      translateTo: Object.assign(textScreenUrdu(), { dialog: { title: 'Translate to', top: 170, items: [
+        dsmall('From Urdu, read from the pages · 4 pages', { color: '#A8A8A8' }),
+        dopt('English', null, { radio: true, on: true }),
+        dopt('Arabic', null, { radio: true, native: 'العربية', nativeLang: 'ar', nativeFont: AR }),
+        dopt('Urdu', 'The document is already in Urdu', { radio: true, dim: true, native: 'اردو', nativeLang: 'ur', nativeFont: UR }),
+        dopt('Kannada', null, { radio: true, native: 'ಕನ್ನಡ', nativeLang: 'kn', nativeFont: KN })
+      ], btns: ['CANCEL', 'TRANSLATE'] } }),
+      translating: Object.assign(textScreenUrdu(), { dialog: { title: 'Translating', top: 280, items: [
+        dprog('Page 2 of 4', 50, 'Urdu → English', '50%'),
+        dsmall('Runs on this phone. Nothing is sent anywhere.')
+      ], btns: ['CANCEL'] } }),
+      translationResult: {
+        bar: up('Translation', 'Shop rent agreement · English', [{ icon: 'i-search', label: 'Find' }, { icon: 'i-more', label: 'More' }]),
+        items: [
+          banner('Translated from Urdu on this phone. It may contain mistakes.', { tone: 'green', icon: 'i-trans', act: 'ORIGINAL' }),
+          hdr('PAGE 1'),
+          para('Rent agreement – shop', { font: '500 18px/26px Roboto, sans-serif', pad: '12px 16px 4px' }),
+          para('This agreement was made on 1 November 2026 between the owner of shop no. 14, Main Market, and the tenant.'),
+          para('The monthly rent is 250 dinars, to be paid by the 5th of each month.'),
+          hdr('PAGE 2'),
+          para('The agreement is for one year and can be renewed if both sides agree. The tenant may not sublet the shop.')
+        ],
+        bottom: { kind: 'bar', items: [{ t: 'Copy all', icon: 'i-copy' }, { t: 'Share', icon: 'i-share' }, { t: 'Save as', icon: 'i-dl' }] }
+      },
+
+      // ---------------- Convert to PDF ----------------
+      picturesToPdf: {
+        bar: up('Pictures to PDF', '6 pictures'),
+        items: [
+          note('Drag to change the order. Each picture becomes one page.'),
+          pv(250, [
+            picCell(27, 18, 1, '#607D8B'), picCell(147, 18, 2, '#8D6E63'), picCell(267, 18, 3, '#43A047'),
+            picCell(27, 134, 4, '#5C6BC0'), picCell(147, 134, 5, '#F57C00'), picCell(267, 134, 6, '#7E57C2')
+          ], { alt: 'Six pictures in order' }),
+          hdr('PAGES'),
+          row('Page size', 'A4 · each picture fitted inside', { r: 'chev' }),
+          row('Margins', 'Small', { r: 'chev' }),
+          row('Read the text', 'Makes the PDF searchable', { r: 'check', on: true })
+        ],
+        bottom: { kind: 'btn', label: 'MAKE PDF · 6 PAGES' }
+      },
+      officeToPdf: {
+        bar: up('Excel to PDF'),
+        items: [
+          hdr('FILE'),
+          row('Price list 2026.xlsx', '2 sheets · 84 KB · from Downloads', { icon: 'i-page', r: 'act', act: 'CHANGE' }),
+          hdr('PAGES'),
+          row('Page size', 'A4', { r: 'chev' }),
+          row('Orientation', 'Automatic · landscape for wide sheets', { r: 'chev' }),
+          row('Fit each sheet to the page width', 'Text gets smaller on very wide sheets', { r: 'check', on: true }),
+          row('Sheets', 'Both sheets', { r: 'chev' }),
+          note('Kept: text, numbers, tables, pictures, bold, colours and right-to-left text. Not kept: charts, macros and formulas (their results are kept). Word and PowerPoint use the same screen.')
+        ],
+        bottom: { kind: 'btn', label: 'CONVERT TO PDF' }
+      },
+      webToPdf: {
+        bar: up('Web page to PDF'),
+        items: [
+          field('Web address', 'https://example.com/news/budget-2027', { focus: true }),
+          pv(320, [
+            O(40, 14, 310, 292, { bg: '#FFFFFF', sh: '0 2px 6px rgba(0,0,0,0.45)' }),
+            O(56, 30, 180, 14, { bg: '#263238' }), O(56, 54, 278, 8, { bg: '#90A4AE' }), O(56, 70, 250, 8, { bg: '#90A4AE' }),
+            O(56, 92, 278, 110, { bg: 'linear-gradient(150deg, #B0BEC5, #78909C)' }),
+            sheet(40, 200, 310, 106, { lines: 5, sh: '0 0 0 rgba(0,0,0,0)', tone: '#FFFFFF' }),
+            O(40, 0, 310, 14, { fs: 11, c: '#A8A8A8', tx: 'Preview' })
+          ], { bg: '#141414', alt: 'Preview of the web page' }),
+          row('Page size', 'A4', { r: 'chev' }),
+          row('Background colours and pictures', null, { r: 'check', on: true }),
+          note('Loading the page uses the internet. Nothing else is sent.')
+        ],
+        bottom: { kind: 'btn', label: 'SAVE AS PDF' }
+      },
+
+      // ---------------- Convert from PDF ----------------
+      pdfToJpg: {
+        bar: up('PDF to JPG'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Al Noor Stationery invoice', '3 pages · 1.2 MB', '#1F6F52'),
+          hdr('PAGES'),
+          seg(['ALL 3 PAGES', 'CHOSEN PAGES'], 0),
+          hdr('QUALITY'),
+          row('Standard', 'About 300 KB a picture · good for sharing', { r: 'radio' }),
+          row('High', 'About 1.2 MB a picture · best for printing', { r: 'radio', on: true }),
+          hdr('SAVE TO'),
+          row('Gallery', 'Pictures › SMscanner', { r: 'radio', on: true }),
+          row('Share', 'Send the pictures to an app', { r: 'radio' })
+        ],
+        bottom: { kind: 'btn', label: 'EXPORT 3 PICTURES' }
+      },
+      pdfToWord: {
+        bar: up('PDF to Word'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Shop rent agreement', '4 pages · scanned · Urdu', '#8D6E63'),
+          hdr('LAYOUT'),
+          row('Editable text', 'Paragraphs and headings you can change. The look may differ a little.', { r: 'radio', on: true, h: 90, wrap: true }),
+          row('Text over the page picture', 'Looks exactly like the scan; the text can still be copied', { r: 'radio', h: 90, wrap: true }),
+          note('Scanned pages use their read text. Right-to-left paragraphs stay right-to-left. Simple tables become Word tables.')
+        ],
+        bottom: { kind: 'btn', label: 'MAKE WORD FILE' }
+      },
+      pdfToExcel: {
+        bar: up('PDF to Excel'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Price list (scan)', '1 page · scanned', '#2B6E8A'),
+          hdr('TABLES FOUND', '1 table · 6 rows'),
+          pv(250, (() => {
+            const cols = [24, 186, 252, 316], widths = [162, 66, 64, 50];
+            const data = [['Item', 'Qty', 'Price', 'Total'], ['A4 paper, box', '3', '2.600', '7.800'], ['Ballpoint pens', '20', '0.150', '3.000'], ['Highlighters', '2', '1.250', '2.500'], ['Stapler', '1', '4.900', '4.900'], ['Exercise books', '12', '0.450', '5.400']];
+            const out = [];
+            data.forEach((r, ri) => r.forEach((c, ci) => out.push(O(cols[ci], 14 + ri * 36, widths[ci], 36, { bg: ri === 0 ? '#DCE6EF' : '#FFFFFF', bd: '1px solid #B0BEC5', c: '#1E1E1E', fs: 13, fw: ri === 0 ? 700 : 400, al: ci === 0 ? 'left' : 'right', pad: '0 8px', tx: c }))));
+            return out;
+          })(), { bg: '#141414', alt: 'Preview of the table found' }),
+          note('Check the preview. Numbers stay numbers; each table goes on its own sheet.'),
+          row('Pages', 'All pages', { r: 'chev' })
+        ],
+        bottom: { kind: 'btn', label: 'MAKE EXCEL FILE' }
+      },
+      pdfToPpt: {
+        bar: up('PDF to PowerPoint'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Supplier meeting slides', '8 pages · 3.4 MB', '#455A64'),
+          hdr('SLIDES'),
+          row('One slide per page', 'The page picture fills the slide', { r: 'radio', on: true }),
+          row('Add text boxes', 'The read text as editable boxes over the picture', { r: 'check', on: true }),
+          row('Slide size', '16:9 widescreen', { r: 'chev' })
+        ],
+        bottom: { kind: 'btn', label: 'MAKE POWERPOINT FILE' }
+      },
+      pdfToMarkdown: {
+        bar: up('PDF to Markdown'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Supplier meeting notes', '3 pages', '#455A64'),
+          hdr('PREVIEW'),
+          pv(300, [
+            O(16, 12, 358, 276, { bg: '#141414', bd: '1px solid #2A2A2A' }),
+            O(30, 24, 330, 250, { al: 'left', va: 'top', wrap: true, ff: "'Roboto Mono', Consolas, monospace", fs: 13, lh: 1.6, c: '#D0D0D0', raw: 'white-space:pre-wrap;', tx: '# Supplier meeting\n\n## Decisions\n- Order 200 boxes of A4 paper\n- Next delivery: 4 December\n\n## Notes\nPrices stay the same until March.' })
+          ], { alt: 'Markdown preview' }),
+          row('Pages', 'All 3 pages', { r: 'chev' })
+        ],
+        bottom: { kind: 'btn', label: 'SAVE MARKDOWN FILE' }
+      },
+      pdfToPdfa: {
+        bar: up('PDF to PDF/A'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Rent agreement 2026', '10 pages · 1.8 MB', '#5B4B8A'),
+          para('PDF/A is the archive kind of PDF: fonts and colours are built into the file, so it opens the same way years from now.', { color: '#BDBDBD', font: '400 14px/21px Roboto, sans-serif' }),
+          hdr('CHECKS'),
+          row('Fonts built in', 'Will be added', { icon: 'i-check', iconColor: G }),
+          row('Colour profile', 'sRGB will be added', { icon: 'i-check', iconColor: G }),
+          row('No password', 'OK', { icon: 'i-check', iconColor: G }),
+          row('Level', 'PDF/A-2b, the common archive level')
+        ],
+        bottom: { kind: 'btn', label: 'MAKE PDF/A' }
+      },
+
+      // ---------------- Edit ----------------
+      pageNumbers: {
+        bar: up('Page numbers', 'Rent agreement 2026 · 10 pages'),
+        items: [
+          pv(200, [
+            sheet(132, 10, 126, 178, { tone: '#5B4B8A', lines: 9 }),
+            O(158, 166, 74, 14, { c: '#1E1E1E', fs: 8, tx: 'Page 3 of 10' })
+          ], { bg: '#141414', alt: 'Page preview with the number at the bottom centre' }),
+          tiles([
+            posTile('Top left', 3, 3, false), posTile('Top', 11, 3, false), posTile('Top right', 19, 3, false),
+            posTile('Bottom left', 3, 32, false), posTile('Bottom', 11, 32, true), posTile('Bottom right', 19, 32, false)
+          ], { cols: 6, tileH: 84, gw: 30, gh: 40 }),
+          seg(['1', 'PAGE 1 OF 10', '1 / 10'], 1),
+          row('Start at', null, { r: 'val', val: '1' }),
+          row('Skip the first page', null, { r: 'check', on: true }),
+          row('Arabic-Indic digits', '١ ٢ ٣ instead of 1 2 3', { r: 'check' }),
+          slider('Size', '11 pt', 35)
+        ],
+        bottom: { kind: 'btn', label: 'ADD PAGE NUMBERS' }
+      },
+      watermarkTool: {
+        bar: up('Watermark', '2 documents'),
+        items: [
+          pv(220, [
+            sheet(127, 10, 136, 196, { tone: '#1565C0', lines: 10 }),
+            O(127, 80, 136, 50, { fs: 40, fw: 700, c: '#000000', op: 0.15, rot: -35, tx: 'COPY' })
+          ], { bg: '#141414', alt: 'Page with a diagonal COPY watermark' }),
+          seg(['TEXT', 'PICTURE'], 0),
+          field('Text', 'COPY'),
+          slider('Strength', '15%', 15),
+          seg(['DIAGONAL', 'STRAIGHT'], 0),
+          row('Pages', 'All pages', { r: 'chev' })
+        ],
+        bottom: { kind: 'btn', label: 'ADD WATERMARK · 2 DOCUMENTS' }
+      },
+      cropPages: {
+        bar: { kind: 'done', cancel: 'CANCEL', done: 'CROP' },
+        items: [
+          pv(560, [
+            sheet(45, 20, 300, 424, { tone: '#2B6E8A', lines: 20 }),
+            O(45, 20, 300, 48, { bg: 'rgba(0,0,0,0.55)' }), O(45, 396, 300, 48, { bg: 'rgba(0,0,0,0.55)' }),
+            O(45, 68, 30, 328, { bg: 'rgba(0,0,0,0.55)' }), O(315, 68, 30, 328, { bg: 'rgba(0,0,0,0.55)' }),
+            O(75, 68, 240, 328, { bd: '2px solid ' + G }),
+            O(69, 62, 12, 12, { bg: G, r: 6 }), O(309, 62, 12, 12, { bg: G, r: 6 }), O(69, 390, 12, 12, { bg: G, r: 6 }), O(309, 390, 12, 12, { bg: G, r: 6 }),
+            O(189, 62, 12, 12, { bg: G, r: 6 }), O(189, 390, 12, 12, { bg: G, r: 6 }), O(69, 226, 12, 12, { bg: G, r: 6 }), O(309, 226, 12, 12, { bg: G, r: 6 }),
+            O(95, 470, 200, 40, { fs: 16, c: '#E0E0E0', tx: '‹   1 / 12   ›' })
+          ], { bg: '#141414', alt: 'Page with a crop box inside the margins' }),
+          seg(['ALL PAGES', 'THIS PAGE'], 0),
+          btns([{ t: 'RESET' }], { justify: 'flex-end' })
+        ]
+      },
+      forms: {
+        bar: { kind: 'done', cancel: 'CANCEL', done: 'SAVE' },
+        items: [
+          pv(400, [
+            O(45, 14, 300, 372, { bg: '#FFFFFF', sh: '0 2px 6px rgba(0,0,0,0.45)' }),
+            O(65, 30, 260, 18, { c: '#1E1E1E', fw: 700, fs: 14, al: 'left', tx: 'Membership application' }),
+            O(65, 66, 120, 12, { c: '#555555', fs: 10, al: 'left', tx: 'Full name' }), O(65, 80, 260, 26, { bd: '1px solid #90A4AE', bg: '#EEF6FF', c: '#1E1E1E', fs: 12, al: 'left', pad: '0 6px', tx: 'Ahmed Ali' }),
+            O(65, 118, 120, 12, { c: '#555555', fs: 10, al: 'left', tx: 'Date of birth' }), O(65, 132, 140, 26, { bd: '2px solid ' + G, bg: '#E8FFF5', c: '#1E1E1E', fs: 12, al: 'left', pad: '0 6px', tx: '12/03/1990' }),
+            O(65, 170, 120, 12, { c: '#555555', fs: 10, al: 'left', tx: 'Phone' }), O(65, 184, 260, 26, { bd: '1px solid #90A4AE', bg: '#EEF6FF' }),
+            O(65, 226, 14, 14, { bd: '1px solid #555555', c: '#0F7A55', fw: 700, fs: 12, tx: '✓' }), O(86, 224, 200, 18, { c: '#1E1E1E', fs: 11, al: 'left', tx: 'I agree to the club rules' }),
+            O(65, 250, 14, 14, { bd: '1px solid #555555' }), O(86, 248, 200, 18, { c: '#1E1E1E', fs: 11, al: 'left', tx: 'Send me the newsletter' }),
+            O(65, 290, 120, 12, { c: '#555555', fs: 10, al: 'left', tx: 'Signature' }), O(65, 304, 160, 40, { bd: '1px dashed #90A4AE' })
+          ], { bg: '#141414', alt: 'A form with its fields highlighted' }),
+          hdr('FIELD 2 OF 6', 'Date of birth'),
+          field('Date of birth', '12/03/1990', { focus: true, noLine: true }),
+          row('Flatten when saving', 'The answers become part of the page and can’t be edited later', { r: 'check' })
+        ]
+      },
+
+      // ---------------- Optimize ----------------
+      compress: {
+        bar: up('Compress'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Supplier catalogue', '24 pages · 20.4 MB', '#F57C00'),
+          hdr('SIZE'),
+          row('Smallest', 'About 2.1 MB · pictures noticeably softer', { r: 'radio' }),
+          row('Balanced', 'About 4.6 MB · good for most uses', { r: 'radio', on: true }),
+          row('Under 5 MB', 'For email · about 4.9 MB', { r: 'radio' }),
+          row('Under 2 MB', 'For upload forms · about 1.9 MB', { r: 'radio' }),
+          note('Text stays sharp; only pictures get smaller. The original isn’t changed.')
+        ],
+        bottom: { kind: 'btn', label: 'COMPRESS · 20.4 MB → ABOUT 4.6 MB' }
+      },
+      repair: {
+        bar: up('Repair PDF'),
+        items: [
+          hdr('FILE'),
+          row('Scan_0042.pdf', '2.8 MB · couldn’t be opened', { icon: 'i-warn', iconColor: '#F0B05C', r: 'act', act: 'CHANGE' }),
+          para('SMscanner tries to rebuild the file’s structure and save a clean copy. The damaged file isn’t changed.', { color: '#BDBDBD', font: '400 14px/21px Roboto, sans-serif' })
+        ],
+        bottom: { kind: 'btn', label: 'REPAIR', icon: 'i-repair' }
+      },
+      repairDone: {
+        bar: up('Repair PDF'),
+        items: [
+          hdr('FILE'),
+          row('Scan_0042.pdf', '2.8 MB · couldn’t be opened', { icon: 'i-warn', iconColor: '#F0B05C', r: 'act', act: 'CHANGE' })
+        ],
+        bottom: { kind: 'btn', label: 'REPAIR', icon: 'i-repair' },
+        dialog: { title: 'Repaired', top: 250, items: [
+          dp('11 of 12 pages were recovered.'),
+          dsmall('Page 7 was too damaged to read. The repaired copy is “Scan_0042 (repaired)”, saved in Documents/SMscanner.')
+        ], btns: ['SHARE', 'OPEN'] }
+      },
+      makeSearchable: {
+        bar: up('Make searchable'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Bank statement (scan).pdf', '8 pages · from Downloads', '#1565C0'),
+          hdr('LANGUAGES ON THESE PAGES'),
+          row('English', null, { r: 'check', on: true }),
+          row('Arabic', null, { r: 'check', on: true, native: 'العربية', nativeLang: 'ar', nativeFont: AR }),
+          row('Urdu', null, { r: 'check', native: 'اردو', nativeLang: 'ur', nativeFont: UR }),
+          row('Kannada', null, { r: 'check', native: 'ಕನ್ನಡ', nativeLang: 'kn', nativeFont: KN }),
+          note('Pages that already have text are skipped. The pictures don’t change; invisible text is added so the PDF can be searched and copied.')
+        ],
+        bottom: { kind: 'btn', label: 'MAKE SEARCHABLE · 8 PAGES' }
+      },
+
+      // ---------------- Security ----------------
+      protect: {
+        bar: up('Protect PDF'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Salary certificate', '1 page · 240 KB', '#5D4037'),
+          hdr('PASSWORD'),
+          field('Password', 'familyscan', { secret: true, eye: true, focus: true }),
+          field('Type it again', 'familyscan', { secret: true }),
+          hdr('ALSO'),
+          row('Block printing', null, { r: 'check' }),
+          row('Block copying text', null, { r: 'check', on: true }),
+          note('If the password is forgotten, nobody can open the PDF. SMscanner doesn’t keep it.', { color: '#F0B05C' })
+        ],
+        bottom: { kind: 'btn', label: 'PROTECT PDF', icon: 'i-lock' }
+      },
+      unlock: {
+        bar: up('Unlock PDF'),
+        items: [
+          hdr('DOCUMENT'),
+          chosen('Salary certificate (protected).pdf', '1 page · has a password', '#5D4037', { locked: true }),
+          field('Current password', 'familyscan', { secret: true, eye: true, focus: true }),
+          note('Saves a copy without the password. Works only with the right password.')
+        ],
+        bottom: { kind: 'btn', label: 'REMOVE PASSWORD', icon: 'i-unlock' }
+      },
+      redact: redactBase(),
+      redactConfirm: redactBase({ dialog: { title: 'Remove 3 areas for good?', top: 250, items: [
+        dp('What is under the black boxes is removed from the copy: text, pictures and the read text. It can’t be brought back in the copy.'),
+        dsmall('The original stays as it is.')
+      ], btns: ['CANCEL', 'REDACT'] } }),
+      compare: {
+        bar: up('Compare', 'Rent agreement 2025 ↔ 2026'),
+        items: [
+          pv(300, comparePages(), { bg: '#141414', alt: 'Two versions side by side with changes highlighted' }),
+          hdr('3 CHANGES ON THIS PAGE', '5 in total'),
+          row('Changed: monthly rent', 'BD 230 → BD 250', { lead: 'num', num: '1', sel: true }),
+          row('Added: parking clause', 'Paragraph 4', { lead: 'num', num: '2' }),
+          row('Removed: old deposit rule', 'Paragraph 6', { lead: 'num', num: '3' })
+        ],
+        bottom: { kind: 'bar', items: [{ t: 'Previous', icon: 'i-chevl' }, { t: 'Next change', icon: 'i-chev', on: true }] }
+      },
+
+      // ---------------- Workflows ----------------
+      workflows: workflowsList(),
+      workflowEdit: workflowEdit(),
+      workflowAddStep: Object.assign(workflowEdit(), { dialog: { title: 'Add a step', top: 120, items: [
+        dopt('Make searchable', null, { icon: 'i-ocr' }), dopt('Compress', null, { icon: 'i-compress' }), dopt('Page numbers', null, { icon: 'i-numbers' }),
+        dopt('Watermark', null, { icon: 'i-water' }), dopt('Rotate', null, { icon: 'i-rotr' }), dopt('Tag', null, { icon: 'i-tag' }),
+        dopt('Translate', 'GitHub version', { icon: 'i-trans' }), dopt('Save as Word', null, { icon: 'i-page' })
+      ], btns: ['CANCEL'] } }),
+      workflowStepOptions: Object.assign(workflowEdit(), { dialog: { title: 'Compress', top: 220, items: [
+        dopt('Smallest', null, { radio: true }), dopt('Balanced', null, { radio: true }), dopt('Under 5 MB', 'For email', { radio: true }), dopt('Under 2 MB', 'For upload forms', { radio: true, on: true })
+      ], btns: ['CANCEL', 'DONE'] } }),
+      workflowRunning: Object.assign(workflowsList(), { dialog: { title: 'Send to accountant', top: 270, items: [
+        dprog('Step 2 of 3 · Compress', 60, 'Document 1 of 1', '60%'),
+        dsmall('Keeps going if you leave SMscanner, with a notification.')
+      ], btns: ['CANCEL'] } }),
+      workflowDone: Object.assign(workflowsList(), { dialog: { title: 'Done', top: 260, items: [
+        dp('“Send to accountant” made 1 new document: “Merged 27-11-2026”, 1.8 MB, with a password.'),
+        dsmall('The originals are still in Docs.')
+      ], btns: ['SHARE', 'OPEN'] } }),
+      workflowFailed: Object.assign(workflowsList(), { dialog: { title: 'Step 3 couldn’t finish', top: 260, items: [
+        dp('“Protect” needs a password, and none was entered.'),
+        dsmall('Nothing was saved. Run the workflow again and type a password when it asks.')
+      ], btns: ['OK'] } })
+    };
+
+    // ---------- turn the chosen view into template values ----------
+    const view = this.props.view ?? DEFAULT_VIEW;
+    const V = VIEWS[view] || VIEWS[DEFAULT_VIEW];
+    const bar = V.bar || { kind: 'none' };
+    const bottom = V.bottom || { kind: 'none' };
+    const FLAGS = { isHdr: false, isNote: false, isPara: false, isBanner: false, isRow: false, isField: false, isSlider: false, isSeg: false, isTiles: false, isPv: false, isProg: false, isBtns: false, isSpace: false };
+    const NI = (it) => {
+      const b = Object.assign({}, FLAGS);
+      if (it.k === 'hdr') return Object.assign(b, { isHdr: true, text: it.text, aside: it.aside || '' });
+      if (it.k === 'note') return Object.assign(b, { isNote: true, text: it.text, color: it.color || '#A8A8A8', line: it.noLine ? '0' : '1px solid #222222' });
+      if (it.k === 'para') return Object.assign(b, { isPara: true, text: it.text, dir: it.dir || 'auto', st: 'margin:0;padding:' + (it.pad || '12px 16px') + ';font:' + (it.font || '400 15px/22px Roboto, sans-serif') + ';color:' + (it.color || '#E6E6E6') + ';text-align:' + (it.al || 'start') + ';' + (it.raw || '') });
+      if (it.k === 'banner') {
+        const tones = { amber: ['rgba(240, 176, 92, 0.14)', '#5A4420', '#F0B05C'], red: ['rgba(255, 107, 107, 0.14)', '#5A2A2A', '#FF8A80'], green: ['rgba(51, 214, 155, 0.12)', '#1F4A3A', G] };
+        const t = tones[it.tone || 'amber'];
+        return Object.assign(b, { isBanner: true, text: it.text, bg: t[0], edge: t[1], fg: t[2], icon: it.icon || 'i-warn', hasAct: !!it.act, act: it.act || '', hasX: !!it.x });
+      }
+      if (it.k === 'row') {
+        const r = it.r || 'none';
+        const on = !!it.on;
+        const lead = it.lead || (it.icon ? 'icon' : 'none');
+        return Object.assign(b, {
+          isRow: true, title: it.title, sum: it.sum || '', hasSum: !!it.sum,
+          role: r === 'check' ? 'checkbox' : r === 'radio' ? 'radio' : r === 'switch' ? 'switch' : 'group',
+          aria: (r === 'check' || r === 'radio' || r === 'switch') ? (on ? 'true' : 'false') : undefined,
+          h: it.h || (it.sum ? 72 : 56), padL: lead === 'grip' ? 12 : 16, padR: (r === 'icon' || r === 'act') ? 4 : 16,
+          rowBg: it.sel ? 'rgba(51, 214, 155, 0.12)' : 'transparent', op: it.dim ? 0.4 : 1,
+          leadGrip: lead === 'grip', leadNum: lead === 'num', leadIcon: lead === 'icon', leadThumb: lead === 'thumb',
+          icon: it.icon || '', iconColor: it.iconColor || '#FFFFFF', num: it.num || '', tone: it.tone || '#666666', thumbBg: '#ECECEC',
+          locked: !!it.locked, hasOrder: !!it.order, order: it.order || '',
+          titleFont: it.titleFont || '400 17px/22px Roboto, sans-serif', titleColor: it.titleColor || '#F2F2F2', wrap: it.wrap ? 'normal' : 'nowrap',
+          hasNative: !!it.native, native: it.native || '', nativeLang: it.nativeLang || '', nativeFont: it.nativeFont || '',
+          sumColor: it.sumColor || '#A8A8A8',
+          rCheck: r === 'check', rRadio: r === 'radio', rSwitch: r === 'switch', rChev: r === 'chev', rVal: r === 'val', rAct: r === 'act', rIcon: r === 'icon',
+          on, dot: on ? 1 : 0,
+          thumbLeft: on ? '42px' : '2px', thumbBgS: on ? G : '#4A4A4A', thumbColor: on ? '#06281C' : '#D0D0D0', thumbText: on ? 'ON' : 'OFF',
+          val: it.val || '', act: it.act || '', actColor: it.actColor || G, rIconId: it.rIconId || 'i-more', rIconLabel: it.rIconLabel || 'More'
+        });
+      }
+      if (it.k === 'field') {
+        const has = it.value != null && it.value !== '';
+        return Object.assign(b, {
+          isField: true, label: it.label,
+          shown: has ? (it.secret ? '•'.repeat(String(it.value).length) : it.value) : (it.ph || ''),
+          valColor: has ? '#F2F2F2' : '#6A6A6A', font: it.font || '400 17px Roboto, sans-serif', spacing: it.secret ? '0.25em' : 'normal',
+          under: it.err ? '2px solid #FF6B6B' : it.focus ? '2px solid ' + G : '1px solid #6A6A6A',
+          labelColor: it.err ? '#FF8A80' : it.focus ? G : '#A8A8A8',
+          hasHelp: !!(it.help || it.err), help: it.err || it.help || '', helpColor: it.err ? '#FF8A80' : '#A8A8A8',
+          hasEye: !!it.eye, hasSuffix: !!it.suffix, suffix: it.suffix || '', line: it.noLine ? '0' : '1px solid #222222'
+        });
+      }
+      if (it.k === 'slider') return Object.assign(b, { isSlider: true, label: it.label, val: it.val, pct: it.pct });
+      if (it.k === 'seg') return Object.assign(b, { isSeg: true, opts: it.opts.map((t, i) => ({ t, aria: i === it.on ? 'true' : 'false', color: i === it.on ? G : '#BDBDBD', line: i === it.on ? G : 'transparent' })) });
+      if (it.k === 'tiles') return Object.assign(b, {
+        isTiles: true, cols: it.cols || 4, tileH: it.tileH || 104, gw: it.gw || 44, gh: it.gh || 58,
+        opts: it.opts.map((t) => ({ label: t.label, aria: t.on ? 'true' : 'false', edge: t.on ? G : '#2A2A2A', bg: t.on ? 'rgba(51, 214, 155, 0.1)' : '#141414', color: t.on ? G : '#D0D0D0', ovs: flat(t.ovs || []) }))
+      });
+      if (it.k === 'pv') return Object.assign(b, { isPv: true, h: it.h, bg: it.bg || 'transparent', line: it.line || '0', alt: it.alt || '', ovs: flat(it.ovs) });
+      if (it.k === 'prog') return Object.assign(b, { isProg: true, label: it.label, pct: it.pct, meta: it.meta || '' });
+      if (it.k === 'btns') return Object.assign(b, {
+        isBtns: true, justify: it.justify || 'flex-end', line: it.line || '1px solid #222222',
+        btns: it.btns.map((x) => (typeof x === 'string' ? { t: x } : x)).map((x) => ({ t: x.t, hasIcon: !!x.icon, icon: x.icon || '', bg: x.primary ? '#0F7A55' : 'transparent', color: x.primary ? '#FFFFFF' : (x.color || G), edge: x.primary ? '0' : (x.outline ? '1.5px solid ' + G : '0') }))
+      });
+      if (it.k === 'space') return Object.assign(b, { isSpace: true, h: it.h });
+      return b;
+    };
+    const ND = (d) => {
+      const base = { isPara: false, isOpt: false, isField: false, isProg: false };
+      if (d.k === 'p') return Object.assign(base, { isPara: true, text: d.text, dir: d.dir || 'auto', pad: d.small ? '0 18px 14px' : '16px 18px 12px', font: d.small ? '400 13px/18px Roboto, sans-serif' : '400 15px/22px Roboto, sans-serif', color: d.small ? '#A8A8A8' : (d.color || '#E6E6E6') });
+      if (d.k === 'opt') {
+        const on = !!d.on;
+        return Object.assign(base, {
+          isOpt: true, t: d.t, hasSub: !!d.sub, sub: d.sub || '', h: d.sub ? 64 : 52, op: d.dim ? 0.4 : 1,
+          radio: !!d.radio, check: !!d.check, on, dot: on ? 1 : 0,
+          role: d.radio ? 'radio' : d.check ? 'checkbox' : 'button', aria: (d.radio || d.check) ? (on ? 'true' : 'false') : undefined,
+          hasIcon: !!d.icon, icon: d.icon || '', hasNative: !!d.native, native: d.native || '', nativeLang: d.nativeLang || '', nativeFont: d.nativeFont || ''
+        });
+      }
+      if (d.k === 'field') return Object.assign(base, {
+        isField: true, label: d.label, shown: d.secret ? '•'.repeat(String(d.value || '').length) : (d.value || ''), font: d.font || '400 17px Roboto, sans-serif',
+        spacing: d.secret ? '0.25em' : 'normal', under: d.err ? '2px solid #FF6B6B' : '2px solid ' + G, selBg: d.selected ? 'rgba(51, 214, 155, 0.35)' : 'transparent',
+        hasEye: !!d.eye, hasHelp: !!(d.help || d.err), help: d.err || d.help || '', helpColor: d.err ? '#FF8A80' : '#A8A8A8'
+      });
+      if (d.k === 'prog') return Object.assign(base, { isProg: true, label: d.label, pct: d.pct, left: d.left || '', right: d.right || '' });
+      return base;
+    };
+
+    const iconsRight = (list) => (list || []).map((x, i, a) => ({ icon: x.icon, label: x.label || '', color: x.color || '#FFFFFF', x: 338 - (a.length - 1 - i) * 48 }));
+    const barIcons = iconsRight(bar.icons);
+    const firstIconX = barIcons.length ? barIcons[0].x : 386;
+    const hasBottom = bottom.kind !== 'none';
+    const bodyTop = bar.kind === 'none' ? 28 + (V.topPad || 0) : bar.kind === 'home' ? 136 : 84;
+    const dlg = V.dialog;
+    const menu = V.menu;
+    const snack = V.snack;
+    const doneDis = !!bar.doneDisabled;
+    return {
+      bg: V.bg || '#0C0C0C',
+      barUp: bar.kind === 'up', barHome: bar.kind === 'home', barDone: bar.kind === 'done', barSelect: bar.kind === 'select', barSearch: bar.kind === 'search',
+      title: bar.title || '', sub: bar.sub || '', hasSub: !!bar.sub, query: bar.query || '', homeFilter: bar.filter || 'All docs',
+      titleTop: bar.sub ? 7 : 16, titleW: Math.max(120, firstIconX - 70), backLabel: bar.backLabel || 'Back', barIcons,
+      cancelLabel: bar.cancel || 'CANCEL', doneLabel: bar.done || 'DONE', doneColor: doneDis ? '#6A6A6A' : '#FFFFFF', doneTick: doneDis ? '#6A6A6A' : G,
+      bodyTop, bodyH: (hasBottom ? 774 : 844) - bodyTop,
+      items: (V.items || []).map(NI),
+      botBtn: bottom.kind === 'btn', botLabel: bottom.label || '', botIcon: bottom.icon || 'i-check', botDisabled: !!bottom.dis,
+      botColor: bottom.dis ? '#6A6A6A' : '#FFFFFF', botTick: bottom.dis ? '#6A6A6A' : G,
+      botBar: bottom.kind === 'bar', botCols: (bottom.items || []).length || 1,
+      botItems: (bottom.items || []).map((x) => ({ t: x.t, icon: x.icon, color: x.on ? G : (x.dim ? '#5A5A5A' : '#F2F2F2') })),
+      botNav: bottom.kind === 'nav',
+      hasSnack: !!snack, snackText: snack ? snack.text : '', snackAct: snack ? (snack.act || 'UNDO') : '', snackTop: hasBottom ? 712 : 782,
+      hasMenu: !!menu, menuX: menu ? menu.x : 0, menuY: menu ? menu.y : 0, menuW: menu ? menu.w : 200,
+      menuItems: menu ? menu.items.map((m, i, a) => ({ t: m.t, hasSub: !!m.sub, sub: m.sub || '', on: !!m.on, hasCount: m.count != null, count: m.count != null ? String(m.count) : '', color: m.danger ? '#FF8A80' : (m.green ? G : '#F2F2F2'), line: (m.sep || i === a.length - 1) ? (m.sep ? '1px solid #3A3A3A' : '0') : '0' })) : [],
+      hasDlg: !!dlg, dlgTitle: dlg ? dlg.title : '', dlgTop: dlg ? (dlg.top || 250) : 0,
+      dlgItems: dlg ? (dlg.items || []).map(ND) : [],
+      dlgCols: dlg ? Math.max(1, (dlg.btns || []).length) : 1,
+      dlgBtns: dlg ? (dlg.btns || []).map((t, i, a) => ({ t: typeof t === 'string' ? t : t.t, color: (typeof t === 'object' && t.dim) ? '#6A6A6A' : '#FFFFFF', edge: i < a.length - 1 ? '1px solid #2A2A2A' : '0' })) : []
+    };
+
+  }
+}
+</script>
+</body>
+</html>

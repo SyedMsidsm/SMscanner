@@ -1,6 +1,6 @@
 # SMscanner — Build Specification
 
-**Spec version:** 1.1 · 27 November 2026 (1.1: designs exported into `docs/design/`; builder-neutral wording)
+**Spec version:** 1.2 · 27 November 2026 (1.1: designs exported into `docs/design/`; builder-neutral wording. 1.2: every remaining screen designed (3.2); old-app pieces copied into `docs/reference/old-app/`)
 **Repository:** https://github.com/SyedMsidsm/SMscanner
 **Licence:** GNU AGPL-3.0
 **Readers:** the builder (an AI coding agent such as Claude or Gemini, or a person, working with the owner) and the owner, who tests every block on their phone. The owner does not write code. Everything a builder needs is in this repository: this spec, `docs/PROGRESS.md`, and the designs in `docs/design/`.
@@ -253,6 +253,8 @@ All dated 2026-11-27 unless noted. Change a decision only when the owner changes
 | Settings | [`docs/design/settings/`](design/settings/) | 10 boards: all Settings screens, crop dialog, new-version dialog, theme dialog | 9–13, 26 | [canvas](https://claude.ai/artifact/W6EibFCYAWbNimZ5wWL1ne) |
 | Tools | [`docs/design/tools/`](design/tools/) | 9 boards: Tools tab, search, Translate first time, whole list, the common tool flow with Merge | 17–27 | [canvas](https://claude.ai/artifact/R9crnkUEQcf56qoC8rBZZ7) |
 | Page editor | [`docs/design/page-editor/`](design/page-editor/) | 9 boards: Edit PDF, filter, adjust, pages, sign, new signature, text, draw, watermark | 15 | [canvas](https://claude.ai/artifact/AtgSHvzjmXXZ24cVrQJSg9) |
+| 07 Everyday screens | [`docs/design/07-everyday/`](design/07-everyday/) | 40 boards: Home menus and dialogs, tag manager, recycle bin, page viewer, safety dialogs, backup and restore, app lock, updates, Google Drive, file viewer. **Waiting for the owner's approval** (3.2) | 0, 2, 6, 7, 10–13, 16, 26 | [canvas](https://claude.ai/artifact/Em1EFCTCdqnzEzKRRyFEep) |
+| 08 Tool screens | [`docs/design/08-tool-screens/`](design/08-tool-screens/) | 43 boards: every tool's own screen, Translate, Workflows. **Waiting for the owner's approval** (3.2) | 18–25, 27 | [canvas](https://claude.ai/artifact/LWVtBSkW3miZkPRcfxAtNx) |
 
 Rules:
 
@@ -261,11 +263,33 @@ Rules:
 - The notes on each canvas (in each folder's `README.md`) explain behaviour. They are part of the design.
 - When the owner approves a change to a design, export it again into `docs/design/` (3.6) in the same commit, so the repository copy never goes stale.
 
-### 3.2 Screens that still need a design
+### 3.2 Screens designed on 27 November 2026 (waiting for the owner's approval)
 
-Each of these is designed as the first step of its block, and the owner approves it before any code is written:
+Every screen that had no design now has one, in two more canvases: **07 Everyday screens** (40 boards) and **08 Tool screens** (43 boards). They use the same Holo kit and carry notes that explain behaviour, edge cases and wording. **The owner approves them before they are built** (golden rule 2): all at once, or each block's boards at the start of that block. Until then, a block that uses them begins by showing the owner its boards and waiting for OK.
 
-Recycle bin and tag manager (Block 7) · lock screen and PIN set-up (Block 11) · file viewer and "Open with" (Block 16) · each tool's own screen except Merge (Blocks 18–25) · the Translate result header (Block 20) · Google sign-in steps for Drive (Block 26) · Workflows (Block 27) · backup and restore progress and summary dialogs (Block 10).
+| Block | Boards |
+| --- | --- |
+| 0 | 07: 11 Crash report |
+| 2 | 07: 12 Camera access is off, 13 Unfinished scan, 16 Leaving the camera with pages |
+| 6 | 07: 9 Page viewer, 10 Move pages |
+| 7 | 07: 1 Filter menu, 2 Sort menu, 3 ⋮ menu, 4 Rename, 5 Tags, 6 Manage tags, 7 Recycle bin, 8 Empty the bin; 15 Phone almost full (7.4) |
+| 10 | 07: 17–24 (backing up, password, saved, restore summary, wrong password, restored, automatic backup, failed banner) |
+| 11 | 07: 25–30 (lock screen, wait, set PIN, PINs didn't match, recovery code, forgot PIN) |
+| 12 | 07: 31–33 (downloading, couldn't be checked, allow installs) |
+| 13 | 07: 14 (asking once) |
+| 16 | 07: 36–40 (viewer, find, password, couldn't be opened, added to Docs) |
+| 18 | 08: 1–5 (split, remove, extract, organize, rotate) |
+| 19 | 08: 6–11 (QR link, QR Wi-Fi, QR history, ID card, book split, collage) |
+| 20 | 08: 12–14 (translate to, translating, translation) |
+| 21 | 08: 15–17 (pictures, Word/Excel/PowerPoint, web page) |
+| 22 | 08: 18–23 (JPG, Word, Excel, PowerPoint, Markdown, PDF/A) |
+| 23 | 08: 24–27 (page numbers, watermark, crop pages, forms) |
+| 24 | 08: 28–31 (compress, repair, repaired, make searchable) |
+| 25 | 08: 32–36 (protect, unlock, redact, redact confirm, compare); Sign uses the page editor |
+| 26 | 07: 34–35 (copy to Google Drive, stop copying) |
+| 27 | 08: 37–43 (workflows, edit, add a step, step options, running, done, step failed) |
+
+**Settings choice dialogs.** Every Settings row with a choice (page size, file size, share as, starting filter, scanner, relock time, automatic backup day, theme, crop screen) opens a Holo radio dialog exactly like Settings boards 3 and 10: the row's name as the title, the values from section 8 as options, the current one selected, CANCEL at the bottom; picking an option saves and closes. The name pattern row opens a dialog with a text field, a live example under it ("New Doc 27-11-2026 19.30") and the codes it understands (`dd`, `MM`, `yyyy`, `HH`, `mm`), with CANCEL | SAVE.
 
 ### 3.3 The Holo look
 
@@ -717,7 +741,8 @@ SMscanner/
 │   ├── VERSIONS.md         tool and library versions with the date checked
 │   ├── design/             every approved design: pictures, exact HTML, sources, notes (3.6)
 │   ├── benchmarks/         reading and edge-finding results
-│   └── security/           security review notes per block
+│   ├── security/           security review notes per block
+│   └── reference/old-app/  reusable pieces of the old app (section 14)
 ├── fastlane/metadata/      F-Droid store texts
 ├── gradle/                 libs.versions.toml, verification-metadata.xml
 ├── test-pages/             test pages with no personal information (public)
@@ -766,7 +791,7 @@ Each block has:
 
 - **Delivers:** what the owner gets, in one or two sentences.
 - **Needs before starting:** earlier blocks and owner items that must be done.
-- **Designs:** the boards to follow (section 3.1), or "design first".
+- **Designs:** the boards to follow (sections 3.1 and 3.2).
 - **Owner items:** things only the owner can do, with click-by-click steps.
 - **Steps:** done in order. Every step ends with a **Check**. Step 0 is always "Start the block" (0.3); the last step is always "Finish" (0.4).
 - **Owner test:** what the owner checks on their phone, in plain words.
@@ -812,7 +837,7 @@ Each block has:
 
 **Needs before starting:** nothing.
 
-**Designs:** Logo (D2), Opening screen (animation, storyboard, welcome pages), Home board 5 (first launch, empty).
+**Designs:** Logo (D2), Opening screen (animation, storyboard, welcome pages), Home board 5 (first launch, empty), 07 board 11 (crash report).
 
 **Owner items:**
 
@@ -923,7 +948,7 @@ Each block has:
 
 **Needs before starting:** Block 1 closed.
 
-**Designs:** 02 Camera (all 12 boards). Old repo references: `docs/camera-pack/CAMERA-ADDON.md` and `docs/fix-pack-2/FIXES-2.md` (capture guidance and portrait lock) in github.com/SyedMsidsm/AbdulsScanner.
+**Designs:** 02 Camera (all 12 boards); 07 boards 12, 13 and 16 (camera access off, unfinished scan, leaving the camera with pages). References: `docs/reference/old-app/docs/CAMERA-ADDON.md` and `docs/reference/old-app/docs/FIXES-2.md` (capture guidance and portrait lock).
 
 **Steps:**
 
@@ -940,7 +965,7 @@ Each block has:
    **Check:** every built element matches its board; hidden modes don't appear.
 6. **Shutter sound and volume keys.** Follow the settings (sound on by default; volume keys off by default).
    **Check:** both settings change the behaviour.
-7. **Capture guidance.** Port the guidance state machine from the old repo (`docs/fix-pack-2/guidance/reference_guidance.py`) as pure Kotlin with its tests: messages like "Hold steady" or "Move closer", shown as on the boards. In this block it uses only blur and brightness; edge-based messages are added in Block 3.
+7. **Capture guidance.** Port the guidance state machine from `docs/reference/old-app/guidance/reference_guidance.py` as pure Kotlin with its tests: messages like "Hold steady" or "Move closer", shown as on the boards. In this block it uses only blur and brightness; edge-based messages are added in Block 3.
    **Check:** ported unit tests pass with the same results as the reference.
 8. **Leaving the camera.** For now, "done" with photos shows a simple Holo list of the session's photos (debug builds only) so the owner can confirm they were kept. Release builds still don't show the camera button until Block 6 (no half-feature).
    **Check:** the debug build shows all captured photos, upright.
@@ -974,7 +999,7 @@ Each block has:
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Test set.** Copy the old repo's 7 test photos and `expected.json` (`app/src/androidTest/assets/detect-tests/`) into `test-pages/edges/`, and add the owner's photos with hand-marked corners (the builder marks them; the owner checks).
+1. **Test set.** Copy the 7 test photos and `expected.json` from `docs/reference/old-app/detect-tests/` into `test-pages/edges/`, and add the owner's photos with hand-marked corners (the builder marks them; the owner checks).
    **Check:** every photo has four marked corners or "no page".
 2. **Scoring.** Pure code with tests: for each photo, the average corner error as a percentage of the page diagonal, and pass/fail (pass = every corner within 2% of the diagonal, or "no page" correctly reported).
    **Check:** unit tests on hand-made cases.
@@ -1047,7 +1072,7 @@ Each block has:
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Port the filters.** Copy the 7 filters from the old app (`domain/imaging/Filters.kt`: No shadow, Original, Lighten, Magic Color, Grayscale, B&W, Eco) with their unit and golden tests (`FiltersTest`, `FiltersGoldenTest`). Rename "Enhanced" to `MAGIC_COLOR`. Remove the "beta" mark from No shadow only if its golden tests pass and the owner likes it.
+1. **Port the filters.** Copy the 7 filters from `docs/reference/old-app/code/Filters.kt` (No shadow, Original, Lighten, Magic Color, Grayscale, B&W, Eco) with their unit and golden tests (`tests/FiltersTest.kt`, `tests/FiltersGoldenTest.kt`, golden images in `filters/samples/`). Rename "Enhanced" to `MAGIC_COLOR`. Remove the "beta" mark from No shadow only if its golden tests pass and the owner likes it.
    **Check:** all ported tests pass unchanged.
 2. **Render pipeline** (pure code): original photo → crop (quad) → rotation → filter → brightness/contrast → JPEG. Run it at preview size for the screen and at full size when saving.
    **Check:** unit tests for order of operations; preview and full size match visually.
@@ -1077,7 +1102,7 @@ Each block has:
 
 **Needs before starting:** Block 5 closed.
 
-**Designs:** 05 Document (6 boards). Share sheet and More menu as on those boards; Text and Word share options are hidden until Blocks 8 and 22.
+**Designs:** 05 Document (6 boards); 07 boards 9 (page viewer) and 10 (move pages). Share sheet and More menu as on those boards; Text and Word share options are hidden until Blocks 8 and 22.
 
 **Steps:**
 
@@ -1118,13 +1143,13 @@ Each block has:
 
 **Needs before starting:** Block 6 closed.
 
-**Designs:** 06 Home boards 1–6. **Design first:** recycle bin screen and tag manager (3.2).
+**Designs:** 06 Home boards 1–6; 07 boards 1–8 (filter, sort and ⋮ menus, rename, tags, manage tags, recycle bin, empty the bin) and 15 (phone almost full).
 
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Design the two missing screens** (recycle bin; tag manager with add, rename, delete) in the Holo look on the Home canvas. **Stop for the owner's approval.**
-   **Check:** owner approved both boards.
+1. **Get the boards approved:** 07 boards 1–8 and 15, if they aren't approved yet (3.2). **Stop for the owner's approval.**
+   **Check:** the approval is written in PROGRESS.md.
 2. **List and grid.** Rows with first page, name (Arabic, Urdu and Kannada in their own script and direction), date · pages, tag, ⋮. Grid as on board 2. Switch remembered.
    **Check:** 200 sample documents scroll smoothly on the owner's phone.
 3. **Filter, sort, select.** "All docs (n) ▾": All docs, Ungrouped, each tag with its count, Manage tags. Sort: last changed, date created, name. Select mode (long-press or the select button): Tags · Share · Delete now; Merge and Lock appear in Blocks 17 and 11.
@@ -1169,7 +1194,7 @@ Each block has:
    **Check:** unit tests on sample word lists for each script and a mixed line.
 3. **Searchable PDF.** Add an invisible text layer (render mode 3) to each page, word by word at its box, using a glyph-less font and text in logical order (the way Tesseract's own PDF output works), so search and copy work for all four scripts.
    **Check:** in two other PDF apps, searching finds an Arabic, an Urdu, a Kannada and an English word, and copying a line gives the right text.
-4. **Search inside pages.** Port `SearchNormalizer` (and its tests) for Arabic/Urdu letter forms and diacritics. Home search now matches names and page text and shows the matched words as on board 3. **Locked documents are never shown** (ready for Block 11).
+4. **Search inside pages.** Port `docs/reference/old-app/code/SearchNormalizer.kt` (and its tests) for Arabic/Urdu letter forms and diacritics. Home search now matches names and page text and shows the matched words as on board 3. **Locked documents are never shown** (ready for Block 11).
    **Check:** searching "bill" finds both the English and Arabic documents of board 3's example; ported tests pass.
 5. **Text view.** PAGE headers, the text in each page's script and direction with the Noto fonts, dotted amber underline on unsure words (setting; threshold from Block 1), the READ IN spinner to re-read a page in another language, bottom bar COPY ALL · SHARE · SAVE AS.
    **Check:** matches all Text view boards, including Arabic and Urdu + Kannada.
@@ -1240,12 +1265,12 @@ Each block has:
 
 **Needs before starting:** Block 9 closed.
 
-**Designs:** Settings board 7 (Backup & restore; the Google Drive rows are hidden until Block 26). **Design first:** the backup progress dialog, the restore summary dialog ("42 documents, 131 pages, made 10 Nov 2026. Restore?") and the "automatic backup failed" Home banner (3.2).
+**Designs:** Settings board 7 (Backup & restore; the Google Drive rows are hidden until Block 26); 07 boards 17–24 (backing up, password, saved, restore summary, wrong password, restored, automatic backup, failed banner).
 
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Design the three small pieces** above on the Settings canvas. **Stop for the owner's approval.**
+1. **Get the boards approved:** 07 boards 17–24, if they aren't approved yet (3.2). **Stop for the owner's approval.**
    **Check:** approved.
 2. **Format v1** (write it into `docs/backup-format.md`): a zip with `manifest.json` (`format: "smscanner-backup"`, `formatVersion: 1`, app version, created time, counts), `data.json` (documents, pages, tags, document tags, QR history, signatures, workflows, through dedicated serializable classes, never the Room entities), and `files/docs/{docId}/{src|orig|pages|ocr}/{pageId}.{jpg|json}`, `files/signatures/{id}.png`. Thumbnails and PDFs are not included (they are rebuilt). Settings, PIN and recovery code are not included.
    **Check:** the format document is complete and reviewed.
@@ -1255,7 +1280,7 @@ Each block has:
    **Check:** round trip with a password; one changed byte → refused.
 5. **Reader and restore** with every rule in S1 and S2: known entry names only, limits, every ID validated, every path through `SafePaths`. Show the summary dialog, then restore additively: documents already on the phone are skipped ("2 were already on this phone"), tags merge by name, files written first (temp then rename) and rows inserted in one transaction, PDFs and thumbnails rebuilt in the background.
    **Check:** the crafted-backup tests from S1 and S2 pass (including the `..` document with an old deleted date); a normal restore matches the original library exactly.
-6. **Old Abdul's Scanner backups.** Accept `format: "abdulsscanner-backup"`, `formatVersion: 1` zips (old layout in the old repo's `docs/SPEC.md` section 12), mapping old fields to the new model (`ENHANCED` → `MAGIC_COLOR`, etc.), with the same S1/S2 rules. The old reader is **not** copied (it trusted the IDs).
+6. **Old Abdul's Scanner backups.** Accept `format: "abdulsscanner-backup"`, `formatVersion: 1` zips (old layout in `docs/reference/old-app/docs/old-backup-format-v1.md`, DTOs in `docs/reference/old-app/code/BackupDtos.kt`), mapping old fields to the new model (`ENHANCED` → `MAGIC_COLOR`, etc.), with the same S1/S2 rules. The old reader is **not** copied (it trusted the IDs).
    **Check:** a real old backup made with the old app restores correctly; the crafted old-format tests are refused.
 7. **Automatic backup.** Choose a folder (Android's folder picker, permission kept), a day of the week, keep the last 3 automatic backups (deleting only files matching our own name pattern). `AutoBackupWorker` runs weekly when storage and battery aren't low, and skips if nothing changed. On failure: notification and the Home banner "Automatic backup failed — choose the folder again". Note under the folder row: Google Drive folders usually can't be chosen here; use "Copy to Google Drive" (Block 26) or "Back up now".
    **Check:** a forced run writes a backup; a revoked folder shows the banner.
@@ -1282,12 +1307,12 @@ Each block has:
 
 **Needs before starting:** Block 10 closed.
 
-**Designs:** Settings board 6 (App lock). **Design first:** the lock screen (PIN pad in Holo), PIN set-up (enter twice), recovery code screen (shown once) and "Forgot PIN?" (3.2).
+**Designs:** Settings board 6 (App lock); 07 boards 25–30 (lock screen, too many wrong PINs, set a PIN, PINs didn't match, recovery code, forgot PIN).
 
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Design the lock screens.** **Stop for the owner's approval.**
+1. **Get the boards approved:** 07 boards 25–30, if they aren't approved yet (3.2). **Stop for the owner's approval.**
    **Check:** approved.
 2. **Lock logic** (pure code with tests): hashing, lock-out timing and recovery exactly as S8, with the attempt counter and lock-out time saved in DataStore. Tune the PBKDF2 iterations on the owner's phone to about 300 ms (never below 120,000) and store the count with the hash.
    **Check:** unit tests for right PIN, wrong PIN, lock-out after 5, doubling, restart not resetting, recovery code.
@@ -1319,7 +1344,7 @@ Each block has:
 
 **Needs before starting:** Block 11 closed.
 
-**Designs:** Settings boards 8 (Online & updates) and 9 (new-version dialog).
+**Designs:** Settings boards 8 (Online & updates) and 9 (new-version dialog); 07 boards 31–33 (downloading, couldn't be checked, allow installs).
 
 **Steps:**
 
@@ -1352,7 +1377,7 @@ Each block has:
 
 **Needs before starting:** Block 12 closed.
 
-**Designs:** Home board 6; Settings board 2 (SCREENSHOTS › Offer new screenshots). Behaviour from the old repo's `docs/fix-pack-2/FIXES-2.md` section 3 (summarised here).
+**Designs:** Home board 6; 07 board 14 (asking once); Settings board 2 (SCREENSHOTS › Offer new screenshots). Behaviour from `docs/reference/old-app/docs/FIXES-2.md` section 3 (summarised here).
 
 **Steps:**
 
@@ -1464,14 +1489,14 @@ Each sub-block goes through the full rhythm (0.1) on its own.
 
 **Needs before starting:** Block 15 closed.
 
-**Designs:** **design first** (3.2): the viewer screen and the "Add to SMscanner" flow, in Holo.
+**Designs:** 07 boards 36–40 (viewer, find, password, couldn't be opened, added to Docs).
 
 **Steps:**
 
 0. **Start the block** (0.3).
 1. **Confirm the list of file types** with the owner (the wish list mentions about 31). For each type, decide: view directly (PDF, JPEG, PNG, WebP, HEIC), convert to PDF on import (Word, Excel, PowerPoint, text, web page, once Block 21 exists), or not supported. Write the table into this spec.
    **Check:** the owner approves the table.
-2. **Design the viewer and import flow.** **Stop for the owner's approval.**
+2. **Get the boards approved:** 07 boards 36–40, if they aren't approved yet (3.2). **Stop for the owner's approval.**
 3. **Choose the PDF viewing engine:** Android's built-in `PdfRenderer` versus MuPDF (AGPL), on 20 varied PDFs (scanned, text, large, damaged, password-protected): speed, correctness, text search support, APK size. Write up in `docs/benchmarks/pdf-viewer-YYYY-MM-DD.md`; the owner chooses.
    **Check:** decision recorded; loser removed.
 4. **"Open with" and share-to.** Intent filters for the approved types on a dedicated activity (exported, read-only, S5); size and type checks before opening; parsing off the main thread with limits (S14).
@@ -1537,7 +1562,7 @@ Each sub-block goes through the full rhythm (0.1) on its own.
 Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follows the full rhythm (0.1) and these steps:
 
 0. **Start the sub-block** (0.3).
-1. **Design the tool's own screen** (unless it has a board) using the common flow's look. **Stop for the owner's approval.**
+1. **Get the tool's boards approved** (08 Tool screens; the table in 3.2 lists them), if they aren't approved yet. **Stop for the owner's approval.**
    **Check:** approved.
 2. **The engine as pure code** with unit tests on small sample files in `test-pages/tools/<tool>/`: normal cases, a 200-page file, a password-protected file, a damaged file.
    **Check:** tests pass; the damaged file gives a clear error, never a crash (S14).
@@ -1556,6 +1581,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 17 closed. Each tool is a sub-block (13.T).
 
+**Designs:** 08 boards 1–5.
+
 - **18.1 Split.** Split by page ranges ("1-3, 4-7"), every N pages, or one file per page. Result: several new documents. *Own test:* split a 10-page document into 1-3 and 4-10.
 - **18.2 Remove pages.** Opens the page grid (same as Organize pages); tick pages; button "REMOVE N PAGES". *Own test:* remove 2 pages from a phone PDF.
 - **18.3 Extract pages.** Same grid; button "EXTRACT N PAGES" into a new document. *Own test:* extract pages 2 and 5.
@@ -1570,8 +1597,10 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 18 closed. Each tool is a sub-block (13.T). Each also turns on its camera mode (Block 2) where it has one.
 
+**Designs:** 08 boards 6–11; the camera modes on 02 Camera boards 9–12.
+
 - **19.1 To text.** Camera mode "To Text": photograph, read, open the Text view directly (a `TEXT` document). *Own test:* photograph a paragraph and copy its text.
-- **19.2 QR code.** Camera mode "QR Code" and "from a picture": decode with ZXing (both versions). Port `QrParser` and its tests (only `http`, `https` and `www.` become links; others are text). Result screen with actions (open link only after a tap and with the full address shown; Wi-Fi join, call, email, SMS, map, add contact) and QR history. *Own test:* scan a website QR, a Wi-Fi QR and a QR from a screenshot; check the history.
+- **19.2 QR code.** Camera mode "QR Code" and "from a picture": decode with ZXing (both versions). Port `docs/reference/old-app/code/QrParser.kt` and its tests (only `http`, `https` and `www.` become links; others are text). Result screen with actions (open link only after a tap and with the full address shown; Wi-Fi join, call, email, SMS, map, add contact) and QR history. *Own test:* scan a website QR, a Wi-Fi QR and a QR from a screenshot; check the history.
 - **19.3 ID card.** Camera mode "ID Card": front and back on one page at real card size (85.6 × 54 mm) on A4, auto-tagged "ID Card". *Own test:* scan both sides of a card and print-preview the page.
 - **19.4 Book.** Camera mode "Book": one photo of an open book becomes two pages, split at the fold (found automatically, adjustable), with page curl reduced where possible. *Own test:* scan 3 spreads of a book; check the order and the split.
 - **19.5 Collage.** Put 2, 4 or 6 pictures or pages on one page with layouts to choose from; also on the Document screen's bottom bar (now visible). *Own test:* make a 4-picture collage.
@@ -1586,12 +1615,12 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 19 closed.
 
-**Designs:** Tools board 3 (Translate, first time: "Download Urdu?" CANCEL | DOWNLOAD); Settings board 8 (TRANSLATE: languages on this phone, Wi-Fi only); Text view boards for the result. **Design first:** the "Translate to" choice and the result header ("Translated from Urdu · may contain mistakes") (3.2).
+**Designs:** Tools board 3 (Translate, first time: "Download Urdu?" CANCEL | DOWNLOAD); Settings board 8 (TRANSLATE: languages on this phone, Wi-Fi only); Text view boards for the result. 08 boards 12–14 (translate to, translating, the translation in the Text view).
 
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Design the missing pieces.** **Stop for the owner's approval.**
+1. **Get the boards approved:** 08 boards 12–14, if they aren't approved yet (3.2). **Stop for the owner's approval.**
 2. **Translator** behind the `Translator` interface (5.4): ML Kit on-device translation in the GitHub version; none in the F-Droid version (tile and settings hidden there). Source language from each page's `ocrLangs`, or detected.
    **Check:** unit tests with a fake translator for page splitting and joining; on the phone, a sample in each direction.
 3. **Language packs.** First use of a language shows the download dialog (board 3); downloads respect "Only on Wi-Fi"; Settings lists downloaded languages with their sizes and lets the user remove them.
@@ -1615,9 +1644,11 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 20 closed. Each tool is a sub-block (13.T). Office files are read with our own parsers (no Apache POI), following S2–S4.
 
+**Designs:** 08 boards 15–17.
+
 - **21.1 Pictures to PDF.** Pick pictures (photo picker), order them, choose page size and margins; each picture becomes a page (and is read for text if reading is on). *Own test:* 6 photos into one PDF.
-- **21.2 Word to PDF.** Port the old `DocxToHtml` and its tests, adding S2 and S3 (refuse `<!DOCTYPE`, size limits). HTML → PDF through Android's print system in an off-screen web view with JavaScript off (S4). Supports paragraphs, headings, bold/italic/underline, lists, tables, images, right-to-left paragraphs. *Own test:* convert one of your Word files, including one with Arabic or Urdu.
-- **21.3 Excel to PDF.** Port `XlsxToHtml` (same safeguards): each sheet as a table, landscape when wide. *Own test:* a spreadsheet with two sheets.
+- **21.2 Word to PDF.** Port `docs/reference/old-app/code/DocxToHtml.kt` and its tests, adding S2 and S3 (refuse `<!DOCTYPE`, size limits). HTML → PDF through Android's print system in an off-screen web view with JavaScript off (S4). Supports paragraphs, headings, bold/italic/underline, lists, tables, images, right-to-left paragraphs. *Own test:* convert one of your Word files, including one with Arabic or Urdu.
+- **21.3 Excel to PDF.** Port `docs/reference/old-app/code/XlsxToHtml.kt` (same safeguards): each sheet as a table, landscape when wide. *Own test:* a spreadsheet with two sheets.
 - **21.4 PowerPoint to PDF.** New reader for `.pptx`: each slide's text boxes, pictures and simple shapes placed on a page. Say honestly in the tool's screen that complex animations and effects are not kept. *Own test:* a 10-slide presentation.
 - **21.5 Web page to PDF.** Type an address (http/https only); load in a web view with JavaScript on, file access off (S4); PDF through the print system. *Own test:* save a news article as a PDF.
 
@@ -1628,6 +1659,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 ### Block 22 — Convert from PDF
 
 **Needs before starting:** Block 21 closed. Each tool is a sub-block (13.T). For scanned pages, the text comes from the read text (Block 8); for text PDFs, from the PDF's own text.
+
+**Designs:** 08 boards 18–23.
 
 - **22.1 PDF to JPG.** Each page as a JPEG at a chosen quality, saved to the gallery or shared. *Own test:* export 3 pages to the gallery.
 - **22.2 PDF to Markdown.** Text with headings (from font size or layout), lists and paragraphs. *Own test:* open the .md in a notes app.
@@ -1644,6 +1677,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 22 closed. Each tool is a sub-block (13.T). ("Edit PDF" is the page editor from Block 15.)
 
+**Designs:** 08 boards 24–27.
+
 - **23.1 Page numbers.** Position (6 places), format ("1", "Page 1 of 9"), start number, font size, pages to skip; Arabic-Indic digits as an option. *Own test:* number a 9-page document from page 2.
 - **23.2 Watermark.** The editor's watermark (15.6) as a tool for several documents or phone PDFs at once: text or picture, strength, diagonal or straight. *Own test:* watermark two PDFs with "COPY".
 - **23.3 Crop pages.** Crop margins of all or chosen pages (phone PDFs: crop box, no re-encoding). *Own test:* remove wide margins from a PDF.
@@ -1657,6 +1692,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 23 closed. Each tool is a sub-block (13.T).
 
+**Designs:** 08 boards 28–31.
+
 - **24.1 Compress.** Presets "Smallest", "Balanced", "Under 5 MB (for email)", "Under 2 MB": re-encode page images at lower quality or resolution until the target is met; show before → after sizes. *Own test:* make a 20 MB PDF fit under 5 MB and check it's still readable.
 - **24.2 Repair.** Open a damaged PDF with the lenient reader, rebuild its structure and save a clean copy; report what could not be recovered. *Own test:* repair the damaged test file the builder sends.
 - **24.3 Make searchable.** Read the text of a phone PDF made of pictures and add the invisible text layer (Block 8 method). *Own test:* make a scanned PDF from another app searchable, then search it in another app.
@@ -1668,6 +1705,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 ### Block 25 — Security tools
 
 **Needs before starting:** Block 24 closed. Each tool is a sub-block (13.T).
+
+**Designs:** 08 boards 32–36; Sign uses page editor boards 5–6.
 
 - **25.1 Sign.** Sign a phone PDF using the page editor's Sign tool (15.3) without importing it first; saves a signed copy. *Own test:* sign a PDF from Downloads.
 - **25.2 Protect.** Password-protect a PDF with AES-256 (PdfBox), with options to block printing or copying. The password is typed by the user and never stored. *Own test:* protect a PDF and open it in another app with the password.
@@ -1685,7 +1724,7 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 25 closed.
 
-**Designs:** Settings board 7 (GOOGLE DRIVE: Copy to Google Drive switch, Google account, Upload) and board 8 (BACKUP row). **Design first:** the sign-in and "stop copying" steps (3.2).
+**Designs:** Settings board 7 (GOOGLE DRIVE: Copy to Google Drive switch, Google account, Upload) and board 8 (BACKUP row). 07 boards 34–35 (Copy to Google Drive explanation, stop copying); the sign-in itself is Google's own screens.
 
 **Owner items** (the builder gives exact, current click-by-click steps, because Google's console changes):
 
@@ -1696,7 +1735,7 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Design the sign-in and stop steps.** **Stop for the owner's approval.**
+1. **Get the boards approved:** 07 boards 34–35, if they aren't approved yet (3.2). **Stop for the owner's approval.**
 2. **Authorization** behind `DriveCopy` (5.4) with Google Identity Services, asking only for `drive.file` (S10). Google Play services keeps the sign-in; we store only the account's display name for the Settings row.
    **Check:** the consent screen shows only "See, edit, create and delete only the specific Google Drive files you use with this app".
 3. **Upload** (`DriveCopyWorker`): after a successful automatic backup, a resumable upload over HTTPS into the "SMscanner" folder (created by the app), Wi-Fi only when set, keeping the last 3 of our own files. Failures retry later and show the Home banner after 3 failures.
@@ -1724,12 +1763,12 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Needs before starting:** Block 26 closed.
 
-**Designs:** **design first** (3.2): the Workflows list, the step builder and the run screen.
+**Designs:** 08 boards 37–43 (workflows, edit, add a step, step options, running, done, a step couldn't finish).
 
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Design the three screens.** **Stop for the owner's approval.**
+1. **Get the boards approved:** 08 boards 37–43, if they aren't approved yet (3.2). **Stop for the owner's approval.**
 2. **Model:** a workflow is a name and an ordered list of steps; each step is a tool ID plus that tool's options (JSON in `workflows.stepsJson`). Every tool exposes a small "run with these options on this document" entry point, the same one its screen uses.
    **Check:** unit tests: build, save, reload, run a 3-step chain on a sample document.
 3. **Ready-made workflows** (owner may change them at step 1):
@@ -1780,18 +1819,18 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 ## 14. Reusing pieces of the old app
 
-The old app is at https://github.com/SyedMsidsm/AbdulsScanner (version 1.0.5). Bring over only these pieces, with their tests, and adapt names to SMscanner:
+Copies of every piece worth reusing are in this repository under [`docs/reference/old-app/`](reference/old-app/README.md) (from the old Abdul's Scanner app, version 1.0.5), so the old repository is never needed. Bring over only these pieces, with their tests, and adapt names to SMscanner:
 
-| Piece | Old location | Use in | Notes |
+| Piece | Copy in this repository (`docs/reference/old-app/`) | Use in | Notes |
 | --- | --- | --- | --- |
-| 7 filters | `app/src/main/java/com/syedmsidsm/abdulsscanner/domain/imaging/Filters.kt`, tests `FiltersTest`, `FiltersGoldenTest` | Block 5 | `ENHANCED` becomes `MAGIC_COLOR` |
-| Search normaliser | `domain/search/SearchNormalizer.kt`, `SearchNormalizerTest` | Block 8 | Arabic/Urdu letter forms |
-| QR parser | `domain/qr/QrParser.kt`, `QrParserTest` | Block 19.2 | Only http, https and www become links |
-| Word and Excel readers | `domain/office/DocxToHtml.kt`, `XlsxToHtml.kt`, `HtmlPrinter.kt` and their tests | Block 21 | Add S2 and S3: refuse `<!DOCTYPE`, cap sizes (they had neither) |
-| Backup format v1 (old) | `data/backup/BackupDtos.kt`; format in the old `docs/SPEC.md` section 12 | Block 10 | Read old backups with a **new** reader. The old reader trusted IDs from the file and must not be copied |
-| Page-edge test photos | `app/src/androidTest/assets/detect-tests/` (7 photos + `expected.json`) | Block 3 | Benchmark set |
-| Capture guidance | `docs/fix-pack-2/guidance/reference_guidance.py` | Block 2 | Port as Kotlin with its tests |
-| Camera reference | `docs/camera-pack/CAMERA-ADDON.md`, `docs/fix-pack-2/FIXES-2.md` | Blocks 2, 13 | Behaviour reference only |
+| 7 filters | `code/Filters.kt` (+ `code/PageEntity.kt` for the enum), `tests/FiltersTest.kt`, `tests/FiltersGoldenTest.kt`, `filters/` (Python reference and golden images) | Block 5 | `ENHANCED` becomes `MAGIC_COLOR` |
+| Search normaliser | `code/SearchNormalizer.kt`, `tests/SearchNormalizerTest.kt` | Block 8 | Arabic/Urdu letter forms |
+| QR parser | `code/QrParser.kt` (+ `code/QrHistoryEntity.kt` for the enum), `tests/QrParserTest.kt` | Block 19.2 | Only http, https and www become links |
+| Word and Excel readers | `code/DocxToHtml.kt`, `code/XlsxToHtml.kt`, `code/HtmlPrinter.kt`, `tests/DocxToHtmlTest.kt`, `tests/XlsxToHtmlTest.kt` | Block 21 | Add S2 and S3: refuse `<!DOCTYPE`, cap sizes (they had neither) |
+| Backup format v1 (old) | `code/BackupDtos.kt`, `docs/old-backup-format-v1.md` | Block 10 | Read old backups with a **new** reader. The old reader trusted IDs from the file and must not be copied |
+| Page-edge test photos | `detect-tests/` (7 photos + `expected.json`), `tests/PageDetectorGoldenTest.kt` | Block 3 | Benchmark set |
+| Capture guidance | `guidance/reference_guidance.py` | Block 2 | Port as Kotlin with its tests |
+| Camera reference | `docs/CAMERA-ADDON.md`, `docs/FIXES-2.md` | Blocks 2, 13 | Behaviour reference only |
 
 **Do not bring over:** the hand-tuned OpenCV page detector, the 1,500-line camera screen, the PaddleOCR stub (it secretly called Tesseract), the five separate save paths, the PIN code without lock-out, the backup reader.
 
@@ -1810,6 +1849,7 @@ The old app is at https://github.com/SyedMsidsm/AbdulsScanner (version 1.0.5). B
 | Q5 | The full list of file types to open (about 31 in the wish list) | Block 16, step 1 |
 | Q6 | PdfRenderer or MuPDF for viewing? | Block 16, step 3 |
 | Q7 | Is PDF to Excel good enough on the owner's real documents? | Block 22.4 |
+| Q8 | Approve the designs in 07 Everyday screens and 08 Tool screens (3.2) | Any time; at the latest, at the start of each block that uses them |
 
 ---
 

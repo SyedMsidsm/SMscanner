@@ -1,0 +1,491 @@
+<!doctype html>
+<!-- Rendered from docs/design source by the SMscanner design export. Values here are final (no template holes). -->
+<html lang="en"><head>
+<meta charset="utf-8">
+
+<title>28 · Compress</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;family=Roboto+Mono:wght@500&amp;family=Montserrat:wght@800&amp;family=Noto+Naskh+Arabic:wght@400;500&amp;family=Noto+Nastaliq+Urdu&amp;family=Noto+Sans+Kannada:wght@400;500&amp;display=swap"><style>
+body{margin:0}
+</style></head>
+<body>
+
+
+
+<div style="width: 390px; height: 844px">
+
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0C; color: #F2F2F2; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+    <defs>
+      <linearGradient id="tileK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+      <clipPath id="topK"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+      <clipPath id="botK"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+      <symbol id="logoK" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#tileK)"></rect>
+        <g clip-path="url(#topK)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+        <g clip-path="url(#botK)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+        <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5 L9.5 17.5 L19.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"></path></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.2" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M14.6 14.6 L20.5 20.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8" fill="currentColor"></circle><circle cx="12" cy="12" r="1.8" fill="currentColor"></circle><circle cx="12" cy="19" r="1.8" fill="currentColor"></circle></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="M8.3 10.8 L15.7 6.2 M8.3 13.2 L15.7 17.8"></path></g></symbol>
+      <symbol id="i-del" viewBox="0 0 24 24"><path d="M5 7 H19 M9.5 7 V4.5 H14.5 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16 M13.5 11 V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-restore" viewBox="0 0 24 24"><path d="M5 12 A7 7 0 1 0 7.1 7 M4 3.5 V8 H8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5 V3.5 H12.5 L21 12 L12 21 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="8" cy="8" r="1.6" fill="currentColor"></circle></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20 L4.6 16.4 L15.5 5.5 L18.5 8.5 L7.6 19.4 Z M13.5 7.5 L16.5 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5" fill="none" stroke="currentColor" stroke-width="1.8"></path></symbol>
+      <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 15.6 5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+      <symbol id="i-fp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.2 6.4 A8 8 0 0 1 19.6 11"></path><path d="M4.4 10.2 A8 8 0 0 0 4.6 15.5"></path><path d="M7.6 18.8 A6 6 0 0 1 6.6 12 A5.4 5.4 0 0 1 17.4 12 V13.4"></path><path d="M10.4 20.4 A4.4 4.4 0 0 1 9.4 12.4 A2.6 2.6 0 0 1 14.6 12.4 V14 A3 3 0 0 0 17 17"></path><path d="M12 12.6 V14.6 A5.6 5.6 0 0 0 14.6 19.6"></path></g></symbol>
+      <symbol id="i-bksp" viewBox="0 0 24 24"><path d="M8 5.5 H20.5 V18.5 H8 L2.5 12 Z M11.5 9 L17 15 M17 9 L11.5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6 H9.5 L11.5 8 H21 V19 H3 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5 H17.5 A4 4 0 0 0 17.8 10.5 A6 6 0 0 0 6.4 9.4 A4.6 4.6 0 0 0 7 18.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5 V19 M5 12 H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+      <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4.5 12 A7.5 7.5 0 1 0 7.2 6.2 M4.5 3.5 V7.5 H8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19 M9 12 H16 M9 15 H16 M9 18 H13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+      <symbol id="i-blank" viewBox="0 0 24 24"><path d="M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M12.5 11 V18 M9 14.5 H16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></g></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 L21.5 20 H2.5 Z M12 9.5 V14.5 M12 17 V17.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 11 V16.8 M12 7.6 V7.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path></symbol>
+      <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 H19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H17 V17 H14 Z M20 14 V20 H17 M6.8 6.9 H7.2 M16.8 6.9 H17.2 M6.8 16.9 H7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14 A4 4 0 0 0 15.7 14 L19 10.7 A4 4 0 0 0 13.3 5 L11.6 6.7 M14 10 A4 4 0 0 0 8.3 10 L5 13.3 A4 4 0 0 0 10.7 19 L12.4 17.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9 A14 14 0 0 1 21.5 9 M5.6 12.4 A9.6 9.6 0 0 1 18.4 12.4 M8.7 15.8 A5 5 0 0 1 15.3 15.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="12" cy="19" r="1.4" fill="currentColor"></circle></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8 H19 V20 H8 Z M5 16 V4 H15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-trans" viewBox="0 0 24 24"><path d="M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6.5 V4.5 H19 V6.5 M12 4.5 V19.5 M9 19.5 H15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12 C5 7 8.5 5 12 5 C15.5 5 19 7 21.5 12 C19 17 15.5 19 12 19 C8.5 19 5 17 2.5 12 Z" fill="none" stroke="currentColor" stroke-width="1.8"></path><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></g></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 19 V5 M4.5 8.5 L8 5 L11.5 8.5 M16 5 V19 M12.5 15.5 L16 19 L19.5 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.5 8 H8 L9.6 5.6 H14.4 L16 8 H20.5 V19 H3.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="12" cy="13.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"></circle></symbol>
+      <symbol id="i-img" viewBox="0 0 24 24"><path d="M3.5 4.5 H20.5 V19.5 H3.5 Z M3.5 16 L9 11 L13 15 L16 12.5 L20.5 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"></circle></symbol>
+      <symbol id="i-selall" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"></rect><rect x="8" y="8" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.8"></rect></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.8"></circle><path d="M3.2 12 H20.8 M12 3.2 C8.6 6.5 8.6 17.5 12 20.8 M12 3.2 C15.4 6.5 15.4 17.5 12 20.8"></path></g></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 L19 12 L7 19.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.5 L9.5 3.5 L11 8 L8.8 9.6 A11 11 0 0 0 14.4 15.2 L16 13 L20.5 14.5 V18 A2.5 2.5 0 0 1 18 20.5 A14.5 14.5 0 0 1 3.5 6 A2.5 2.5 0 0 1 6 3.5 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3.5 5.5 H20.5 V18.5 H3.5 Z M3.5 6 L12 13 L20.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-flow" viewBox="0 0 24 24"><path d="M3.5 4 H10 V9.5 H3.5 Z M14 14.5 H20.5 V20 H14 Z M6.75 9.5 V17.25 H14 M17.25 14.5 V6.75 H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-compress" viewBox="0 0 24 24"><path d="M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-ocr" viewBox="0 0 24 24"><path d="M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="15" cy="15" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M17.6 17.6 L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
+      <symbol id="i-numbers" viewBox="0 0 24 24"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><text x="12.5" y="18" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="6" fill="currentColor">1</text></symbol>
+      <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3.5 C12 3.5 6 10.5 6 14.5 A6 6 0 0 0 18 14.5 C18 10.5 12 3.5 12 3.5 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-sign" viewBox="0 0 24 24"><path d="M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-redact" viewBox="0 0 24 24"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M8.5 12 H16.5 M8.5 16.5 H13.5" stroke="currentColor" stroke-width="3"></path></symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2.5 V17 H21.5 M2.5 7 H17 V21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-forms" viewBox="0 0 24 24"><path d="M4 3.5 H20 V20.5 H4 Z M7 7.5 H9.5 V10 H7 Z M12 8.75 H17 M7 13.5 H9.5 V16 H7 Z M12 14.75 H17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 5 H10 V19 H3 Z M14 5 H21 V19 H14 Z M5.5 9 H7.5 M16.5 9 H18.5 M5.5 12.5 H7.5 M16.5 12.5 H18.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="i-repair" viewBox="0 0 24 24"><path d="M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
+    </defs>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: #000000; z-index: 4"></div>
+
+  
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Back" style="position: absolute; left: 0; top: 4px; width: 60px; height: 48px; padding: 0 0 0 6px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 4px">
+        <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 L1 7 L7 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logoK" width="1024" height="1024"></use></svg></span>
+      </button>
+      <h1 style="position: absolute; left: 66px; top: 16px; width: 316px; margin: 0; font: 300 20px/24px Roboto, sans-serif; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Compress</h1>
+      
+      
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+
+  <div style="position: absolute; left: 0; top: 84px; width: 390px; height: 690px; overflow: hidden">
+    
+
+      
+        <div style="margin: 0 16px; height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 0 6px; border-bottom: 2px solid #33D69B">
+          <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">DOCUMENT</h2>
+          <span style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8"></span>
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+
+      
+
+      
+
+      
+
+      
+        <div role="group" style="width: 100%; min-height: 76px; box-sizing: border-box; padding: 0 4px 0 16px; border-bottom: 1px solid #222222; background: transparent; display: flex; align-items: center; gap: 14px; opacity: 1">
+          
+          
+          
+          
+            <span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 52px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #ECECEC; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px">
+              <span style="height: 4px; width: 70%; background: #F57C00"></span>
+              <span style="height: 2px; background: #A0A0A0"></span>
+              <span style="height: 2px; width: 80%; background: #A0A0A0"></span>
+              <span style="height: 2px; background: #A0A0A0"></span>
+              <span style="height: 2px; width: 60%; background: #A0A0A0"></span>
+              
+              
+            </span>
+          
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 0">
+            <span dir="auto" style="font: 400 16px/21px Roboto, sans-serif; color: #F2F2F2; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Supplier catalogue</span>
+            
+              <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">24 pages · 20.4 MB</span>
+            
+          </span>
+          
+          
+          
+          
+          
+          
+            <button type="button" style="flex: none; height: 40px; padding: 0 8px; border: 0; background: transparent; color: #33D69B; font: 500 13.5px Roboto, sans-serif; letter-spacing: 0.06em">CHANGE</button>
+          
+          
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+        <div style="margin: 0 16px; height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 0 6px; border-bottom: 2px solid #33D69B">
+          <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">SIZE</h2>
+          <span style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8"></span>
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+
+      
+
+      
+
+      
+
+      
+        <div role="radio" aria-checked="false" style="width: 100%; min-height: 72px; box-sizing: border-box; padding: 0 16px 0 16px; border-bottom: 1px solid #222222; background: transparent; display: flex; align-items: center; gap: 14px; opacity: 1">
+          
+          
+          
+          
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 0">
+            <span dir="auto" style="font: 400 17px/22px Roboto, sans-serif; color: #F2F2F2; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Smallest</span>
+            
+              <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">About 2.1 MB · pictures noticeably softer</span>
+            
+          </span>
+          
+          
+            <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7A7A7A; border-radius: 50%; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #33D69B; opacity: 0"></span></span>
+          
+          
+          
+          
+          
+          
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+
+      
+
+      
+
+      
+
+      
+        <div role="radio" aria-checked="true" style="width: 100%; min-height: 72px; box-sizing: border-box; padding: 0 16px 0 16px; border-bottom: 1px solid #222222; background: transparent; display: flex; align-items: center; gap: 14px; opacity: 1">
+          
+          
+          
+          
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 0">
+            <span dir="auto" style="font: 400 17px/22px Roboto, sans-serif; color: #F2F2F2; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Balanced</span>
+            
+              <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">About 4.6 MB · good for most uses</span>
+            
+          </span>
+          
+          
+            <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7A7A7A; border-radius: 50%; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #33D69B; opacity: 1"></span></span>
+          
+          
+          
+          
+          
+          
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+
+      
+
+      
+
+      
+
+      
+        <div role="radio" aria-checked="false" style="width: 100%; min-height: 72px; box-sizing: border-box; padding: 0 16px 0 16px; border-bottom: 1px solid #222222; background: transparent; display: flex; align-items: center; gap: 14px; opacity: 1">
+          
+          
+          
+          
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 0">
+            <span dir="auto" style="font: 400 17px/22px Roboto, sans-serif; color: #F2F2F2; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Under 5 MB</span>
+            
+              <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">For email · about 4.9 MB</span>
+            
+          </span>
+          
+          
+            <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7A7A7A; border-radius: 50%; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #33D69B; opacity: 0"></span></span>
+          
+          
+          
+          
+          
+          
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+
+      
+
+      
+
+      
+
+      
+        <div role="radio" aria-checked="false" style="width: 100%; min-height: 72px; box-sizing: border-box; padding: 0 16px 0 16px; border-bottom: 1px solid #222222; background: transparent; display: flex; align-items: center; gap: 14px; opacity: 1">
+          
+          
+          
+          
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 11px 0">
+            <span dir="auto" style="font: 400 17px/22px Roboto, sans-serif; color: #F2F2F2; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Under 2 MB</span>
+            
+              <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">For upload forms · about 1.9 MB</span>
+            
+          </span>
+          
+          
+            <span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #7A7A7A; border-radius: 50%; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 12px; border-radius: 50%; background: #33D69B; opacity: 0"></span></span>
+          
+          
+          
+          
+          
+          
+        </div>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+
+      
+
+      
+        <p style="margin: 0; padding: 10px 16px 12px; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8; border-bottom: 1px solid #222222">Text stays sharp; only pictures get smaller. The original isn’t changed.</p>
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+      
+
+    
+  </div>
+
+  
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; z-index: 3">
+      <button type="button" style="width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 12px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color: #33D69B"><use href="#i-check"></use></svg>COMPRESS · 20.4 MB → ABOUT 4.6 MB
+      </button>
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+</div>
+
+
+</div>
+</body></html>
