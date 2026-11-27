@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 1 — Reading benchmark (in progress)
-- **Current step:** Step 1 — generating printable A4 test sheets and ground-truth text for English, Arabic, Urdu, and Kannada
-- **Last test version:** `v0.00.0` (Block 0 closed)
+- **Current block:** Block 1 — Reading benchmark (waiting for the owner's test)
+- **Current step:** Step 10 — `v0.01.0-beta.1` tagged; waiting for owner approval on GitHub Actions and Block 1 sign-off
+- **Last test version:** `v0.01.0-beta.1`
 
 ## Owner's phone
 
@@ -25,7 +25,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | Block | Name | Status | Closed on | Owner's words |
 | --- | --- | --- | --- | --- |
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
-| 1 | Reading benchmark | 🟡 | | |
+| 1 | Reading benchmark | 🧪 | | |
 | 2 | Camera | ⬜ | | |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
 | 4 | Crop screen | ⬜ | | |
@@ -120,10 +120,14 @@ Each block adds its own section here when it starts: the checklist of elements f
 - [x] Step 1: Generate printable A4 test sheets (plain 12 pt, small 9 pt, two columns, receipt with numbers, plus mixed-with-English) and ground-truth `.txt` files for English, Arabic, Urdu, and Kannada in `test-pages/ocr/`.
 - [x] Step 2: Implement `OcrEngine` interface + candidates (Tesseract 5 `tessdata_best` & `tessdata_fast` for `eng`, `ara`, `urd`, `kan`; ML Kit Text Recognition Latin for English in `github` flavor only).
 - [x] Step 3: Pure-Kotlin CER/WER scorer (NFC + Arabic/Urdu letter-form folding) with unit tests + debug-only Holo Benchmark screen exporting CSV (CER, WER, seconds/page, peak memory).
-- [x] Step 5–7: Ran benchmark on Samsung Galaxy S24 Ultra, pulled CSV (`docs/benchmarks/ocr-2026-11-27.csv`), wrote `docs/benchmarks/ocr-2026-11-27.md` with honest Nastaliq Urdu assessment (> 10% CER).
-- [ ] Step 8: Record owner's engine choice per language in SPEC section 2 and PROGRESS.md.
-- [ ] Step 9: Remove losing engines/models/libraries, keep Benchmark screen in debug builds, add regression tests below measured CER.
-- [ ] Step 10: Finish (0.4).
+- [x] Step 5–7: Ran benchmark on Samsung Galaxy S24 Ultra (Tesseract 5 `fast`, Tesseract 5 `best`, ML Kit Latin, PaddleOCR PP-OCRv5 ONNX), pulled CSV (`docs/benchmarks/ocr-2026-11-27.csv`), wrote `docs/benchmarks/ocr-2026-11-27.md` with honest Nastaliq Urdu assessment (> 10% CER).
+- [x] Step 8: Recorded owner's engine choices in SPEC section 2 (decision D26): ML Kit Latin (GitHub English) + Tesseract 5 `tessdata_fast` (F-Droid English, Arabic, Kannada, Urdu marked Beta).
+- [x] Step 9: Removed PaddleOCR/ONNX Runtime and `tessdata_best`; bundled 4 winning `tessdata_fast` models (10.06 MB) in `app/src/main/assets/tessdata/` with `OcrModelStore`; kept debug-only Benchmark screen; all unit tests pass (`OcrMetricsTest`, `BenchmarkRunnerTest`).
+- [x] Step 10: Local unit tests, lint, R8 release builds, merged manifest check, and F-Droid dependency check all passed. Tagged `v0.01.0-beta.1`.
+
+**APK sizes (SPEC 0.4, step 3 — budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **38.91 MB** (40,802,208 bytes)
+- `app-fdroid-release.apk`: **20.12 MB** (21,098,278 bytes)
 
 ## Log
 

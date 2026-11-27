@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import io.github.syedmsidsm.smscanner.ui.MainViewModel
 import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
+import io.github.syedmsidsm.smscanner.ui.screens.benchmark.BenchmarkScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
@@ -105,9 +106,16 @@ class MainActivity : FragmentActivity() {
                         composable(ROUTE_LOOKBOOK) {
                             LookBookScreen(
                                 onClose = { navController.popBackStack() },
+                                onOpenBenchmark = { navController.navigate(ROUTE_BENCHMARK) },
                                 onTriggerTestCrash = {
                                     throw IllegalStateException("SMscanner debug test crash")
                                 },
+                            )
+                        }
+                        composable(ROUTE_BENCHMARK) {
+                            BenchmarkScreen(
+                                onClose = { navController.popBackStack() },
+                                onExportCsv = { csv -> sharePlainText(getString(R.string.benchmark_csv_subject), csv) },
                             )
                         }
                     }
@@ -139,12 +147,16 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun shareCrashReport(reportText: String) {
+        sharePlainText(getString(R.string.crash_share_subject), reportText)
+    }
+
+    private fun sharePlainText(subject: String, text: String) {
         val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.crash_share_subject))
-            putExtra(Intent.EXTRA_TEXT, reportText)
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, text)
         }
-        startActivity(Intent.createChooser(sendIntent, getString(R.string.crash_share_chooser)))
+        startActivity(Intent.createChooser(sendIntent, subject))
     }
 
     companion object {
@@ -152,5 +164,6 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_WELCOME = "welcome"
         private const val ROUTE_HOME = "home"
         private const val ROUTE_LOOKBOOK = "lookbook"
+        private const val ROUTE_BENCHMARK = "benchmark"
     }
 }

@@ -22,6 +22,8 @@ Checked on **2026-11-27** against official upstream feeds (`services.gradle.org`
 | `androidx.work:work-runtime-ktx` | `2.12.0` | Google Maven |
 | `kotlinx-coroutines-*` | `1.11.0` | Maven Central |
 | `kotlinx-serialization-json` | `1.13.0` | Maven Central |
+| `cz.adaptech.tesseract4android:tesseract4android` | `4.9.0` | JitPack (`adaptech-cz/Tesseract4Android`) |
+| `com.google.mlkit:text-recognition` *(GitHub only)* | `16.0.1` | Google Maven |
 | `junit:junit` | `4.13.2` | Maven Central |
 | `androidx.test.ext:junit` | `1.3.0` | Google Maven |
 | `androidx.test.espresso:espresso-core` | `3.7.0` | Google Maven |

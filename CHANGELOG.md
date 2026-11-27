@@ -2,6 +2,13 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.01.0-beta.1 (Block 1 — Reading Benchmark)
+
+- Measured OCR engines on Samsung Galaxy S24 Ultra across English, Arabic, Urdu, and Kannada (full results in `docs/benchmarks/ocr-2026-11-27.md`).
+- Bundled the winning offline readers: **ML Kit Latin** for English (GitHub version) and **Tesseract 5 (`tessdata_fast`, 10.06 MB total)** for English (F-Droid & mixed pages), Arabic, Kannada, and Urdu (marked Beta).
+- Removed losing candidates (PaddleOCR ONNX and `tessdata_best`) to keep the app fast and compact.
+- Kept the debug-only Holo OCR Benchmark screen and CER/WER scoring tests for future re-runs.
+
 ## 0.00.0 (Block 0 — Foundation)
 
 - First signed foundation release of SMscanner: approved D2 adaptive + monochrome icon, first-launch opening animation, three welcome pages, dark Holo empty Home screen, bundled Roboto & Noto fonts (Arabic, Urdu, Kannada), opt-in crash report dialog, Room database v1, DataStore settings, AGPL-3.0 licence, privacy & security policies, SHA-256 dependency verification, and GitHub/F-Droid CI builds.

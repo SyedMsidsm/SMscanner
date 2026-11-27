@@ -233,6 +233,7 @@ All dated 2026-11-27 unless noted. Change a decision only when the owner changes
 | D23 | Every block must be written step by step in this spec (start, steps with checks, owner test), and the builder stops for the owner's results after each block. |
 | D24 | The designs 07 Everyday screens and 08 Tool screens are approved, including every behaviour in their notes. |
 | D25 | No detail may live only on a design canvas: every note from every design is part of this spec (section 17), including the easy-PIN warning (Block 11) and the Split range check (Block 18.1). |
+| D26 | Block 1 OCR winners (measured on Galaxy S24 Ultra, 2026-11-27): English uses ML Kit Latin (GitHub version) and Tesseract 5 `tessdata_fast` (F-Droid version & mixed pages); Arabic, Kannada, and Urdu use Tesseract 5 `tessdata_fast` (10.06 MB total), with Urdu marked "Beta" in Settings (Nastaliq CER ~18–24%). PaddleOCR ONNX and `tessdata_best` were dropped after benchmarking. |
 
 ---
 
