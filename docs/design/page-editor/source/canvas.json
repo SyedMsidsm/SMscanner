@@ -1,0 +1,36 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T22:00:00Z"},
+  "title": "SMscanner Page editor",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Edit PDF"},
+    "Filter.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Filter"},
+    "Adjust.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Adjust"},
+    "Pages.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 · Pages: order, rotate, delete"},
+    "Sign.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "5 · Placing a signature"},
+    "NewSignature.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "6 · Drawing a new signature"},
+    "Text.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "7 · Adding text"},
+    "Draw.dc.html": {"x": 1410, "y": 1244, "w": 390, "h": 844, "title": "8 · Highlighter and pen"},
+    "Watermark.dc.html": {"x": 1880, "y": 1244, "w": 390, "h": 844, "title": "9 · Watermark"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Filter.dc.html",
+    "Adjust.dc.html",
+    "Pages.dc.html",
+    "Sign.dc.html",
+    "NewSignature.dc.html",
+    "Text.dc.html",
+    "Draw.dc.html",
+    "Watermark.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Page editor (Edit PDF)", "kind": "title1", "maxW": 2320},
+    "t2": {"x": 0, "y": 944, "text": "Signing and marking up", "kind": "title1", "maxW": 2270},
+    "s1": {"x": 1880, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How the page editor works\n\n• Opens from Edit PDF on the Document screen, or from Tools › Edit PDF after picking a document or a PDF file.\n• Like OKEN's, it edits pages as pictures with marks on top. It doesn't retype the PDF's own text.\n• Swipe, or ‹ ›, for other pages. Changes save as you go; ↶ undoes one step at a time.\n• The tool strip scrolls sideways: Crop, Rotate, Filter, Adjust, Sign, Text, Draw, Watermark, Pages, Retake.\n• Crop opens the crop screen on the original photo, so a page can always be cropped again. Rotate turns it 90° each tap. Retake opens the camera for this one page and keeps its filter.\n• A tool with choices opens a panel above the strip, and the top bar becomes ✕ CANCEL | ✓ DONE.\n• The original photo is never changed. Marks (signatures, text, drawings, watermarks) stay separate: tap one later to move, change or delete it."},
+    "s2": {"x": 2350, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "Signing and marks\n\n• Signatures are drawn once and kept on the phone, up to 5. Black or blue ink; the paper around them is see-through.\n• Boards 5 to 9 show one page being marked up step by step, so earlier marks stay on it.\n• Text boxes take English, Arabic, Urdu or Kannada, with the right font and direction. \"White box behind\" only covers what's under it. To remove something for real, use Redact in Tools.\n• Draw: pen, highlighter (see-through) and an eraser that only removes drawn strokes.\n• Watermark: text, see-through, diagonal or straight, on this page or all pages.\n• Pages: drag to reorder; select pages to rotate, duplicate, move to a new document or delete (with UNDO).\n• Shared PDFs and pictures include the marks. Search still uses the page's own text."}
+  },
+  "designSystems": []
+}

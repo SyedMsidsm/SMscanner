@@ -1,9 +1,9 @@
 # SMscanner — Build Specification
 
-**Spec version:** 1.0 · 27 November 2026
+**Spec version:** 1.1 · 27 November 2026 (1.1: designs exported into `docs/design/`; builder-neutral wording)
 **Repository:** https://github.com/SyedMsidsm/SMscanner
 **Licence:** GNU AGPL-3.0
-**Readers:** the builder (Claude, working with the owner) and the owner, who tests every block on their phone. The owner does not write code.
+**Readers:** the builder (an AI coding agent such as Claude or Gemini, or a person, working with the owner) and the owner, who tests every block on their phone. The owner does not write code. Everything a builder needs is in this repository: this spec, `docs/PROGRESS.md`, and the designs in `docs/design/`.
 
 > **Start every working session by reading section 0 of this file and `docs/PROGRESS.md`.** Section 0 says how we work. PROGRESS.md says where we are.
 
@@ -237,29 +237,29 @@ All dated 2026-11-27 unless noted. Change a decision only when the owner changes
 
 ### 3.1 The approved design boards
 
-The designs are Design canvases on claude.ai. They are private to the owner: open them while signed in to the owner's account (the builder reads them with the Artifact tool). Each board is one screen in one state.
+**Every approved board is in this repository under [`docs/design/`](design/README.md)**, so any builder can use them. Each board is one screen in one state. For each design folder: a picture of every board, the exact rendered screen as plain HTML (every size and colour), the design source, and the canvas notes that explain behaviour (3.6). The originals are Design canvases on claude.ai, private to the owner; the links below are for the owner.
 
-| Design | Link | What it covers | Used in block |
-| --- | --- | --- | --- |
-| 01 Scan flow | https://claude.ai/artifact/5rz1VgssovM375c9dRd56J | The whole scan flow at a glance | 2–6 |
-| Logo | https://claude.ai/artifact/TFt3Q1U3CHmytahN99bGAq | Logo concepts; **D2 (white corners)** approved | 0 |
-| Opening screen | https://claude.ai/artifact/RZp8YM7aDT3hZrE7sFtmgE | Logo animation, 4-frame storyboard, 3 welcome pages | 0 |
-| 02 Camera | https://claude.ai/artifact/1zyqyxR9CGj3HdtvopaE3s | 12 camera states: modes, menus, page counter | 2, 3 |
-| 03 Crop | https://claude.ai/artifact/SbrLYuJNGhZCFgvCEXhvjj | 6 crop states: 8 handles, helper line, Auto Crop, Retake, Continue | 4 |
-| 04 Review & filters | https://claude.ai/artifact/N8o7K5kWRM9kVYeaxvFUND | 6 states: name, Done, pager, 7 filters, Retake · Add · Left · Crop | 5 |
-| 05 Document | https://claude.ai/artifact/3pUeJndfvA9uCXEmXNRzh4 | 6 states: page grid, select mode, reading-text banner, Share sheet, More menu, Undo | 6, 8 |
-| 06 Home | https://claude.ai/artifact/A6QGz81JJxCG3WbancnwrM | List, grid, search, select, first launch, screenshot card, **light mode** (board 7), 2015 option (board 8, reference only) | 7, 9, 13 |
-| Text view | https://claude.ai/artifact/EZNv3YsWQChF3FBzCqovsM | 7 boards: text, still reading, fix word, find, Arabic, Urdu + Kannada, Save as | 8, 20 |
-| Settings | https://claude.ai/artifact/W6EibFCYAWbNimZ5wWL1ne | 10 boards: all Settings screens, crop dialog, new-version dialog, theme dialog | 9–13, 26 |
-| Tools | https://claude.ai/artifact/R9crnkUEQcf56qoC8rBZZ7 | 9 boards: Tools tab, search, Translate first time, whole list, the common tool flow with Merge | 17–27 |
-| Page editor | https://claude.ai/artifact/AtgSHvzjmXXZ24cVrQJSg9 | 9 boards: Edit PDF, filter, adjust, pages, sign, new signature, text, draw, watermark | 15 |
+| Design | Folder in the repository | What it covers | Used in block | Original (owner only) |
+| --- | --- | --- | --- | --- |
+| 01 Scan flow | [`docs/design/01-scan-flow/`](design/01-scan-flow/) | The whole scan flow at a glance, screen by screen compared with OKEN | 2–6 | [canvas](https://claude.ai/artifact/5rz1VgssovM375c9dRd56J) |
+| Logo | [`docs/design/logo/`](design/logo/) | Logo concepts; **D2 (white corners)** approved | 0 | [canvas](https://claude.ai/artifact/TFt3Q1U3CHmytahN99bGAq) |
+| Opening screen | [`docs/design/opening-screen/`](design/opening-screen/) | Logo animation, 4-frame storyboard, 3 welcome pages | 0 | [canvas](https://claude.ai/artifact/RZp8YM7aDT3hZrE7sFtmgE) |
+| 02 Camera | [`docs/design/02-camera/`](design/02-camera/) | 12 camera states: modes, menus, page counter | 2, 3 | [canvas](https://claude.ai/artifact/1zyqyxR9CGj3HdtvopaE3s) |
+| 03 Crop | [`docs/design/03-crop/`](design/03-crop/) | 6 crop states: 8 handles, helper line, Auto Crop, Retake, Continue | 4 | [canvas](https://claude.ai/artifact/SbrLYuJNGhZCFgvCEXhvjj) |
+| 04 Review & filters | [`docs/design/04-review/`](design/04-review/) | 6 states: name, Done, pager, 7 filters, Retake · Add · Left · Crop | 5 | [canvas](https://claude.ai/artifact/N8o7K5kWRM9kVYeaxvFUND) |
+| 05 Document | [`docs/design/05-document/`](design/05-document/) | 6 states: page grid, select mode, reading-text banner, Share sheet, More menu, Undo | 6, 8 | [canvas](https://claude.ai/artifact/3pUeJndfvA9uCXEmXNRzh4) |
+| 06 Home | [`docs/design/06-home/`](design/06-home/) | List, grid, search, select, first launch, screenshot card, **light mode** (board 7), 2015 option (board 8, reference only) | 7, 9, 13 | [canvas](https://claude.ai/artifact/A6QGz81JJxCG3WbancnwrM) |
+| Text view | [`docs/design/text-view/`](design/text-view/) | 7 boards: text, still reading, fix word, find, Arabic, Urdu + Kannada, Save as | 8, 20 | [canvas](https://claude.ai/artifact/EZNv3YsWQChF3FBzCqovsM) |
+| Settings | [`docs/design/settings/`](design/settings/) | 10 boards: all Settings screens, crop dialog, new-version dialog, theme dialog | 9–13, 26 | [canvas](https://claude.ai/artifact/W6EibFCYAWbNimZ5wWL1ne) |
+| Tools | [`docs/design/tools/`](design/tools/) | 9 boards: Tools tab, search, Translate first time, whole list, the common tool flow with Merge | 17–27 | [canvas](https://claude.ai/artifact/R9crnkUEQcf56qoC8rBZZ7) |
+| Page editor | [`docs/design/page-editor/`](design/page-editor/) | 9 boards: Edit PDF, filter, adjust, pages, sign, new signature, text, draw, watermark | 15 | [canvas](https://claude.ai/artifact/AtgSHvzjmXXZ24cVrQJSg9) |
 
 Rules:
 
 - Where a board and this spec disagree, **this spec wins**. Tell the owner about the difference.
 - Sample content on boards (names, amounts, dates) is made up.
-- The sticky notes on each canvas explain behaviour. They are part of the design.
-- In Block 0, save a PNG of every approved board into `docs/design/` so the repository holds the designs too (11.9).
+- The notes on each canvas (in each folder's `README.md`) explain behaviour. They are part of the design.
+- When the owner approves a change to a design, export it again into `docs/design/` (3.6) in the same commit, so the repository copy never goes stale.
 
 ### 3.2 Screens that still need a design
 
@@ -328,6 +328,17 @@ In every theme, the **camera and crop screens stay black** and **scanned pages s
 ### 3.5 Fonts (bundled; all SIL Open Font Licence or Apache)
 
 Roboto (all UI text, bundled so Samsung and other phones match the design), Montserrat ExtraBold (logo only, as paths), Noto Naskh Arabic, Noto Nastaliq Urdu, Noto Sans Kannada. List each in `NOTICE`.
+
+### 3.6 Reading the design files
+
+Each folder in `docs/design/` has:
+
+- `README.md`: the boards in order with their pictures, and the canvas notes that explain behaviour.
+- `boards/<Name>.png`: the look. Phone boards are 390 × 844; 1 px in a board = 1 dp on the phone.
+- `boards/<Name>.html`: the same screen as plain HTML with final values. Take exact sizes, colours, fonts and wording from here.
+- `source/`: the design source (`Main.dc.html` draws the screen; other files set its state; `canvas.json` lists boards and notes).
+
+How to use them when building a screen: list every element from the pictures (0.3, step 3), take measurements and colours from the HTML, take behaviour from the notes and this spec, and build with the Holo kit (3.3) rather than copying HTML. `docs/design/README.md` explains how to re-export a design after the owner changes it.
 
 ---
 
@@ -627,7 +638,17 @@ Backup files; every file opened or imported (PDF, pictures, Word, Excel, PowerPo
 | S12 | **Logs.** Never log document text, file names, PINs or account names. A crash report holds only the stack trace, phone model, Android version and app version, and the user sees the full text before sending it. | Test crash in a debug build; read the report. |
 | S13 | **Supply chain.** Gradle dependency verification (`gradle/verification-metadata.xml` with SHA-256 checksums). GitHub Actions pinned to commit SHAs. Dependabot security updates on. | CI fails if a dependency's checksum changes unexpectedly. |
 | S14 | **Opening others' files.** Parse off the main thread with time and memory limits. A broken or hostile file shows "This file couldn't be opened." and never crashes the app. Keep PDF libraries up to date. | A folder of damaged and oversized test files opens without a crash. |
-| S15 | **Security review.** Run the `security-audit` skill on the new code, focused on that block's trust boundaries, before closing Blocks 10, 12, 16, 26 and 28. Fix findings before closing. | The review notes are linked in PROGRESS.md. |
+| S15 | **Security review.** Do a focused security review of the new code (10.3) before closing Blocks 10, 12, 16, 26 and 28. Fix findings before closing. | The review notes are in `docs/security/` and linked in PROGRESS.md. |
+
+### 10.3 How to do a security review
+
+Any builder can follow this; no special tool is needed (an AI agent may use its own security-review tool if it has one, as long as it covers these steps).
+
+1. **List the trust boundaries the block added or changed:** where outside data enters (files, intents, network answers, QR content, user text) and what it can reach (files, database, other documents, the network, the installer).
+2. **For each boundary, check every rule in 10.2** that applies (S1–S14), in the code, not from memory.
+3. **Try hostile inputs** in unit or instrumented tests: crafted IDs and paths, oversized and broken files, `<!DOCTYPE` in XML, script in HTML, wrong signatures and checksums, as relevant. Each confirmed problem gets a regression test.
+4. **Write the notes** in `docs/security/block-NN.md`: what was checked, each finding with its file and line, the concrete harm (who could do what), severity (high / medium / low), the fix, and the test that proves it.
+5. **Fix and re-check** before closing the block. Anything that can't be checked from the code (for example a Google console setting) is listed as "needs checking" with the steps for the owner.
 
 ---
 
@@ -694,7 +715,7 @@ SMscanner/
 │   ├── SPEC.md             this file
 │   ├── PROGRESS.md         where we are, block by block
 │   ├── VERSIONS.md         tool and library versions with the date checked
-│   ├── design/             PNG copies of the approved boards
+│   ├── design/             every approved design: pictures, exact HTML, sources, notes (3.6)
 │   ├── benchmarks/         reading and edge-finding results
 │   └── security/           security review notes per block
 ├── fastlane/metadata/      F-Droid store texts
@@ -826,8 +847,8 @@ Each block has:
     **Check:** first launch shows animation → 3 pages → empty Home; second launch goes straight to Home; the F-Droid version has no update tick.
 11. **Crash report (opt-in).** On a crash, save a short report (stack trace, phone model, Android version, app version, no document data) in private storage. On the next launch, show a Holo dialog: "SMscanner closed unexpectedly. Send a report to help fix it?" with NO and SEND. SEND opens the share sheet with the report as plain text (the user picks email or another app). Nothing is sent by the app itself.
     **Check:** a test crash in a debug build produces the dialog; the shared text contains no file names or document text (S12).
-12. **Design copies.** Save a PNG of every approved board into `docs/design/` (one folder per design), using the built-in browser.
-    **Check:** every board in 3.1 has a PNG.
+12. **Design copies.** The approved designs were exported into `docs/design/` before Block 0 (3.6). Check that every design in 3.1 has its folder, pictures, HTML and notes; re-export any design the owner has changed since (`docs/design/README.md`).
+    **Check:** every board in 3.1 has its picture and HTML.
 13. **PROGRESS.md.** Fill in the owner's phone details, the block list and today's state.
 14. **Finish** (0.4). The first test version is `0.00.0-beta.1`.
 

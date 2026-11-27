@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Text view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@800&family=Noto+Naskh+Arabic:wght@400;500;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Sans+Kannada:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0C; color: #FFFFFF; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+    <defs>
+      <linearGradient id="tileT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+      <clipPath id="topT"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+      <clipPath id="botT"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+      <symbol id="logoT" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#tileT)"></rect>
+        <g clip-path="url(#topT)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+        <g clip-path="url(#botT)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+        <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: #000000"></div>
+
+  <sc-if value="{{ notFinding }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C">
+      <button type="button" aria-label="Back to the document" style="position: absolute; left: 0; top: 4px; width: 60px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 4px; padding-left: 6px">
+        <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 L1 7 L7 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logoT" width="1024" height="1024"></use></svg></span>
+      </button>
+      <div style="position: absolute; left: 66px; top: 8px; width: 220px; display: flex; flex-direction: column">
+        <span style="font: 300 20px/24px Roboto, sans-serif">Text</span>
+        <span dir="auto" style="font: 400 12px/16px Roboto, 'Noto Naskh Arabic', sans-serif; color: #A8A8A8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left">{{ subtitle }}</span>
+      </div>
+      <button type="button" aria-label="Find in text" style="position: absolute; left: 294px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="none" stroke="#FFFFFF" stroke-width="2"></circle><path d="M14.6 14.6 L20.5 20.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+      <button type="button" aria-label="More options" style="position: absolute; left: 342px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="#FFFFFF"></circle><circle cx="12" cy="12" r="1.8" fill="#FFFFFF"></circle><circle cx="12" cy="19" r="1.8" fill="#FFFFFF"></circle></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ finding }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C">
+      <button type="button" aria-label="Close find" style="position: absolute; left: 0; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 L1 7 L7 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <input type="search" aria-label="Find in text" value="total" readonly="" style="position: absolute; left: 48px; top: 12px; width: 170px; height: 32px; box-sizing: border-box; padding: 0 4px; border: 0; border-bottom: 2px solid #33D69B; background: transparent; color: #FFFFFF; font: 400 17px Roboto, sans-serif; outline: none">
+      <span style="position: absolute; left: 228px; top: 20px; font: 400 13px Roboto, sans-serif; color: #A8A8A8">1 of 2</span>
+      <button type="button" aria-label="Previous match" style="position: absolute; left: 290px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15 L12 9 L18 15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <button type="button" aria-label="Next match" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 L12 15 L18 9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ notReading }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 84px; width: 390px; height: 48px; box-sizing: border-box; border-bottom: 1px solid #1F1F1F">
+      <button type="button" aria-haspopup="listbox" style="position: absolute; left: 14px; top: 6px; height: 36px; min-width: 170px; box-sizing: border-box; padding: 0 22px 0 4px; border: 0; border-bottom: 1px solid #5A5A5A; background: transparent; color: #FFFFFF; text-align: left; font: 400 15px Roboto, sans-serif">
+        <span style="font: 500 10px Roboto, sans-serif; letter-spacing: 0.08em; color: #A8A8A8; margin-right: 6px">READ IN</span>{{ readIn }}
+        <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" style="position: absolute; right: 2px; bottom: 3px"><path d="M8 0 V8 H0 Z" fill="#A8A8A8"></path></svg>
+      </button>
+      <span style="position: absolute; right: 16px; top: 16px; font: 400 13px Roboto, sans-serif; color: {{ statusColor }}">{{ status }}</span>
+    </div>
+  </sc-if>
+  <sc-if value="{{ reading }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 84px; width: 390px; height: 48px; box-sizing: border-box; border-bottom: 1px solid #1F1F1F">
+      <span aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 4px; background: #2A2A2A"></span>
+      <span aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 46%; height: 4px; background: #33D69B"></span>
+      <span role="status" style="position: absolute; left: 16px; top: 17px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Reading page 2 of 3…</span>
+      <button type="button" style="position: absolute; right: 4px; top: 4px; height: 44px; padding: 0 14px; border: 0; background: transparent; color: #FFFFFF; font: 500 13px Roboto, sans-serif; letter-spacing: 0.06em">CANCEL</button>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; top: 132px; width: 390px; height: 642px; overflow: hidden">
+    <sc-for list="{{ pages }}" as="page" hint-placeholder-count="2">
+      <section aria-label="Page {{ page.num }}">
+        <div style="margin: 0 16px; height: 46px; box-sizing: border-box; border-bottom: 2px solid #33D69B; display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 4px">
+          <span style="font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B; padding-bottom: 4px">PAGE {{ page.num }}</span>
+          <sc-if value="{{ page.showThumb }}" hint-placeholder-val="{{ true }}">
+            <button type="button" aria-label="Show the picture of page {{ page.num }}" style="width: 40px; height: 40px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+              <span style="width: 22px; height: 30px; box-sizing: border-box; background: #FFFFFF; padding: 4px 3px; display: flex; flex-direction: column; gap: 3px"><span style="height: 2px; width: 70%; background: #1F6F52"></span><span style="height: 1.5px; background: #9E9E9E"></span><span style="height: 1.5px; width: 80%; background: #9E9E9E"></span><span style="height: 1.5px; background: #9E9E9E"></span></span>
+            </button>
+          </sc-if>
+          <sc-if value="{{ page.showState }}" hint-placeholder-val="{{ false }}">
+            <span style="font: 500 11px Roboto, sans-serif; letter-spacing: 0.08em; color: #A8A8A8; padding-bottom: 6px">{{ page.state }}</span>
+          </sc-if>
+        </div>
+        <div dir="{{ page.dir }}" style="padding: 10px 20px 20px; text-align: {{ page.align }}; font: {{ page.font }}; color: #E6E6E6">
+          <sc-for list="{{ page.lines }}" as="line" hint-placeholder-count="6">
+            <div dir="{{ line.dir }}" style="text-align: {{ page.align }}"><sc-for list="{{ line.segs }}" as="seg" hint-placeholder-count="1"><span style="{{ seg.css }}">{{ seg.t }}</span></sc-for></div>
+          </sc-for>
+          <sc-if value="{{ page.skeleton }}" hint-placeholder-val="{{ false }}">
+            <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 14px; padding-top: 6px">
+              <span style="height: 10px; width: 70%; background: #262626"></span>
+              <span style="height: 10px; width: 52%; background: #262626"></span>
+              <span style="height: 10px; width: 88%; background: #262626"></span>
+              <span style="height: 10px; width: 64%; background: #262626"></span>
+              <span style="height: 10px; width: 80%; background: #262626"></span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ page.waiting }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; font: 400 14px Roboto, sans-serif; color: #7A7A7A">Waiting to be read</p>
+          </sc-if>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ fixing }}" hint-placeholder-val="{{ false }}">
+    <div role="menu" aria-label="Fix this word" style="position: absolute; left: 16px; top: 372px; width: 262px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #282828; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column">
+      <span style="padding: 10px 16px 8px; font: 400 12px Roboto, sans-serif; color: #A8A8A8">Not sure about this word</span>
+      <button type="button" role="menuitem" style="height: 48px; padding: 0 16px; border: 0; border-top: 1px solid #353535; background: transparent; color: #33D69B; display: flex; align-items: center; justify-content: space-between; font: 500 17px Roboto, sans-serif">Ballpoint<span style="font: 500 10px Roboto, sans-serif; letter-spacing: 0.08em; color: #A8A8A8">SUGGESTED</span></button>
+      <button type="button" role="menuitem" style="height: 48px; padding: 0 16px; border: 0; border-top: 1px solid #353535; background: transparent; color: #FFFFFF; text-align: left; font: 400 16px Roboto, sans-serif">Keep “Ba11point”</button>
+      <button type="button" role="menuitem" style="height: 48px; padding: 0 16px; border: 0; border-top: 1px solid #353535; background: transparent; color: #FFFFFF; text-align: left; font: 400 16px Roboto, sans-serif">Edit word…</button>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.05em">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.8"></rect><path d="M16 8 V4.5 A1.5 1.5 0 0 0 14.5 3 H5.5 A1.5 1.5 0 0 0 4 4.5 V15.5 A1.5 1.5 0 0 0 5.5 17 H8" fill="none" stroke="#FFFFFF" stroke-width="1.8"></path></svg>
+      Copy all
+    </button>
+    <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.05em">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="#FFFFFF" stroke-width="1.7"></circle><circle cx="6" cy="12" r="2.6" fill="none" stroke="#FFFFFF" stroke-width="1.7"></circle><circle cx="18" cy="19" r="2.6" fill="none" stroke="#FFFFFF" stroke-width="1.7"></circle><path d="M8.3 10.8 L15.7 6.2 M8.3 13.2 L15.7 17.8" stroke="#FFFFFF" stroke-width="1.7"></path></svg>
+      Share
+    </button>
+    <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.05em">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M4 19.5 H20" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      Save as
+    </button>
+  </div>
+
+  <sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(0, 0, 0, 0.6)"></div>
+    <div role="dialog" aria-label="Save text as" style="position: absolute; left: 24px; top: 290px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 style="margin: 0; font: 400 20px Roboto, sans-serif; color: #33D69B">Save text as</h2>
+      </div>
+      <button type="button" style="height: 64px; padding: 0 18px; border: 0; border-bottom: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; text-align: left; font-family: inherit">
+        <span style="font-size: 16px">Text file</span>
+        <span style="font-size: 13px; color: #BDBDBD">.txt · plain text, opens anywhere</span>
+      </button>
+      <button type="button" style="height: 64px; padding: 0 18px; border: 0; border-bottom: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; text-align: left; font-family: inherit">
+        <span style="font-size: 16px">Word document</span>
+        <span style="font-size: 13px; color: #BDBDBD">.docx · keeps page breaks and text direction</span>
+      </button>
+      <button type="button" style="height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">CANCEL</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["en","ar","mix"],"default":"en","section":"State"},"mode":{"editor":"enum","options":["text","reading","fix","find","save"],"default":"text","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const lang = this.props.lang ?? 'en';
+    const mode = this.props.mode ?? 'text';
+    const finding = mode === 'find';
+    const fixing = mode === 'fix';
+    const reading = mode === 'reading';
+    const css = (k) => {
+      if (k === 'b') return 'font-weight: 700';
+      if (k === 'u') return fixing ? 'border-bottom: 2px dotted #F0A020; color: #FFD79A; background: rgba(240, 160, 32, 0.22)' : 'border-bottom: 2px dotted #F0A020; color: #FFD79A';
+      if (k === 'm1') return finding ? 'background: #33D69B; color: #0C0C0C' : '';
+      if (k === 'm2') return finding ? 'background: rgba(51, 214, 155, 0.28)' : '';
+      return '';
+    };
+    const L = (segs, dir) => ({ dir: dir || 'auto', segs: segs.map((s) => ({ t: s[0], css: css(s[1] || '') })) });
+    const enFont = '400 16px/26px Roboto, sans-serif';
+    const invoice = [
+      L([['AL NOOR STATIONERY', 'b']]),
+      L([['Manama, Kingdom of Bahrain']]),
+      L([['TAX INVOICE   No. 2026-0418']]),
+      L([['Date: 27 November 2026']]),
+      L([['Item   Qty   Price   '], ['Total', 'm1']]),
+      L([['A4 paper, 80 gsm (box)   3   2.600   7.800']]),
+      L([['Ba11point', 'u'], [' pens, blue   20   0.150   3.000']]),
+      L([['Highlighters (pack of 4)   2   1.250   2.500']]),
+      L([['Stapler, heavy duty   1   '], ['4.9OO', 'u'], ['   4.900']]),
+      L([['Exercise books, 100 pages   12   0.450   5.400']]),
+      L([['Total', 'm2'], [' BD 23.600']]),
+      L([['Payment is due within 30 days of the invoice date. Please quote the invoice number when paying by bank transfer.']])
+    ];
+    const delivery = [
+      L([['DELIVERY NOTE   No. 0418-D', 'b']]),
+      L([['Date: 27 November 2026']]),
+      L([['Deliver to: Gulf Learning Centre']]),
+      L([['Building 112, Road 34, Manama']])
+    ];
+    const page = (num, lines, opts) => Object.assign({ num, lines, dir: 'ltr', align: 'left', font: enFont, showThumb: true, showState: false, state: '', skeleton: false, waiting: false }, opts || {});
+    let pages;
+    let subtitle = 'Al Noor Stationery invoice 2026-0418';
+    let readIn = 'English (auto)';
+    let status = '2 words to check';
+    let statusColor = '#F0B05C';
+    if (lang === 'ar') {
+      subtitle = 'فاتورة الكهرباء';
+      readIn = 'Arabic (auto)';
+      status = '1 page · 31 words';
+      statusColor = '#A8A8A8';
+      pages = [page(1, [
+        L([['هيئة الكهرباء والماء', 'b']], 'rtl'),
+        L([['فاتورة رقم ٥٥٣٠']], 'rtl'),
+        L([['Bill No. 5530']], 'ltr'),
+        L([['رقم الحساب: ٢٢٩٠']], 'rtl'),
+        L([['فترة الاستهلاك: أكتوبر ٢٠٢٦']], 'rtl'),
+        L([['المبلغ المستحق: ١٢٫٤٥٠ د.ب']], 'rtl'),
+        L([['تاريخ الاستحقاق: ٣٠ نوفمبر ٢٠٢٦']], 'rtl'),
+        L([['يرجى الدفع قبل تاريخ الاستحقاق لتجنب الرسوم الإضافية.']], 'rtl')
+      ], { dir: 'rtl', align: 'right', font: "400 19px/34px 'Noto Naskh Arabic', serif" })];
+    } else if (lang === 'mix') {
+      subtitle = 'School notice';
+      readIn = 'Urdu, Kannada (auto)';
+      status = '2 pages · 42 words';
+      statusColor = '#A8A8A8';
+      pages = [
+        page(1, [
+          L([['اسکول کی اطلاع', 'b']], 'rtl'),
+          L([['والدین سے گزارش ہے کہ ۵ دسمبر کو ہونے والے اجلاس میں شرکت کریں۔']], 'rtl'),
+          L([['وقت: صبح دس بجے']], 'rtl')
+        ], { dir: 'rtl', align: 'right', font: "400 18px/44px 'Noto Nastaliq Urdu', serif" }),
+        page(2, [
+          L([['ಶಾಲಾ ಸೂಚನೆ', 'b']], 'ltr'),
+          L([['ಪೋಷಕರು ಡಿಸೆಂಬರ್ 5 ರಂದು ನಡೆಯುವ ಸಭೆಗೆ ಹಾಜರಾಗಬೇಕು.']], 'ltr'),
+          L([['ಸಮಯ: ಬೆಳಿಗ್ಗೆ 10 ಗಂಟೆ']], 'ltr')
+        ], { font: "400 17px/30px 'Noto Sans Kannada', sans-serif" })
+      ];
+    } else if (reading) {
+      pages = [
+        page(1, invoice),
+        page(2, [], { showThumb: false, showState: true, state: 'READING…', skeleton: true }),
+        page(3, [], { showThumb: false, showState: true, state: 'WAITING', waiting: true })
+      ];
+    } else {
+      pages = [page(1, invoice), page(2, delivery)];
+    }
+    return {
+      subtitle,
+      readIn,
+      status,
+      statusColor,
+      pages,
+      finding,
+      notFinding: !finding,
+      fixing,
+      reading,
+      notReading: !reading,
+      saving: mode === 'save'
+    };
+  }
+}
+</script>
+</body>
+</html>

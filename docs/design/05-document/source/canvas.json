@@ -1,0 +1,31 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T15:00:00Z"},
+  "title": "SMscanner Document Screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Just saved, reading text"},
+    "ShareSheet.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Share"},
+    "MoreMenu.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · More"},
+    "Selecting.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "4 · Selecting pages"},
+    "SelectMore.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "5 · Selecting: More"},
+    "Deleted.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "6 · Pages deleted, Undo"}
+  },
+  "order": [
+    "Main.dc.html",
+    "ShareSheet.dc.html",
+    "MoreMenu.dc.html",
+    "Selecting.dc.html",
+    "SelectMore.dc.html",
+    "Deleted.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Document", "kind": "title1", "maxW": 1330},
+    "t2": {"x": 0, "y": 944, "text": "Selecting pages", "kind": "title1", "maxW": 1330},
+    "s1": {"x": 1410, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How the Document screen works\n\n• Opens after Done in Review. The scan is already saved. Reading the text and building the searchable PDF carry on in the background, shown in the bar at the top until they finish.\n• Tap a page to open it full screen. Long-press a page to start selecting.\n• The pencil renames the document. The button at the top right starts selecting pages.\n• The dashed tile adds pages: the camera opens and new pages go at the end.\n• Add: same as the dashed tile. Collage: put 2 to 4 pages on one A4 page (free). Share: PDF, Word, Text, Pictures or one long image. Edit PDF: the page editor (crop, rotate, filters, signature, watermark). More: everything else.\n• Word and Text use the recognised text. If reading isn't finished yet, sharing them waits and shows progress.\n• File sizes in the Share dialog are examples; the real ones are measured."},
+    "s2": {"x": 1410, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "Selecting pages\n\n• The top shows how many are selected, with Select All or Deselect All.\n• Share, Save to Gallery, Move (to another document or a new one), Delete, and More: Copy, Collage.\n• Delete shows \"2 pages deleted · Undo\" for 5 s. Deleting every page moves the whole document to the recycle bin instead.\n• The back arrow, or the phone's Back, leaves select mode."},
+    "s3": {"x": 1930, "y": 0, "w": 440, "size": "m", "fill": "green", "text": "Same as OKEN\nThe name with a pencil and a select button at the top; the 2-column page grid with 01, 02 badges and the dashed \"Tap to add new pages\" tile; Add · Collage · Share · Edit PDF · More; select mode with Share · Save to Gallery · Move · Delete · More (Copy, Collage).\n\nSMscanner adds\n• Text-reading progress at the top.\n• Word and Text in Share, Text in More.\n• Undo after deleting pages.\n• Collage is free, with no premium badge.\n\nLook: Android 2012 (Holo)\nDark action bar with a thin Roboto Light title; a slim green progress line while text is read; Share as a Holo dialog with a green title and line and CANCEL at the bottom; square pop-up menus with dividers; square Holo checkboxes; a green line under the select bar; capital-letter labels in the bottom bar; a Gmail-style Undo bar. SMscanner green (#33D69B) where Holo used blue."}
+  },
+  "designSystems": []
+}

@@ -1,0 +1,547 @@
+<!doctype html>
+<!-- Rendered from docs/design source by the SMscanner design export. Values here are final (no template holes). -->
+<html lang="en"><head>
+<meta charset="utf-8">
+
+<title>3 · Translate, first time</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;family=Montserrat:wght@800&amp;display=swap"><style>
+body{margin:0}
+</style></head>
+<body>
+
+
+
+<div style="width: 390px; height: 844px">
+
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0C; color: #F2F2F2; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+    <defs>
+      <linearGradient id="tileT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+      <clipPath id="topT"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+      <clipPath id="botT"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+      <symbol id="logoT" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#tileT)"></rect>
+        <g clip-path="url(#topT)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+        <g clip-path="url(#botT)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+        <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="tScan" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 V4 H8.5 M15.5 4 H20 V8.5 M20 15.5 V20 H15.5 M8.5 20 H4 V15.5 M8 9 H16 M8 12 H16 M8 15 H13"></path></g></symbol>
+      <symbol id="tId" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"></rect><circle cx="8.5" cy="10.5" r="2"></circle><path d="M5.5 15.5 C6.2 13.6 10.8 13.6 11.5 15.5 M14 10 H18 M14 13 H18"></path></g></symbol>
+      <symbol id="tBook" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 6.5 4.8 3.5 5.5 V18.5 C6.5 17.8 10 18 12 19.5 C14 18 17.5 17.8 20.5 18.5 V5.5 C17.5 4.8 14 5 12 6.5 Z M12 6.5 V19.5"></path></g></symbol>
+      <symbol id="tQr" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H17 V17 H14 Z M20 14 V20 H17 M6.8 6.9 H7.2 M16.8 6.9 H17.2 M6.8 16.9 H7.2"></path></g></symbol>
+      <symbol id="tText" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 V4.5 H14 V6.5 M9 4.5 V18 M7 18 H11 M15 11 H20 M15 14.5 H20 M15 18 H20"></path></g></symbol>
+      <symbol id="tCollage" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4 H11 V13 H4 Z M13 4 H20 V9 H13 Z M13 11 H20 V20 H13 Z M4 15 H11 V20 H4 Z"></path></g></symbol>
+      <symbol id="tPage" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linejoin="round"><path d="M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19"></path></g></symbol>
+      <symbol id="tMerge" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 V8 C6 11 12 11.5 12 14.5 V20.5 M18 3.5 V8 C18 11 12 11.5 12 14.5 M9 17.5 L12 20.5 L15 17.5"></path></g></symbol>
+      <symbol id="tSplit" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 V9.5 C12 12.5 6 12.5 6 15.5 V20.5 M12 9.5 C12 12.5 18 12.5 18 15.5 V20.5 M3.5 18 L6 20.5 L8.5 18 M15.5 18 L18 20.5 L20.5 18"></path></g></symbol>
+      <symbol id="tRemove" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M9.5 14.5 H15.5"></path></g></symbol>
+      <symbol id="tExtract" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 H5 V21 H17 V17 M13 3 L17 7 V10 M10 13.5 H21 M18 10.5 L21 13.5 L18 16.5"></path></g></symbol>
+      <symbol id="tOrganize" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 H10 V12 H4 Z M14 12 H20 V20 H14 Z M13 5.5 H18 V9.5 M16 7.5 L18 9.5 L20 7.5 M11 18.5 H6 V14.5 M4 16.5 L6 14.5 L8 16.5"></path></g></symbol>
+      <symbol id="tRotate" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5"></path></g></symbol>
+      <symbol id="tEdit" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 H5 V21 H11 M13 3 L17 7 V9.5 M14.5 20.5 L14 22 L15.5 21.5 L21.5 15.5 L20 14 Z"></path></g></symbol>
+      <symbol id="tNumbers" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M9 10.5 H16 M9 13.5 H16"></path></g><text x="12.5" y="19.6" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#33D69B">1 2</text></symbol>
+      <symbol id="tWater" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 C12 3.5 6 10.5 6 14.5 A6 6 0 0 0 18 14.5 C18 10.5 12 3.5 12 3.5 Z M9.5 15 A2.5 2.5 0 0 0 12 17.5"></path></g></symbol>
+      <symbol id="tCrop" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.5 V17 H21.5 M2.5 7 H17 V21.5"></path></g></symbol>
+      <symbol id="tForms" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5 H20 V20.5 H4 Z M7 7.5 H9.5 V10 H7 Z M12 8.75 H17 M7 13.5 H9.5 V16 H7 Z M12 14.75 H17"></path></g></symbol>
+      <symbol id="tCompress" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5"></path></g></symbol>
+      <symbol id="tRepair" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z"></path></g></symbol>
+      <symbol id="tOcr" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11"></path><circle cx="15" cy="15" r="3.6"></circle><path d="M17.6 17.6 L21 21"></path></g></symbol>
+      <symbol id="tSign" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21"></path></g></symbol>
+      <symbol id="tProtect" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5 M12 14.5 V17"></path></g></symbol>
+      <symbol id="tUnlock" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 15.6 5.8 M12 14.5 V17"></path></g></symbol>
+      <symbol id="tRedact" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19"></path><path d="M8.5 12 H16.5 M8.5 16.5 H13.5" stroke-width="3"></path></g></symbol>
+      <symbol id="tCompare" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5 H10 V19 H3 Z M14 5 H21 V19 H14 Z M5.5 9 H7.5 M16.5 9 H18.5 M5.5 12.5 H7.5 M16.5 12.5 H18.5"></path></g></symbol>
+      <symbol id="tSummary" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 5.5 H19.5 M4.5 9.5 H19.5 M4.5 13.5 H14 M4.5 17.5 H10"></path></g></symbol>
+      <symbol id="tTranslate" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"></path></g></symbol>
+      <symbol id="tFlow" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4 H10 V9.5 H3.5 Z M14 14.5 H20.5 V20 H14 Z M6.75 9.5 V17.25 H14 M17.25 14.5 V6.75 H10"></path></g></symbol>
+      <symbol id="tGlobe" viewBox="0 0 24 24"><g fill="none" stroke="#BDBDBD" stroke-width="2"><circle cx="12" cy="12" r="8.8"></circle><path d="M3.2 12 H20.8 M12 3.2 C8.6 6.5 8.6 17.5 12 20.8 M12 3.2 C15.4 6.5 15.4 17.5 12 20.8"></path></g></symbol>
+    </defs>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: #000000; z-index: 4"></div>
+
+  
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Settings" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.130.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.130-.56 1.620-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path></svg>
+      </button>
+      <span aria-hidden="true" style="position: absolute; left: 54px; top: 12px; width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024"><use href="#logoT" width="1024" height="1024"></use></svg></span>
+      <h1 style="position: absolute; left: 94px; top: 15px; margin: 0; font: 300 22px Roboto, sans-serif; letter-spacing: 0.01em; color: #FFFFFF">Tools</h1>
+      <button type="button" aria-label="Find a tool" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="none" stroke="#FFFFFF" stroke-width="2"></circle><path d="M14.6 14.6 L20.5 20.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  
+
+  
+    <div style="position: absolute; left: 0; top: 84px; width: 390px; height: 690px; box-sizing: border-box; padding-top: 4px; overflow: hidden">
+      
+        <section aria-label="Scan" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">SCAN</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tScan"></use></svg>
+                
+                
+                <span>Scan to PDF</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tId"></use></svg>
+                
+                
+                <span>ID card</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tBook"></use></svg>
+                
+                
+                <span>Book</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tQr"></use></svg>
+                
+                
+                <span>QR code</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tText"></use></svg>
+                
+                
+                <span>To text</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tTranslate"></use></svg>
+                
+                
+                <span>Translate</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tCollage"></use></svg>
+                
+                
+                <span>Collage</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Convert to PDF" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">CONVERT TO PDF</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">JPG</text></svg>
+                
+                <span>Pictures to PDF</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">DOC</text></svg>
+                
+                <span>Word to PDF</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">XLS</text></svg>
+                
+                <span>Excel to PDF</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">PPT</text></svg>
+                
+                <span>PowerPoint to PDF</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">HTML</text></svg>
+                
+                <span>Web page to PDF</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Convert from PDF" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">CONVERT FROM PDF</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">DOC</text></svg>
+                
+                <span>PDF to Word</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">XLS</text></svg>
+                
+                <span>PDF to Excel</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">PPT</text></svg>
+                
+                <span>PDF to PowerPoint</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">JPG</text></svg>
+                
+                <span>PDF to JPG</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">MD</text></svg>
+                
+                <span>PDF to Markdown</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">PDF/A</text></svg>
+                
+                <span>PDF to PDF/A</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Organize" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">ORGANIZE</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tMerge"></use></svg>
+                
+                
+                <span>Merge</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tSplit"></use></svg>
+                
+                
+                <span>Split</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tRemove"></use></svg>
+                
+                
+                <span>Remove pages</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tExtract"></use></svg>
+                
+                
+                <span>Extract pages</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tOrganize"></use></svg>
+                
+                
+                <span>Organize pages</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tRotate"></use></svg>
+                
+                
+                <span>Rotate</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Edit" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">EDIT</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tEdit"></use></svg>
+                
+                
+                <span>Edit PDF</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tNumbers"></use></svg>
+                
+                
+                <span>Page numbers</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tWater"></use></svg>
+                
+                
+                <span>Watermark</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tCrop"></use></svg>
+                
+                
+                <span>Crop pages</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tForms"></use></svg>
+                
+                
+                <span>Forms</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Optimize" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">OPTIMIZE</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tCompress"></use></svg>
+                
+                
+                <span>Compress</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tRepair"></use></svg>
+                
+                
+                <span>Repair</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tOcr"></use></svg>
+                
+                
+                <span>Make searchable</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Security" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">SECURITY</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tSign"></use></svg>
+                
+                
+                <span>Sign</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tProtect"></use></svg>
+                
+                
+                <span>Protect</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tUnlock"></use></svg>
+                
+                
+                <span>Unlock</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tRedact"></use></svg>
+                
+                
+                <span>Redact</span>
+                
+              </button>
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tCompare"></use></svg>
+                
+                
+                <span>Compare</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+        <section aria-label="Automate" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">AUTOMATE</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tFlow"></use></svg>
+                
+                
+                <span>Workflows</span>
+                
+              </button>
+            
+          </div>
+        </section>
+      
+    </div>
+  
+
+  
+
+  
+
+  
+
+  
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; z-index: 3">
+      <button type="button" style="position: absolute; left: 18px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #A8A8A8; font: 500 12px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5 H14 L19.5 8 V21.5 H6 Z" fill="currentColor"></path><path d="M14 2.5 V8 H19.5" fill="none" stroke="#1C1C1C" stroke-width="1.4"></path><path d="M9 12.5 H16.5 M9 15.5 H16.5 M9 18.5 H13.5" stroke="#1C1C1C" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        Docs
+      </button>
+      <button type="button" aria-current="page" style="position: absolute; left: 252px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #33D69B; font: 500 12px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="13" y="3.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(45 16.75 7.25)"></rect><rect x="3.5" y="13" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="13" y="13" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect></svg>
+        Tools
+      </button>
+      <span aria-hidden="true" style="position: absolute; left: 272px; bottom: 0; width: 80px; height: 3px; background: #33D69B"></span>
+    </div>
+    <button type="button" aria-label="Scan with the camera" style="position: absolute; left: 163px; top: 742px; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #13A06F; box-shadow: 0 0 0 4px rgba(51, 214, 155, 0.18); display: flex; align-items: center; justify-content: center; z-index: 4">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 H7 L9 5.5 H15 L17 8 H21 V19 H3 Z" fill="#FFFFFF"></path><circle cx="12" cy="13.2" r="3.6" fill="#13A06F"></circle><circle cx="12" cy="13.2" r="2.2" fill="#FFFFFF"></circle></svg>
+    </button>
+  
+
+  
+
+  
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5"></div>
+    <div role="dialog" aria-labelledby="langTitle" style="position: absolute; left: 24px; top: 250px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; z-index: 6">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 id="langTitle" style="margin: 0; font: 400 20px Roboto, sans-serif; color: #33D69B">Download Urdu?</h2>
+      </div>
+      <div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+        <p style="margin: 0; font: 400 15px/22px Roboto, sans-serif; color: #E6E6E6">To translate Urdu, SMscanner needs the Urdu language pack. It's about 30 MB and downloads once.</p>
+        <p style="margin: 0; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8">After that, translating works without the internet, and your text never leaves the phone.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #2A2A2A">
+        <button type="button" style="height: 48px; padding: 0; border: 0; border-right: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">CANCEL</button>
+        <button type="button" style="height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">DOWNLOAD</button>
+      </div>
+    </div>
+  
+
+  
+
+  
+
+</div>
+
+</div>
+</body></html>

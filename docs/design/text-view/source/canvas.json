@@ -1,0 +1,32 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T19:00:00Z"},
+  "title": "SMscanner Text View",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Text, words to check underlined"},
+    "Reading.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Still reading"},
+    "FixWord.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Fixing an uncertain word"},
+    "Find.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 · Find in text"},
+    "Arabic.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "5 · Arabic, right to left"},
+    "Mixed.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "6 · Urdu and Kannada pages"},
+    "SaveAs.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "7 · Save as"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Reading.dc.html",
+    "FixWord.dc.html",
+    "Find.dc.html",
+    "Arabic.dc.html",
+    "Mixed.dc.html",
+    "SaveAs.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Text view", "kind": "title1", "maxW": 1800},
+    "t2": {"x": 0, "y": 944, "text": "Other scripts and saving", "kind": "title1", "maxW": 1330},
+    "s1": {"x": 1880, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How the Text view works\n\n• Opens from To Text mode (after Done) or Document › More › Text.\n• Each page's text sits under a green PAGE header. The small page button shows that page's picture, to compare.\n• Tap anywhere to edit. Corrections save to the document as you type and update search; the page picture never changes.\n• Words the reader wasn't sure about get a dotted amber underline, and the line at the top counts them. Tap one for choices: the suggested fix, keep it, or edit it.\n• READ IN picks the languages. Auto uses the ones set in Settings. Changing it reads the pages again.\n• Find (magnifier) highlights every match and steps through them.\n• Bottom: COPY ALL, SHARE (as text), SAVE AS (.txt or Word).\n• While pages are still being read, finished pages show at once and the rest fill in. CANCEL stops reading."},
+    "s2": {"x": 1410, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "Scripts\n\n• Each page is laid out in its own direction: Arabic and Urdu right to left, English and Kannada left to right. A Latin line inside an Arabic page (like \"Bill No. 5530\") keeps its own direction.\n• Fonts: Noto Naskh Arabic for Arabic, Noto Nastaliq Urdu for Urdu (it needs taller lines), Noto Sans Kannada for Kannada.\n• Arabic-Indic digits such as ٥٥٣٠ stay as printed; search finds them when you type 5530 too.\n• Save as Word keeps page breaks and each page's direction."}
+  },
+  "designSystems": []
+}

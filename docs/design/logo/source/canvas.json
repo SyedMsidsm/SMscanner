@@ -1,0 +1,30 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T17:00:00Z"},
+  "title": "SMscanner Logo",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 760, "h": 520, "title": "A · Viewfinder"},
+    "ConceptB.dc.html": {"x": 840, "y": 0, "w": 760, "h": 520, "title": "B · Page"},
+    "ConceptC.dc.html": {"x": 1680, "y": 0, "w": 760, "h": 520, "title": "C · Half scanned"},
+    "Compare.dc.html": {"x": 0, "y": 640, "w": 760, "h": 360, "title": "Side by side"},
+    "MergedGreen.dc.html": {"x": 0, "y": 1700, "w": 760, "h": 520, "title": "D1 · C + A, green corners"},
+    "MergedWhite.dc.html": {"x": 840, "y": 1700, "w": 760, "h": 520, "title": "D2 · C + A, white corners"}
+  },
+  "order": [
+    "Main.dc.html",
+    "ConceptB.dc.html",
+    "ConceptC.dc.html",
+    "Compare.dc.html",
+    "MergedGreen.dc.html",
+    "MergedWhite.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "SMscanner logo · three concepts", "kind": "title1", "maxW": 2440},
+    "t2": {"x": 0, "y": 1400, "text": "Merged: C inside A's corners", "kind": "title1", "maxW": 1600},
+    "s2": {"x": 1680, "y": 1700, "w": 440, "size": "m", "fill": "green", "text": "The merge\n\nFrom C: the big SM cut by a glowing scan line, solid green above (scanned) and white outlines below (paper).\n\nFrom A: the dark tile and the four viewfinder corners the camera draws around a page. The scan line now runs from corner to corner, as if the camera is reading the page.\n\nD1 has green corners: one colour, very bold.\nD2 has white corners: the green letters stand out more, and the corners read as the camera frame.\n\nThe corners stay inside the round-icon safe area, so nothing is cut off on phones with round icons."},
+    "s1": {"x": 840, "y": 640, "w": 520, "size": "m", "fill": "gray", "text": "The three ideas\n\nA · Viewfinder: SM inside the green corner brackets the camera draws around a page, with a scan line running through. Links the icon to the camera screen.\n\nB · Page: SM printed on a white page with a folded corner. The scan beam is part-way down; the lines below it are not scanned yet. A bright green tile that stands out on any wallpaper.\n\nC · Half scanned: a big SM split by a scan line. Above the line the letters are solid green (scanned), below it only outlines (paper). Shows what the app does at a glance.\n\nFonts: A uses Roboto Black, the Android font of the Holo years; B and C use Montserrat ExtraBold. In the finished icon the letters become drawn shapes, so the app needs no font for it."}
+  },
+  "designSystems": []
+}

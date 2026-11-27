@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Rendered from docs/design source by the SMscanner design export. Values here are final (no template holes). -->
+<html lang="en"><head>
+<meta charset="utf-8">
+
+<title>Opening animation</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;family=Montserrat:wght@800&amp;display=swap"><style>
+body{margin:0}
+</style></head>
+<body>
+
+
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0C; color: #FFFFFF; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  
+    <svg width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="SMscanner logo animation: white corners close in, a green scan line sweeps down over SM, then the name appears" style="position: absolute; left: 0; top: 0">
+      <defs>
+        <linearGradient id="glowAnim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33D69B" stop-opacity="0"></stop><stop offset="1" stop-color="#33D69B" stop-opacity="0.34"></stop></linearGradient>
+        <clipPath id="greenClipAnim">
+          <rect x="0" y="0" width="1024" height="200">
+            <animate attributeName="height" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="200;200;512;512" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animate>
+          </rect>
+        </clipPath>
+        <clipPath id="outlineClipAnim">
+          <rect x="0" y="200" width="1024" height="824">
+            <animate attributeName="y" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="200;200;512;512" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animate>
+            <animate attributeName="height" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="824;824;512;512" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animate>
+          </rect>
+        </clipPath>
+      </defs>
+      <g transform="translate(75 262) scale(0.234375)">
+        <g opacity="0">
+          <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;0.9;1" values="0;0;1;1;0"></animate>
+          <g clip-path="url(#greenClipAnim)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+          <g clip-path="url(#outlineClipAnim)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.19;0.21;0.9;1" values="0;0;1;1;0"></animate>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="0 -312;0 -312;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animateTransform>
+            <rect x="200" y="428" width="624" height="84" fill="url(#glowAnim)"></rect>
+            <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+            <rect x="236" y="510" width="552" height="4" rx="2" fill="#E8FFF5"></rect>
+          </g>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;0.9;1" values="0;0;1;1;0"></animate>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="-90 -90;-90 -90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M200 310 V200 H310" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="90 -90;90 -90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M714 200 H824 V310" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="90 90;90 90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M824 714 V824 H714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="-90 90;-90 90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+        </g>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.45;0.56;0.9;1" values="0;0;1;1;0"></animate>
+        <text x="195" y="566" text-anchor="middle" font-family="Roboto, sans-serif" font-size="34" fill="#FFFFFF"><tspan font-weight="700">SM</tspan><tspan font-weight="300">scanner</tspan></text>
+        <text x="195" y="600" text-anchor="middle" font-family="Roboto, sans-serif" font-size="14" fill="#A8A8A8">Scans and reads, right on your phone</text>
+      </g>
+    </svg>
+  
+
+  
+
+</div>
+</body></html>

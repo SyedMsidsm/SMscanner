@@ -1,0 +1,31 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T13:00:00Z"},
+  "title": "SMscanner Crop Screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Opened because the edges were unclear"},
+    "Dragging.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Dragging a corner, magnifier"},
+    "AutoCropOff.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Auto Crop off, whole photo"},
+    "NoPage.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "4 · No page found"},
+    "Crossed.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "5 · Corners crossed"},
+    "Discard.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "6 · Back pressed"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Dragging.dc.html",
+    "AutoCropOff.dc.html",
+    "NoPage.dc.html",
+    "Crossed.dc.html",
+    "Discard.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Adjusting the crop", "kind": "title1", "maxW": 1330},
+    "t2": {"x": 0, "y": 944, "text": "When something is wrong", "kind": "title1", "maxW": 1330},
+    "s1": {"x": 1410, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How the crop screen works\n\n• Opens after a photo only when the app is unsure of the page edges (default). Settings can make it open after every photo, as in OKEN, or never.\n• The top message says why it opened. It fades after 3 s.\n• 8 handles: 4 corners and the middle of each edge. A corner moves on its own; an edge handle moves that whole edge and keeps it parallel.\n• While you drag, a magnifier shows the area under your finger at 2.6× with a crosshair, on the side of the screen away from your finger.\n• Handles snap to a detected page edge when they come within about 12 px, and can't leave the photo.\n• Auto Crop on: the detected corners. Off: the whole photo. Turning it back on returns to the detected corners.\n• Retake: deletes this photo and goes back to the camera.\n• Continue: keeps this crop and goes back to the camera for the next page. With \"After every photo\" it opens Review instead, as in OKEN (to be confirmed on your phone).\n• The original photo is always kept, so the crop can be changed later in Review, even made bigger."},
+    "s2": {"x": 1410, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "When something is wrong\n\n• No page found: the corners start at the photo's corners and the message says so. You drag them onto the page, or keep the whole photo.\n• Corners crossing: the outline and handles turn red and Continue is disabled until the shape is fixed.\n• Back: asks \"Discard this photo?\" so a photo is never lost by accident. Pages already taken stay in the scan."},
+    "s3": {"x": 1930, "y": 0, "w": 440, "size": "m", "fill": "green", "text": "Same as OKEN\nNo title bar, the photo across the full width, 8 round handles on a green outline, the helper line with the crop-tool icon, and Auto Crop · Retake · Continue in one row.\n\nSMscanner adds\n• The reason the screen opened, at the top.\n• The magnifier and snapping while you drag.\n• Red outline and a disabled Continue when corners cross.\n• A Discard check on Back.\n\nOwn look\nIcons, colours and wording are SMscanner's own."}
+  },
+  "designSystems": []
+}

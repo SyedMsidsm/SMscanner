@@ -1,0 +1,35 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T16:00:00Z"},
+  "title": "SMscanner Home Screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Home, list"},
+    "Grid.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Home, grid"},
+    "Search.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Search inside pages"},
+    "Selecting.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 · Selecting documents"},
+    "Empty.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "5 · First launch"},
+    "Screenshot.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "6 · New screenshot offered"},
+    "LightMode.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "7 · Light mode"},
+    "Holo.dc.html": {"x": 1410, "y": 1244, "w": 390, "h": 844, "title": "8 · Earlier option: 2015 look"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Grid.dc.html",
+    "Search.dc.html",
+    "Selecting.dc.html",
+    "Empty.dc.html",
+    "Screenshot.dc.html",
+    "LightMode.dc.html",
+    "Holo.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Home · 2012 Holo look", "kind": "title1", "maxW": 1800},
+    "t2": {"x": 0, "y": 944, "text": "First launch, screenshot card, light mode, 2015 option", "kind": "title1", "maxW": 1800},
+    "s1": {"x": 1880, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How Home works\n\n• Top: Settings, the app name, Search, as in OKEN.\n• \"All docs (7) ▾\" opens the filter: All docs, Ungrouped, each tag with its count, Manage tags. Beside it: sort (Last changed, Date created, Name), list or grid, and select.\n• Each row: the first page, the name, date and page count, its tag, and ⋮ (Rename, Tags, Share, Lock, Move to recycle bin). Tap opens the document; long-press starts selecting.\n• Names in Arabic, Urdu and Kannada show in their own script and direction.\n• A locked document shows a blurred page with a lock and asks for your PIN.\n• Search looks in names and in the text read from every page, in all four languages, and shows the words where they were found.\n• Select: Tags · Share · Merge · Lock · Delete.\n• The green camera button opens the camera in Docs mode. Tools holds the PDF and conversion tools.\n• After you take a screenshot, the New screenshot card offers to scan it. Settings › Camera & scanning › Offer new screenshots turns it off."},
+    "s2": {"x": 1880, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "The look: Android 2012 (Holo), chosen\n\nArtboards 1 to 6. Black background; a dark action bar with the app icon and a thin Roboto Light title; a green capital-letter section header with a line under it; thin dark dividers; square-cornered grey tags; capital-letter tabs with a green underline; a green line under the select bar. Noto fonts for Arabic, Urdu and Kannada.\n\nThe green is SMscanner's own (#33D69B), used where Holo used its blue.\n\nArtboard 7 is light mode (Settings › Theme: Dark, Light or Same as phone). Same layout as Holo Light: light grey background, dark text, a light action bar. Green text and lines use the deeper green #0F7A55, because the bright green is too faint on a light background. Dark stays the default.\n\nArtboard 8 keeps the earlier 2015 option for reference.\n\nReview and Document now follow this look too; the camera and crop screens stay black."},
+    "s3": {"x": 2400, "y": 0, "w": 440, "size": "m", "fill": "green", "text": "Same as OKEN\nSettings · name · search on top; the filter row with sort, grid and select; rows with first page, date, pages, tag and ⋮; Docs · camera button · Tools at the bottom; the New screenshot card above the camera button.\n\nSMscanner adds\n• Search inside the text of every page, with the found words shown.\n• Names in four scripts.\n• No premium banner and no sign-in bar.\n\nWhere the layout comes from\nThe owner's OKEN screenshots don't include OKEN's Home, so this follows the old repo's OKEN-based Home design."}
+  },
+  "designSystems": []
+}

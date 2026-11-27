@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1 · Tools tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: {{ rootH }}px; position: relative; overflow: hidden; background: #0C0C0C; color: #F2F2F2; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+    <defs>
+      <linearGradient id="tileT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+      <clipPath id="topT"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+      <clipPath id="botT"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+      <symbol id="logoT" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#tileT)"></rect>
+        <g clip-path="url(#topT)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+        <g clip-path="url(#botT)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+        <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="tScan" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5 V4 H8.5 M15.5 4 H20 V8.5 M20 15.5 V20 H15.5 M8.5 20 H4 V15.5 M8 9 H16 M8 12 H16 M8 15 H13"></path></g></symbol>
+      <symbol id="tId" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="1"></rect><circle cx="8.5" cy="10.5" r="2"></circle><path d="M5.5 15.5 C6.2 13.6 10.8 13.6 11.5 15.5 M14 10 H18 M14 13 H18"></path></g></symbol>
+      <symbol id="tBook" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 6.5 4.8 3.5 5.5 V18.5 C6.5 17.8 10 18 12 19.5 C14 18 17.5 17.8 20.5 18.5 V5.5 C17.5 4.8 14 5 12 6.5 Z M12 6.5 V19.5"></path></g></symbol>
+      <symbol id="tQr" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H17 V17 H14 Z M20 14 V20 H17 M6.8 6.9 H7.2 M16.8 6.9 H17.2 M6.8 16.9 H7.2"></path></g></symbol>
+      <symbol id="tText" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 V4.5 H14 V6.5 M9 4.5 V18 M7 18 H11 M15 11 H20 M15 14.5 H20 M15 18 H20"></path></g></symbol>
+      <symbol id="tCollage" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4 H11 V13 H4 Z M13 4 H20 V9 H13 Z M13 11 H20 V20 H13 Z M4 15 H11 V20 H4 Z"></path></g></symbol>
+      <symbol id="tPage" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linejoin="round"><path d="M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19"></path></g></symbol>
+      <symbol id="tMerge" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 V8 C6 11 12 11.5 12 14.5 V20.5 M18 3.5 V8 C18 11 12 11.5 12 14.5 M9 17.5 L12 20.5 L15 17.5"></path></g></symbol>
+      <symbol id="tSplit" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 V9.5 C12 12.5 6 12.5 6 15.5 V20.5 M12 9.5 C12 12.5 18 12.5 18 15.5 V20.5 M3.5 18 L6 20.5 L8.5 18 M15.5 18 L18 20.5 L20.5 18"></path></g></symbol>
+      <symbol id="tRemove" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M9.5 14.5 H15.5"></path></g></symbol>
+      <symbol id="tExtract" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 H5 V21 H17 V17 M13 3 L17 7 V10 M10 13.5 H21 M18 10.5 L21 13.5 L18 16.5"></path></g></symbol>
+      <symbol id="tOrganize" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 H10 V12 H4 Z M14 12 H20 V20 H14 Z M13 5.5 H18 V9.5 M16 7.5 L18 9.5 L20 7.5 M11 18.5 H6 V14.5 M4 16.5 L6 14.5 L8 16.5"></path></g></symbol>
+      <symbol id="tRotate" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5"></path></g></symbol>
+      <symbol id="tEdit" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 H5 V21 H11 M13 3 L17 7 V9.5 M14.5 20.5 L14 22 L15.5 21.5 L21.5 15.5 L20 14 Z"></path></g></symbol>
+      <symbol id="tNumbers" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M9 10.5 H16 M9 13.5 H16"></path></g><text x="12.5" y="19.6" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#33D69B">1 2</text></symbol>
+      <symbol id="tWater" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 C12 3.5 6 10.5 6 14.5 A6 6 0 0 0 18 14.5 C18 10.5 12 3.5 12 3.5 Z M9.5 15 A2.5 2.5 0 0 0 12 17.5"></path></g></symbol>
+      <symbol id="tCrop" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.5 V17 H21.5 M2.5 7 H17 V21.5"></path></g></symbol>
+      <symbol id="tForms" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5 H20 V20.5 H4 Z M7 7.5 H9.5 V10 H7 Z M12 8.75 H17 M7 13.5 H9.5 V16 H7 Z M12 14.75 H17"></path></g></symbol>
+      <symbol id="tCompress" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5"></path></g></symbol>
+      <symbol id="tRepair" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z"></path></g></symbol>
+      <symbol id="tOcr" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11"></path><circle cx="15" cy="15" r="3.6"></circle><path d="M17.6 17.6 L21 21"></path></g></symbol>
+      <symbol id="tSign" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21"></path></g></symbol>
+      <symbol id="tProtect" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5 M12 14.5 V17"></path></g></symbol>
+      <symbol id="tUnlock" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10.5"></rect><path d="M8 10.5 V7.5 A4 4 0 0 1 15.6 5.8 M12 14.5 V17"></path></g></symbol>
+      <symbol id="tRedact" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19"></path><path d="M8.5 12 H16.5 M8.5 16.5 H13.5" stroke-width="3"></path></g></symbol>
+      <symbol id="tCompare" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5 H10 V19 H3 Z M14 5 H21 V19 H14 Z M5.5 9 H7.5 M16.5 9 H18.5 M5.5 12.5 H7.5 M16.5 12.5 H18.5"></path></g></symbol>
+      <symbol id="tSummary" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 5.5 H19.5 M4.5 9.5 H19.5 M4.5 13.5 H14 M4.5 17.5 H10"></path></g></symbol>
+      <symbol id="tTranslate" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"></path></g></symbol>
+      <symbol id="tFlow" viewBox="0 0 24 24"><g fill="none" stroke="#33D69B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4 H10 V9.5 H3.5 Z M14 14.5 H20.5 V20 H14 Z M6.75 9.5 V17.25 H14 M17.25 14.5 V6.75 H10"></path></g></symbol>
+      <symbol id="tGlobe" viewBox="0 0 24 24"><g fill="none" stroke="#BDBDBD" stroke-width="2"><circle cx="12" cy="12" r="8.8"></circle><path d="M3.2 12 H20.8 M12 3.2 C8.6 6.5 8.6 17.5 12 20.8 M12 3.2 C15.4 6.5 15.4 17.5 12 20.8"></path></g></symbol>
+    </defs>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: #000000; z-index: 4"></div>
+
+  <sc-if value="{{ showTabBar }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Settings" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.130.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.130-.56 1.620-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path></svg>
+      </button>
+      <span aria-hidden="true" style="position: absolute; left: 54px; top: 12px; width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024"><use href="#logoT" width="1024" height="1024"></use></svg></span>
+      <h1 style="position: absolute; left: 94px; top: 15px; margin: 0; font: 300 22px Roboto, sans-serif; letter-spacing: 0.01em; color: #FFFFFF">Tools</h1>
+      <button type="button" aria-label="Find a tool" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="none" stroke="#FFFFFF" stroke-width="2"></circle><path d="M14.6 14.6 L20.5 20.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showGrid }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 84px; width: 390px; height: {{ listH }}px; box-sizing: border-box; padding-top: 4px; overflow: hidden">
+      <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="3">
+        <section aria-label="{{ sec.label }}" style="padding: 0 12px 10px">
+          <div style="height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding: 0 4px 6px; border-bottom: 2px solid #33D69B; margin-bottom: 8px">
+            <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">{{ sec.title }}</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{ sec.tools }}" as="tool" hint-placeholder-count="4">
+              <button type="button" style="position: relative; height: 88px; box-sizing: border-box; padding: 14px 3px 0; border: 1px solid #2A2A2A; background: #141414; color: #F2F2F2; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 12.5px/15px Roboto, sans-serif; text-align: center">
+                <sc-if value="{{ tool.isIcon }}" hint-placeholder-val="{{ true }}">
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#{{ tool.icon }}"></use></svg>
+                </sc-if>
+                <sc-if value="{{ tool.isTag }}" hint-placeholder-val="{{ false }}">
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">{{ tool.tag }}</text></svg>
+                </sc-if>
+                <span>{{ tool.name }}</span>
+                <sc-if value="{{ tool.online }}" hint-placeholder-val="{{ false }}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; right: 5px; top: 5px"><use href="#tGlobe"></use></svg>
+                  <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">, uses the internet</span>
+                </sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </section>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showSearch }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Close search" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="#E0E0E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <input type="search" aria-label="Find a tool" value="pdf to" readonly="" style="position: absolute; left: 60px; top: 10px; width: 266px; height: 36px; box-sizing: border-box; padding: 0 4px; border: 0; border-bottom: 2px solid #33D69B; background: transparent; color: #F2F2F2; font: 400 18px Roboto, sans-serif; outline: none">
+      <button type="button" aria-label="Clear search" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="#E0E0E0" stroke-width="2" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+    <div style="position: absolute; left: 0; top: 84px; width: 390px">
+      <p role="status" style="margin: 0; padding: 14px 16px 8px; font: 400 13px Roboto, sans-serif; color: #A8A8A8; border-bottom: 1px solid #222222">6 tools</p>
+      <sc-for list="{{ results }}" as="r" hint-placeholder-count="6">
+        <button type="button" style="width: 100%; height: 64px; box-sizing: border-box; padding: 0 16px; border: 0; border-bottom: 1px solid #222222; background: transparent; color: #F2F2F2; display: flex; align-items: center; gap: 16px; text-align: left; font-family: inherit">
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><use href="#tPage"></use><rect x="2" y="11.5" width="18" height="7" fill="#33D69B"></rect><text x="11" y="16.9" text-anchor="middle" font-family="Roboto, sans-serif" font-weight="700" font-size="5" fill="#06281C">{{ r.tag }}</text></svg>
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font: 400 17px/22px Roboto, sans-serif"><mark style="background: transparent; color: #33D69B; font-weight: 500">{{ r.hit }}</mark>{{ r.post }}</span>
+            <span style="font: 400 13px/17px Roboto, sans-serif; color: #A8A8A8">Convert from PDF</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPick }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; box-sizing: border-box; background: #1C1C1C; border-bottom: 2px solid #33D69B; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); z-index: 3">
+      <button type="button" style="padding: 0; border: 0; border-right: 1px solid #3A3A3A; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path></svg>CANCEL
+      </button>
+      <button type="button" style="padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" fill="none" stroke="#33D69B" stroke-width="3" stroke-linecap="square"></path></svg>NEXT
+      </button>
+    </div>
+    <p style="position: absolute; left: 0; top: 84px; width: 390px; margin: 0; box-sizing: border-box; padding: 12px 16px; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8; border-bottom: 1px solid #222222">3 chosen · 14 pages. They're joined in the order you tap them.</p>
+    <div style="position: absolute; left: 0; top: 145px; width: 390px">
+      <sc-for list="{{ docs }}" as="d" hint-placeholder-count="7">
+        <button type="button" role="checkbox" aria-checked="{{ d.ariaChecked }}" style="width: 100%; height: 76px; box-sizing: border-box; padding: 0 16px; border: 0; border-bottom: 1px solid #222222; background: {{ d.rowBg }}; color: #F2F2F2; display: flex; align-items: center; gap: 16px; text-align: left; font-family: inherit">
+          <span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 52px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #ECECEC; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px">
+            <span style="height: 4px; width: 70%; background: {{ d.tone }}"></span>
+            <span style="height: 2px; background: #A0A0A0"></span>
+            <span style="height: 2px; width: 80%; background: #A0A0A0"></span>
+            <span style="height: 2px; background: #A0A0A0"></span>
+            <span style="height: 2px; width: 60%; background: #A0A0A0"></span>
+            <sc-if value="{{ d.hasOrder }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; left: -7px; top: -7px; width: 20px; height: 20px; background: #33D69B; color: #06281C; font: 700 12px/20px Roboto, sans-serif; text-align: center">{{ d.order }}</span>
+            </sc-if>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font: 400 16px/21px Roboto, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.name }}</span>
+            <span style="font: 400 13px/17px Roboto, sans-serif; color: #A8A8A8">{{ d.meta }}</span>
+            <sc-if value="{{ d.hasOrder }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ d.srOrder }}</span>
+            </sc-if>
+          </span>
+          <span aria-hidden="true" style="position: relative; flex: none; width: 22px; height: 22px; box-sizing: border-box; margin-right: 4px; border: 2px solid #7A7A7A; background: #161616">
+            <sc-if value="{{ d.selected }}" hint-placeholder-val="{{ false }}">
+              <svg width="26" height="24" viewBox="0 0 26 24" style="position: absolute; left: -1px; top: -9px"><path d="M3 13 L9.5 19.5 L23 3" fill="none" stroke="#33D69B" stroke-width="3.4" stroke-linecap="square"></path></svg>
+            </sc-if>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showMerge }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C; z-index: 3">
+      <button type="button" aria-label="Back" style="position: absolute; left: 0; top: 4px; width: 60px; height: 48px; padding: 0 0 0 6px; border: 0; background: transparent; display: flex; align-items: center; gap: 4px">
+        <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 L1 7 L7 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logoT" width="1024" height="1024"></use></svg></span>
+      </button>
+      <h1 style="position: absolute; left: 66px; top: 16px; margin: 0; font: 300 20px/24px Roboto, sans-serif; color: #FFFFFF">Merge PDFs</h1>
+    </div>
+    <div style="position: absolute; left: 0; top: 84px; width: 390px">
+      <div style="margin: 0 16px; height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding-bottom: 6px; border-bottom: 2px solid #33D69B">
+        <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">ORDER</h2>
+      </div>
+      <p style="margin: 0; padding: 10px 16px; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8; border-bottom: 1px solid #222222">Drag the grip to move a document up or down.</p>
+      <sc-for list="{{ mergeDocs }}" as="m" hint-placeholder-count="3">
+        <div style="height: 76px; box-sizing: border-box; padding: 0 4px 0 0; border-bottom: 1px solid #222222; display: flex; align-items: center; gap: 12px">
+          <button type="button" aria-label="Move {{ m.name }}" style="flex: none; width: 44px; height: 56px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+            <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="3" r="1.6" fill="#8A8A8A"></circle><circle cx="9" cy="3" r="1.6" fill="#8A8A8A"></circle><circle cx="3" cy="10" r="1.6" fill="#8A8A8A"></circle><circle cx="9" cy="10" r="1.6" fill="#8A8A8A"></circle><circle cx="3" cy="17" r="1.6" fill="#8A8A8A"></circle><circle cx="9" cy="17" r="1.6" fill="#8A8A8A"></circle></svg>
+          </button>
+          <span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 52px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #ECECEC; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px">
+            <span style="height: 4px; width: 70%; background: {{ m.tone }}"></span>
+            <span style="height: 2px; background: #A0A0A0"></span>
+            <span style="height: 2px; width: 80%; background: #A0A0A0"></span>
+            <span style="height: 2px; background: #A0A0A0"></span>
+            <span style="height: 2px; width: 60%; background: #A0A0A0"></span>
+          </span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font: 400 16px/21px Roboto, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.name }}</span>
+            <span style="font: 400 13px/17px Roboto, sans-serif; color: #A8A8A8">{{ m.meta }}</span>
+          </span>
+          <button type="button" aria-label="Take {{ m.name }} out" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#BDBDBD" stroke-width="2.4" stroke-linecap="round"></path></svg>
+          </button>
+        </div>
+      </sc-for>
+      <div style="margin: 0 16px; height: 44px; box-sizing: border-box; display: flex; align-items: flex-end; padding-bottom: 6px; border-bottom: 2px solid #33D69B">
+        <h2 style="margin: 0; font: 700 13px Roboto, sans-serif; letter-spacing: 0.08em; color: #33D69B">NEW DOCUMENT</h2>
+      </div>
+      <div style="padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #222222">
+        <label for="mergeName" style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">Name</label>
+        <input id="mergeName" type="text" value="Merged 27-11-2026" readonly="" style="height: 36px; box-sizing: border-box; padding: 0 2px; border: 0; border-bottom: 1px solid #6A6A6A; background: transparent; color: #F2F2F2; font: 400 17px Roboto, sans-serif; outline: none">
+      </div>
+      <button type="button" role="checkbox" aria-checked="true" style="width: 100%; min-height: 72px; box-sizing: border-box; padding: 0 16px; border: 0; border-bottom: 1px solid #222222; background: transparent; color: #F2F2F2; display: flex; align-items: center; gap: 16px; text-align: left; font-family: inherit">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font: 400 17px/22px Roboto, sans-serif">Keep the originals</span>
+          <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">The merged copy is a new document</span>
+        </span>
+        <span aria-hidden="true" style="position: relative; flex: none; width: 22px; height: 22px; box-sizing: border-box; margin-right: 4px; border: 2px solid #7A7A7A; background: #161616">
+          <svg width="26" height="24" viewBox="0 0 26 24" style="position: absolute; left: -1px; top: -9px"><path d="M3 13 L9.5 19.5 L23 3" fill="none" stroke="#33D69B" stroke-width="3.4" stroke-linecap="square"></path></svg>
+        </span>
+      </button>
+    </div>
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A">
+      <button type="button" style="width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 12px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" fill="none" stroke="#33D69B" stroke-width="3" stroke-linecap="square"></path></svg>MERGE · 14 PAGES
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: {{ navTop }}px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; z-index: 3">
+      <button type="button" style="position: absolute; left: 18px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #A8A8A8; font: 500 12px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5 H14 L19.5 8 V21.5 H6 Z" fill="currentColor"></path><path d="M14 2.5 V8 H19.5" fill="none" stroke="#1C1C1C" stroke-width="1.4"></path><path d="M9 12.5 H16.5 M9 15.5 H16.5 M9 18.5 H13.5" stroke="#1C1C1C" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        Docs
+      </button>
+      <button type="button" aria-current="page" style="position: absolute; left: 252px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #33D69B; font: 500 12px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="13" y="3.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(45 16.75 7.25)"></rect><rect x="3.5" y="13" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="13" y="13" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect></svg>
+        Tools
+      </button>
+      <span aria-hidden="true" style="position: absolute; left: 272px; bottom: 0; width: 80px; height: 3px; background: #33D69B"></span>
+    </div>
+    <button type="button" aria-label="Scan with the camera" style="position: absolute; left: 163px; top: {{ fabTop }}px; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: #13A06F; box-shadow: 0 0 0 4px rgba(51, 214, 155, 0.18); display: flex; align-items: center; justify-content: center; z-index: 4">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 H7 L9 5.5 H15 L17 8 H21 V19 H3 Z" fill="#FFFFFF"></path><circle cx="12" cy="13.2" r="3.6" fill="#13A06F"></circle><circle cx="12" cy="13.2" r="2.2" fill="#FFFFFF"></circle></svg>
+    </button>
+  </sc-if>
+
+  <sc-if value="{{ dlgSource }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5"></div>
+    <div role="dialog" aria-labelledby="srcTitle" style="position: absolute; left: 24px; top: 260px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; z-index: 6">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 id="srcTitle" style="margin: 0; font: 400 20px Roboto, sans-serif; color: #33D69B">Merge PDFs</h2>
+      </div>
+      <button type="button" style="min-height: 72px; padding: 0 18px; border: 0; border-bottom: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 16px; text-align: left; font-family: inherit">
+        <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 6px; overflow: hidden; display: block"><svg width="28" height="28" viewBox="0 0 1024 1024"><use href="#logoT" width="1024" height="1024"></use></svg></span>
+        <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px">Documents in SMscanner</span><span style="font-size: 13px; color: #BDBDBD">Scans you've saved here</span></span>
+      </button>
+      <button type="button" style="min-height: 72px; padding: 0 18px; border: 0; border-bottom: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; display: flex; align-items: center; gap: 16px; text-align: left; font-family: inherit">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M3 6 H9.5 L11.5 8 H21 V19 H3 Z" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round"></path></svg>
+        <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px">PDF files on this phone</span><span style="font-size: 13px; color: #BDBDBD">From Downloads or any other folder</span></span>
+      </button>
+      <button type="button" style="height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">CANCEL</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgLang }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5"></div>
+    <div role="dialog" aria-labelledby="langTitle" style="position: absolute; left: 24px; top: 250px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; z-index: 6">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 id="langTitle" style="margin: 0; font: 400 20px Roboto, sans-serif; color: #33D69B">Download Urdu?</h2>
+      </div>
+      <div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+        <p style="margin: 0; font: 400 15px/22px Roboto, sans-serif; color: #E6E6E6">To translate Urdu, SMscanner needs the Urdu language pack. It's about 30 MB and downloads once.</p>
+        <p style="margin: 0; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8">After that, translating works without the internet, and your text never leaves the phone.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #2A2A2A">
+        <button type="button" style="height: 48px; padding: 0; border: 0; border-right: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">CANCEL</button>
+        <button type="button" style="height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">DOWNLOAD</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgWorking }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5"></div>
+    <div role="dialog" aria-labelledby="workTitle" style="position: absolute; left: 24px; top: 300px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; z-index: 6">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 id="workTitle" style="margin: 0; font: 400 20px Roboto, sans-serif; color: #33D69B">Merging</h2>
+      </div>
+      <div style="padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 10px">
+        <span role="status" style="font: 400 15px Roboto, sans-serif; color: #E6E6E6">Page 9 of 14</span>
+        <span aria-hidden="true" style="position: relative; display: block; height: 4px; background: #3A3A3A"><span style="position: absolute; left: 0; top: 0; width: 64%; height: 4px; background: #33D69B"></span></span>
+        <span style="display: flex; justify-content: space-between; font: 400 13px Roboto, sans-serif; color: #A8A8A8"><span>64%</span><span>9/14</span></span>
+      </div>
+      <button type="button" style="height: 48px; padding: 0; border: 0; border-top: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">CANCEL</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgDone }}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5"></div>
+    <div role="dialog" aria-labelledby="doneTitle" style="position: absolute; left: 24px; top: 290px; width: 342px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #1C1C1C; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; z-index: 6">
+      <div style="padding: 16px 18px 12px; border-bottom: 2px solid #33D69B">
+        <h2 id="doneTitle" style="margin: 0; font: 400 20px Roboto, sans-serif; color: #33D69B">Merged</h2>
+      </div>
+      <div style="padding: 16px 18px; display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="flex: none; width: 40px; height: 52px; box-sizing: border-box; border: 1px solid #3A3A3A; background: #ECECEC; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px">
+          <span style="height: 4px; width: 70%; background: #1F6F52"></span>
+          <span style="height: 2px; background: #A0A0A0"></span>
+          <span style="height: 2px; width: 80%; background: #A0A0A0"></span>
+          <span style="height: 2px; background: #A0A0A0"></span>
+          <span style="height: 2px; width: 60%; background: #A0A0A0"></span>
+        </span>
+        <span style="display: flex; flex-direction: column; gap: 3px">
+          <span style="font: 400 16px Roboto, sans-serif; color: #FFFFFF">Merged 27-11-2026</span>
+          <span style="font: 400 13px Roboto, sans-serif; color: #BDBDBD">14 pages · 3.1 MB · in Docs</span>
+        </span>
+      </div>
+      <p style="margin: 0; padding: 0 18px 16px; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8">The 3 originals are still in Docs.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #2A2A2A">
+        <button type="button" style="height: 48px; padding: 0; border: 0; border-right: 1px solid #2A2A2A; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">SHARE</button>
+        <button type="button" style="height: 48px; padding: 0; border: 0; background: transparent; color: #FFFFFF; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">OPEN</button>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["tab","all","search","translate","source","pick","merge","working","done"],"default":"tab","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const view = this.props.view ?? 'tab';
+    const T = (name, icon) => ({ name, isIcon: true, icon, isTag: false, tag: '', online: false });
+    const G = (name, tag) => ({ name, isIcon: false, icon: '', isTag: true, tag, online: false });
+    const S = (title, label, tools) => ({ title, label, tools });
+    const sections = [
+      S('SCAN', 'Scan', [T('Scan to PDF', 'tScan'), T('ID card', 'tId'), T('Book', 'tBook'), T('QR code', 'tQr'), T('To text', 'tText'), T('Translate', 'tTranslate'), T('Collage', 'tCollage')]),
+      S('CONVERT TO PDF', 'Convert to PDF', [G('Pictures to PDF', 'JPG'), G('Word to PDF', 'DOC'), G('Excel to PDF', 'XLS'), G('PowerPoint to PDF', 'PPT'), G('Web page to PDF', 'HTML')]),
+      S('CONVERT FROM PDF', 'Convert from PDF', [G('PDF to Word', 'DOC'), G('PDF to Excel', 'XLS'), G('PDF to PowerPoint', 'PPT'), G('PDF to JPG', 'JPG'), G('PDF to Markdown', 'MD'), G('PDF to PDF/A', 'PDF/A')]),
+      S('ORGANIZE', 'Organize', [T('Merge', 'tMerge'), T('Split', 'tSplit'), T('Remove pages', 'tRemove'), T('Extract pages', 'tExtract'), T('Organize pages', 'tOrganize'), T('Rotate', 'tRotate')]),
+      S('EDIT', 'Edit', [T('Edit PDF', 'tEdit'), T('Page numbers', 'tNumbers'), T('Watermark', 'tWater'), T('Crop pages', 'tCrop'), T('Forms', 'tForms')]),
+      S('OPTIMIZE', 'Optimize', [T('Compress', 'tCompress'), T('Repair', 'tRepair'), T('Make searchable', 'tOcr')]),
+      S('SECURITY', 'Security', [T('Sign', 'tSign'), T('Protect', 'tProtect'), T('Unlock', 'tUnlock'), T('Redact', 'tRedact'), T('Compare', 'tCompare')]),
+      S('AUTOMATE', 'Automate', [T('Workflows', 'tFlow')])
+    ];
+    const results = sections[2].tools.map((t) => ({ tag: t.tag, hit: t.name.slice(0, 6), post: t.name.slice(6) }));
+    const D = (name, meta, tone, order) => ({
+      name, meta, tone,
+      selected: !!order, hasOrder: !!order, order: order || '',
+      srOrder: order ? ', number ' + order + ' in the order' : '',
+      ariaChecked: order ? 'true' : 'false',
+      rowBg: order ? 'rgba(51, 214, 155, 0.12)' : 'transparent'
+    });
+    const docs = [
+      D('Electricity bill October', '27 Nov 2026 · 2 pages', '#1F6F52', 1),
+      D('Al Noor Stationery invoice', '27 Nov 2026 · 2 pages', '#3A6EA5', 2),
+      D('School notice', '26 Nov 2026 · 2 pages', '#8A5A2B', 0),
+      D('Rent agreement 2026', '20 Nov 2026 · 10 pages', '#5B4B8A', 3),
+      D('New Doc 18-11-2026 08.12', '18 Nov 2026 · 1 page', '#666666', 0),
+      D('Car insurance', '9 Nov 2026 · 4 pages', '#2B6E8A', 0),
+      D('Exam timetable', '2 Nov 2026 · 1 page', '#8A2B4E', 0)
+    ];
+    const mergeDocs = [
+      { name: 'Electricity bill October', meta: '2 pages', tone: '#1F6F52' },
+      { name: 'Al Noor Stationery invoice', meta: '2 pages', tone: '#3A6EA5' },
+      { name: 'Rent agreement 2026', meta: '10 pages', tone: '#5B4B8A' }
+    ];
+    const isTab = view === 'tab' || view === 'source' || view === 'translate';
+    const isAll = view === 'all';
+    const rootH = isAll ? 1930 : 844;
+    return {
+      rootH,
+      listH: rootH - 84 - 70,
+      navTop: rootH - 70,
+      fabTop: rootH - 102,
+      sections,
+      results,
+      docs,
+      mergeDocs,
+      showTabBar: isTab || isAll,
+      showGrid: isTab || isAll,
+      showNav: isTab || isAll,
+      showSearch: view === 'search',
+      showPick: view === 'pick',
+      showMerge: view === 'merge' || view === 'working' || view === 'done',
+      dlgSource: view === 'source',
+      dlgLang: view === 'translate',
+      dlgWorking: view === 'working',
+      dlgDone: view === 'done'
+    };
+  }
+}
+</script>
+</body>
+</html>

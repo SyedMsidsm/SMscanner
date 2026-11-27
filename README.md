@@ -23,6 +23,10 @@ A free, open-source Android app that turns paper into clean, searchable PDFs and
 
 Everything stays on your phone. The only things that use the internet are listed in [docs/SPEC.md section 1.4](docs/SPEC.md#14-what-uses-the-internet-the-complete-list): the new-version check, downloading an update, the optional Google Drive copy, downloading translation languages, the "Web page to PDF" tool, and sharing.
 
+## Building it
+
+Start with [AGENTS.md](AGENTS.md). The plan is [docs/SPEC.md](docs/SPEC.md), the current state is [docs/PROGRESS.md](docs/PROGRESS.md), and every approved screen design is in [docs/design/](docs/design/README.md).
+
 ## Licence
 
 GNU Affero General Public License v3.0 (AGPL-3.0).

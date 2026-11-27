@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home · List</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@800&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Nastaliq+Urdu&family=Noto+Sans+Kannada:wght@400;500&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{ t.bg }}; color: {{ t.fg }}; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: {{ t.status }}; z-index: 4"></div>
+
+  <sc-if value="{{ showNormalBar }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: {{ t.bar }}; box-shadow: {{ t.barShadow }}; z-index: 3">
+      <button type="button" aria-label="Settings" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="{{ t.barFg }}" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path></svg>
+      </button>
+      <sc-if value="{{ t.showLogo }}" hint-placeholder-val="{{ false }}">
+        <span style="position: absolute; left: 54px; top: 12px; width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block">
+          <svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true">
+            <defs>
+              <linearGradient id="tileH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+              <clipPath id="topH"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+              <clipPath id="botH"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+            </defs>
+            <rect width="1024" height="1024" fill="url(#tileH)"></rect>
+            <g clip-path="url(#topH)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+            <g clip-path="url(#botH)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+            <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+            <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+      </sc-if>
+      <span style="position: absolute; left: {{ t.titleLeft }}px; top: 15px; font: {{ t.titleFont }}; color: {{ t.barFg }}; letter-spacing: 0.01em">SMscanner</span>
+      <button type="button" aria-label="Search" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="none" stroke="{{ t.barFg }}" stroke-width="2"></circle><path d="M14.6 14.6 L20.5 20.5" stroke="{{ t.barFg }}" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: {{ t.searchBg }}; box-shadow: {{ t.barShadow }}; z-index: 3">
+      <button type="button" aria-label="Close search" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12 H5 M11 6 L5 12 L11 18" fill="none" stroke="{{ t.searchIcon }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <input type="search" aria-label="Search names and page text" value="bill" readonly="" style="position: absolute; left: 60px; top: 10px; width: 266px; height: 36px; box-sizing: border-box; padding: 0 4px; border: 0; border-bottom: {{ t.searchLine }}; background: transparent; color: {{ t.searchFg }}; font: 400 18px Roboto, sans-serif; outline: none">
+      <button type="button" aria-label="Clear search" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="{{ t.searchIcon }}" stroke-width="2" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ selecting }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; box-sizing: border-box; background: {{ t.cab }}; border-bottom: {{ t.cabLine }}; box-shadow: {{ t.barShadow }}; z-index: 3">
+      <button type="button" aria-label="Leave select mode" style="position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+      <span style="position: absolute; left: 64px; top: 15px; font: 500 20px Roboto, sans-serif; color: #FFFFFF">2 selected</span>
+      <button type="button" aria-label="Select all" style="position: absolute; left: 338px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="3 2"></rect><rect x="8" y="8" width="8" height="8" fill="none" stroke="#FFFFFF" stroke-width="1.8"></rect></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showFilter }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 84px; width: 390px; height: 52px; box-sizing: border-box; background: {{ t.filterBg }}; border-bottom: {{ t.filterBorder }}; z-index: 2">
+      <button type="button" aria-haspopup="menu" style="position: absolute; left: 4px; top: 0; height: 50px; padding: 0 12px; border: 0; background: transparent; display: flex; align-items: center; gap: 6px; font: {{ t.filterFont }}; color: {{ t.filterColor }}; text-transform: {{ t.filterTransform }}; letter-spacing: {{ t.filterSpacing }}">
+        {{ filterLabel }}
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 3.5 L10.5 3.5 L6 9 Z" fill="{{ t.caret }}"></path></svg>
+      </button>
+      <button type="button" aria-label="Sort" style="position: absolute; left: 246px; top: 2px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19 V5 M4.5 8.5 L8 5 L11.5 8.5 M16 5 V19 M12.5 15.5 L16 19 L19.5 15.5" fill="none" stroke="{{ t.icon }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <button type="button" aria-label="{{ viewToggleLabel }}" style="position: absolute; left: 294px; top: 2px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <sc-if value="{{ isListView }}" hint-placeholder-val="{{ true }}">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" fill="none" stroke="{{ t.icon }}" stroke-width="1.8"></rect><rect x="13" y="4" width="7" height="7" fill="none" stroke="{{ t.icon }}" stroke-width="1.8"></rect><rect x="4" y="13" width="7" height="7" fill="none" stroke="{{ t.icon }}" stroke-width="1.8"></rect><rect x="13" y="13" width="7" height="7" fill="none" stroke="{{ t.icon }}" stroke-width="1.8"></rect></svg>
+        </sc-if>
+        <sc-if value="{{ isGridView }}" hint-placeholder-val="{{ false }}">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 H20 M4 12 H20 M4 18 H20" stroke="{{ t.icon }}" stroke-width="1.8" stroke-linecap="round"></path></svg>
+        </sc-if>
+      </button>
+      <button type="button" aria-label="Select documents" style="position: absolute; left: 342px; top: 2px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7 L5.5 9 L9 5.5 M3.5 15 L5.5 17 L9 13.5 M12 7.5 H20.5 M12 15.5 H20.5" fill="none" stroke="{{ t.icon }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ rows }}" as="item" hint-placeholder-count="7">
+      <div style="position: absolute; left: 0; top: {{ item.y }}px; width: 390px; height: 88px; background: {{ item.rowBg }}">
+        <button type="button" style="position: absolute; left: 0; top: 0; width: 338px; height: 88px; padding: 0; border: 0; background: transparent; color: {{ item.t.fg }}; text-align: left; font-family: inherit">
+          <span style="position: absolute; left: 16px; top: 12px; width: 48px; height: 64px; box-sizing: border-box; padding: 7px 6px; background: #FFFFFF; border: {{ item.t.thumbBorder }}; box-shadow: {{ item.t.thumbShadow }}; overflow: hidden; display: flex; flex-direction: column; gap: 4px">
+            <span style="height: 4px; width: 55%; background: {{ item.head }}"></span>
+            <span style="height: 2px; width: 100%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 85%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 95%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 70%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 90%; background: #BDBDBD"></span>
+            <sc-if value="{{ item.locked }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; left: 0; top: 0; width: 48px; height: 64px; background: linear-gradient(160deg, #B0B0B0, #8A8A8A); display: flex; align-items: center; justify-content: center">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="#FFFFFF"></rect><path d="M8 10.5 V7.5 a4 4 0 0 1 8 0 V10.5" fill="none" stroke="#FFFFFF" stroke-width="2"></path></svg>
+              </span>
+            </sc-if>
+          </span>
+          <span dir="auto" style="position: absolute; left: 80px; top: {{ item.titleTop }}px; width: 250px; display: block; text-align: start; font: {{ item.titleFont }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ item.title }}</span>
+          <span style="position: absolute; left: 80px; top: 40px; font: 400 14px Roboto, sans-serif; color: {{ item.t.fg2 }}">{{ item.meta }}</span>
+          <span style="position: absolute; left: 80px; top: 62px; height: 20px; padding: 0 8px; border-radius: {{ item.t.chipRadius }}; background: {{ item.t.chipBg }}; color: {{ item.t.chipFg }}; font: 400 12px/20px Roboto, sans-serif">{{ item.tag }}</span>
+        </button>
+        <sc-if value="{{ item.showMore }}" hint-placeholder-val="{{ true }}">
+          <button type="button" aria-label="More for {{ item.title }}" style="position: absolute; left: 338px; top: 20px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="{{ item.t.icon }}"></circle><circle cx="12" cy="12" r="1.8" fill="{{ item.t.icon }}"></circle><circle cx="12" cy="19" r="1.8" fill="{{ item.t.icon }}"></circle></svg>
+          </button>
+        </sc-if>
+        <sc-if value="{{ item.showCheck }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; left: 350px; top: 32px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ item.checkBorder }}; background: {{ item.checkFill }}; display: flex; align-items: center; justify-content: center">
+            <svg width="14" height="14" viewBox="0 0 24 24" style="opacity: {{ item.tick }}"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </sc-if>
+        <span aria-hidden="true" style="position: absolute; left: 80px; right: 0; bottom: 0; height: 1px; background: {{ item.t.divider }}"></span>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showGrid }}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{ cards }}" as="item" hint-placeholder-count="6">
+      <button type="button" style="position: absolute; left: {{ item.x }}px; top: {{ item.y }}px; width: 175px; height: 250px; padding: 0; border: {{ item.t.cardBorder }}; border-radius: {{ item.t.cardRadius }}; background: {{ item.t.cardBg }}; box-shadow: {{ item.t.cardShadow }}; overflow: hidden; color: {{ item.t.fg }}; text-align: left; font-family: inherit">
+        <span style="position: absolute; left: 0; top: 0; width: 175px; height: 180px; background: {{ item.t.cardThumbBg }}">
+          <span style="position: absolute; left: 40px; top: 18px; width: 95px; height: 144px; box-sizing: border-box; padding: 12px 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; gap: 7px">
+            <span style="height: 6px; width: 55%; background: {{ item.head }}"></span>
+            <span style="height: 3px; width: 100%; background: #BDBDBD"></span>
+            <span style="height: 3px; width: 85%; background: #BDBDBD"></span>
+            <span style="height: 3px; width: 95%; background: #BDBDBD"></span>
+            <span style="height: 3px; width: 70%; background: #BDBDBD"></span>
+            <span style="height: 3px; width: 90%; background: #BDBDBD"></span>
+            <span style="height: 3px; width: 60%; background: #BDBDBD"></span>
+          </span>
+          <sc-if value="{{ item.locked }}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; left: 40px; top: 18px; width: 95px; height: 144px; background: linear-gradient(160deg, #B0B0B0, #8A8A8A); display: flex; align-items: center; justify-content: center">
+              <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="#FFFFFF"></rect><path d="M8 10.5 V7.5 a4 4 0 0 1 8 0 V10.5" fill="none" stroke="#FFFFFF" stroke-width="2"></path></svg>
+            </span>
+          </sc-if>
+        </span>
+        <span dir="auto" style="position: absolute; left: 12px; top: {{ item.cardTitleTop }}px; width: 151px; display: block; text-align: start; font: {{ item.cardFont }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ item.title }}</span>
+        <span style="position: absolute; left: 12px; top: 216px; font: 400 13px Roboto, sans-serif; color: {{ item.t.fg2 }}">{{ item.meta }}</span>
+      </button>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+    <p style="position: absolute; left: 16px; top: 94px; margin: 0; font: 500 14px Roboto, sans-serif; color: {{ t.fg2 }}">2 documents found</p>
+    <sc-for list="{{ results }}" as="item" hint-placeholder-count="2">
+      <button type="button" style="position: absolute; left: 0; top: {{ item.y }}px; width: 390px; height: 104px; padding: 0; border: 0; background: {{ item.t.surface }}; color: {{ item.t.fg }}; text-align: left; font-family: inherit">
+        <span style="position: absolute; left: 16px; top: 14px; width: 48px; height: 64px; box-sizing: border-box; padding: 7px 6px; background: #FFFFFF; border: {{ item.t.thumbBorder }}; box-shadow: {{ item.t.thumbShadow }}; display: flex; flex-direction: column; gap: 4px">
+          <span style="height: 4px; width: 55%; background: {{ item.head }}"></span>
+          <span style="height: 2px; width: 100%; background: #BDBDBD"></span>
+          <span style="height: 2px; width: 85%; background: #BDBDBD"></span>
+          <span style="height: 2px; width: 95%; background: #BDBDBD"></span>
+          <span style="height: 2px; width: 70%; background: #BDBDBD"></span>
+        </span>
+        <span dir="auto" style="position: absolute; left: 80px; top: {{ item.titleTop }}px; width: 290px; display: block; text-align: start; font: {{ item.titleFont }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ item.title }}</span>
+        <span style="position: absolute; left: 80px; top: 40px; font: 400 14px Roboto, sans-serif; color: {{ item.t.fg2 }}">{{ item.meta }}</span>
+        <span style="position: absolute; left: 80px; top: 64px; width: 294px; display: block; font: 400 14px/22px Roboto, 'Noto Naskh Arabic', sans-serif; color: {{ item.t.fg2 }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ item.pre }}<mark style="padding: 0 2px; background: {{ item.t.mark }}; color: {{ item.t.markFg }}; font-weight: 700">{{ item.match }}</mark>{{ item.post }}</span>
+        <span aria-hidden="true" style="position: absolute; left: 80px; right: 0; bottom: 0; height: 1px; background: {{ item.t.divider }}"></span>
+      </button>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 190px; width: 390px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <svg width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="A page with a green scan line across it">
+        <circle cx="84" cy="84" r="80" fill="{{ t.emptyCircle }}"></circle>
+        <path d="M54 34 H98 L118 54 V134 H54 Z" fill="#FFFFFF" stroke="#C8C8C8" stroke-width="1.5"></path>
+        <path d="M98 34 V54 H118" fill="#EAEAEA" stroke="#C8C8C8" stroke-width="1.5"></path>
+        <rect x="64" y="64" width="34" height="5" fill="#0F7A55"></rect>
+        <rect x="64" y="76" width="44" height="3" fill="#C4C4C4"></rect>
+        <rect x="64" y="85" width="40" height="3" fill="#C4C4C4"></rect>
+        <rect x="64" y="94" width="44" height="3" fill="#C4C4C4"></rect>
+        <rect x="64" y="112" width="30" height="3" fill="#C4C4C4"></rect>
+        <rect x="64" y="121" width="38" height="3" fill="#C4C4C4"></rect>
+        <rect x="40" y="101" width="92" height="3" rx="1.5" fill="#13A06F"></rect>
+      </svg>
+      <h2 style="margin: 6px 0 0; font: {{ t.emptyTitleFont }}; color: {{ t.fg }}">No documents yet</h2>
+      <p style="margin: 0; width: 290px; text-align: center; font: 400 15px/22px Roboto, sans-serif; color: {{ t.fg2 }}">Tap the camera button below to scan your first page. Everything stays on your phone.</p>
+      <button type="button" style="margin-top: 10px; height: 44px; padding: 0 20px; border: 1.5px solid {{ t.btnBorder }}; border-radius: {{ t.cardRadius }}; background: transparent; color: {{ t.btnFg }}; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em; text-transform: uppercase">Scan a document</button>
+      <button type="button" style="height: 44px; padding: 0 16px; border: 0; background: transparent; color: {{ t.btnFg }}; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em; text-transform: uppercase">Import from gallery</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ shot }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 214px; top: 524px; width: 164px; height: 208px; border: {{ t.cardBorder }}; border-radius: {{ t.cardRadius }}; background: {{ t.cardBg }}; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), 0 3px 6px rgba(0, 0, 0, 0.22); overflow: hidden; z-index: 2">
+      <button type="button" aria-label="Scan the new screenshot" style="position: absolute; left: 0; top: 0; width: 164px; height: 208px; padding: 0; border: 0; background: transparent; text-align: left; font-family: inherit; color: {{ t.fg }}">
+        <span style="position: absolute; left: 0; top: 0; width: 164px; height: 132px; background: #263238">
+          <span style="position: absolute; left: 47px; top: 14px; width: 70px; height: 104px; box-sizing: border-box; padding: 9px 8px; background: #FFFFFF; display: flex; flex-direction: column; gap: 5px">
+            <span style="height: 4px; width: 60%; background: #1565C0"></span>
+            <span style="height: 2px; width: 100%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 80%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 90%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 65%; background: #BDBDBD"></span>
+            <span style="height: 2px; width: 85%; background: #BDBDBD"></span>
+            <span style="height: 5px; width: 45%; margin-top: 4px; background: #F2DE6B"></span>
+          </span>
+        </span>
+        <span style="position: absolute; left: 12px; top: 142px; font: 500 15px Roboto, sans-serif">New screenshot</span>
+        <span style="position: absolute; left: 12px; top: 166px; font: 400 13px Roboto, sans-serif; color: {{ t.fg2 }}">Tap to scan it</span>
+      </button>
+      <button type="button" aria-label="Dismiss" style="position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <span style="width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path></svg></span>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showBottomNav }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: {{ t.bottomBg }}; box-shadow: {{ t.bottomShadow }}; border-top: {{ t.bottomBorder }}; z-index: 3">
+      <button type="button" aria-current="page" style="position: absolute; left: 18px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{ t.tabActive }}; font: {{ t.tabFont }}; text-transform: {{ t.tabTransform }}; letter-spacing: {{ t.tabSpacing }}">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5 H14 L19.5 8 V21.5 H6 Z" fill="currentColor"></path><path d="M14 2.5 V8 H19.5" fill="none" stroke="{{ t.bottomBg }}" stroke-width="1.4"></path><path d="M9 12.5 H16.5 M9 15.5 H16.5 M9 18.5 H13.5" stroke="{{ t.bottomBg }}" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        Docs
+      </button>
+      <sc-if value="{{ t.tabIndicator }}" hint-placeholder-val="{{ false }}">
+        <span aria-hidden="true" style="position: absolute; left: 38px; bottom: 0; width: 80px; height: 3px; background: {{ t.tabActive }}"></span>
+      </sc-if>
+      <button type="button" style="position: absolute; left: 252px; top: 0; width: 120px; height: 70px; padding: 8px 0 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: {{ t.tabIdle }}; font: {{ t.tabFont }}; text-transform: {{ t.tabTransform }}; letter-spacing: {{ t.tabSpacing }}">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="13" y="3.5" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(45 16.75 7.25)"></rect><rect x="3.5" y="13" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect><rect x="13" y="13" width="7.5" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"></rect></svg>
+        Tools
+      </button>
+    </div>
+    <button type="button" aria-label="Scan with the camera" style="position: absolute; left: 163px; top: 742px; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: {{ t.fab }}; box-shadow: {{ t.fabShadow }}; display: flex; align-items: center; justify-content: center; z-index: 4">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 H7 L9 5.5 H15 L17 8 H21 V19 H3 Z" fill="#FFFFFF"></path><circle cx="12" cy="13.2" r="3.6" fill="{{ t.fab }}"></circle><circle cx="12" cy="13.2" r="2.2" fill="#FFFFFF"></circle></svg>
+    </button>
+  </sc-if>
+
+  <sc-if value="{{ selecting }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: {{ t.bottomBg }}; box-shadow: {{ t.bottomShadow }}; border-top: {{ t.bottomBorder }}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); z-index: 3">
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: {{ t.fg }}; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 12.5px Roboto, sans-serif">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12.5 V3.5 H12.5 L21 12 L12 21 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="8" cy="8" r="1.6" fill="currentColor"></circle></svg>
+        Tags
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: {{ t.fg }}; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 12.5px Roboto, sans-serif">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M8.3 10.8 L15.7 6.2 M8.3 13.2 L15.7 17.8" stroke="currentColor" stroke-width="1.7"></path></svg>
+        Share
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: {{ t.fg }}; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 12.5px Roboto, sans-serif">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 V8 a6 6 0 0 0 6 6 a6 6 0 0 0 6 -6 V3 M12 14 V21 M9 18 L12 21 L15 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Merge
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: {{ t.fg }}; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 12.5px Roboto, sans-serif">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 10.5 V7.5 a4 4 0 0 1 8 0 V10.5" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>
+        Lock
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: {{ t.fg }}; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 12.5px Roboto, sans-serif">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7 H19 M9.5 7 V4.5 H14.5 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16 M13.5 11 V16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Delete
+      </button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"era":{"editor":"enum","options":["holo","holoLight","material"],"default":"holo","section":"Look"},"view":{"editor":"enum","options":["list","grid"],"default":"list","section":"State"},"searching":{"editor":"boolean","default":false,"section":"State"},"selecting":{"editor":"boolean","default":false,"section":"State"},"empty":{"editor":"boolean","default":false,"section":"State"},"shot":{"editor":"boolean","default":false,"section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const era = p.era ?? 'holo';
+    const view = p.view ?? 'list';
+    const searching = !!p.searching;
+    const selecting = !!p.selecting && !searching;
+    const empty = !!p.empty && !searching && !selecting;
+    const shot = !!p.shot && !searching && !selecting;
+    const T = {
+      material: {
+        status: '#0B5C40', bar: '#0F7A55', barFg: '#FFFFFF', barShadow: '0 2px 4px rgba(0, 0, 0, 0.26)',
+        titleFont: '500 20px Roboto, sans-serif', titleLeft: 64, showLogo: false,
+        bg: '#FAFAFA', surface: '#FFFFFF', fg: '#212121', fg2: '#6B6B6B', divider: '#E0E0E0', icon: '#5F5F5F',
+        filterBg: '#FFFFFF', filterBorder: '1px solid #E0E0E0', filterFont: '500 16px Roboto, sans-serif',
+        filterColor: '#212121', filterTransform: 'none', filterSpacing: '0', caret: '#0F7A55',
+        chipBg: '#ECECEC', chipFg: '#424242', chipRadius: '12px',
+        thumbBorder: '0', thumbShadow: '0 1px 3px rgba(0, 0, 0, 0.3)',
+        fab: '#13A06F', fabShadow: '0 6px 10px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.2)',
+        bottomBg: '#FFFFFF', bottomShadow: '0 -1px 6px rgba(0, 0, 0, 0.12)', bottomBorder: '0',
+        tabActive: '#0F7A55', tabIdle: '#6B6B6B', tabTransform: 'none', tabSpacing: '0', tabFont: '500 12px Roboto, sans-serif', tabIndicator: false,
+        selRow: '#E3F4EC', check: '#0F7A55', checkIdle: '#9E9E9E',
+        cab: '#37474F', cabLine: '0', searchBg: '#FFFFFF', searchFg: '#212121', searchIcon: '#5F5F5F', searchLine: '0',
+        mark: '#FFF176', markFg: '#212121',
+        cardBg: '#FFFFFF', cardShadow: '0 1px 3px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.14)', cardBorder: '0', cardRadius: '2px', cardThumbBg: '#ECEFF1',
+        emptyCircle: '#E3F4EC', emptyTitleFont: '400 22px Roboto, sans-serif', btnBorder: '#0F7A55', btnFg: '#0F7A55'
+      },
+      holo: {
+        status: '#000000', bar: '#1C1C1C', barFg: '#FFFFFF', barShadow: 'none',
+        titleFont: '300 22px Roboto, sans-serif', titleLeft: 94, showLogo: true,
+        bg: '#0C0C0C', surface: '#0C0C0C', fg: '#F2F2F2', fg2: '#A8A8A8', divider: '#2A2A2A', icon: '#E0E0E0',
+        filterBg: '#0C0C0C', filterBorder: '2px solid #33D69B', filterFont: '700 14px Roboto, sans-serif',
+        filterColor: '#33D69B', filterTransform: 'uppercase', filterSpacing: '0.06em', caret: '#33D69B',
+        chipBg: '#2E2E2E', chipFg: '#D6D6D6', chipRadius: '2px',
+        thumbBorder: '1px solid #3A3A3A', thumbShadow: 'none',
+        fab: '#13A06F', fabShadow: '0 0 0 4px rgba(51, 214, 155, 0.18)',
+        bottomBg: '#1C1C1C', bottomShadow: 'none', bottomBorder: '1px solid #2A2A2A',
+        tabActive: '#33D69B', tabIdle: '#A8A8A8', tabTransform: 'uppercase', tabSpacing: '0.08em', tabFont: '500 12px Roboto, sans-serif', tabIndicator: true,
+        selRow: 'rgba(51, 214, 155, 0.16)', check: '#33D69B', checkIdle: '#6E6E6E',
+        cab: '#1C1C1C', cabLine: '2px solid #33D69B', searchBg: '#1C1C1C', searchFg: '#F2F2F2', searchIcon: '#E0E0E0', searchLine: '2px solid #33D69B',
+        mark: 'transparent', markFg: '#33D69B',
+        cardBg: '#141414', cardShadow: 'none', cardBorder: '1px solid #2A2A2A', cardRadius: '0px', cardThumbBg: '#1E1E1E',
+        emptyCircle: '#16261F', emptyTitleFont: '300 24px Roboto, sans-serif', btnBorder: '#33D69B', btnFg: '#33D69B'
+      },
+      holoLight: {
+        status: '#000000', bar: '#EDEDED', barFg: '#1A1A1A', barShadow: '0 1px 0 #CFCFCF',
+        titleFont: '300 22px Roboto, sans-serif', titleLeft: 94, showLogo: true,
+        bg: '#F7F7F7', surface: '#F7F7F7', fg: '#1A1A1A', fg2: '#5E5E5E', divider: '#DADADA', icon: '#3A3A3A',
+        filterBg: '#F7F7F7', filterBorder: '2px solid #0F7A55', filterFont: '700 14px Roboto, sans-serif',
+        filterColor: '#0F7A55', filterTransform: 'uppercase', filterSpacing: '0.06em', caret: '#0F7A55',
+        chipBg: '#E2E2E2', chipFg: '#333333', chipRadius: '2px',
+        thumbBorder: '1px solid #CFCFCF', thumbShadow: 'none',
+        fab: '#13A06F', fabShadow: '0 0 0 4px rgba(19, 160, 111, 0.18)',
+        bottomBg: '#EDEDED', bottomShadow: 'none', bottomBorder: '1px solid #D0D0D0',
+        tabActive: '#0F7A55', tabIdle: '#5E5E5E', tabTransform: 'uppercase', tabSpacing: '0.08em', tabFont: '500 12px Roboto, sans-serif', tabIndicator: true,
+        selRow: 'rgba(19, 160, 111, 0.14)', check: '#0F7A55', checkIdle: '#9A9A9A',
+        cab: '#1C1C1C', cabLine: '2px solid #33D69B', searchBg: '#EDEDED', searchFg: '#1A1A1A', searchIcon: '#3A3A3A', searchLine: '2px solid #0F7A55',
+        mark: 'transparent', markFg: '#0F7A55',
+        cardBg: '#FFFFFF', cardShadow: 'none', cardBorder: '1px solid #DADADA', cardRadius: '0px', cardThumbBg: '#EAEAEA',
+        emptyCircle: '#DDF1E8', emptyTitleFont: '300 24px Roboto, sans-serif', btnBorder: '#0F7A55', btnFg: '#0F7A55'
+      }
+    };
+    const t = T[era] ?? T.material;
+    const isHolo = era === 'holo' || era === 'holoLight';
+    const fonts = {
+      en: isHolo ? '400 17px/22px Roboto, sans-serif' : '500 16px/22px Roboto, sans-serif',
+      ar: "500 16px/24px 'Noto Naskh Arabic', Roboto, sans-serif",
+      ur: "400 15px/30px 'Noto Nastaliq Urdu', serif",
+      kn: "500 15px/24px 'Noto Sans Kannada', Roboto, sans-serif"
+    };
+    const cardFonts = {
+      en: '500 15px/20px Roboto, sans-serif',
+      ar: "500 15px/22px 'Noto Naskh Arabic', Roboto, sans-serif",
+      ur: "400 14px/28px 'Noto Nastaliq Urdu', serif",
+      kn: "500 14px/22px 'Noto Sans Kannada', Roboto, sans-serif"
+    };
+    const titleTops = { en: 13, ar: 12, kn: 12, ur: 4 };
+    const docs = [
+      { title: 'Al Noor Stationery invoice 2026-0418', meta: '27 Nov 2026 · 3 pages', tag: 'Receipts', lang: 'en', head: '#1F6F52', locked: false },
+      { title: 'Electricity bill – EWA', meta: '10 Nov 2026 · 2 pages', tag: 'Bills', lang: 'en', head: '#1565C0', locked: false },
+      { title: 'Passport copy', meta: '08 Nov 2026 · 1 page', tag: 'ID Card', lang: 'en', head: '#5D4037', locked: true },
+      { title: 'فاتورة الكهرباء', meta: '05 Nov 2026 · 1 page', tag: 'Bills', lang: 'ar', head: '#1565C0', locked: false },
+      { title: 'ಕನ್ನಡ ಪಾಠ – ಅಧ್ಯಾಯ 3', meta: '04 Nov 2026 · 12 pages', tag: 'Notes', lang: 'kn', head: '#6A1B9A', locked: false },
+      { title: 'کرایہ نامہ – دکان', meta: '02 Nov 2026 · 4 pages', tag: 'Agreements', lang: 'ur', head: '#8D6E63', locked: false },
+      { title: 'Whiteboard – supplier meeting', meta: '01 Nov 2026 · 1 page', tag: 'Whiteboard', lang: 'en', head: '#455A64', locked: false }
+    ];
+    const chosen = [0, 1];
+    const listTop = selecting ? 84 : 136;
+    const rows = docs.map((d, i) => {
+      const sel = selecting && chosen.includes(i);
+      return {
+        ...d, t,
+        y: listTop + i * 88,
+        titleFont: fonts[d.lang],
+        titleTop: titleTops[d.lang],
+        rowBg: sel ? t.selRow : t.surface,
+        showMore: !selecting,
+        showCheck: selecting,
+        checkBorder: sel ? t.check : t.checkIdle,
+        checkFill: sel ? t.check : 'transparent',
+        tick: sel ? 1 : 0
+      };
+    });
+    const cards = docs.slice(0, 6).map((d, i) => ({
+      ...d, t,
+      x: i % 2 === 0 ? 12 : 203,
+      y: 148 + Math.floor(i / 2) * 262,
+      cardFont: cardFonts[d.lang],
+      cardTitleTop: d.lang === 'ur' ? 184 : 190
+    }));
+    const results = [
+      { title: 'Electricity bill – EWA', meta: '10 Nov 2026 · 2 pages', lang: 'en', head: '#1565C0', pre: 'Electricity & Water Authority · ', match: 'Bill', post: ' No. 4471 · Account 2290' },
+      { title: 'فاتورة الكهرباء', meta: '05 Nov 2026 · 1 page', lang: 'ar', head: '#1565C0', pre: '… ', match: 'Bill', post: ' No. 5530 · فاتورة رقم ٥٥٣٠' }
+    ].map((r, i) => ({ ...r, t, y: 120 + i * 104, titleFont: fonts[r.lang], titleTop: titleTops[r.lang] }));
+    return {
+      t,
+      searching,
+      selecting,
+      empty,
+      shot,
+      showNormalBar: !searching && !selecting,
+      showFilter: !searching && !selecting,
+      showList: !empty && !searching && view === 'list',
+      showGrid: !empty && !searching && !selecting && view === 'grid',
+      showBottomNav: !selecting,
+      isListView: view !== 'grid',
+      isGridView: view === 'grid',
+      viewToggleLabel: view === 'grid' ? 'Show as list' : 'Show as grid',
+      filterLabel: empty ? 'All docs (0)' : 'All docs (7)',
+      rows,
+      cards,
+      results
+    };
+  }
+}
+</script>
+</body>
+</html>

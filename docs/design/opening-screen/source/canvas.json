@@ -1,0 +1,28 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T18:00:00Z"},
+  "title": "SMscanner Opening Screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "Opening animation (loops here)"},
+    "Storyboard.dc.html": {"x": 470, "y": 0, "w": 1120, "h": 620, "title": "Frame by frame"},
+    "Welcome.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "Welcome 1 · Scan any page"},
+    "Welcome2.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "Welcome 2 · Reads the words"},
+    "Welcome3.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "Welcome 3 · Kept on your phone"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Storyboard.dc.html",
+    "Welcome.dc.html",
+    "Welcome2.dc.html",
+    "Welcome3.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Opening screen · logo animation", "kind": "title1", "maxW": 1590},
+    "t2": {"x": 0, "y": 944, "text": "First-run welcome", "kind": "title1", "maxW": 1330},
+    "s1": {"x": 470, "y": 700, "w": 560, "size": "m", "fill": "gray", "text": "How the opening works\n\n• Every start: SMscanner black. The white corners close in (0.2 to 0.6 s), a green scan line sweeps down and turns the top of SM green (0.6 to 1.4 s), then the name fades in (1.4 to 1.8 s). Home opens as soon as the app is ready; the animation never keeps you waiting.\n• On Android 12 and later this runs on the system start-up screen, which allows an animated icon of about 1 second, so the corners and the sweep fit there; the name fades in on SMscanner's own first frame.\n• If the phone's Remove animations setting is on, the finished logo shows straight away.\n• The canvas plays it on a loop so you can watch it; the app plays it once."},
+    "s2": {"x": 1410, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "First-run welcome\n\n• Shown once, after the opening animation, the first time SMscanner is opened. SKIP goes straight to Home; the pages can be seen again from Settings › About.\n• Swipe or tap NEXT to move between the three pages; the dots show where you are.\n• Page 3: \"Tell me when a new version is out\" is ticked by default. GET STARTED then asks Android for notification permission (Android 13 and later). If you say no, SMscanner shows a small update banner on Home instead.\n• The camera permission is not asked here. It is asked the first time you tap the camera button."}
+  },
+  "designSystems": []
+}

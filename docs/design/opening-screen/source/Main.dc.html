@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening animation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0C; color: #FFFFFF; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <sc-if value="{{ isAnim }}" hint-placeholder-val="{{ true }}">
+    <svg width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="SMscanner logo animation: white corners close in, a green scan line sweeps down over SM, then the name appears" style="position: absolute; left: 0; top: 0">
+      <defs>
+        <linearGradient id="glowAnim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33D69B" stop-opacity="0"></stop><stop offset="1" stop-color="#33D69B" stop-opacity="0.34"></stop></linearGradient>
+        <clipPath id="greenClipAnim">
+          <rect x="0" y="0" width="1024" height="200">
+            <animate attributeName="height" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="200;200;512;512" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animate>
+          </rect>
+        </clipPath>
+        <clipPath id="outlineClipAnim">
+          <rect x="0" y="200" width="1024" height="824">
+            <animate attributeName="y" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="200;200;512;512" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animate>
+            <animate attributeName="height" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="824;824;512;512" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animate>
+          </rect>
+        </clipPath>
+      </defs>
+      <g transform="translate(75 262) scale(0.234375)">
+        <g opacity="0">
+          <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;0.9;1" values="0;0;1;1;0"></animate>
+          <g clip-path="url(#greenClipAnim)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+          <g clip-path="url(#outlineClipAnim)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.19;0.21;0.9;1" values="0;0;1;1;0"></animate>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.2;0.45;1" values="0 -312;0 -312;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1;0 0 1 1"></animateTransform>
+            <rect x="200" y="428" width="624" height="84" fill="url(#glowAnim)"></rect>
+            <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+            <rect x="236" y="510" width="552" height="4" rx="2" fill="#E8FFF5"></rect>
+          </g>
+        </g>
+        <g opacity="0">
+          <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;0.9;1" values="0;0;1;1;0"></animate>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="-90 -90;-90 -90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M200 310 V200 H310" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="90 -90;90 -90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M714 200 H824 V310" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="90 90;90 90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M824 714 V824 H714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+          <g>
+            <animateTransform attributeName="transform" type="translate" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.06;0.2;1" values="-90 90;-90 90;0 0;0 0" calcMode="spline" keySplines="0 0 1 1;0.2 0.8 0.2 1;0 0 1 1"></animateTransform>
+            <path d="M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+        </g>
+      </g>
+      <g opacity="0">
+        <animate attributeName="opacity" dur="3.2s" repeatCount="indefinite" keyTimes="0;0.45;0.56;0.9;1" values="0;0;1;1;0"></animate>
+        <text x="195" y="566" text-anchor="middle" font-family="Roboto, sans-serif" font-size="34" fill="#FFFFFF"><tspan font-weight="700">SM</tspan><tspan font-weight="300">scanner</tspan></text>
+        <text x="195" y="600" text-anchor="middle" font-family="Roboto, sans-serif" font-size="14" fill="#A8A8A8">Scans and reads, right on your phone</text>
+      </g>
+    </svg>
+  </sc-if>
+
+  <sc-if value="{{ isStatic }}" hint-placeholder-val="{{ false }}">
+    <svg width="390" height="844" viewBox="0 0 390 844" role="img" aria-label="{{ frameLabel }}" style="position: absolute; left: 0; top: 0">
+      <defs>
+        <linearGradient id="glowStatic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33D69B" stop-opacity="0"></stop><stop offset="1" stop-color="#33D69B" stop-opacity="0.34"></stop></linearGradient>
+        <clipPath id="greenClipStatic"><rect x="0" y="0" width="1024" height="{{ lineY }}"></rect></clipPath>
+        <clipPath id="outlineClipStatic"><rect x="0" y="{{ lineY }}" width="1024" height="{{ belowH }}"></rect></clipPath>
+      </defs>
+      <g transform="translate(75 262) scale(0.234375)">
+        <g opacity="{{ markOpacity }}">
+          <g clip-path="url(#greenClipStatic)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+          <g clip-path="url(#outlineClipStatic)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        </g>
+        <g opacity="{{ lineOpacity }}" transform="{{ lineShift }}">
+          <rect x="200" y="428" width="624" height="84" fill="url(#glowStatic)"></rect>
+          <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+          <rect x="236" y="510" width="552" height="4" rx="2" fill="#E8FFF5"></rect>
+        </g>
+        <g opacity="{{ markOpacity }}">
+          <path transform="{{ tl }}" d="M200 310 V200 H310" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path transform="{{ tr }}" d="M714 200 H824 V310" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path transform="{{ br }}" d="M824 714 V824 H714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path transform="{{ bl }}" d="M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      </g>
+      <g opacity="{{ wordOpacity }}">
+        <text x="195" y="566" text-anchor="middle" font-family="Roboto, sans-serif" font-size="34" fill="#FFFFFF"><tspan font-weight="700">SM</tspan><tspan font-weight="300">scanner</tspan></text>
+        <text x="195" y="600" text-anchor="middle" font-family="Roboto, sans-serif" font-size="14" fill="#A8A8A8">Scans and reads, right on your phone</text>
+      </g>
+    </svg>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"frame":{"editor":"enum","options":["anim","1","2","3","4"],"default":"anim","section":"Animation"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const frame = String(this.props.frame ?? 'anim');
+    const frames = {
+      '1': { offset: 45, mark: 0.6, line: 0, shift: -312, word: 0, label: 'Frame at 0.2 seconds: the corners are closing in' },
+      '2': { offset: 0, mark: 1, line: 1, shift: -300, word: 0, label: 'Frame at 0.6 seconds: the frame is locked and the scan line starts at the top' },
+      '3': { offset: 0, mark: 1, line: 1, shift: -40, word: 0, label: 'Frame at 1.0 seconds: the scan line is passing over SM, turning it green' },
+      '4': { offset: 0, mark: 1, line: 1, shift: 0, word: 1, label: 'Frame at 1.5 seconds: the finished logo with the name below' }
+    };
+    const f = frames[frame] ?? frames['4'];
+    const o = f.offset;
+    const lineY = 512 + f.shift;
+    return {
+      isAnim: frame === 'anim',
+      isStatic: frame !== 'anim',
+      frameLabel: f.label,
+      markOpacity: f.mark,
+      lineOpacity: f.line,
+      lineShift: 'translate(0 ' + f.shift + ')',
+      lineY: lineY,
+      belowH: 1024 - lineY,
+      wordOpacity: f.word,
+      tl: 'translate(' + (-o) + ' ' + (-o) + ')',
+      tr: 'translate(' + o + ' ' + (-o) + ')',
+      br: 'translate(' + o + ' ' + o + ')',
+      bl: 'translate(' + (-o) + ' ' + o + ')'
+    };
+  }
+}
+</script>
+</body>
+</html>

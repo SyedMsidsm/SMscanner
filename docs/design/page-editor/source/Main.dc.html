@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1 · Edit PDF</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0C; color: #F2F2F2; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+    <defs>
+      <linearGradient id="tileE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"></stop><stop offset="1" stop-color="#121212"></stop></linearGradient>
+      <clipPath id="topE"><rect x="0" y="0" width="1024" height="512"></rect></clipPath>
+      <clipPath id="botE"><rect x="0" y="512" width="1024" height="512"></rect></clipPath>
+      <symbol id="logoE" viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#tileE)"></rect>
+        <g clip-path="url(#topE)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="#33D69B">SM</text></g>
+        <g clip-path="url(#botE)"><text x="512" y="617" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="300" letter-spacing="-8" fill="none" stroke="#FFFFFF" stroke-width="9">SM</text></g>
+        <rect x="200" y="506" width="624" height="12" rx="6" fill="#33D69B"></rect>
+        <path d="M200 310 V200 H310 M714 200 H824 V310 M824 714 V824 H714 M310 824 H200 V714" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"></path>
+      </symbol>
+      <symbol id="iCrop" viewBox="0 0 24 24"><path d="M7 2.5 V17 H21.5 M2.5 7 H17 V21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="iRotate" viewBox="0 0 24 24"><path d="M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="iFilter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9.5" r="5"></circle><circle cx="15" cy="9.5" r="5"></circle><circle cx="12" cy="14.5" r="5"></circle></g></symbol>
+      <symbol id="iAdjust" viewBox="0 0 24 24"><path d="M4 7 H20 M4 17 H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="9" cy="7" r="2.4" fill="#1C1C1C" stroke="currentColor" stroke-width="1.8"></circle><circle cx="15" cy="17" r="2.4" fill="#1C1C1C" stroke="currentColor" stroke-width="1.8"></circle></symbol>
+      <symbol id="iSign" viewBox="0 0 24 24"><path d="M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="iText" viewBox="0 0 24 24"><path d="M5 6.5 V4.5 H19 V6.5 M12 4.5 V19.5 M9 19.5 H15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="iDraw" viewBox="0 0 24 24"><path d="M4 20 L5 15.5 L15.5 5 L19 8.5 L8.5 19 Z M13.5 7 L17 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="iWater" viewBox="0 0 24 24"><path d="M12 3.5 C12 3.5 6 10.5 6 14.5 A6 6 0 0 0 18 14.5 C18 10.5 12 3.5 12 3.5 Z M9.5 15 A2.5 2.5 0 0 0 12 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="iPages" viewBox="0 0 24 24"><path d="M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+      <symbol id="iRetake" viewBox="0 0 24 24"><path d="M3 8.5 H7 L9 6 H15 L17 8.5 H21 V19 H3 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M9 13.5 a3.1 3.1 0 0 1 5.6 -1.8 M15 13 a3.1 3.1 0 0 1 -5.6 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></symbol>
+      <symbol id="sigA" viewBox="0 0 100 40"><path d="M3 30 C9 9 15 5 17 13 C19 22 11 34 15 34 C21 34 25 14 29 16 C32 18 29 29 33 29 C37 29 39 20 43 20 C46 20 45 27 49 27 C55 27 59 17 65 17 C69 17 67 25 73 25 C79 25 85 19 97 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+      <symbol id="sigB" viewBox="0 0 100 40"><path d="M8 28 C14 8 22 8 20 20 C18 30 10 32 14 26 C20 18 30 14 34 22 C36 27 32 31 36 28 M46 30 L52 12 L58 30 M48 24 H56 M66 14 C62 22 64 30 72 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+    </defs>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 28px; background: #000000"></div>
+
+  <sc-if value="{{ normalBar }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; background: #1C1C1C">
+      <button type="button" aria-label="Back to the document" style="position: absolute; left: 0; top: 4px; width: 60px; height: 48px; padding: 0 0 0 6px; border: 0; background: transparent; display: flex; align-items: center; gap: 4px">
+        <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 L1 7 L7 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span style="width: 32px; height: 32px; border-radius: 7px; overflow: hidden; display: block"><svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logoE" width="1024" height="1024"></use></svg></span>
+      </button>
+      <div style="position: absolute; left: 66px; top: 8px; width: 220px; display: flex; flex-direction: column">
+        <h1 style="margin: 0; font: 300 20px/24px Roboto, sans-serif">{{ barTitle }}</h1>
+        <span style="font: 400 12px/16px Roboto, sans-serif; color: #A8A8A8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ barSub }}</span>
+      </div>
+      <sc-if value="{{ showUndo }}" hint-placeholder-val="{{ true }}">
+        <button type="button" aria-label="Undo" style="position: absolute; left: 294px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 L4 9 L9 4 M4 9 H14 A6 6 0 0 1 14 21 H10" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+      </sc-if>
+      <button type="button" aria-label="More options" style="position: absolute; left: 342px; top: 4px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="#FFFFFF"></circle><circle cx="12" cy="12" r="1.8" fill="#FFFFFF"></circle><circle cx="12" cy="19" r="1.8" fill="#FFFFFF"></circle></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ doneBar }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 28px; width: 390px; height: 56px; box-sizing: border-box; background: #1C1C1C; border-bottom: 2px solid #33D69B; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+      <button type="button" style="padding: 0; border: 0; border-right: 1px solid #3A3A3A; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"></path></svg>CANCEL
+      </button>
+      <button type="button" style="padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 14px Roboto, sans-serif; letter-spacing: 0.06em">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6" fill="none" stroke="#33D69B" stroke-width="3" stroke-linecap="square"></path></svg>DONE
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPage }}" hint-placeholder-val="{{ true }}">
+    <section aria-label="Page 1 of 3, Al Noor Stationery tax invoice" style="position: absolute; left: 55px; top: 104px; width: 280px; height: 396px; background: #FFFFFF; filter: {{ pageFilter }}; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6); color: #1E1E1E; font-family: Roboto, sans-serif">
+      <span style="position: absolute; left: 20px; top: 20px; font: 700 11.5px/14px Roboto, sans-serif; letter-spacing: 0.04em">AL NOOR STATIONERY</span>
+      <span style="position: absolute; left: 20px; top: 36px; font: 400 7.5px/10px Roboto, sans-serif; color: #444444">Manama, Kingdom of Bahrain</span>
+      <span style="position: absolute; left: 20px; top: 62px; font: 700 8.5px/11px Roboto, sans-serif">TAX INVOICE</span>
+      <span style="position: absolute; right: 20px; top: 62px; font: 400 7.5px/11px Roboto, sans-serif">No. 2026-0418</span>
+      <span style="position: absolute; left: 20px; top: 76px; font: 400 7.5px/10px Roboto, sans-serif; color: #444444">Date: 27 November 2026</span>
+      <span aria-hidden="true" style="position: absolute; left: 20px; top: 110px; width: 240px; height: 1px; background: #9A9A9A"></span>
+      <div style="position: absolute; left: 20px; top: 98px; width: 240px; display: grid; grid-template-columns: minmax(0, 1fr) 24px 34px 34px; row-gap: 4px; font: 400 7px/10px Roboto, sans-serif; text-align: right">
+        <span style="text-align: left; font-weight: 700">Item</span><span style="font-weight: 700">Qty</span><span style="font-weight: 700">Price</span><span style="font-weight: 700">Total</span>
+        <span style="text-align: left">A4 paper, 80 gsm (box)</span><span>3</span><span>2.600</span><span>7.800</span>
+        <span style="text-align: left">Ballpoint pens, blue</span><span>20</span><span>0.150</span><span>3.000</span>
+        <span style="text-align: left">Highlighters (pack of 4)</span><span>2</span><span>1.250</span><span>2.500</span>
+        <span style="text-align: left">Stapler, heavy duty</span><span>1</span><span>4.900</span><span>4.900</span>
+        <span style="text-align: left">Exercise books, 100 pages</span><span>12</span><span>0.450</span><span>5.400</span>
+      </div>
+      <span aria-hidden="true" style="position: absolute; left: 20px; top: 182px; width: 240px; height: 1px; background: #9A9A9A"></span>
+      <sc-if value="{{ showDraw }}" hint-placeholder-val="{{ false }}">
+        <span aria-hidden="true" style="position: absolute; left: 16px; top: 187px; width: 248px; height: 15px; background: rgba(255, 214, 0, 0.55); mix-blend-mode: multiply"></span>
+      </sc-if>
+      <span style="position: absolute; left: 20px; top: 190px; font: 700 9px/11px Roboto, sans-serif">Total</span>
+      <span style="position: absolute; right: 20px; top: 190px; font: 700 9px/11px Roboto, sans-serif">BD 23.600</span>
+      <sc-if value="{{ showDraw }}" hint-placeholder-val="{{ false }}">
+        <svg width="70" height="24" viewBox="0 0 70 24" aria-hidden="true" style="position: absolute; left: 200px; top: 183px"><path d="M8 5 C30 0 64 2 66 11 C68 20 30 23 10 20 C2 18 2 9 14 4" fill="none" stroke="#D32F2F" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      </sc-if>
+      <span style="position: absolute; left: 20px; top: 214px; width: 240px; font: 400 7px/10px Roboto, sans-serif; color: #444444">Payment is due within 30 days of the invoice date. Please quote the invoice number when paying by bank transfer.</span>
+      <span style="position: absolute; left: 20px; top: 346px; font: 400 7.5px/10px Roboto, sans-serif; color: #444444">Received by</span>
+      <span aria-hidden="true" style="position: absolute; left: 100px; top: 356px; width: 160px; height: 1px; background: #9A9A9A"></span>
+      <span style="position: absolute; left: 0; right: 0; top: 374px; text-align: center; font: 400 6.5px/9px Roboto, sans-serif; color: #777777">Thank you for your business</span>
+
+      <sc-if value="{{ showText }}" hint-placeholder-val="{{ false }}">
+        <span style="position: absolute; left: 112px; top: 258px; font: 500 10.5px/14px Roboto, sans-serif; color: #1F3A93; white-space: nowrap">Paid in cash · 30 Nov 2026</span>
+      </sc-if>
+      <sc-if value="{{ textSelected }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; left: 106px; top: 252px; width: 160px; height: 26px; box-sizing: border-box; border: 1.5px dashed #33D69B">
+          <span style="position: absolute; left: -5px; top: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; right: -5px; top: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; left: -5px; bottom: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+        </div>
+        <button type="button" aria-label="Remove this text" style="position: absolute; left: 92px; top: 238px; width: 28px; height: 28px; padding: 0; border: 1.5px solid #33D69B; border-radius: 50%; background: #1C1C1C; display: flex; align-items: center; justify-content: center">
+          <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"></path></svg>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ showSig }}" hint-placeholder-val="{{ false }}">
+        <svg width="104" height="42" viewBox="0 0 100 40" aria-label="Signature" role="img" style="position: absolute; left: 150px; top: 314px; color: #1F3A93"><use href="#sigA"></use></svg>
+      </sc-if>
+      <sc-if value="{{ sigSelected }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; left: 144px; top: 308px; width: 116px; height: 54px; box-sizing: border-box; border: 1.5px dashed #33D69B">
+          <span style="position: absolute; left: -5px; top: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; right: -5px; top: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; left: -5px; bottom: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; right: -5px; bottom: -5px; width: 9px; height: 9px; background: #33D69B"></span>
+          <span style="position: absolute; left: 53px; top: -22px; width: 1.5px; height: 16px; background: #33D69B"></span>
+          <span style="position: absolute; left: 48px; top: -32px; width: 12px; height: 12px; border-radius: 50%; background: #33D69B"></span>
+        </div>
+        <button type="button" aria-label="Remove this signature" style="position: absolute; left: 130px; top: 294px; width: 28px; height: 28px; padding: 0; border: 1.5px solid #33D69B; border-radius: 50%; background: #1C1C1C; display: flex; align-items: center; justify-content: center">
+          <svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"></path></svg>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ showWater }}" hint-placeholder-val="{{ false }}">
+        <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 150px; text-align: center; font: 700 84px/90px Roboto, sans-serif; letter-spacing: 0.08em; color: rgba(30, 30, 30, 0.13); transform: rotate(-35deg)">COPY</span>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 520px; width: 390px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 18px">
+      <button type="button" aria-label="Previous page" disabled="" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; opacity: 0.35">
+        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 L2 8 L8 14" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <span style="font: 400 15px Roboto, sans-serif; color: #E6E6E6">1 / 3</span>
+      <button type="button" aria-label="Next page" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2 L8 8 L2 14" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ filterPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 650px; width: 390px; height: 124px; box-sizing: border-box; background: #161616; border-top: 1px solid #2A2A2A">
+      <button type="button" role="checkbox" aria-checked="false" style="height: 42px; padding: 0 16px; border: 0; background: transparent; color: #E6E6E6; display: flex; align-items: center; gap: 12px; font: 400 14px Roboto, sans-serif">
+        <span aria-hidden="true" style="width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #7A7A7A; background: #161616"></span>
+        Apply to all pages
+      </button>
+      <div style="display: flex; gap: 7px; padding: 2px 0 0 12px; overflow: hidden">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="7">
+          <button type="button" aria-pressed="{{ f.pressed }}" style="position: relative; flex: 0 0 64px; width: 64px; height: 72px; padding: 0; box-sizing: border-box; border: 2px solid {{ f.border }}; background: {{ f.paper }}; overflow: hidden">
+            <span aria-hidden="true" style="position: absolute; left: 9px; top: 9px; width: 30px; height: 4px; background: {{ f.ink }}"></span>
+            <span aria-hidden="true" style="position: absolute; left: 9px; top: 18px; width: 42px; height: 2px; background: {{ f.line }}"></span>
+            <span aria-hidden="true" style="position: absolute; left: 9px; top: 24px; width: 36px; height: 2px; background: {{ f.line }}"></span>
+            <span aria-hidden="true" style="position: absolute; left: 9px; top: 30px; width: 42px; height: 2px; background: {{ f.line }}"></span>
+            <span aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 64px; height: 54px; background: {{ f.shade }}"></span>
+            <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: {{ f.band }}; color: #FFFFFF; font: 400 10.5px/18px Roboto, sans-serif; text-align: center; white-space: nowrap">{{ f.label }}</span>
+            <sc-if value="{{ f.beta }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; right: 0; top: 0; padding: 1px 4px; background: #C62828; color: #FFFFFF; font: 700 9px Roboto, sans-serif">Beta</span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ adjustPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 640px; width: 390px; height: 134px; box-sizing: border-box; padding-top: 6px; background: #161616; border-top: 1px solid #2A2A2A">
+      <div style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <label for="adjBright" style="width: 84px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Brightness</label>
+        <span style="position: relative; flex: 1; height: 28px">
+          <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #4A4A4A"></span>
+          <span aria-hidden="true" style="position: absolute; left: 50%; width: 5%; top: 13px; height: 2px; background: #33D69B"></span>
+          <span aria-hidden="true" style="position: absolute; left: calc(55% - 9px); top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #33D69B; box-shadow: 0 0 0 6px rgba(51, 214, 155, 0.22)"></span>
+          <input id="adjBright" type="range" min="-100" max="100" value="10" style="position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; opacity: 0">
+        </span>
+        <span style="width: 34px; text-align: right; font: 400 13px Roboto, sans-serif; color: #A8A8A8">+10</span>
+      </div>
+      <div style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <label for="adjContrast" style="width: 84px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Contrast</label>
+        <span style="position: relative; flex: 1; height: 28px">
+          <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #4A4A4A"></span>
+          <span aria-hidden="true" style="position: absolute; left: 50%; width: 10%; top: 13px; height: 2px; background: #33D69B"></span>
+          <span aria-hidden="true" style="position: absolute; left: calc(60% - 9px); top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #33D69B; box-shadow: 0 0 0 6px rgba(51, 214, 155, 0.22)"></span>
+          <input id="adjContrast" type="range" min="-100" max="100" value="20" style="position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; opacity: 0">
+        </span>
+        <span style="width: 34px; text-align: right; font: 400 13px Roboto, sans-serif; color: #A8A8A8">+20</span>
+      </div>
+      <div style="height: 36px; padding: 0 8px 0 16px; display: flex; align-items: center; justify-content: space-between">
+        <span style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">Changes this page only</span>
+        <button type="button" style="height: 36px; padding: 0 12px; border: 0; background: transparent; color: #FFFFFF; font: 500 13px Roboto, sans-serif; letter-spacing: 0.06em">RESET</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ signPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 614px; width: 390px; height: 160px; box-sizing: border-box; background: #161616; border-top: 1px solid #2A2A2A">
+      <span style="display: block; padding: 12px 16px 8px; font: 700 11px Roboto, sans-serif; letter-spacing: 0.08em; color: #A8A8A8">YOUR SIGNATURES</span>
+      <div style="display: flex; gap: 10px; padding: 0 16px">
+        <button type="button" aria-pressed="true" aria-label="Signature 1" style="flex: none; width: 112px; height: 54px; padding: 4px; box-sizing: border-box; border: 2px solid #33D69B; background: #FFFFFF">
+          <svg width="100" height="40" viewBox="0 0 100 40" aria-hidden="true" style="color: #1F3A93"><use href="#sigA"></use></svg>
+        </button>
+        <button type="button" aria-pressed="false" aria-label="Signature 2, initials" style="flex: none; width: 112px; height: 54px; padding: 4px; box-sizing: border-box; border: 2px solid #3A3A3A; background: #FFFFFF">
+          <svg width="100" height="40" viewBox="0 0 100 40" aria-hidden="true" style="color: #111111"><use href="#sigB"></use></svg>
+        </button>
+        <button type="button" style="flex: none; width: 96px; height: 54px; padding: 0; box-sizing: border-box; border: 1.5px dashed #6A6A6A; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 6px; font: 500 12px Roboto, sans-serif; letter-spacing: 0.06em">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 V20 M4 12 H20" stroke="#33D69B" stroke-width="2.6" stroke-linecap="round"></path></svg>NEW
+        </button>
+      </div>
+      <div style="height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <span style="font: 400 14px Roboto, sans-serif; color: #E6E6E6">Ink</span>
+        <sc-for list="{{ inkTwo }}" as="s" hint-placeholder-count="2">
+          <button type="button" aria-label="{{ s.name }}" aria-pressed="{{ s.pressed }}" style="width: 32px; height: 32px; padding: 0; border: 0; background: {{ s.hex }}; outline: {{ s.outline }}; outline-offset: 2px"></button>
+        </sc-for>
+        <span style="margin-left: auto; font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">Drag it, pull a corner to resize</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ textPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 584px; width: 390px; height: 190px; box-sizing: border-box; background: #161616; border-top: 1px solid #2A2A2A">
+      <div style="padding: 10px 16px 6px; display: flex; flex-direction: column; gap: 2px">
+        <label for="markText" style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">Text</label>
+        <input id="markText" type="text" dir="auto" value="Paid in cash · 30 Nov 2026" readonly="" style="height: 34px; box-sizing: border-box; padding: 0 2px; border: 0; border-bottom: 2px solid #33D69B; background: transparent; color: #F2F2F2; font: 400 17px Roboto, sans-serif; outline: none">
+      </div>
+      <div style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <label for="markSize" style="width: 44px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Size</label>
+        <span style="position: relative; flex: 1; height: 28px">
+          <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #4A4A4A"></span>
+          <span aria-hidden="true" style="position: absolute; left: 0; width: 30%; top: 13px; height: 2px; background: #33D69B"></span>
+          <span aria-hidden="true" style="position: absolute; left: calc(30% - 9px); top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #33D69B; box-shadow: 0 0 0 6px rgba(51, 214, 155, 0.22)"></span>
+          <input id="markSize" type="range" min="6" max="36" value="11" style="position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; opacity: 0">
+        </span>
+        <span style="width: 28px; text-align: right; font: 400 13px Roboto, sans-serif; color: #A8A8A8">11</span>
+      </div>
+      <div style="height: 46px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <span style="width: 44px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Ink</span>
+        <sc-for list="{{ inkFour }}" as="s" hint-placeholder-count="4">
+          <button type="button" aria-label="{{ s.name }}" aria-pressed="{{ s.pressed }}" style="width: 32px; height: 32px; padding: 0; border: 0; background: {{ s.hex }}; outline: {{ s.outline }}; outline-offset: 2px"></button>
+        </sc-for>
+      </div>
+      <button type="button" role="checkbox" aria-checked="false" style="height: 40px; padding: 0 16px; border: 0; background: transparent; color: #E6E6E6; display: flex; align-items: center; gap: 12px; font: 400 14px Roboto, sans-serif">
+        <span aria-hidden="true" style="width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #7A7A7A; background: #161616"></span>
+        White box behind the text
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ drawPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 630px; width: 390px; height: 144px; box-sizing: border-box; background: #161616; border-top: 1px solid #2A2A2A">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #2A2A2A">
+        <button type="button" aria-pressed="false" style="position: relative; height: 44px; padding: 0; border: 0; background: transparent; color: #E6E6E6; font: 500 12.5px Roboto, sans-serif; letter-spacing: 0.06em">PEN</button>
+        <button type="button" aria-pressed="true" style="position: relative; height: 44px; padding: 0; border: 0; background: transparent; color: #33D69B; font: 500 12.5px Roboto, sans-serif; letter-spacing: 0.06em">HIGHLIGHTER<span aria-hidden="true" style="position: absolute; left: 22px; right: 22px; bottom: 0; height: 3px; background: #33D69B"></span></button>
+        <button type="button" aria-pressed="false" style="position: relative; height: 44px; padding: 0; border: 0; background: transparent; color: #E6E6E6; font: 500 12.5px Roboto, sans-serif; letter-spacing: 0.06em">ERASER</button>
+      </div>
+      <div style="height: 50px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <span style="width: 44px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Colour</span>
+        <sc-for list="{{ marker }}" as="s" hint-placeholder-count="4">
+          <button type="button" aria-label="{{ s.name }}" aria-pressed="{{ s.pressed }}" style="width: 32px; height: 32px; padding: 0; border: 0; background: {{ s.hex }}; outline: {{ s.outline }}; outline-offset: 2px"></button>
+        </sc-for>
+      </div>
+      <div style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <label for="drawSize" style="width: 44px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Size</label>
+        <span style="position: relative; flex: 1; height: 28px">
+          <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #4A4A4A"></span>
+          <span aria-hidden="true" style="position: absolute; left: 0; width: 55%; top: 13px; height: 2px; background: #33D69B"></span>
+          <span aria-hidden="true" style="position: absolute; left: calc(55% - 9px); top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #33D69B; box-shadow: 0 0 0 6px rgba(51, 214, 155, 0.22)"></span>
+          <input id="drawSize" type="range" min="1" max="20" value="11" style="position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; opacity: 0">
+        </span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ waterPanel }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; top: 584px; width: 390px; height: 190px; box-sizing: border-box; background: #161616; border-top: 1px solid #2A2A2A">
+      <div style="padding: 10px 16px 6px; display: flex; flex-direction: column; gap: 2px">
+        <label for="waterText" style="font: 400 12.5px Roboto, sans-serif; color: #A8A8A8">Watermark text</label>
+        <input id="waterText" type="text" dir="auto" value="COPY" readonly="" style="height: 34px; box-sizing: border-box; padding: 0 2px; border: 0; border-bottom: 2px solid #33D69B; background: transparent; color: #F2F2F2; font: 400 17px Roboto, sans-serif; outline: none">
+      </div>
+      <div style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+        <label for="waterStrength" style="width: 70px; font: 400 14px Roboto, sans-serif; color: #E6E6E6">Strength</label>
+        <span style="position: relative; flex: 1; height: 28px">
+          <span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #4A4A4A"></span>
+          <span aria-hidden="true" style="position: absolute; left: 0; width: 15%; top: 13px; height: 2px; background: #33D69B"></span>
+          <span aria-hidden="true" style="position: absolute; left: calc(15% - 9px); top: 5px; width: 18px; height: 18px; border-radius: 50%; background: #33D69B; box-shadow: 0 0 0 6px rgba(51, 214, 155, 0.22)"></span>
+          <input id="waterStrength" type="range" min="0" max="100" value="15" style="position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; opacity: 0">
+        </span>
+        <span style="width: 34px; text-align: right; font: 400 13px Roboto, sans-serif; color: #A8A8A8">15%</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 16px; border-bottom: 1px solid #2A2A2A">
+        <button type="button" aria-pressed="true" style="position: relative; height: 40px; padding: 0; border: 0; background: transparent; color: #33D69B; font: 500 12.5px Roboto, sans-serif; letter-spacing: 0.06em">DIAGONAL<span aria-hidden="true" style="position: absolute; left: 30px; right: 30px; bottom: 0; height: 3px; background: #33D69B"></span></button>
+        <button type="button" aria-pressed="false" style="position: relative; height: 40px; padding: 0; border: 0; background: transparent; color: #E6E6E6; font: 500 12.5px Roboto, sans-serif; letter-spacing: 0.06em">STRAIGHT</button>
+      </div>
+      <button type="button" role="checkbox" aria-checked="true" style="height: 46px; padding: 0 16px; border: 0; background: transparent; color: #E6E6E6; display: flex; align-items: center; gap: 12px; font: 400 14px Roboto, sans-serif">
+        <span aria-hidden="true" style="position: relative; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #7A7A7A; background: #161616"><svg width="24" height="22" viewBox="0 0 26 24" style="position: absolute; left: -2px; top: -9px"><path d="M3 13 L9.5 19.5 L23 3" fill="none" stroke="#33D69B" stroke-width="3.4" stroke-linecap="square"></path></svg></span>
+        All 3 pages
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showStrip }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; overflow: hidden">
+      <div style="display: flex; width: 740px; transform: translateX(-{{ stripShift }}px)">
+        <sc-for list="{{ tools }}" as="t" hint-placeholder-count="10">
+          <button type="button" aria-pressed="{{ t.pressed }}" style="position: relative; flex: 0 0 74px; height: 69px; padding: 10px 0 0; border: 0; background: transparent; color: {{ t.color }}; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.06em">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ t.icon }}"></use></svg>
+            {{ t.label }}
+            <sc-if value="{{ t.active }}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true" style="position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; background: #33D69B"></span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <span aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 28px; height: 70px; background: linear-gradient(90deg, rgba(28, 28, 28, 0), #1C1C1C)"></span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ pagesView }}" hint-placeholder-val="{{ false }}">
+    <p style="position: absolute; left: 0; top: 84px; width: 390px; margin: 0; box-sizing: border-box; padding: 12px 16px; font: 400 13.5px/19px Roboto, sans-serif; color: #A8A8A8; border-bottom: 1px solid #222222">Hold a page and drag it to move it. Tap pages to select them.</p>
+    <div style="position: absolute; left: 16px; top: 160px; width: 358px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px">
+      <sc-for list="{{ pageTiles }}" as="p" hint-placeholder-count="3">
+        <button type="button" role="checkbox" aria-checked="{{ p.ariaChecked }}" aria-label="Page {{ p.num }}" style="padding: 0; border: 0; background: transparent; color: #E6E6E6; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 13px Roboto, sans-serif">
+          <span aria-hidden="true" style="position: relative; width: 100%; height: 150px; box-sizing: border-box; border: {{ p.border }}; background: #FFFFFF; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px">
+            <span style="height: 6px; width: 70%; background: {{ p.tone }}"></span>
+            <span style="height: 3px; width: 50%; background: #B0B0B0"></span>
+            <span style="height: 3px; margin-top: 6px; background: #B0B0B0"></span>
+            <span style="height: 3px; width: 85%; background: #B0B0B0"></span>
+            <span style="height: 3px; background: #B0B0B0"></span>
+            <span style="height: 3px; width: 70%; background: #B0B0B0"></span>
+            <span style="height: 3px; background: #B0B0B0"></span>
+            <sc-if value="{{ p.selected }}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; right: -8px; top: -8px; width: 24px; height: 24px; background: #33D69B; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6" fill="none" stroke="#06281C" stroke-width="3.4" stroke-linecap="square"></path></svg></span>
+            </sc-if>
+          </span>
+          {{ p.num }}
+        </button>
+      </sc-for>
+      <button type="button" style="padding: 0; border: 0; background: transparent; color: #E6E6E6; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 400 13px Roboto, sans-serif">
+        <span aria-hidden="true" style="width: 100%; height: 150px; box-sizing: border-box; border: 1.5px dashed #6A6A6A; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 4 V20 M4 12 H20" stroke="#33D69B" stroke-width="2.4" stroke-linecap="round"></path></svg></span>
+        Add pages
+      </button>
+    </div>
+    <div style="position: absolute; left: 0; top: 774px; width: 390px; height: 70px; box-sizing: border-box; background: #1C1C1C; border-top: 1px solid #2A2A2A; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.06em">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="color: #FFFFFF"><use href="#iRotate"></use></svg>Rotate
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.06em">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" fill="none" stroke="#FFFFFF" stroke-width="1.8"></rect><path d="M16 8 V3 H4 V17 H8" fill="none" stroke="#FFFFFF" stroke-width="1.8"></path></svg>Duplicate
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.06em">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 H5 V21 H17 V17 M13 3 L17 7 V10 M10 13.5 H21 M18 10.5 L21 13.5 L18 16.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Extract
+      </button>
+      <button type="button" style="padding: 9px 0 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 10.5px Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.06em">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5 H20 M9 6.5 V4 H15 V6.5 M6 6.5 L7 21 H17 L18 6.5 M10 10.5 V17 M14 10.5 V17" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Delete
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ newSignView }}" hint-placeholder-val="{{ false }}">
+    <p style="position: absolute; left: 16px; top: 100px; width: 358px; margin: 0; font: 400 14px/20px Roboto, sans-serif; color: #A8A8A8">Sign with your finger above the line.</p>
+    <div role="img" aria-label="Signature pad with a signature drawn in blue" style="position: absolute; left: 16px; top: 134px; width: 358px; height: 260px; background: #FFFFFF">
+      <svg width="300" height="120" viewBox="0 0 100 40" aria-hidden="true" style="position: absolute; left: 28px; top: 70px; color: #1F3A93"><use href="#sigA"></use></svg>
+      <span aria-hidden="true" style="position: absolute; left: 20px; top: 196px; font: 400 18px Roboto, sans-serif; color: #9E9E9E">×</span>
+      <span aria-hidden="true" style="position: absolute; left: 20px; right: 20px; top: 222px; height: 1px; background: #BDBDBD"></span>
+    </div>
+    <div style="position: absolute; left: 0; top: 410px; width: 390px; height: 52px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 12px">
+      <span style="font: 400 14px Roboto, sans-serif; color: #E6E6E6">Ink</span>
+      <sc-for list="{{ inkTwo }}" as="s" hint-placeholder-count="2">
+        <button type="button" aria-label="{{ s.name }}" aria-pressed="{{ s.pressed }}" style="width: 32px; height: 32px; padding: 0; border: 0; background: {{ s.hex }}; outline: {{ s.outline }}; outline-offset: 2px"></button>
+      </sc-for>
+      <button type="button" style="margin-left: auto; height: 44px; padding: 0 12px; border: 0; background: transparent; color: #FFFFFF; font: 500 13px Roboto, sans-serif; letter-spacing: 0.06em">CLEAR</button>
+    </div>
+    <button type="button" role="checkbox" aria-checked="true" style="position: absolute; left: 0; top: 470px; width: 390px; min-height: 72px; box-sizing: border-box; padding: 0 16px; border: 0; border-top: 1px solid #222222; border-bottom: 1px solid #222222; background: transparent; color: #F2F2F2; display: flex; align-items: center; gap: 16px; text-align: left; font-family: inherit">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font: 400 17px/22px Roboto, sans-serif">Save for next time</span>
+        <span style="font: 400 13.5px/18px Roboto, sans-serif; color: #A8A8A8">Keeps up to 5 signatures on this phone</span>
+      </span>
+      <span aria-hidden="true" style="position: relative; flex: none; width: 22px; height: 22px; box-sizing: border-box; margin-right: 4px; border: 2px solid #7A7A7A; background: #161616">
+        <svg width="26" height="24" viewBox="0 0 26 24" style="position: absolute; left: -1px; top: -9px"><path d="M3 13 L9.5 19.5 L23 3" fill="none" stroke="#33D69B" stroke-width="3.4" stroke-linecap="square"></path></svg>
+      </span>
+    </button>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["edit","filter","adjust","pages","sign","newsign","text","draw","watermark"],"default":"edit","section":"State"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'edit';
+    const toolDefs = [
+      ['crop', 'Crop', 'iCrop'], ['rotate', 'Rotate', 'iRotate'], ['filter', 'Filter', 'iFilter'], ['adjust', 'Adjust', 'iAdjust'],
+      ['sign', 'Sign', 'iSign'], ['text', 'Text', 'iText'], ['draw', 'Draw', 'iDraw'], ['watermark', 'Watermark', 'iWater'],
+      ['pages', 'Pages', 'iPages'], ['retake', 'Retake', 'iRetake']
+    ];
+    const activeKey = mode === 'newsign' ? 'sign' : mode;
+    const tools = toolDefs.map((d) => ({
+      label: d[1], icon: d[2], active: d[0] === activeKey,
+      pressed: d[0] === activeKey ? 'true' : 'false',
+      color: d[0] === activeKey ? '#33D69B' : '#FFFFFF'
+    }));
+    const idx = toolDefs.findIndex((d) => d[0] === activeKey);
+    const stripShift = idx < 0 ? 0 : Math.max(0, Math.min(350, idx * 74 - 158));
+    const F = (label, paper, ink, line, shade, beta) => ({
+      label, paper, ink, line, shade, beta,
+      pressed: label === 'Magic Color' ? 'true' : 'false',
+      border: label === 'Magic Color' ? '#33D69B' : '#2A2A2A',
+      band: label === 'Magic Color' ? '#0F7A55' : 'rgba(0, 0, 0, 0.62)'
+    });
+    const filters = [
+      F('No shadow', '#FFFFFF', '#3A6EA5', '#9A9A9A', 'transparent', true),
+      F('Original', '#E3DCCD', '#4F6A86', '#8E877A', 'linear-gradient(135deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.18))', false),
+      F('Lighten', '#EFE9DD', '#4F6A86', '#9A948A', 'linear-gradient(135deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.08))', false),
+      F('Magic Color', '#FFFFFF', '#2F6DB8', '#8A8A8A', 'transparent', false),
+      F('Grayscale', '#DEDEDE', '#5A5A5A', '#8C8C8C', 'linear-gradient(135deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.12))', false),
+      F('B&W', '#FFFFFF', '#000000', '#000000', 'transparent', false),
+      F('Eco', '#F6F6F6', '#9A9A9A', '#C4C4C4', 'transparent', false)
+    ];
+    const sw = (name, hex, on) => ({ name, hex, pressed: on ? 'true' : 'false', outline: on ? '2px solid #33D69B' : '1px solid #4A4A4A' });
+    const inkTwo = [sw('Black ink', '#111111', false), sw('Blue ink', '#1F3A93', true)];
+    const inkFour = [sw('Black', '#111111', false), sw('Blue', '#1F3A93', true), sw('Red', '#C62828', false), sw('Green', '#1B7F4C', false)];
+    const marker = [sw('Yellow', '#FFD600', true), sw('Green', '#7CE0B5', false), sw('Pink', '#FF8FB1', false), sw('Blue', '#8FB8FF', false)];
+    const P = (num, tone, selected) => ({
+      num, tone, selected,
+      ariaChecked: selected ? 'true' : 'false',
+      border: selected ? '3px solid #33D69B' : '1px solid #3A3A3A'
+    });
+    const pageTiles = [P(1, '#3A6EA5', false), P(2, '#1F6F52', true), P(3, '#8A5A2B', false)];
+    const marking = ['sign', 'text', 'draw', 'watermark'];
+    const isTool = ['filter', 'adjust', 'sign', 'newsign', 'text', 'draw', 'watermark'].indexOf(mode) >= 0;
+    return {
+      tools,
+      stripShift,
+      filters,
+      inkTwo,
+      inkFour,
+      marker,
+      pageTiles,
+      normalBar: !isTool,
+      doneBar: isTool,
+      barTitle: mode === 'pages' ? 'Pages' : 'Edit PDF',
+      barSub: mode === 'pages' ? '1 of 3 pages selected' : 'Al Noor Stationery invoice',
+      showUndo: mode !== 'pages',
+      showPage: mode !== 'pages' && mode !== 'newsign',
+      pageFilter: mode === 'adjust' ? 'brightness(1.06) contrast(1.15)' : 'none',
+      showPager: mode === 'edit',
+      showStrip: mode !== 'pages' && mode !== 'newsign',
+      filterPanel: mode === 'filter',
+      adjustPanel: mode === 'adjust',
+      signPanel: mode === 'sign',
+      textPanel: mode === 'text',
+      drawPanel: mode === 'draw',
+      waterPanel: mode === 'watermark',
+      pagesView: mode === 'pages',
+      newSignView: mode === 'newsign',
+      showSig: marking.indexOf(mode) >= 0,
+      sigSelected: mode === 'sign',
+      showText: mode === 'text' || mode === 'draw' || mode === 'watermark',
+      textSelected: mode === 'text',
+      showDraw: mode === 'draw' || mode === 'watermark',
+      showWater: mode === 'watermark'
+    };
+  }
+}
+</script>
+</body>
+</html>

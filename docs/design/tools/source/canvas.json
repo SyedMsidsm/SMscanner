@@ -1,0 +1,36 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T21:00:00Z"},
+  "title": "SMscanner Tools",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Tools tab"},
+    "Search.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Finding a tool"},
+    "OnlineAsk.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Translate, first time"},
+    "AllTools.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 1930, "title": "4 · The whole list, scrolled"},
+    "ChooseSource.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "5 · Where the files come from"},
+    "PickDocs.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "6 · Choosing documents"},
+    "Merge.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "7 · Merge: order and name"},
+    "Working.dc.html": {"x": 1410, "y": 1244, "w": 390, "h": 844, "title": "8 · Working"},
+    "Done.dc.html": {"x": 1880, "y": 1244, "w": 390, "h": 844, "title": "9 · Done"}
+  },
+  "order": [
+    "Main.dc.html",
+    "Search.dc.html",
+    "OnlineAsk.dc.html",
+    "AllTools.dc.html",
+    "ChooseSource.dc.html",
+    "PickDocs.dc.html",
+    "Merge.dc.html",
+    "Working.dc.html",
+    "Done.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Tools", "kind": "title1", "maxW": 2740},
+    "t2": {"x": 0, "y": 944, "text": "Using a tool, with Merge as the example", "kind": "title1", "maxW": 2270},
+    "s1": {"x": 1410, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How the Tools tab works\n\n• Same top bar as Home (Settings, SMscanner, search) and the same bottom bar, with TOOLS lit.\n• OKEN's layout: sections of square tiles, four across. Sections: Scan, Convert to PDF, Convert from PDF, Organize, Edit, Optimize, Security, Automate.\n• Repeats in the wish list are merged. JPG to PDF and Import files are one tool, Pictures to PDF. Remove pages and Extract pages open the same page grid as Organize pages, with a different button.\n• Convert tiles show the file type on the page icon.\n• Translate sits next to To text. Pick a document and the language to translate into; the translation opens in the Text view, where it can be copied, shared or saved. It runs on the phone: each language is downloaded once from Google (about 30 MB), then it works offline and the text never leaves the phone. It translates through English, so Arabic to Urdu goes Arabic → English → Urdu. GitHub version only, because F-Droid doesn't allow Google's translator.\n• There is no AI summary.\n• A tile appears only once its tool is built. No \"coming soon\" tiles.\n• Search matches names and other words people use: jpg, image, combine, password, smaller, ocr."},
+    "s2": {"x": 0, "y": 2208, "w": 560, "size": "m", "fill": "gray", "text": "Every file tool works the same way\n\n1. Where the files come from: documents in SMscanner, or PDF files on the phone. Camera tools (ID card, Book, QR code) skip this.\n2. Pick the files. The order you tap them is the merge order, shown on each picture.\n3. The tool's own screen: only the choices that tool needs, and one button at the bottom saying what will happen.\n4. A progress box with CANCEL. Long jobs keep going if you leave the app, with a notification.\n5. Done. The result is a new document in Docs, and the originals stay unless you untick it. Results made from phone files are saved in Documents/SMscanner, with a button to add them to SMscanner.\n\nPassword-protected PDFs ask for their password first."}
+  },
+  "designSystems": []
+}

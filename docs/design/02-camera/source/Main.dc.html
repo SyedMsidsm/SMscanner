@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camera · Searching for a page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #000000; color: #FFFFFF; font-family: Roboto, 'Segoe UI', system-ui, sans-serif">
+
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 76px; box-sizing: border-box; padding-bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between">
+    <button type="button" aria-label="Flash: Auto" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: {{ flashColor }}">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M12.5 2.5 L5 14 H10.8 L9.6 23.5 L17.5 11 H12 Z" fill="currentColor"></path><text x="17.5" y="9" font-size="8.5" font-weight="700" fill="currentColor" font-family="Roboto, sans-serif">A</text></svg>
+    </button>
+    <button type="button" aria-label="Photo size" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; visibility: {{ hdVisibility }}; color: {{ hdColor }}">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="6" width="20" height="14" rx="2.5" fill="currentColor"></rect><text x="13" y="16.4" text-anchor="middle" font-size="8" font-weight="700" fill="#000000" font-family="Roboto, sans-serif">HD</text></svg>
+    </button>
+    <button type="button" aria-label="Filter" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; visibility: {{ filterVisibility }}; color: {{ filterColor }}">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="9" cy="16" r="5.5" fill="currentColor" opacity="0.6"></circle><circle cx="17" cy="16" r="5.5" fill="currentColor" opacity="0.85"></circle><circle cx="13" cy="9" r="5.5" fill="currentColor"></circle></svg>
+    </button>
+    <button type="button" aria-label="Grid lines" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: {{ gridColor }}">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="4" width="5" height="5" fill="currentColor"></rect><rect x="10.5" y="4" width="5" height="5" fill="currentColor"></rect><rect x="17" y="4" width="5" height="5" fill="currentColor"></rect><rect x="4" y="10.5" width="5" height="5" fill="currentColor"></rect><rect x="10.5" y="10.5" width="5" height="5" fill="currentColor"></rect><rect x="17" y="10.5" width="5" height="5" fill="currentColor"></rect><rect x="4" y="17" width="5" height="5" fill="currentColor"></rect><rect x="10.5" y="17" width="5" height="5" fill="currentColor"></rect><rect x="17" y="17" width="5" height="5" fill="currentColor"></rect></svg>
+    </button>
+    <button type="button" aria-label="Camera settings" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: {{ settingsColor }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"></path></svg>
+    </button>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 76px; width: 390px; height: 520px; overflow: hidden; background: #2A231E">
+
+    <sc-if value="{{ isDocScene }}" hint-placeholder-val="{{ true }}">
+      <svg width="390" height="520" viewBox="0 0 390 520" role="img" aria-label="Camera view: an invoice lying on a dark desk" style="position: absolute; left: 0; top: 0">
+        <defs>
+          <linearGradient id="deskDoc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4E43"></stop><stop offset="1" stop-color="#241E1A"></stop></linearGradient>
+          <linearGradient id="paperDocGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3F0E9"></stop><stop offset="0.55" stop-color="#E6E1D6"></stop><stop offset="1" stop-color="#CDC5B6"></stop></linearGradient>
+          <g id="paperDoc">
+            <g transform="rotate(-2.6 196 265)">
+              <rect x="86" y="97" width="232" height="350" fill="#000000" opacity="0.3"></rect>
+              <rect x="80" y="90" width="232" height="350" fill="url(#paperDocGrad)"></rect>
+              <rect x="96" y="106" width="16" height="16" rx="2" fill="#1F6F52"></rect>
+              <text x="118" y="115" font-size="9" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">AL NOOR STATIONERY</text>
+              <text x="118" y="124" font-size="5.5" fill="#5F5F5F" font-family="Roboto, sans-serif">Manama, Kingdom of Bahrain</text>
+              <line x1="96" y1="134" x2="296" y2="134" stroke="#B23A3A" stroke-width="1"></line>
+              <text x="96" y="148" font-size="7.5" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">TAX INVOICE   No. 2026-0418</text>
+              <text x="96" y="157" font-size="5.5" fill="#444444" font-family="Roboto, sans-serif">Date: 27 November 2026</text>
+              <rect x="96" y="166" width="200" height="10" fill="#DCE6EF"></rect>
+              <text x="99" y="173" font-size="5.5" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">Item</text>
+              <text x="212" y="173" font-size="5.5" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">Qty</text>
+              <text x="234" y="173" font-size="5.5" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">Price</text>
+              <text x="268" y="173" font-size="5.5" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">Total</text>
+              <text x="99" y="187" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">A4 paper, 80 gsm (box)</text>
+              <text x="214" y="187" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">3</text>
+              <text x="234" y="187" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">2.600</text>
+              <text x="268" y="187" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">7.800</text>
+              <text x="99" y="199" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">Ballpoint pens, blue</text>
+              <text x="212" y="199" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">20</text>
+              <text x="234" y="199" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">0.150</text>
+              <text x="268" y="199" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">3.000</text>
+              <text x="99" y="211" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">Highlighters (pack of 4)</text>
+              <text x="214" y="211" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">2</text>
+              <text x="234" y="211" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">1.250</text>
+              <text x="268" y="211" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">2.500</text>
+              <text x="99" y="223" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">Stapler, heavy duty</text>
+              <text x="214" y="223" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">1</text>
+              <text x="234" y="223" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">4.900</text>
+              <text x="268" y="223" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">4.900</text>
+              <text x="99" y="235" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">Exercise books, 100 pages</text>
+              <text x="212" y="235" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">12</text>
+              <text x="234" y="235" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">0.450</text>
+              <text x="268" y="235" font-size="5.5" fill="#333333" font-family="Roboto, sans-serif">5.400</text>
+              <rect x="240" y="244" width="56" height="11" fill="#F2DE6B"></rect>
+              <text x="244" y="251.5" font-size="6" font-weight="700" fill="#1E1E1E" font-family="Roboto, sans-serif">Total BD 23.600</text>
+              <text x="96" y="274" font-size="5.5" fill="#444444" font-family="Roboto, sans-serif">Payment is due within 30 days of the invoice date.</text>
+              <text x="96" y="283" font-size="5.5" fill="#444444" font-family="Roboto, sans-serif">Please quote the invoice number when paying</text>
+              <text x="96" y="292" font-size="5.5" fill="#444444" font-family="Roboto, sans-serif">by bank transfer.</text>
+              <path d="M236 402 c6 -14 10 -14 12 0 c3 10 6 -16 10 -6 c3 8 7 4 12 -4" stroke="#2B4C9A" stroke-width="1.4" fill="none"></path>
+              <text x="236" y="420" font-size="5.5" fill="#666666" font-family="Roboto, sans-serif">Received by</text>
+              <text x="96" y="420" font-size="6" font-style="italic" fill="#1F6F52" font-family="Roboto, sans-serif">Thank you for your business</text>
+            </g>
+          </g>
+        </defs>
+        <rect width="390" height="520" fill="url(#deskDoc)"></rect>
+        <g transform="{{ docTransform }}">
+          <use href="#paperDoc"></use>
+          <polygon points="72,95 304,85 320,435 88,445" fill="{{ accent }}" fill-opacity="0.14" stroke="{{ accent }}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity="{{ outlineOpacity }}"></polygon>
+        </g>
+      </svg>
+    </sc-if>
+
+    <sc-if value="{{ isBook }}" hint-placeholder-val="{{ false }}">
+      <svg width="390" height="520" viewBox="0 0 390 520" role="img" aria-label="Camera view: an open book with a dashed line on the spine and the letters A and B on the two pages" style="position: absolute; left: 0; top: 0">
+        <defs>
+          <linearGradient id="deskBook" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4E43"></stop><stop offset="1" stop-color="#241E1A"></stop></linearGradient>
+          <linearGradient id="pageLeft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EFE9DC"></stop><stop offset="0.85" stop-color="#E2DACA"></stop><stop offset="1" stop-color="#C2B8A4"></stop></linearGradient>
+          <linearGradient id="pageRight" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#EFE9DC"></stop><stop offset="0.85" stop-color="#E2DACA"></stop><stop offset="1" stop-color="#C2B8A4"></stop></linearGradient>
+          <pattern id="bookLines" width="10" height="14" patternUnits="userSpaceOnUse"><rect y="6" width="10" height="2.2" fill="#8C8577"></rect></pattern>
+        </defs>
+        <rect width="390" height="520" fill="url(#deskBook)"></rect>
+        <path d="M30 112 Q195 96 360 112 L362 440 Q195 424 28 440 Z" fill="#4A3426"></path>
+        <path d="M40 120 Q120 110 195 128 L195 432 Q120 416 40 426 Z" fill="url(#pageLeft)"></path>
+        <path d="M350 120 Q270 110 195 128 L195 432 Q270 416 350 426 Z" fill="url(#pageRight)"></path>
+        <rect x="58" y="150" width="118" height="238" fill="url(#bookLines)"></rect>
+        <rect x="214" y="150" width="118" height="238" fill="url(#bookLines)"></rect>
+        <text x="112" y="412" text-anchor="middle" font-size="7" fill="#6E6656" font-family="Roboto, sans-serif">36</text>
+        <text x="278" y="412" text-anchor="middle" font-size="7" fill="#6E6656" font-family="Roboto, sans-serif">37</text>
+        <line x1="195" y1="128" x2="195" y2="432" stroke="#7A6E5E" stroke-width="2"></line>
+        <line x1="195" y1="0" x2="195" y2="520" stroke="{{ accent }}" stroke-width="2.5" stroke-dasharray="10 7"></line>
+        <text x="112" y="305" text-anchor="middle" font-size="84" font-weight="700" fill="#FFFFFF" fill-opacity="0.8" stroke="#000000" stroke-opacity="0.35" stroke-width="1.5" font-family="Roboto, sans-serif">A</text>
+        <text x="278" y="305" text-anchor="middle" font-size="84" font-weight="700" fill="#FFFFFF" fill-opacity="0.8" stroke="#000000" stroke-opacity="0.35" stroke-width="1.5" font-family="Roboto, sans-serif">B</text>
+      </svg>
+    </sc-if>
+
+    <sc-if value="{{ isCard }}" hint-placeholder-val="{{ false }}">
+      <svg width="390" height="520" viewBox="0 0 390 520" role="img" aria-label="Camera view: an ID card inside four green corner brackets" style="position: absolute; left: 0; top: 0">
+        <defs>
+          <linearGradient id="deskCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4E43"></stop><stop offset="1" stop-color="#241E1A"></stop></linearGradient>
+          <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3EDF7"></stop><stop offset="1" stop-color="#B9CDE2"></stop></linearGradient>
+        </defs>
+        <rect width="390" height="520" fill="url(#deskCard)"></rect>
+        <g transform="rotate(-3 195 260)">
+          <rect x="75" y="186" width="250" height="158" rx="10" fill="#000000" opacity="0.3"></rect>
+          <rect x="70" y="181" width="250" height="158" rx="10" fill="url(#cardGrad)"></rect>
+          <rect x="80" y="191" width="230" height="16" rx="3" fill="#1E4F7A"></rect>
+          <text x="88" y="202.5" font-size="8" font-weight="700" fill="#FFFFFF" font-family="Roboto, sans-serif">IDENTITY CARD</text>
+          <rect x="84" y="216" width="58" height="72" rx="4" fill="#A9BBCD"></rect>
+          <circle cx="113" cy="242" r="12" fill="#7F94AA"></circle>
+          <path d="M93 288 Q113 258 133 288 Z" fill="#7F94AA"></path>
+          <text x="154" y="226" font-size="6" fill="#4A5B6C" font-family="Roboto, sans-serif">Name</text>
+          <text x="154" y="236" font-size="8" font-weight="700" fill="#1E2B38" font-family="Roboto, sans-serif">Sara Ahmed</text>
+          <text x="154" y="252" font-size="6" fill="#4A5B6C" font-family="Roboto, sans-serif">ID No.</text>
+          <text x="154" y="262" font-size="8" font-weight="700" fill="#1E2B38" font-family="Roboto, sans-serif">880412-3391</text>
+          <text x="154" y="278" font-size="6" fill="#4A5B6C" font-family="Roboto, sans-serif">Date of birth</text>
+          <text x="154" y="288" font-size="8" font-weight="700" fill="#1E2B38" font-family="Roboto, sans-serif">12-04-1988</text>
+          <rect x="84" y="302" width="226" height="6" rx="2" fill="#9FB4C9"></rect>
+          <rect x="84" y="314" width="180" height="6" rx="2" fill="#9FB4C9"></rect>
+        </g>
+        <path d="M45 195 V165 H75" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M315 165 H345 V195" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M345 324 V354 H315" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M75 354 H45 V324" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </sc-if>
+
+    <sc-if value="{{ isQrScene }}" hint-placeholder-val="{{ false }}">
+      <svg width="390" height="520" viewBox="0 0 390 520" role="img" aria-label="Camera view: a QR code on a printed sheet inside a green scanning square" style="position: absolute; left: 0; top: 0">
+        <defs>
+          <linearGradient id="deskQr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4E43"></stop><stop offset="1" stop-color="#241E1A"></stop></linearGradient>
+          <linearGradient id="scanGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ accent }}" stop-opacity="0"></stop><stop offset="1" stop-color="{{ accent }}" stop-opacity="0.4"></stop></linearGradient>
+        </defs>
+        <rect width="390" height="520" fill="url(#deskQr)"></rect>
+        <rect x="104" y="96" width="190" height="300" fill="#000000" opacity="0.3"></rect>
+        <rect x="100" y="92" width="190" height="300" fill="#EEEBE4"></rect>
+        <rect x="135" y="165" width="120" height="120" fill="#FFFFFF"></rect>
+        <rect x="141" y="171" width="30" height="30" fill="#111111"></rect><rect x="145" y="175" width="22" height="22" fill="#FFFFFF"></rect><rect x="149" y="179" width="14" height="14" fill="#111111"></rect>
+        <rect x="219" y="171" width="30" height="30" fill="#111111"></rect><rect x="223" y="175" width="22" height="22" fill="#FFFFFF"></rect><rect x="227" y="179" width="14" height="14" fill="#111111"></rect>
+        <rect x="141" y="249" width="30" height="30" fill="#111111"></rect><rect x="145" y="253" width="22" height="22" fill="#FFFFFF"></rect><rect x="149" y="257" width="14" height="14" fill="#111111"></rect>
+        <rect x="177" y="171" width="6" height="6" fill="#111111"></rect><rect x="189" y="177" width="6" height="6" fill="#111111"></rect><rect x="201" y="171" width="6" height="6" fill="#111111"></rect>
+        <rect x="177" y="189" width="6" height="6" fill="#111111"></rect><rect x="195" y="195" width="6" height="6" fill="#111111"></rect><rect x="207" y="189" width="6" height="6" fill="#111111"></rect>
+        <rect x="141" y="207" width="6" height="6" fill="#111111"></rect><rect x="153" y="213" width="6" height="6" fill="#111111"></rect><rect x="165" y="207" width="6" height="6" fill="#111111"></rect>
+        <rect x="183" y="207" width="6" height="6" fill="#111111"></rect><rect x="177" y="213" width="6" height="6" fill="#111111"></rect><rect x="201" y="219" width="6" height="6" fill="#111111"></rect>
+        <rect x="219" y="207" width="6" height="6" fill="#111111"></rect><rect x="231" y="213" width="6" height="6" fill="#111111"></rect><rect x="243" y="207" width="6" height="6" fill="#111111"></rect>
+        <rect x="147" y="225" width="6" height="6" fill="#111111"></rect><rect x="159" y="231" width="6" height="6" fill="#111111"></rect><rect x="189" y="231" width="6" height="6" fill="#111111"></rect>
+        <rect x="213" y="231" width="6" height="6" fill="#111111"></rect><rect x="237" y="231" width="6" height="6" fill="#111111"></rect><rect x="219" y="219" width="6" height="6" fill="#111111"></rect>
+        <rect x="177" y="243" width="6" height="6" fill="#111111"></rect><rect x="225" y="243" width="6" height="6" fill="#111111"></rect><rect x="243" y="249" width="6" height="6" fill="#111111"></rect>
+        <rect x="207" y="255" width="6" height="6" fill="#111111"></rect><rect x="183" y="261" width="6" height="6" fill="#111111"></rect><rect x="231" y="261" width="6" height="6" fill="#111111"></rect>
+        <rect x="177" y="273" width="6" height="6" fill="#111111"></rect><rect x="195" y="273" width="6" height="6" fill="#111111"></rect><rect x="213" y="273" width="6" height="6" fill="#111111"></rect><rect x="237" y="273" width="6" height="6" fill="#111111"></rect>
+        <text x="195" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#222222" font-family="Roboto, sans-serif">Scan to pay</text>
+        <text x="195" y="333" text-anchor="middle" font-size="8" fill="#555555" font-family="Roboto, sans-serif">Al Noor Stationery</text>
+        <path d="M85 148 V120 H113" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M277 120 H305 V148" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M305 312 V340 H277" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M113 340 H85 V312" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect x="95" y="208" width="200" height="20" fill="url(#scanGlow)"></rect>
+        <rect x="95" y="227" width="200" height="2.5" rx="1" fill="{{ accent }}"></rect>
+      </svg>
+      <div style="position: absolute; left: 0; top: 360px; width: 390px; display: flex; justify-content: center">
+        <button type="button" style="display: flex; align-items: center; gap: 8px; padding: 9px 18px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, 0.66); color: #FFFFFF; font: 500 14px Roboto, sans-serif">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 H16 V7 L14 10 V21 H10 V10 L8 7 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><line x1="12" y1="13" x2="12" y2="16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></line></svg>
+          Turn light on
+        </button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ grid }}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position: absolute; left: 130px; top: 0; width: 1px; height: 520px; background: rgba(0, 0, 0, 0.55)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 260px; top: 0; width: 1px; height: 520px; background: rgba(0, 0, 0, 0.55)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; top: 173px; width: 390px; height: 1px; background: rgba(0, 0, 0, 0.55)"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; top: 346px; width: 390px; height: 1px; background: rgba(0, 0, 0, 0.55)"></div>
+    </sc-if>
+
+    <sc-if value="{{ hasChip }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 0; top: 14px; width: 390px; display: flex; justify-content: center">
+        <span style="padding: 7px 14px; border-radius: 999px; background: #0F7A55; color: #FFFFFF; font-size: 13px; font-weight: 500">{{ chip }}</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasMessage }}" hint-placeholder-val="{{ true }}">
+      <div style="position: absolute; left: 0; top: {{ messageTop }}px; width: 390px; display: flex; justify-content: center">
+        <span style="padding: 11px 22px; border-radius: 999px; background: rgba(0, 0, 0, 0.72); color: #FFFFFF; font-size: 16px">{{ message }}</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ menuFlash }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 8px; top: 8px; width: 240px; border-radius: 6px; background: rgba(58, 58, 58, 0.96); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); overflow: hidden">
+        <div style="height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 14px">
+          <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M12.5 2.5 L5 14 H10.8 L9.6 23.5 L17.5 11 H12 Z" fill="#FFFFFF"></path><text x="17.5" y="9" font-size="8.5" font-weight="700" fill="#FFFFFF" font-family="Roboto, sans-serif">A</text></svg>
+          <span style="flex: 1 1 auto; font-size: 15px">Flash Auto</span>
+          <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ accent }}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ accent }}"></span></span>
+        </div>
+        <div style="height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+          <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M12.5 2.5 L5 14 H10.8 L9.6 23.5 L17.5 11 H12 Z" fill="#FFFFFF"></path></svg>
+          <span style="flex: 1 1 auto; font-size: 15px">Flash On</span>
+          <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #BDBDBD"></span>
+        </div>
+        <div style="height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+          <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><path d="M12.5 2.5 L5 14 H10.8 L9.6 23.5 L17.5 11 H12 Z" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"></path><line x1="4" y1="4" x2="22" y2="22" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></line></svg>
+          <span style="flex: 1 1 auto; font-size: 15px">Flash Off</span>
+          <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #BDBDBD"></span>
+        </div>
+        <div style="height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 H16 V7 L14 10 V21 H10 V10 L8 7 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path><line x1="12" y1="13" x2="12" y2="16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></line></svg>
+          <span style="flex: 1 1 auto; font-size: 15px">Torch</span>
+          <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #BDBDBD"></span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ menuSize }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 64px; top: 8px; width: 262px; border-radius: 6px; background: rgba(58, 58, 58, 0.96); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); overflow: hidden">
+        <div style="height: 36px; display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: #BDBDBD">Photo size · 4:3 · pixels</div>
+        <sc-for list="{{ sizes }}" as="item" hint-placeholder-count="6">
+          <div style="height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+            <span style="flex: 1 1 auto; font-size: 15px; font-variant-numeric: tabular-nums">{{ item.label }}</span>
+            <span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{ item.ring }}; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ accent }}; opacity: {{ item.dot }}"></span></span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ menuFilter }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 8px; top: 8px; width: 374px; box-sizing: border-box; padding: 14px 12px 16px; border-radius: 6px; background: rgba(58, 58, 58, 0.96); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px">
+        <sc-for list="{{ filters }}" as="item" hint-placeholder-count="7">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <div style="width: 64px; height: 78px; box-sizing: border-box; position: relative; border-radius: 3px; border: 2px solid {{ item.border }}; background: {{ item.paper }}; padding: 8px 7px; display: flex; flex-direction: column; gap: 5px">
+              <span style="height: 5px; width: 60%; border-radius: 1px; background: {{ item.head }}"></span>
+              <span style="height: 2px; width: 100%; background: {{ item.ink }}"></span>
+              <span style="height: 2px; width: 85%; background: {{ item.ink }}"></span>
+              <span style="height: 2px; width: 95%; background: {{ item.ink }}"></span>
+              <span style="height: 2px; width: 70%; background: {{ item.ink }}"></span>
+              <span style="height: 2px; width: 80%; background: {{ item.ink }}"></span>
+              <sc-if value="{{ item.beta }}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; right: -2px; top: -2px; padding: 1px 4px; border-radius: 0 3px 0 3px; background: #C62828; color: #FFFFFF; font-size: 9px; font-weight: 700">Beta</span>
+              </sc-if>
+            </div>
+            <span style="font-size: 12px; color: {{ item.labelColor }}; white-space: nowrap">{{ item.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ menuSettings }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 0; top: 0; width: 390px; background: #000000; border-radius: 0 0 12px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5)">
+        <div style="height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 18px">
+          <span style="flex: 1 1 auto; font-size: 15px">Auto shutter</span>
+          <button type="button" role="switch" aria-checked="true" aria-label="Auto shutter" style="width: 44px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #0F7A55; position: relative"><span style="position: absolute; top: 2px; left: 22px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+        <div style="height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 18px; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+          <span style="flex: 1 1 auto; font-size: 15px">Auto crop images</span>
+          <button type="button" role="switch" aria-checked="true" aria-label="Auto crop images" style="width: 44px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #0F7A55; position: relative"><span style="position: absolute; top: 2px; left: 22px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+        <button type="button" style="width: 390px; height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 18px; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); background: transparent; color: #FFFFFF; text-align: left; font-family: inherit">
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 15px">Crop screen after a photo</span>
+            <span style="font-size: 13px; color: {{ accent }}">Only when unsure</span>
+          </span>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 L15 12 L9 18" fill="none" stroke="#BDBDBD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <div style="height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 18px; border-top: 1px solid rgba(255, 255, 255, 0.08)">
+          <span style="flex: 1 1 auto; font-size: 15px">Mute mode</span>
+          <button type="button" role="switch" aria-checked="false" aria-label="Mute mode" style="width: 44px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #5A5A5A; position: relative"><span style="position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #D9D9D9"></span></button>
+        </div>
+        <div style="padding: 10px 18px 16px; font-size: 12px; color: #BDBDBD; border-top: 1px solid rgba(255, 255, 255, 0.08)">Also in Settings → Scanning</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 596px; width: 390px; height: 36px; overflow: hidden; display: flex; align-items: center">
+    <sc-if value="{{ noPages }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; margin-left: {{ sliderLeft }}px">
+        <sc-for list="{{ modeItems }}" as="item" hint-placeholder-count="5">
+          <button type="button" style="flex: 0 0 74px; width: 74px; padding: 6px 0; border: 0; background: transparent; text-align: center; font: 400 14px Roboto, sans-serif; color: {{ item.color }}">{{ item.label }}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasPages }}" hint-placeholder-val="{{ false }}">
+      <div style="width: 390px; text-align: center; font-size: 14px; color: {{ accent }}">{{ mode }}</div>
+    </sc-if>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 699px; width: 390px; height: 64px">
+    <sc-if value="{{ noPages }}" hint-placeholder-val="{{ true }}">
+      <button type="button" aria-label="Close camera" style="position: absolute; left: 51px; top: 10px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path></svg>
+      </button>
+    </sc-if>
+    <sc-if value="{{ hasPages }}" hint-placeholder-val="{{ false }}">
+      <button type="button" aria-label="Back" style="position: absolute; left: 51px; top: 10px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 L4.5 9 L8.5 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4.5 9 H14 a5.5 5.5 0 0 1 0 11 H9" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>
+      </button>
+    </sc-if>
+
+    <sc-if value="{{ showShutter }}" hint-placeholder-val="{{ true }}">
+      <button type="button" aria-label="Take photo" style="position: absolute; left: 165px; top: 2px; width: 60px; height: 60px; padding: 0; border: 3px solid #FFFFFF; border-radius: 50%; box-sizing: border-box; background: transparent; display: flex; align-items: center; justify-content: center">
+        <span style="width: 46px; height: 46px; border-radius: 50%; background: #FFFFFF"></span>
+      </button>
+    </sc-if>
+    <sc-if value="{{ ring }}" hint-placeholder-val="{{ false }}">
+      <svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true" style="position: absolute; left: 157px; top: -6px"><circle cx="38" cy="38" r="35" fill="none" stroke="rgba(255, 255, 255, 0.18)" stroke-width="4"></circle><circle cx="38" cy="38" r="35" fill="none" stroke="{{ accent }}" stroke-width="4" stroke-linecap="round" stroke-dasharray="143 220" transform="rotate(-90 38 38)"></circle></svg>
+    </sc-if>
+
+    <sc-if value="{{ noPages }}" hint-placeholder-val="{{ true }}">
+      <button type="button" style="position: absolute; left: 262px; top: 8px; width: 60px; padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 11px Roboto, sans-serif">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="#FFFFFF" stroke-width="1.8"></rect><path d="M6.5 17.5 L10.5 12.5 L13.5 15.5 L15.5 13 L18 17.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="15.5" cy="8.5" r="1.6" fill="#FFFFFF"></circle></svg>
+        Import
+      </button>
+      <button type="button" style="position: absolute; left: 322px; top: 8px; width: 64px; padding: 0; border: 0; background: transparent; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 400 11px Roboto, sans-serif">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 H14 L19 8 V21 H6 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path><path d="M14 3 V8 H19" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path><path d="M12.5 18 V12 M9.8 14.6 L12.5 12 L15.2 14.6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        Import Files
+      </button>
+    </sc-if>
+
+    <sc-if value="{{ hasPages }}" hint-placeholder-val="{{ false }}">
+      <button type="button" aria-label="{{ reviewLabel }}" style="position: absolute; left: 268px; top: 4px; width: 80px; height: 56px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; gap: 8px">
+        <span style="position: relative; width: 38px; height: 50px; box-sizing: border-box; border: 1.5px solid #FFFFFF; border-radius: 3px; background: #F1EEE7; padding: 6px 5px; display: flex; flex-direction: column; gap: 3px">
+          <span style="height: 3px; width: 60%; background: #1F6F52"></span>
+          <span style="height: 1.5px; width: 100%; background: #6B6B6B"></span>
+          <span style="height: 1.5px; width: 80%; background: #6B6B6B"></span>
+          <span style="height: 1.5px; width: 90%; background: #6B6B6B"></span>
+          <span style="height: 1.5px; width: 70%; background: #6B6B6B"></span>
+          <span style="position: absolute; right: -10px; top: -10px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px; background: #0F7A55; color: #FFFFFF; font: 700 12px Roboto, sans-serif; display: flex; align-items: center; justify-content: center">{{ pageCount }}</span>
+          <sc-if value="{{ warn }}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; left: -6px; bottom: -6px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid #000000; background: #F0A020"></span>
+          </sc-if>
+        </span>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 L15 12 L9 18" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </sc-if>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["partial","far","near","book","card","qr"],"default":"partial","section":"State"},"outline":{"editor":"boolean","default":false,"section":"State"},"message":{"editor":"text","default":"Searching for a page…","section":"State"},"mode":{"editor":"enum","options":["Book","To Text","Docs","ID Card","QR Code"],"default":"Docs","section":"State"},"pages":{"editor":"int","default":0,"min":0,"max":99,"section":"State"},"warn":{"editor":"boolean","default":false,"section":"State"},"ring":{"editor":"boolean","default":false,"section":"State"},"menu":{"editor":"enum","options":["none","flash","size","filter","settings"],"default":"none","section":"State"},"grid":{"editor":"boolean","default":false,"section":"State"},"chip":{"editor":"text","default":"","section":"State"},"accent":{"editor":"color","default":"#1DB97F","options":["#1DB97F","#13A06F","#2FB5A0"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const accent = p.accent ?? '#1DB97F';
+    const scene = p.scene ?? 'partial';
+    const mode = p.mode ?? 'Docs';
+    const pages = Number(p.pages ?? 0) || 0;
+    const menu = p.menu ?? 'none';
+    const message = p.message ?? 'Searching for a page…';
+    const chip = p.chip ?? '';
+    const isQr = mode === 'QR Code';
+    const names = ['Book', 'To Text', 'Docs', 'ID Card', 'QR Code'];
+    const idx = Math.max(0, names.indexOf(mode));
+    const transforms = {
+      near: '',
+      far: 'translate(196 280) scale(0.42) translate(-196 -265)',
+      partial: 'translate(122 236) rotate(9 196 265)'
+    };
+    let messageTop = 238;
+    if (isQr) messageTop = 20;
+    if (mode === 'Book' || mode === 'ID Card') messageTop = 452;
+    const filterDefs = [
+      { label: 'No shadow', paper: '#FFFFFF', ink: '#2A2A2A', head: '#1F6F52', beta: true },
+      { label: 'Original', paper: 'linear-gradient(135deg, #D8CAB1, #9C8F79)', ink: '#4A4036', head: '#2F5F4A', beta: false },
+      { label: 'Lighten', paper: 'linear-gradient(135deg, #F2EADC, #D9CDB8)', ink: '#5A5046', head: '#3E7560', beta: false },
+      { label: 'Magic Color', paper: '#FFFFFF', ink: '#111111', head: '#0E8A5C', beta: false },
+      { label: 'Grayscale', paper: 'linear-gradient(135deg, #DADADA, #A8A8A8)', ink: '#3C3C3C', head: '#555555', beta: false },
+      { label: 'B&W', paper: '#FFFFFF', ink: '#000000', head: '#000000', beta: false },
+      { label: 'Eco', paper: '#FFFFFF', ink: '#9A9A9A', head: '#9A9A9A', beta: false }
+    ];
+    const selectedFilter = 'Magic Color';
+    const sizeLabels = ['12M (4080x3060)', '12M (4000x3000)', '10M (3648x2736)', '8M (3264x2448)', '5M (2592x1944)', '2M (1600x1200)'];
+    const active = (name) => (menu === name ? accent : '#FFFFFF');
+    return {
+      accent,
+      mode,
+      message,
+      chip,
+      warn: !!p.warn,
+      ring: !!p.ring,
+      grid: !!p.grid,
+      isDocScene: scene === 'near' || scene === 'far' || scene === 'partial',
+      isBook: scene === 'book',
+      isCard: scene === 'card',
+      isQrScene: scene === 'qr',
+      docTransform: transforms[scene] ?? '',
+      outlineOpacity: p.outline ? 1 : 0,
+      hasMessage: message !== '',
+      messageTop,
+      hasChip: chip !== '',
+      menuFlash: menu === 'flash',
+      menuSize: menu === 'size',
+      menuFilter: menu === 'filter',
+      menuSettings: menu === 'settings',
+      flashColor: active('flash'),
+      hdColor: active('size'),
+      filterColor: active('filter'),
+      settingsColor: active('settings'),
+      gridColor: '#FFFFFF',
+      hdVisibility: isQr ? 'hidden' : 'visible',
+      filterVisibility: isQr ? 'hidden' : 'visible',
+      noPages: pages === 0,
+      hasPages: pages > 0,
+      pageCount: String(pages),
+      reviewLabel: 'Review ' + pages + ' pages',
+      showShutter: !isQr,
+      sliderLeft: 195 - (37 + 74 * idx),
+      modeItems: names.map((n) => ({ label: n, color: n === mode ? accent : '#FFFFFF' })),
+      sizes: sizeLabels.map((s, i) => ({ label: s, ring: i === 0 ? accent : '#BDBDBD', dot: i === 0 ? 1 : 0 })),
+      filters: filterDefs.map((f) => ({
+        ...f,
+        border: f.label === selectedFilter ? accent : 'transparent',
+        labelColor: f.label === selectedFilter ? accent : '#FFFFFF'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

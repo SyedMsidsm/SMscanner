@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMscanner Scan Flow</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #F4F6F7;
+  --surface: #FFFFFF;
+  --fg: #15212B;
+  --muted: #56636E;
+  --line: #D3DADF;
+  --line-strong: #8E9AA4;
+  --accent: #0D7A72;
+  --accent-soft: #DFF1EE;
+  --warn: #9A5300;
+  --warn-soft: #FBEBD3;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1519; --surface: #162027; --fg: #E4EBEF; --muted: #9AA8B2;
+    --line: #29363F; --line-strong: #5C6B76; --accent: #3CC2B4; --accent-soft: #11332F;
+    --warn: #F0B05C; --warn-soft: #36270F; color-scheme: dark;
+  }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 780px; margin: 0 auto; padding: 2.5rem 16px 4rem; display: flex; flex-direction: column; gap: 3rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 6vw, 2.75rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.frame {
+  padding: 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 0.85rem;
+  --c: var(--accent); --len: 22px; --w: 2px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--len) no-repeat;
+}
+.lede { font-size: 1.1rem; max-width: 60ch; }
+.status { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.chip.rec { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+section { display: flex; flex-direction: column; gap: 1.1rem; }
+.section-head { display: flex; flex-direction: column; gap: 0.35rem; }
+.decided { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; }
+.dcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.dcard .k { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.dcard .v { font-weight: 600; }
+.dcard p { font-size: 0.92rem; color: var(--muted); }
+figure { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.figbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 0.75rem; overflow-x: auto; }
+.flow { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; color: var(--fg); }
+.flow .node { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.25; }
+.flow .bg { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.flow .q { fill: var(--bg); stroke: currentColor; stroke-width: 1.25; }
+.flow .crop { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.75; }
+.flow .warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.25; }
+.flow .edge { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.flow .edge.alt { stroke: var(--accent); }
+.flow .rule { stroke: var(--line); stroke-width: 1; }
+.flow .t { fill: currentColor; font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+.flow .t2 { fill: currentColor; font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+.flow .s { fill: var(--muted); font-family: var(--font-body); font-size: 11.5px; }
+.flow .lbl { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.flow .lbl.alt { fill: var(--accent); }
+.flow .ah { fill: currentColor; }
+.flow .ah-alt { fill: var(--accent); }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 64ch; }
+.screens { display: flex; flex-direction: column; gap: 1.25rem; }
+.screen { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1.1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.screen h3 { display: flex; gap: 0.6rem; align-items: baseline; }
+.screen h3 .sn { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); font-weight: 500; }
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.side { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+.side .who { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.side.ours .who { color: var(--accent); }
+.side.ours { border-left: 2px solid var(--accent); padding-left: 0.85rem; }
+.side ul { font-size: 0.95rem; }
+.side .same { font-size: 0.95rem; }
+.screen .when { font-size: 0.88rem; color: var(--muted); }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.mode { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+.mode p { font-size: 0.95rem; }
+.note { font-size: 0.95rem; color: var(--muted); max-width: 64ch; }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td:first-child { font-weight: 600; width: 38%; }
+.check { border: 1px solid var(--warn); background: var(--warn-soft); border-radius: 12px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.check .k { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--warn); }
+.next { border-left: 3px solid var(--accent); padding: 0.25rem 0 0.25rem 1rem; }
+@media (max-width: 560px) { .cmp { grid-template-columns: minmax(0, 1fr); } .frame { padding: 1.4rem 1.1rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="frame">
+    <p class="eyebrow">SMscanner · Design 01 · Version 2, matched to OKEN · 27 Nov 2026</p>
+    <h1>Scan flow</h1>
+    <p class="lede">How a person goes from tapping Scan to a finished, searchable document. The screens and their order follow OKEN, which you already use; where SMscanner does something extra, it is marked.</p>
+    <div class="status">
+      <span class="chip">7 screens</span>
+      <span class="chip">5 modes, as in OKEN</span>
+      <span class="chip rec">3 decisions recorded</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="decided">
+    <div class="section-head"><h2 id="decided">Decided</h2></div>
+    <div class="decided">
+      <div class="dcard">
+        <span class="k">1 · Crop screen</span>
+        <span class="v">Only when unsure</span>
+        <p>Changeable in the camera settings panel and in Settings: Only when unsure, After every photo (exactly OKEN), or Never.</p>
+      </div>
+      <div class="dcard">
+        <span class="k">2 · Camera</span>
+        <span class="v">Our own camera</span>
+        <p>Google's scanner stays available as a backup in Settings. The page detector is chosen by testing, before building on it.</p>
+      </div>
+      <div class="dcard">
+        <span class="k">3 · Auto-capture</span>
+        <span class="v">On, with a setting</span>
+        <p>"Auto shutter" switch in the camera settings panel, as in OKEN, and the same switch in Settings → Scanning.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="glance">
+    <div class="section-head"><h2 id="glance">The flow at a glance</h2></div>
+    <figure>
+      <div class="figbox">
+        <svg class="flow" viewBox="0 0 460 850" role="img" aria-label="Scan flow: tap Scan, camera, capture, sharpness check with a retake loop, auto-crop, an edge-confidence check that opens the crop screen only when unsure, a loop back to the camera for more photos, then Review and filters with Done, background text reading, and the finished document.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="ah-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-alt" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <rect class="node" x="110" y="14" width="140" height="40" rx="20"/>
+          <text class="t" x="180" y="39" text-anchor="middle">Tap Scan</text>
+          <line class="edge" x1="180" y1="54" x2="180" y2="82" marker-end="url(#ah)"/>
+          <rect class="node" x="70" y="84" width="220" height="52" rx="8"/>
+          <text class="t" x="180" y="106" text-anchor="middle">Camera</text>
+          <text class="s" x="180" y="124" text-anchor="middle">page outline + hints</text>
+          <line class="edge" x1="180" y1="136" x2="180" y2="162" marker-end="url(#ah)"/>
+          <rect class="node" x="70" y="164" width="220" height="52" rx="8"/>
+          <text class="t" x="180" y="186" text-anchor="middle">Capture</text>
+          <text class="s" x="180" y="204" text-anchor="middle">auto shutter or button</text>
+          <line class="edge" x1="180" y1="216" x2="180" y2="242" marker-end="url(#ah)"/>
+          <polygon class="q" points="180,244 242,278 180,312 118,278"/>
+          <text class="t" x="180" y="282" text-anchor="middle">Sharp?</text>
+          <line class="edge" x1="242" y1="278" x2="318" y2="278" marker-end="url(#ah)"/>
+          <text class="lbl" x="280" y="271" text-anchor="middle">no</text>
+          <rect class="warn" x="320" y="254" width="130" height="48" rx="8"/>
+          <text class="t" x="385" y="274" text-anchor="middle">Blurry warning</text>
+          <text class="s" x="385" y="291" text-anchor="middle">retake or keep</text>
+          <path class="edge" d="M385,254 V110 H292" marker-end="url(#ah)"/>
+          <text class="lbl" x="391" y="190">retake</text>
+          <path class="edge" d="M385,302 V366 H292" marker-end="url(#ah)"/>
+          <text class="lbl" x="391" y="338">keep</text>
+          <line class="edge" x1="180" y1="312" x2="180" y2="338" marker-end="url(#ah)"/>
+          <text class="lbl" x="188" y="330">yes</text>
+          <rect class="node" x="70" y="340" width="220" height="52" rx="8"/>
+          <text class="t" x="180" y="362" text-anchor="middle">Auto-crop + flatten</text>
+          <text class="s" x="180" y="380" text-anchor="middle">original photo kept</text>
+          <line class="edge" x1="180" y1="392" x2="180" y2="418" marker-end="url(#ah)"/>
+          <polygon class="q" points="180,420 252,454 180,488 108,454"/>
+          <text class="t" x="180" y="458" text-anchor="middle">Edges sure?</text>
+          <line class="edge alt" x1="252" y1="454" x2="318" y2="454" marker-end="url(#ah-alt)"/>
+          <text class="lbl alt" x="284" y="447" text-anchor="middle">no</text>
+          <rect class="crop" x="320" y="430" width="130" height="48" rx="8"/>
+          <text class="t" x="385" y="450" text-anchor="middle">Crop screen</text>
+          <text class="s" x="385" y="467" text-anchor="middle">8 handles · Continue</text>
+          <path class="edge alt" d="M385,478 V560 H252" marker-end="url(#ah-alt)"/>
+          <text class="lbl alt" x="391" y="524">Continue</text>
+          <line class="edge" x1="180" y1="488" x2="180" y2="524" marker-end="url(#ah)"/>
+          <text class="lbl" x="188" y="510">yes</text>
+          <polygon class="q" points="180,526 250,560 180,594 110,560"/>
+          <text class="t" x="180" y="564" text-anchor="middle">More pages?</text>
+          <path class="edge" d="M110,560 H30 V110 H68" marker-end="url(#ah)"/>
+          <text class="lbl" x="70" y="553" text-anchor="middle">yes</text>
+          <text class="lbl" x="22" y="335" text-anchor="middle" transform="rotate(-90 22 335)">next photo</text>
+          <line class="edge" x1="180" y1="594" x2="180" y2="620" marker-end="url(#ah)"/>
+          <text class="lbl" x="188" y="612">tap thumbnail</text>
+          <rect class="node" x="70" y="622" width="220" height="52" rx="8"/>
+          <text class="t" x="180" y="644" text-anchor="middle">Review &amp; filters</text>
+          <text class="s" x="180" y="662" text-anchor="middle">name · 7 filters · Done</text>
+          <line class="edge" x1="180" y1="674" x2="180" y2="700" marker-end="url(#ah)"/>
+          <text class="lbl" x="188" y="692">Done</text>
+          <rect class="bg" x="70" y="702" width="220" height="52" rx="8"/>
+          <text class="t" x="180" y="724" text-anchor="middle">In the background</text>
+          <text class="s" x="180" y="742" text-anchor="middle">upright · OCR · searchable PDF</text>
+          <text class="lbl" x="320" y="724">while you keep</text>
+          <text class="lbl" x="320" y="740">using the app</text>
+          <line class="edge" x1="180" y1="754" x2="180" y2="780" marker-end="url(#ah)"/>
+          <rect class="node" x="70" y="782" width="220" height="52" rx="8"/>
+          <text class="t" x="180" y="804" text-anchor="middle">Document</text>
+          <text class="s" x="180" y="822" text-anchor="middle">Add · Share · Edit PDF</text>
+        </svg>
+      </div>
+      <figcaption>The default flow. Every photo is checked and auto-cropped the moment it is taken, and the camera stays open for the next page. The crop screen (green path) opens only when the app is unsure where the page edges are. Tapping the page thumbnail opens Review; Done saves.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="diff">
+    <div class="section-head">
+      <h2 id="diff">The one real difference from OKEN</h2>
+      <p class="muted">Same screens, same buttons. What changes is how often you leave the camera on a multi-page scan.</p>
+    </div>
+    <figure>
+      <div class="figbox">
+        <svg class="flow" viewBox="0 0 460 270" role="img" aria-label="A three-page scan. OKEN with crop after each scan on goes Camera, Crop, Review for every page, using Add to return to the camera. SMscanner keeps the camera open for all three photos, opens the crop screen only for the unsure second page, then goes to Review once.">
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="ah2-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah-alt" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <text class="t" x="110" y="18" text-anchor="middle">OKEN</text>
+          <text class="s" x="110" y="34" text-anchor="middle">crop after each scan: on</text>
+          <text class="t" x="352" y="18" text-anchor="middle">SMscanner</text>
+          <text class="s" x="352" y="34" text-anchor="middle">crop: only when unsure</text>
+          <line class="rule" x1="230" y1="8" x2="230" y2="262"/>
+          <rect class="node" x="6" y="52" width="56" height="26" rx="6"/>
+          <text class="t2" x="34" y="69" text-anchor="middle">Camera</text>
+          <line class="edge" x1="62" y1="65" x2="80" y2="65" marker-end="url(#ah2)"/>
+          <rect class="node" x="82" y="52" width="56" height="26" rx="6"/>
+          <text class="t2" x="110" y="69" text-anchor="middle">Crop</text>
+          <line class="edge" x1="138" y1="65" x2="156" y2="65" marker-end="url(#ah2)"/>
+          <rect class="node" x="158" y="52" width="56" height="26" rx="6"/>
+          <text class="t2" x="186" y="69" text-anchor="middle">Review</text>
+          <path class="edge" d="M186,78 V90 H34 V102" marker-end="url(#ah2)"/>
+          <text class="lbl" x="110" y="86" text-anchor="middle">Add</text>
+          <rect class="node" x="6" y="104" width="56" height="26" rx="6"/>
+          <text class="t2" x="34" y="121" text-anchor="middle">Camera</text>
+          <line class="edge" x1="62" y1="117" x2="80" y2="117" marker-end="url(#ah2)"/>
+          <rect class="node" x="82" y="104" width="56" height="26" rx="6"/>
+          <text class="t2" x="110" y="121" text-anchor="middle">Crop</text>
+          <line class="edge" x1="138" y1="117" x2="156" y2="117" marker-end="url(#ah2)"/>
+          <rect class="node" x="158" y="104" width="56" height="26" rx="6"/>
+          <text class="t2" x="186" y="121" text-anchor="middle">Review</text>
+          <path class="edge" d="M186,130 V142 H34 V154" marker-end="url(#ah2)"/>
+          <text class="lbl" x="110" y="138" text-anchor="middle">Add</text>
+          <rect class="node" x="6" y="156" width="56" height="26" rx="6"/>
+          <text class="t2" x="34" y="173" text-anchor="middle">Camera</text>
+          <line class="edge" x1="62" y1="169" x2="80" y2="169" marker-end="url(#ah2)"/>
+          <rect class="node" x="82" y="156" width="56" height="26" rx="6"/>
+          <text class="t2" x="110" y="173" text-anchor="middle">Crop</text>
+          <line class="edge" x1="138" y1="169" x2="156" y2="169" marker-end="url(#ah2)"/>
+          <rect class="node" x="158" y="156" width="56" height="26" rx="6"/>
+          <text class="t2" x="186" y="173" text-anchor="middle">Review</text>
+          <line class="edge" x1="186" y1="182" x2="186" y2="230" marker-end="url(#ah2)"/>
+          <text class="lbl" x="180" y="210" text-anchor="end">Done</text>
+          <rect class="node" x="140" y="232" width="74" height="26" rx="6"/>
+          <text class="t2" x="177" y="249" text-anchor="middle">Document</text>
+          <rect class="node" x="246" y="52" width="56" height="118" rx="6"/>
+          <text class="t2" x="274" y="100" text-anchor="middle">Camera</text>
+          <text class="s" x="274" y="116" text-anchor="middle">stays</text>
+          <text class="s" x="274" y="130" text-anchor="middle">open</text>
+          <text class="lbl" x="352" y="64" text-anchor="middle">photo 1 · sure</text>
+          <text class="lbl alt" x="352" y="90" text-anchor="middle">photo 2 · unsure</text>
+          <line class="edge alt" x1="302" y1="109" x2="320" y2="109" marker-end="url(#ah2-alt)"/>
+          <rect class="crop" x="322" y="96" width="60" height="26" rx="6"/>
+          <text class="t2" x="352" y="113" text-anchor="middle">Crop</text>
+          <path class="edge alt" d="M352,122 V140 H304" marker-end="url(#ah2-alt)"/>
+          <text class="lbl alt" x="360" y="144">Continue</text>
+          <text class="lbl" x="352" y="166" text-anchor="middle">photo 3 · sure</text>
+          <line class="edge" x1="274" y1="170" x2="274" y2="188" marker-end="url(#ah2)"/>
+          <text class="lbl" x="282" y="183">thumbnail</text>
+          <rect class="node" x="246" y="190" width="56" height="26" rx="6"/>
+          <text class="t2" x="274" y="207" text-anchor="middle">Review</text>
+          <line class="edge" x1="274" y1="216" x2="274" y2="230" marker-end="url(#ah2)"/>
+          <text class="lbl" x="282" y="227">Done</text>
+          <rect class="node" x="246" y="232" width="74" height="26" rx="6"/>
+          <text class="t2" x="283" y="249" text-anchor="middle">Document</text>
+        </svg>
+      </div>
+      <figcaption>A 3-page scan where the app is unsure about page 2. OKEN goes Camera, Crop, Review for every page and you tap Add to return to the camera. SMscanner keeps the camera open and opens the crop screen only for page 2. Set the crop screen to "After every photo" and SMscanner behaves exactly like OKEN.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="screens">
+    <div class="section-head">
+      <h2 id="screens">Screen by screen</h2>
+      <p class="muted">Left: what OKEN shows, from the owner's 10 OKEN screenshots in the old repo. Right: SMscanner. "Same" means we match it.</p>
+    </div>
+    <div class="screens">
+      <article class="screen">
+        <h3><span class="sn">1</span>Camera</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>Top bar: Flash · HD (photo size) · Filter · Grid · Settings.</li>
+            <li>A hint over the preview: "Searching doc…", "Please move closer".</li>
+            <li>Mode slider: Book · To Text · Docs · ID Card · QR Code.</li>
+            <li>Bottom: ✕ close · shutter · Import · Import Files.</li>
+            <li>Portrait only; the app never turns sideways.</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same layout and controls.</p><ul>
+            <li>Adds: a live outline on the page, and more hints (Hold still, Too dark, Glare).</li>
+            <li>Adds: a ring fills around the shutter for the ~0.8 s before auto-capture fires.</li>
+            <li>Import picks photos; Import Files picks PDFs and image files.</li>
+          </ul></div>
+        </div>
+      </article>
+      <article class="screen">
+        <h3><span class="sn">2</span>Camera settings panel (gear)</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>Four switches: Auto shutter · Auto crop images · Crop images after each scan · Mute mode.</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same four rows, also in Settings → Scanning.</p><ul>
+            <li>"Crop images after each scan" becomes three choices: Only when unsure (default) · After every photo · Never.</li>
+            <li>Auto shutter on by default.</li>
+          </ul></div>
+        </div>
+      </article>
+      <article class="screen">
+        <h3><span class="sn">3</span>Crop screen</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>The whole photo with 8 handles: 4 corners and the middle of each edge.</li>
+            <li>A line explaining you can drag the handles now or use the crop tool later.</li>
+            <li>Bottom: Auto Crop switch · Retake · Continue.</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same screen and buttons.</p><ul>
+            <li>Adds: a magnifier above your finger, and handles that snap to a page edge.</li>
+            <li>Adds: the outline turns red and Continue is disabled if the shape crosses itself.</li>
+            <li>Adds: "Couldn't find the page edges" when no page was found.</li>
+          </ul></div>
+        </div>
+        <p class="when">Opens when the app is unsure (default), after every photo, or never, per the setting above.</p>
+      </article>
+      <article class="screen">
+        <h3><span class="sn">4</span>Camera after the first page</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>The mode slider shrinks to the current mode only.</li>
+            <li>Left: a back arrow. Right: the last page's thumbnail with a green count badge and ›, which opens Review.</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same.</p><ul>
+            <li>Adds: an amber dot on the thumbnail when a page needs a look (blurry, or a crop worth checking).</li>
+          </ul></div>
+        </div>
+      </article>
+      <article class="screen">
+        <h3><span class="sn">5</span>Review and filters</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>Top: back, the document name (tap to edit, e.g. "New Doc 11-10-2026 15.59"), Done.</li>
+            <li>The page large, with a delete button on its corner, and a ‹ 1/3 › pager.</li>
+            <li>"Apply to all pages" switch above 7 filters: No shadow (Beta) · Original · Lighten · Magic Color · Grayscale · B&amp;W · Eco. Magic Color selected.</li>
+            <li>Bottom: Retake · Add · Left (rotate) · Crop.</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same screen, same 7 filters in the same order, Magic Color by default.</p><ul>
+            <li>Adds: once the text is read, a one-tap name suggestion from the page, such as "Electricity bill".</li>
+            <li>Adds: long-press to reorder pages.</li>
+            <li>No shadow loses its Beta label once it passes our image tests.</li>
+          </ul></div>
+        </div>
+      </article>
+      <article class="screen">
+        <h3><span class="sn">6</span>Document</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>Top: back, name with a pencil, and a select button.</li>
+            <li>Two-column page grid with 01, 02 badges and a dashed "Tap to add new pages" tile.</li>
+            <li>Bottom: Add · Collage (paid) · Share · Edit PDF · More.</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same layout.</p><ul>
+            <li>Collage is free.</li>
+            <li>Adds: text-reading progress ("Reading text, page 2 of 5"), and the recognised text under More → Text.</li>
+            <li>Share offers PDF, Word, TXT and JPG.</li>
+          </ul></div>
+        </div>
+      </article>
+      <article class="screen">
+        <h3><span class="sn">7</span>Page select</h3>
+        <div class="cmp">
+          <div class="side"><span class="who">OKEN</span><ul>
+            <li>"1 selected" with Select All / Deselect All, a tick on each page.</li>
+            <li>Bottom: Share · Save to Gallery · Move · Delete · More (Copy, Collage).</li>
+          </ul></div>
+          <div class="side ours"><span class="who">SMscanner</span><p class="same">Same.</p><ul>
+            <li>Adds: Undo after Delete.</li>
+          </ul></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="modes">
+    <div class="section-head">
+      <h2 id="modes">The five modes</h2>
+      <p class="muted">The same five as OKEN's slider, in the same order.</p>
+    </div>
+    <div class="modes">
+      <div class="mode"><h3>Book</h3><p>One photo of the open book. The app finds the spine, splits the spread into two pages and orders them left to right, or right to left for Arabic and Urdu books. The split line can be moved.</p><p class="note">Flattening curved text near the spine is a later improvement.</p></div>
+      <div class="mode"><h3>To Text</h3><p>The same capture, crop and Review steps. Done opens the recognised text (copy, share, edit) instead of the page grid. The document is still saved.</p></div>
+      <div class="mode"><h3>Docs</h3><p>The default: single pages, receipts, letters, multi-page documents. Everything on this page.</p></div>
+      <div class="mode"><h3>ID Card</h3><p>A card-shaped frame with "Front" then "Back" prompts. Both sides on one A4 page at real card size, 85.6 × 54 mm, so it prints 1:1. Or two separate pages.</p></div>
+      <div class="mode"><h3>QR Code</h3><p>A square scanning frame; no photo is saved. The result opens straight away with the right actions (open link, join Wi-Fi, call, copy) and goes into QR history.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="bg">
+    <div class="section-head"><h2 id="bg">After Done, in the background</h2></div>
+    <ul>
+      <li>Sideways or upside-down pages are turned upright using the direction of the text.</li>
+      <li>The text is read (OCR) in your languages, set once in Settings: English, Arabic, Urdu and Kannada. Arabic and Urdu share an alphabet, so the list tells the app which models to use; any document can override it.</li>
+      <li>A searchable PDF is built: the page picture plus an invisible text layer, so text can be selected, copied and found in any PDF app.</li>
+      <li>The text goes into the app's search.</li>
+      <li>A notification appears only if you have left the app and the work takes longer than about 10 s.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="wrong">
+    <div class="section-head"><h2 id="wrong">When things go wrong</h2></div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th scope="col">Situation</th><th scope="col">What happens</th></tr></thead>
+        <tbody>
+          <tr><td>App closed or phone restarts mid-scan</td><td>Each page is saved to the app's own storage the moment it is taken. Next launch: "Continue your unfinished scan (3 pages)?" with Continue or Discard.</td></tr>
+          <tr><td>Back pressed in the camera with pages taken</td><td>"Discard 3 pages?" with Keep scanning or Discard.</td></tr>
+          <tr><td>No page in the photo</td><td>The photo is kept and the crop screen opens with the whole photo selected.</td></tr>
+          <tr><td>Dark room</td><td>The hint suggests the flash; the torch is in the flash menu.</td></tr>
+          <tr><td>Storage almost full</td><td>Under 200 MB free: a warning before scanning. Under 50 MB: scanning stops, with a note on how to free space.</td></tr>
+          <tr><td>Camera busy in another app</td><td>A message with Try again.</td></tr>
+          <tr><td>Very long document, 50+ pages</td><td>Pages are processed one at a time so memory use stays flat.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="confirm">
+    <div class="check">
+      <span class="k">Please check on your phone</span>
+      <h2 id="confirm">Where does OKEN's Continue go?</h2>
+      <p>The screenshots and the notes from the OKEN video in the old repo point to: Crop → Continue → Review, then Add to go back to the camera for the next page. If OKEN actually returns to the camera after Continue, tell me and the "After every photo" setting will copy that instead. (Still open: SPEC section 15, Q1.)</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

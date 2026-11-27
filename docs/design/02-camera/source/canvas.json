@@ -1,0 +1,45 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T12:00:00Z"},
+  "title": "SMscanner Camera Screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Searching for a page"},
+    "MoveCloser.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Move closer"},
+    "HoldStill.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · Hold still, auto-capture"},
+    "NextPage.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 · After the first pages"},
+    "FlashMenu.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "5 · Flash menu"},
+    "PhotoSize.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "6 · Photo size menu"},
+    "FilterPanel.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "7 · Filter panel"},
+    "SettingsPanel.dc.html": {"x": 1410, "y": 1244, "w": 390, "h": 844, "title": "8 · Settings panel, grid on"},
+    "BookMode.dc.html": {"x": 0, "y": 2488, "w": 390, "h": 844, "title": "9 · Book"},
+    "ToTextMode.dc.html": {"x": 470, "y": 2488, "w": 390, "h": 844, "title": "10 · To Text"},
+    "IdCardMode.dc.html": {"x": 940, "y": 2488, "w": 390, "h": 844, "title": "11 · ID Card"},
+    "QrMode.dc.html": {"x": 1410, "y": 2488, "w": 390, "h": 844, "title": "12 · QR Code"}
+  },
+  "order": [
+    "Main.dc.html",
+    "MoveCloser.dc.html",
+    "HoldStill.dc.html",
+    "NextPage.dc.html",
+    "FlashMenu.dc.html",
+    "PhotoSize.dc.html",
+    "FilterPanel.dc.html",
+    "SettingsPanel.dc.html",
+    "BookMode.dc.html",
+    "ToTextMode.dc.html",
+    "IdCardMode.dc.html",
+    "QrMode.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Capture states", "kind": "title1", "maxW": 1800},
+    "t2": {"x": 0, "y": 944, "text": "Top bar menus", "kind": "title1", "maxW": 1800},
+    "t3": {"x": 0, "y": 2188, "text": "Camera modes", "kind": "title1", "maxW": 1800},
+    "s1": {"x": 1880, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "Capture states\n\n• Searching for a page… : no page found for 4 frames in a row.\n• Move closer : the page fills less than 25% of the frame. Move farther : more than 92%.\n• Hold still… : page found, green outline drawn. After about 0.8 s steady (corners move less than 2%), the ring around the shutter fills and the photo is taken.\n• After a photo, auto-capture waits 1.5 s and for the page to move or leave, so the same page is never taken twice.\n• The shutter button always works. Hints still show when Auto shutter is off.\n• The app stays portrait. When the phone is turned sideways, the icons, labels and hint turn to stay upright, as in OKEN.\n• After the first photo the mode slider shows only the current mode, ✕ becomes a back arrow, and the right side shows the last page with a count. Tap it to open Review."},
+    "s2": {"x": 1880, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "Top bar menus\n\n• Order, as in OKEN: Flash · Photo size (HD) · Filter · Grid · Settings.\n• One menu open at a time. Tap its icon again, tap outside, or press Back to close it. The open menu's icon turns green.\n• The live outline and auto-capture pause while a menu is open.\n• Flash: Auto · On · Off · Torch. Torch keeps the light on while aiming and switches off when you leave the camera.\n• Photo size: the phone's real 4:3 sizes of at least 1600 × 1200, largest first. The sizes drawn here are examples.\n• Filter: the chosen filter is used for the next photos and becomes the default.\n• Grid: 3 × 3 lines, remembered.\n• Settings: the same switches as Settings → Scanning. Crop screen has three choices: Only when unsure · After every photo · Never."},
+    "s3": {"x": 1880, "y": 2488, "w": 440, "size": "m", "fill": "gray", "text": "Modes, same names and order as OKEN\n\n• Swipe the slider or tap a name; the chosen mode sits in the middle in green.\n• Book: put the spine on the dashed line. Each photo becomes two pages, A then B (B then A for right-to-left books).\n• To Text: the same capture. Done opens the recognised text instead of the page grid.\n• ID Card: front, then back. Both sides go on one A4 page at 85.6 × 54 mm.\n• QR Code: scans by itself, so there is no shutter. Import reads a QR code from a photo. Turn light on helps in the dark."},
+    "s4": {"x": 2400, "y": 0, "w": 440, "size": "m", "fill": "green", "text": "Same as OKEN\nTop bar order, full-screen 3:4 preview, mode names and order, ✕ · shutter · Import · Import Files, the page count thumbnail, the four menus and their options, the 7 filters.\n\nSMscanner adds\n• A ring that fills around the shutter before auto-capture.\n• More hints: Move farther, Hold still, Too dark, Glare.\n• An amber dot on the thumbnail when a page needs a look.\n• Crop screen as a 3-way choice instead of an on/off switch.\n\nOwn look\nIcons, colours and wording are SMscanner's own, drawn to match OKEN's layout."}
+  },
+  "designSystems": []
+}

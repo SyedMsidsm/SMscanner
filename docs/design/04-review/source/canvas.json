@@ -1,0 +1,31 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T14:00:00Z"},
+  "title": "SMscanner Review Screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 · Review, page 1 of 3"},
+    "NameSuggestion.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 · Name from the page"},
+    "ApplyAll.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 · B&W applied to all pages"},
+    "Blurry.dc.html": {"x": 0, "y": 1244, "w": 390, "h": 844, "title": "4 · Blurry page warning"},
+    "Deleted.dc.html": {"x": 470, "y": 1244, "w": 390, "h": 844, "title": "5 · Page deleted, Undo"},
+    "Arrange.dc.html": {"x": 940, "y": 1244, "w": 390, "h": 844, "title": "6 · Arrange pages"}
+  },
+  "order": [
+    "Main.dc.html",
+    "NameSuggestion.dc.html",
+    "ApplyAll.dc.html",
+    "Blurry.dc.html",
+    "Deleted.dc.html",
+    "Arrange.dc.html"
+  ],
+  "notes": {
+    "t1": {"x": 0, "y": -300, "text": "Review and filters", "kind": "title1", "maxW": 1330},
+    "t2": {"x": 0, "y": 944, "text": "Fixing pages", "kind": "title1", "maxW": 1330},
+    "s1": {"x": 1410, "y": 0, "w": 440, "size": "m", "fill": "gray", "text": "How Review works\n\n• Opens when you tap the page thumbnail in the camera, or after Continue when the crop screen is set to \"After every photo\".\n• Swipe left or right, or tap ‹ ›, to move between pages.\n• The name at the top starts as \"New Doc 27-11-2026 14.05\", as in OKEN. Tap it to type a new one.\n• Once page 1's text is read (usually a second or two), a name from the page is offered. Use applies it; ✕ hides it. If the text comes later, the offer shows on the document instead.\n• Filters: the 7 from OKEN, in OKEN's order, each showing this page. Magic Color is the default. A filter changes this page only, unless Apply to all pages is on.\n• Retake: replaces this page with a new photo. Add: back to the camera, same scan. Left: turns the page 90° left. Crop: opens the crop screen for this page, with the original photo, so the crop can even be made bigger.\n• Done saves and opens the document (in To Text mode, the text). Text reading and the searchable PDF finish in the background.\n• Back returns to the camera with every page kept."},
+    "s2": {"x": 1410, "y": 1244, "w": 440, "size": "m", "fill": "gray", "text": "Fixing pages\n\n• A page that looks blurry shows an amber warning with Retake and Keep. Keep hides it for that page.\n• The bin on the page's corner deletes it. \"Page 2 deleted · Undo\" stays for 5 s.\n• Long-press the page to arrange pages: drag a page to its new place, then Done."},
+    "s3": {"x": 1930, "y": 0, "w": 440, "size": "m", "fill": "green", "text": "Same as OKEN\nBack, the editable name and Done at the top; the page with a bin on its corner; ‹ 1/3 ›; Apply to all pages; the 7-filter strip with Beta on No shadow and the chosen filter in green; Retake · Add · Left · Crop.\n\nSMscanner adds\n• A name offered from the page text.\n• The blurry-page warning.\n• Undo after deleting a page.\n• Arranging pages by long-press.\n\nLook: Android 2012 (Holo)\nDark action bar with a thin Roboto Light name over a plain underline, a \"✓ DONE\" button set off by a divider, square Holo checkboxes, a Gmail-style Undo bar, capital-letter labels in the bottom bar, and SMscanner green (#33D69B) where Holo used blue."}
+  },
+  "designSystems": []
+}
