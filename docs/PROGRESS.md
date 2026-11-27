@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 1 — Reading benchmark (closed ✅)
-- **Current step:** waiting for the owner to say when to start Block 2 (Camera)
-- **Last test version:** `v0.01.0` (Block 1 closed)
+- **Current block:** Block 2 — Camera (✅ Done — waiting for owner to say when to start Block 3)
+- **Current step:** Closed Block 2 (`v0.02.0`)
+- **Last test version:** `v0.02.0` (Block 2 closed)
 
 ## Owner's phone
 
@@ -26,7 +26,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | --- | --- | --- | --- | --- |
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
 | 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
-| 2 | Camera | ⬜ | | |
+| 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
 | 4 | Crop screen | ⬜ | | |
 | 5 | Review and filters | ⬜ | | |
@@ -129,6 +129,28 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **38.91 MB** (40,802,208 bytes)
 - `app-fdroid-release.apk`: **20.12 MB** (21,098,278 bytes)
 
+### Block 2 — Camera
+
+**Design checklist (02 Camera boards 1–12 & 07 Everyday boards 12, 13, 16):**
+- [x] Pure black camera screen (`#000000`), portrait-locked, icons/hints rotate upright when phone is held sideways
+- [x] Top bar (76 dp) in OKEN order: Flash (`Auto · On · Off · Torch`, torch off on exit) · Photo size (real 4:3 sizes ≥ 1600×1200) · Filter (7 filters, No shadow Beta, Magic Color default) · Grid (3×3 lines, remembered) · Settings (`Auto shutter`, `Auto crop images`, `Crop screen after a photo`, `Mute mode`, `"Also in Settings → Scanning"`)
+- [x] One menu open at a time; open icon turns `#1DB97F`; tap outside or Back closes it
+- [x] Mode strip: `Docs` active in `#1DB97F` (unbuilt modes hidden until their blocks per SPEC Block 2 step 5)
+- [x] Bottom bar (64 dp): before first photo `✕` · 60 dp Shutter · `Import` (Photo Picker) · `Import Files` (images); after first photo `←` (Discard dialog 07-16) · Shutter · last-page thumbnail with `#0F7A55` count badge + amber dot if blurry + `›`
+- [x] Camera permission screen (07 board 12): OPEN SETTINGS + IMPORT FROM GALLERY + `✕`
+- [x] Persistent `filesDir/scan-session/` with atomic JSON + Unfinished scan resume dialog (07 board 13)
+- [x] Capture guidance state machine ported from `reference_guidance.py` + blur/brightness/glare hints + unit tests (`CaptureGuidanceTest`, `ScanSessionStoreTest`)
+- [x] Shutter sound (`shutterSound` / inverted `Mute mode`) and volume-key shutter (`volumeKeysShoot`)
+- [x] Debug-only Camera button on Home and Session Photos viewer (release hides Camera button until Block 6)
+
+**APK sizes (SPEC 0.4, step 3 — budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **39.51 MB**
+- `app-fdroid-release.apk`: **20.75 MB**
+
+**Step checks:**
+- Local `testGithubDebugUnitTest`, `testFdroidDebugUnitTest`, `lintGithubRelease`, `lintFdroidRelease`, `assembleGithubRelease`, `assembleFdroidRelease`, F-Droid dependency check (CLEAN), and merged manifest permission check (`CAMERA` added) all passed.
+- Installed fresh `app-github-debug.apk` (`v0.02.0-beta.1`) on owner's Samsung Galaxy S24 Ultra (`R5CY34L920Y`) and tagged `v0.02.0-beta.1`.
+
 ## Log
 
 | Date | What happened |
@@ -142,3 +164,5 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-27 | Closed Block 0 (`v0.00.0`). Owner tested `v0.00.0-beta.1` ("all work") and `v0.00.0-beta.2` in-place upgrade on Samsung Galaxy S24 Ultra (Android 17), confirmed "Block 0 is ok". Merged `block-00-foundation` into `main` and tagged `v0.00.0`. Waiting for owner to say when to start Block 1. |
 | 2026-11-27 | Started Block 1 (`block-01-ocr-benchmark`). Added Block 1 checklist to PROGRESS.md. |
 | 2026-11-28 | Closed Block 1 (`v0.01.0`). Measured Tesseract 5 `fast`/`best`, ML Kit Latin, and PaddleOCR PP-OCRv5 ONNX on Samsung Galaxy S24 Ultra; recorded winners in SPEC D26; removed losing engines; bundled `tessdata_fast` (10.06 MB). Owner confirmed "green and block 1 is ok". Merged `block-01-ocr-benchmark` into `main` and tagged `v0.01.0`. Waiting for owner to say when to start Block 2. |
+| 2026-11-28 | Completed Block 2 (`block-02-camera`) implementation and checks: CameraX 1.7.0, ExifInterface 1.4.2, upright EXIF saving in all 4 orientations, 5-icon OKEN top bar + menus, live brightness/glare/blur hints + `CaptureGuidance`, persistent `ScanSessionStore` + unfinished-scan & discard dialogs, Photo Picker / Import Files, camera permission screen, and debug-only Home Camera FAB + Session Photos viewer. All tests, lint, R8 release builds (39.51 MB GitHub / 20.75 MB F-Droid), and F-Droid dependency check passed. Tagged `v0.02.0-beta.1` and installed debug APK on S24 Ultra for owner testing. |
+| 2026-11-28 | Closed Block 2 (`v0.02.0`). Fixed `Import Files` to use Android Files picker (`OpenMultipleDocuments`), upgraded top-bar icons to crisp 24–26 dp vector icons, restored `🖼`/`📁` import icons, and centered the shutter button. Owner confirmed "block 2 ok" on Samsung Galaxy S24 Ultra. Merged `block-02-camera` into `main` and tagged `v0.02.0`. Waiting for owner to say when to start Block 3. |

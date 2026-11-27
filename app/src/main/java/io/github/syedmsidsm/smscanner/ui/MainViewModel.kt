@@ -3,6 +3,8 @@ package io.github.syedmsidsm.smscanner.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import io.github.syedmsidsm.smscanner.data.files.ScanSession
+import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
 import io.github.syedmsidsm.smscanner.data.settings.AppSettings
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.di.AppContainer
@@ -20,11 +22,14 @@ data class MainUiState(
     val loaded: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val pendingCrashReport: String? = null,
+    val unfinishedSession: ScanSession? = null,
+    val showUnfinishedPrompt: Boolean = false,
 )
 
 class MainViewModel(
     private val settingsRepository: SettingsRepository,
     private val crashReportStore: CrashReportStore,
+    private val scanSessionStore: ScanSessionStore,
     private val warmupDatabase: suspend () -> Unit,
 ) : ViewModel() {
 
@@ -34,14 +39,16 @@ class MainViewModel(
     init {
         viewModelScope.launch {
             val initialSettings = settingsRepository.settings.first()
-            val pendingCrash = withContext(Dispatchers.IO) {
+            val (pendingCrash, unfinished) = withContext(Dispatchers.IO) {
                 warmupDatabase()
-                crashReportStore.readPendingReport()
+                crashReportStore.readPendingReport() to scanSessionStore.findUnfinishedSession()
             }
             _uiState.value = MainUiState(
                 loaded = true,
                 settings = initialSettings,
                 pendingCrashReport = pendingCrash,
+                unfinishedSession = unfinished,
+                showUnfinishedPrompt = unfinished != null,
             )
             settingsRepository.settings.collect { updated ->
                 _uiState.update { it.copy(settings = updated) }
@@ -62,6 +69,27 @@ class MainViewModel(
         }
     }
 
+    fun dismissUnfinishedPrompt() {
+        _uiState.update { it.copy(showUnfinishedPrompt = false) }
+    }
+
+    fun discardUnfinishedSession() {
+        val id = _uiState.value.unfinishedSession?.sessionId
+        _uiState.update { it.copy(unfinishedSession = null, showUnfinishedPrompt = false) }
+        if (id != null) {
+            viewModelScope.launch(Dispatchers.IO) {
+                scanSessionStore.discardSession(id)
+            }
+        }
+    }
+
+    fun refreshUnfinishedSession() {
+        viewModelScope.launch {
+            val unfinished = withContext(Dispatchers.IO) { scanSessionStore.findUnfinishedSession() }
+            _uiState.update { it.copy(unfinishedSession = unfinished, showUnfinishedPrompt = false) }
+        }
+    }
+
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
@@ -70,6 +98,7 @@ class MainViewModel(
                     MainViewModel(
                         settingsRepository = container.settingsRepository,
                         crashReportStore = container.crashReportStore,
+                        scanSessionStore = container.scanSessionStore,
                         warmupDatabase = { container.database.tagDao().getAll() },
                     ) as T
             }

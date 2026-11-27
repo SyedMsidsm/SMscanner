@@ -3,6 +3,7 @@ package io.github.syedmsidsm.smscanner.ui.screens.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -29,6 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,21 +47,23 @@ import io.github.syedmsidsm.smscanner.ui.holo.SMscannerLogo
 
 /**
  * Block 0 empty Home screen (06 Home board 5).
- * Unbuilt controls (camera button, Tools tab, Settings, Search, Filter/Sort) stay hidden until their blocks (SPEC Block 0 step 10).
+ * Release builds hide unbuilt controls until Block 6; debug builds expose the Camera button for Block 2 testing.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeEmptyScreen(
     onOpenDebugLookBook: () -> Unit,
+    onOpenCamera: () -> Unit = {},
 ) {
     val c = HoloTheme.colors
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(c.page)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
+        Column(modifier = Modifier.fillMaxSize()) {
         // 56 dp Holo Action Bar
         Row(
             modifier = Modifier
@@ -180,6 +187,45 @@ fun HomeEmptyScreen(
                         color = c.accent,
                     ),
                 )
+            }
+        }
+        }
+
+        // Debug-only Camera button for Block 2 testing; release hides it until Block 6 (SPEC Block 2 step 9)
+        if (BuildConfig.DEBUG) {
+            val camCd = stringResource(R.string.camera_cd_open_camera)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 28.dp)
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(c.cameraButton)
+                    .semantics { contentDescription = camCd }
+                    .clickable(role = Role.Button, onClick = onOpenCamera),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.size(30.dp)) {
+                    val stroke = Stroke(width = 2.2.dp.toPx())
+                    drawRoundRect(
+                        color = Color.White,
+                        topLeft = Offset(2.dp.toPx(), 7.dp.toPx()),
+                        size = Size(size.width - 4.dp.toPx(), size.height - 11.dp.toPx()),
+                        cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                        style = stroke,
+                    )
+                    drawCircle(
+                        color = Color.White,
+                        radius = 5.5.dp.toPx(),
+                        center = Offset(size.width / 2f, size.height * 0.56f),
+                        style = stroke,
+                    )
+                    drawRect(
+                        color = Color.White,
+                        topLeft = Offset(size.width * 0.34f, 3.dp.toPx()),
+                        size = Size(size.width * 0.32f, 4.dp.toPx()),
+                    )
+                }
             }
         }
     }

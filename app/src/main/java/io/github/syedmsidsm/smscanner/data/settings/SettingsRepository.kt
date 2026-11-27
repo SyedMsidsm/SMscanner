@@ -62,6 +62,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             firstRunDone = prefs[Keys.FIRST_RUN_DONE] ?: defaults.firstRunDone,
             sortOrder = enumOrDefault(prefs[Keys.SORT_ORDER], defaults.sortOrder),
             homeView = enumOrDefault(prefs[Keys.HOME_VIEW], defaults.homeView),
+            cameraGridOn = prefs[Keys.CAMERA_GRID_ON] ?: defaults.cameraGridOn,
         )
     }
 
@@ -70,6 +71,30 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             prefs[Keys.FIRST_RUN_DONE] = true
             prefs[Keys.UPDATE_CHECK] = updateCheck
         }
+    }
+
+    suspend fun setAutoShutter(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_SHUTTER] = enabled }
+    }
+
+    suspend fun setAutoCrop(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_CROP] = enabled }
+    }
+
+    suspend fun setCropScreen(mode: CropScreenMode) {
+        dataStore.edit { it[Keys.CROP_SCREEN] = mode.name }
+    }
+
+    suspend fun setShutterSound(enabled: Boolean) {
+        dataStore.edit { it[Keys.SHUTTER_SOUND] = enabled }
+    }
+
+    suspend fun setStartFilter(filter: PageFilter) {
+        dataStore.edit { it[Keys.START_FILTER] = filter.name }
+    }
+
+    suspend fun setCameraGridOn(enabled: Boolean) {
+        dataStore.edit { it[Keys.CAMERA_GRID_ON] = enabled }
     }
 
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
@@ -110,5 +135,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val FIRST_RUN_DONE = booleanPreferencesKey("firstRunDone")
         val SORT_ORDER = stringPreferencesKey("sortOrder")
         val HOME_VIEW = stringPreferencesKey("homeView")
+        val CAMERA_GRID_ON = booleanPreferencesKey("cameraGridOn")
     }
 }

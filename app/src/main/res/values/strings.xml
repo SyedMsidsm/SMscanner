@@ -79,4 +79,69 @@
     <string name="benchmark_run">RUN BENCHMARK</string>
     <string name="benchmark_export_csv">EXPORT CSV</string>
     <string name="benchmark_csv_subject">SMscanner OCR Benchmark CSV</string>
+
+    <!-- Block 2 Camera (02 Camera boards 1–12 & 07 Everyday boards 12, 13, 16) -->
+    <string name="camera_cd_flash">Flash</string>
+    <string name="camera_cd_photo_size">Photo size</string>
+    <string name="camera_cd_filter">Filter</string>
+    <string name="camera_cd_grid">Grid lines</string>
+    <string name="camera_cd_settings">Camera settings</string>
+    <string name="camera_cd_close">Close camera</string>
+    <string name="camera_cd_back">Back</string>
+    <string name="camera_cd_shutter">Take photo</string>
+    <string name="camera_cd_open_camera">Scan with the camera</string>
+    <string name="camera_import">Import</string>
+    <string name="camera_import_files">Import Files</string>
+    <string name="camera_mode_docs">Docs</string>
+
+    <string name="camera_flash_auto">Flash Auto</string>
+    <string name="camera_flash_on">Flash On</string>
+    <string name="camera_flash_off">Flash Off</string>
+    <string name="camera_flash_torch">Torch</string>
+
+    <string name="camera_filter_no_shadow">No shadow</string>
+    <string name="camera_filter_beta">Beta</string>
+    <string name="camera_filter_original">Original</string>
+    <string name="camera_filter_lighten">Lighten</string>
+    <string name="camera_filter_magic_color">Magic Color</string>
+    <string name="camera_filter_grayscale">Grayscale</string>
+    <string name="camera_filter_bw">B&amp;W</string>
+    <string name="camera_filter_eco">Eco</string>
+
+    <string name="camera_setting_auto_shutter">Auto shutter</string>
+    <string name="camera_setting_auto_crop">Auto crop images</string>
+    <string name="camera_setting_crop_screen">Crop screen after a photo</string>
+    <string name="camera_setting_mute">Mute mode</string>
+    <string name="camera_setting_also_in">Also in Settings → Scanning</string>
+    <string name="crop_mode_unsure">Only when unsure</string>
+    <string name="crop_mode_every">After every photo</string>
+    <string name="crop_mode_never">Never</string>
+
+    <string name="camera_hint_too_dark">Too dark — try the flash</string>
+    <string name="camera_hint_glare">Glare on the page</string>
+    <string name="camera_hint_blurry">Hold steady</string>
+    <string name="camera_hint_searching">Searching for a page…</string>
+    <string name="camera_hint_move_closer">Move closer</string>
+    <string name="camera_hint_move_farther">Move farther</string>
+    <string name="camera_hint_hold_still">Hold still…</string>
+    <string name="camera_hint_capturing">Capturing…</string>
+
+    <string name="camera_perm_title">Camera access is off</string>
+    <string name="camera_perm_body">SMscanner needs the camera to scan pages. You can turn it on in Android settings, or import pictures from your gallery instead.</string>
+    <string name="camera_perm_open_settings">OPEN SETTINGS</string>
+    <string name="camera_perm_import_gallery">IMPORT FROM GALLERY</string>
+
+    <string name="camera_discard_title">Discard %1$d pages?</string>
+    <string name="camera_discard_body">The pages you just took won\'t be saved.</string>
+    <string name="camera_discard_keep">KEEP SCANNING</string>
+    <string name="camera_discard_confirm">DISCARD</string>
+
+    <string name="unfinished_scan_title">Continue your unfinished scan?</string>
+    <string name="unfinished_scan_body">You have %1$d unsaved pages from your last scan.</string>
+    <string name="unfinished_scan_discard">DISCARD</string>
+    <string name="unfinished_scan_continue">CONTINUE</string>
+
+    <string name="session_photos_title">Captured pages (%1$d)</string>
+    <string name="session_photos_empty">No pages captured yet.</string>
+    <string name="session_photos_clear">DISCARD SESSION</string>
 </resources>
