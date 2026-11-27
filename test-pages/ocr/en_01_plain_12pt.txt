@@ -1,0 +1,4 @@
+Office Supply Delivery Notice
+This sample page tests standard twelve-point English body text for optical character recognition. Clear spacing, crisp letterforms, and simple punctuation establish a baseline measurement under normal lighting.
+Every box delivered to the main counter should be inspected before signing the delivery slip. Report any damaged cartons, missing reams of paper, or incorrect ink cartridges within three business days.
+Reference code: SM-2026-0418. Warehouse aisle four, shelf twelve. Standard A4 paper 80 gsm, five hundred sheets per ream, ten reams per carton.
