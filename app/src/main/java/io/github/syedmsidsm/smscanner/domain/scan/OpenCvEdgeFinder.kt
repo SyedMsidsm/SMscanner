@@ -249,6 +249,7 @@ class OpenCvEdgeFinder : EdgeFinder {
         val blurred = Mat()
         val hsv = Mat()
         val channels = ArrayList<Mat>(3)
+        val vWork = Mat()
         val vOtsu = Mat()
         val vBright = Mat()
         val vMask = Mat()
@@ -261,7 +262,13 @@ class OpenCvEdgeFinder : EdgeFinder {
             val sCh = channels[1]
             val vCh = channels[2]
             val meanV = Core.mean(vCh).`val`[0]
-            Imgproc.threshold(vCh, vOtsu, 0.0, 255.0, Imgproc.THRESH_BINARY + Imgproc.THRESH_OTSU)
+            if (meanV < 95.0) {
+                // In dim light, CLAHE separates dim paper cleanly from dim backgrounds
+                Imgproc.createCLAHE(3.0, Size(8.0, 8.0)).apply(vCh, vWork)
+            } else {
+                vCh.copyTo(vWork)
+            }
+            Imgproc.threshold(vWork, vOtsu, 0.0, 255.0, Imgproc.THRESH_BINARY + Imgproc.THRESH_OTSU)
             Core.compare(vCh, Scalar(200.0), vBright, Core.CMP_GT)
             Core.bitwise_or(vOtsu, vBright, vMask)
             // Under dim warm indoor lighting, white paper has slightly higher HSV saturation
@@ -273,6 +280,7 @@ class OpenCvEdgeFinder : EdgeFinder {
             blurred.release()
             hsv.release()
             channels.forEach { it.release() }
+            vWork.release()
             vOtsu.release()
             vBright.release()
             vMask.release()
@@ -298,13 +306,13 @@ class OpenCvEdgeFinder : EdgeFinder {
             val med = medianGray(blur)
             val edges = Mat()
             val edgesDil = Mat()
-            Imgproc.Canny(blur, edges, max(0.0, 0.66 * med), min(255.0, 1.33 * med))
+            Imgproc.Canny(blur, edges, max(10.0, 0.66 * med), min(255.0, max(30.0, 1.33 * med)))
             Imgproc.dilate(edges, edgesDil, k5, Point(-1.0, -1.0), 2)
             edges.release()
             masks.add(true to edgesDil)
 
-            // A2: Low-contrast edges (CLAHE + low fixed thresholds)
-            val clahe = Imgproc.createCLAHE(3.0, Size(8.0, 8.0))
+            // A2: Low-contrast & dim-light edges (CLAHE + low fixed thresholds)
+            val clahe = Imgproc.createCLAHE(if (med < 95.0) 4.0 else 3.0, Size(8.0, 8.0))
             val eq = Mat()
             val eqBlur = Mat()
             val edgesLo = Mat()
@@ -313,17 +321,18 @@ class OpenCvEdgeFinder : EdgeFinder {
             Imgproc.GaussianBlur(eq, eqBlur, Size(7.0, 7.0), 0.0)
             Imgproc.Canny(eqBlur, edgesLo, 20.0, 60.0)
             Imgproc.dilate(edgesLo, edgesLoDil, k5, Point(-1.0, -1.0), 2)
-            eq.release()
-            eqBlur.release()
             edgesLo.release()
             masks.add(true to edgesLoDil)
 
-            // B: Otsu brightness mask
+            // B: Otsu brightness mask (use CLAHE-lifted gray in dim light)
             val otsu = Mat()
             val bright = Mat()
-            Imgproc.threshold(blur, otsu, 0.0, 255.0, Imgproc.THRESH_BINARY + Imgproc.THRESH_OTSU)
+            val brightSrc = if (med < 95.0) eqBlur else blur
+            Imgproc.threshold(brightSrc, otsu, 0.0, 255.0, Imgproc.THRESH_BINARY + Imgproc.THRESH_OTSU)
             Imgproc.morphologyEx(otsu, bright, Imgproc.MORPH_CLOSE, k9, Point(-1.0, -1.0), 2)
             otsu.release()
+            eq.release()
+            eqBlur.release()
             masks.add(false to bright)
 
             // C: Paper-like mask
