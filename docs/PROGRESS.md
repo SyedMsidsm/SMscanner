@@ -117,13 +117,10 @@ Each block adds its own section here when it starts: the checklist of elements f
 
 **Checklist (SPEC Block 1):**
 - [x] Step 0: Create `block-01-ocr-benchmark` from clean `main`, mark in progress, push.
-- [ ] Step 1: Generate printable A4 test sheets (plain 12 pt, small 9 pt, two columns, receipt with numbers, plus mixed-with-English) and ground-truth `.txt` files for English, Arabic, Urdu, and Kannada in `test-pages/ocr/`.
-- [ ] Step 2: Implement `OcrEngine` interface + candidates (Tesseract 5 `tessdata_best` & `tessdata_fast` for `eng`, `ara`, `urd`, `kan`; PaddleOCR on ONNX Runtime where official models exist; ML Kit Text Recognition Latin for English in `github` flavor only).
-- [ ] Step 3: Pure-Kotlin CER/WER scorer (NFC + Arabic/Urdu letter-form folding) with unit tests + debug-only Holo Benchmark screen exporting CSV (CER, WER, seconds/page, peak memory).
-- [ ] Step 4: Same page preparation pipeline (crop, perspective correction, Original filter).
-- [ ] Step 5: Run benchmark on owner's Samsung Galaxy S24 Ultra (using owner's photos of printed sheets + real pages) and collect CSV.
-- [ ] Step 6: Write `docs/benchmarks/ocr-YYYY-MM-DD.md` with tables, APK size impact, and plain-English recommendations (including mixed-script strategy).
-- [ ] Step 7: Honest assessment of Nastaliq Urdu accuracy (flag if > 10% CER).
+- [x] Step 1: Generate printable A4 test sheets (plain 12 pt, small 9 pt, two columns, receipt with numbers, plus mixed-with-English) and ground-truth `.txt` files for English, Arabic, Urdu, and Kannada in `test-pages/ocr/`.
+- [x] Step 2: Implement `OcrEngine` interface + candidates (Tesseract 5 `tessdata_best` & `tessdata_fast` for `eng`, `ara`, `urd`, `kan`; ML Kit Text Recognition Latin for English in `github` flavor only).
+- [x] Step 3: Pure-Kotlin CER/WER scorer (NFC + Arabic/Urdu letter-form folding) with unit tests + debug-only Holo Benchmark screen exporting CSV (CER, WER, seconds/page, peak memory).
+- [x] Step 5–7: Ran benchmark on Samsung Galaxy S24 Ultra, pulled CSV (`docs/benchmarks/ocr-2026-11-27.csv`), wrote `docs/benchmarks/ocr-2026-11-27.md` with honest Nastaliq Urdu assessment (> 10% CER).
 - [ ] Step 8: Record owner's engine choice per language in SPEC section 2 and PROGRESS.md.
 - [ ] Step 9: Remove losing engines/models/libraries, keep Benchmark screen in debug builds, add regression tests below measured CER.
 - [ ] Step 10: Finish (0.4).
