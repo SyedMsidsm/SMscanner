@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 0 — Foundation (waiting for the owner's `beta.2` upgrade test)
-- **Current step:** Step 14 — `beta.1` passed on S24 Ultra ("all work"); tagged `v0.00.0-beta.2` (`versionCode=2`) for in-place upgrade test
-- **Last test version:** `v0.00.0-beta.2`
+- **Current block:** Block 0 — Foundation (closed ✅)
+- **Current step:** waiting for the owner to say when to start Block 1
+- **Last test version:** `v0.00.0` (Block 0 closed; `beta.1` and `beta.2` passed)
 
 ## Owner's phone
 
@@ -24,7 +24,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 
 | Block | Name | Status | Closed on | Owner's words |
 | --- | --- | --- | --- | --- |
-| 0 | Foundation: repository, rules, signing, opening screen | 🧪 | | |
+| 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
 | 1 | Reading benchmark | ⬜ | | |
 | 2 | Camera | ⬜ | | |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
@@ -123,3 +123,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-27 | The owner approved designs 07 and 08 ("Ok I approve"). SPEC.md 1.3: every note from every design copied into SPEC section 17; the easy-PIN warning (S8, Block 11) and the Split range check (Block 18.1) written into their blocks with owner tests. Every board detail missing from the blocks added (camera menus and hints, crop details, Review details, the Document More menu including Print, name from the page, auto shutter timing 0.8 s / 2%). Settings › Camera & scanning gains "Auto crop images" to match the approved camera panel (Settings canvas v14). All designs are now approved. |
 | 2026-11-27 | Started Block 0 (`block-00-foundation`). Added Block 0 design checklist to PROGRESS.md. Waiting for owner identity confirmation (step 1) and owner items (O0.1–O0.5). |
 | 2026-11-27 | Completed Block 0 steps 1–13: repo basics, newest stable versions, Gradle project (github/fdroid), SHA-256 dependency verification, CI workflows, Room DB v1, DataStore settings, Holo kit + Look book, bundled Roboto & Noto fonts, D2 adaptive/monochrome icon, opening animation, 3 welcome pages, empty Home, and opt-in crash report dialog. All local checks, lint, and R8 release builds passed (2.23 MB APK). Ready for PR and owner items O0.3–O0.4 before tagging `v0.00.0-beta.1`. |
+| 2026-11-27 | Closed Block 0 (`v0.00.0`). Owner tested `v0.00.0-beta.1` ("all work") and `v0.00.0-beta.2` in-place upgrade on Samsung Galaxy S24 Ultra (Android 17), confirmed "Block 0 is ok". Merged `block-00-foundation` into `main` and tagged `v0.00.0`. Waiting for owner to say when to start Block 1. |

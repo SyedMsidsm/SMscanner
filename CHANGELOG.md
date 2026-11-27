@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.00.0 (Block 0 — Foundation)
+
+- First signed foundation release of SMscanner: approved D2 adaptive + monochrome icon, first-launch opening animation, three welcome pages, dark Holo empty Home screen, bundled Roboto & Noto fonts (Arabic, Urdu, Kannada), opt-in crash report dialog, Room database v1, DataStore settings, AGPL-3.0 licence, privacy & security policies, SHA-256 dependency verification, and GitHub/F-Droid CI builds.
+
 ## 0.00.0-beta.2 (Block 0 — Upgrade Test)
 
 - Version bump (`versionCode` 2) to verify installing an update over `0.00.0-beta.1` keeps your first-run choices without showing the welcome pages again.
