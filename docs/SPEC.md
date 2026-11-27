@@ -1,6 +1,6 @@
 # SMscanner — Build Specification
 
-**Spec version:** 1.2 · 27 November 2026 (1.1: designs exported into `docs/design/`; builder-neutral wording. 1.2: every remaining screen designed (3.2); old-app pieces copied into `docs/reference/old-app/`)
+**Spec version:** 1.3 · 27 November 2026 (1.1: designs exported into `docs/design/`; builder-neutral wording. 1.2: every remaining screen designed (3.2); old-app pieces copied into `docs/reference/old-app/`. 1.3: designs 07 and 08 approved; every design note brought into this spec (section 17); easy-PIN warning and Split range check written into their blocks)
 **Repository:** https://github.com/SyedMsidsm/SMscanner
 **Licence:** GNU AGPL-3.0
 **Readers:** the builder (an AI coding agent such as Claude or Gemini, or a person, working with the owner) and the owner, who tests every block on their phone. The owner does not write code. Everything a builder needs is in this repository: this spec, `docs/PROGRESS.md`, and the designs in `docs/design/`.
@@ -26,6 +26,7 @@
 14. [Reusing pieces of the old app](#14-reusing-pieces-of-the-old-app)
 15. [Open questions](#15-open-questions)
 16. [Glossary](#16-glossary)
+17. [Behaviour notes from the designs](#17-behaviour-notes-from-the-designs)
 
 ---
 
@@ -83,8 +84,8 @@ Start ─▶ Step 1 ─check─▶ Step 2 ─check─▶ … ─▶ Finish (test
    **Check:** you can say in one sentence what the block delivers.
 2. Update `main` and create the block branch: `git switch main`, `git pull`, `git switch -c block-NN-short-name` (sub-blocks: `block-NN-M-short-name`).
    **Check:** `git status` shows a clean tree on the new branch.
-3. Open every design board listed for the block. Write the list of elements and behaviours to build into `docs/PROGRESS.md` under the block, one line each, as a checklist.
-   **Check:** every element on the boards is in the list. Anything unclear is asked before writing code.
+3. Open every design board listed for the block and read its notes in section 17. Write the list of elements and behaviours to build into `docs/PROGRESS.md` under the block, one line each, as a checklist.
+   **Check:** every element on the boards and every behaviour in their notes is in the list. Anything unclear is asked before writing code.
 4. Check the block's **Needs before starting** list (earlier blocks closed, owner items done).
    **Check:** all met. If not, stop and ask the owner.
 5. Mark the block **In progress** in `docs/PROGRESS.md` and commit.
@@ -180,7 +181,7 @@ Every item becomes a block or sub-block in section 13.
 
 - **Start:** opening animation, three welcome pages.
 - **Scan:** own camera with 5 modes (Docs, ID Card, Book, QR Code, To Text), page edges found automatically, auto shutter, crop screen when unsure, 7 filters, import from gallery, "Google's scanner" as a backup choice (GitHub version).
-- **Documents:** Home list and grid, tags, sort, search inside the text of every page, select mode, recycle bin, Document screen with page grid, sharing as PDF / pictures / long image / text / Word.
+- **Documents:** Home list and grid, tags, sort, search inside the text of every page, select mode, recycle bin, Document screen with page grid, sharing as PDF / pictures / long image / text / Word, printing through Android's print screen.
 - **Reading text:** in four languages, unsure words marked, fix a word, find, copy, share, save as .txt or .docx, searchable PDFs.
 - **Settings:** camera and scanning, text recognition, names and PDF, backup and restore, app lock, online and updates, theme (Dark / Light / Same as phone), about.
 - **Safety:** backup and restore (.smbackup, optional password, automatic backup to a folder, copy to Google Drive), app lock (PIN, fingerprint, recovery code), import of old Abdul's Scanner backups.
@@ -230,6 +231,8 @@ All dated 2026-11-27 unless noted. Change a decision only when the owner changes
 | D21 | Test on the owner's own phone first; later also on a cheap Android phone. |
 | D22 | Workflows: ready-made workflows plus "make your own", at most about 5 steps, run only when tapped, built last. |
 | D23 | Every block must be written step by step in this spec (start, steps with checks, owner test), and the builder stops for the owner's results after each block. |
+| D24 | The designs 07 Everyday screens and 08 Tool screens are approved, including every behaviour in their notes. |
+| D25 | No detail may live only on a design canvas: every note from every design is part of this spec (section 17), including the easy-PIN warning (Block 11) and the Split range check (Block 18.1). |
 
 ---
 
@@ -253,19 +256,19 @@ All dated 2026-11-27 unless noted. Change a decision only when the owner changes
 | Settings | [`docs/design/settings/`](design/settings/) | 10 boards: all Settings screens, crop dialog, new-version dialog, theme dialog | 9–13, 26 | [canvas](https://claude.ai/artifact/W6EibFCYAWbNimZ5wWL1ne) |
 | Tools | [`docs/design/tools/`](design/tools/) | 9 boards: Tools tab, search, Translate first time, whole list, the common tool flow with Merge | 17–27 | [canvas](https://claude.ai/artifact/R9crnkUEQcf56qoC8rBZZ7) |
 | Page editor | [`docs/design/page-editor/`](design/page-editor/) | 9 boards: Edit PDF, filter, adjust, pages, sign, new signature, text, draw, watermark | 15 | [canvas](https://claude.ai/artifact/AtgSHvzjmXXZ24cVrQJSg9) |
-| 07 Everyday screens | [`docs/design/07-everyday/`](design/07-everyday/) | 40 boards: Home menus and dialogs, tag manager, recycle bin, page viewer, safety dialogs, backup and restore, app lock, updates, Google Drive, file viewer. **Waiting for the owner's approval** (3.2) | 0, 2, 6, 7, 10–13, 16, 26 | [canvas](https://claude.ai/artifact/Em1EFCTCdqnzEzKRRyFEep) |
-| 08 Tool screens | [`docs/design/08-tool-screens/`](design/08-tool-screens/) | 43 boards: every tool's own screen, Translate, Workflows. **Waiting for the owner's approval** (3.2) | 18–25, 27 | [canvas](https://claude.ai/artifact/LWVtBSkW3miZkPRcfxAtNx) |
+| 07 Everyday screens | [`docs/design/07-everyday/`](design/07-everyday/) | 40 boards: Home menus and dialogs, tag manager, recycle bin, page viewer, safety dialogs, backup and restore, app lock, updates, Google Drive, file viewer. Approved 27 Nov 2026 (3.2) | 0, 2, 6, 7, 10–13, 16, 26 | [canvas](https://claude.ai/artifact/Em1EFCTCdqnzEzKRRyFEep) |
+| 08 Tool screens | [`docs/design/08-tool-screens/`](design/08-tool-screens/) | 43 boards: every tool's own screen, Translate, Workflows. Approved 27 Nov 2026 (3.2) | 18–25, 27 | [canvas](https://claude.ai/artifact/LWVtBSkW3miZkPRcfxAtNx) |
 
 Rules:
 
 - Where a board and this spec disagree, **this spec wins**. Tell the owner about the difference.
 - Sample content on boards (names, amounts, dates) is made up.
-- The notes on each canvas (in each folder's `README.md`) explain behaviour. They are part of the design.
+- The notes on each canvas explain behaviour. They are part of the design and are copied word for word into section 17 (and each folder's `README.md`).
 - When the owner approves a change to a design, export it again into `docs/design/` (3.6) in the same commit, so the repository copy never goes stale.
 
-### 3.2 Screens designed on 27 November 2026 (waiting for the owner's approval)
+### 3.2 Screens designed and approved on 27 November 2026
 
-Every screen that had no design now has one, in two more canvases: **07 Everyday screens** (40 boards) and **08 Tool screens** (43 boards). They use the same Holo kit and carry notes that explain behaviour, edge cases and wording. **The owner approves them before they are built** (golden rule 2): all at once, or each block's boards at the start of that block. Until then, a block that uses them begins by showing the owner its boards and waiting for OK.
+Every screen that had no design now has one, in two more canvases: **07 Everyday screens** (40 boards) and **08 Tool screens** (43 boards). They use the same Holo kit and carry notes that explain behaviour, edge cases and wording. The owner approved both canvases on 27 November 2026, including every behaviour in their notes (section 17.13 and 17.14).
 
 | Block | Boards |
 | --- | --- |
@@ -588,7 +591,8 @@ Stored in DataStore. Keys match the Settings boards (section 3.1).
 | Screen | Key | Values (default in bold) | Notes |
 | --- | --- | --- | --- |
 | Camera & scanning | `autoShutter` | **on** / off | Same setting as the camera panel switch |
-| | `shutterSound` | **on** / off | |
+| | `shutterSound` | **on** / off | "Mute mode" in the camera's settings panel is the same setting, inverted |
+| | `autoCrop` | **on** / off | "Auto crop images": crop each photo to the page edges found; off keeps the whole photo. Same switch in the camera's settings panel |
 | | `volumeKeysShoot` | on / **off** | |
 | | `scanner` | **SMscanner camera** / Google's scanner | Google's only in the GitHub version with Play services |
 | | `cropScreen` | **only when unsure** / after every photo / never | Dialog with three radios |
@@ -655,7 +659,7 @@ Backup files; every file opened or imported (PDF, pictures, Word, Excel, PowerPo
 | S5 | **Other apps.** Only `MainActivity` is exported. "Open with" filters (Block 16) check type and size. `FileProvider` is not exported and only exposes `cache/share/` and `docs/*/export/`. Share links grant read-only access to one file. Every `PendingIntent` is immutable. | Merged manifest review; an attempt to open a non-shared file through our provider fails. |
 | S6 | **Updates** (GitHub version). Only from `https://api.github.com/repos/SyedMsidsm/SMscanner/releases` and that release's asset links. Before installing, the APK must (a) match its SHA-256 in the release's `SHA256SUMS`, (b) have our package name, (c) be signed with the same certificate as the installed app, and (d) have a higher version code. If any check fails, delete the file and say: "This update couldn't be checked, so it wasn't installed." | A debug-signed APK, a wrong checksum and an older version are each refused. |
 | S7 | **Signing key and GitHub account.** The keystore is never in git. CI signs only in a protected `release` environment that needs the owner's approval. The owner's GitHub account uses two-step login (passkey or authenticator app). The owner keeps two offline copies of the keystore and its passwords in a password manager. The builder never sees the passwords. | Release workflow cannot run without the owner's approval. |
-| S8 | **App lock.** PIN of 4–8 digits, hashed with PBKDF2-HMAC-SHA256, 16-byte random salt, iterations tuned so one check takes about 300 ms on the owner's phone (at least 120,000), off the main thread, constant-time compare. Wrong attempts are saved (restarting the app doesn't reset them): after 5 wrong, wait 30 s, doubling each time up to 1 hour. Recovery code: 12 random characters, hashed the same way, shown once. Fingerprint through `BiometricPrompt` with `BIOMETRIC_STRONG`. "Hide in recent apps" sets `FLAG_SECURE`. Locked documents never appear in search, the screenshot card or the Documents folder copy, and sharing them needs unlocking. The About screen says honestly: **the lock hides documents inside SMscanner; it does not encrypt the files.** | Unit tests for hashing, lock-out timing and recovery; UI test that a locked document is missing from search. |
+| S8 | **App lock.** PIN of 4–8 digits; easy PINs (one digit repeated, like 1111, or a straight run up or down, like 1234 or 9876) get the warning "That PIN is easy to guess. Use it anyway?" with USE IT \| CHANGE before they are accepted. Hashed with PBKDF2-HMAC-SHA256, 16-byte random salt, iterations tuned so one check takes about 300 ms on the owner's phone (at least 120,000), off the main thread, constant-time compare. Wrong attempts are saved (restarting the app doesn't reset them): after 5 wrong, wait 30 s, doubling each time up to 1 hour. Recovery code: 12 random characters, hashed the same way, shown once. Fingerprint through `BiometricPrompt` with `BIOMETRIC_STRONG`. "Hide in recent apps" sets `FLAG_SECURE`. Locked documents never appear in search, the screenshot card or the Documents folder copy, and sharing them needs unlocking. The About screen says honestly: **the lock hides documents inside SMscanner; it does not encrypt the files.** | Unit tests for hashing, lock-out timing and recovery; UI test that a locked document is missing from search. |
 | S9 | **Backups.** Password option: AES-256-GCM, key from PBKDF2-HMAC-SHA256 (at least 310,000 iterations) with a random salt and nonce; the manifest is covered by the authentication tag, so tampering is detected. Restore only adds. Old-format import passes S1 and S2. | Round trip with and without a password; a changed byte makes restore refuse the file. |
 | S10 | **Google Drive** (GitHub version). Only the `drive.file` scope (SMscanner sees only files it made). Google Play services keeps the sign-in; we never store tokens. No client secret in the app. HTTPS only. "Stop copying" signs out and revokes access. | Manual check of the consent screen wording in Block 26. |
 | S11 | **No secrets in the app.** No API keys or passwords in code, resources or CI logs. | `git grep` check in CI for key-like strings. |
@@ -967,9 +971,22 @@ Each block has:
    **Check:** both settings change the behaviour.
 7. **Capture guidance.** Port the guidance state machine from `docs/reference/old-app/guidance/reference_guidance.py` as pure Kotlin with its tests: messages like "Hold steady" or "Move closer", shown as on the boards. In this block it uses only blur and brightness; edge-based messages are added in Block 3.
    **Check:** ported unit tests pass with the same results as the reference.
-8. **Leaving the camera.** For now, "done" with photos shows a simple Holo list of the session's photos (debug builds only) so the owner can confirm they were kept. Release builds still don't show the camera button until Block 6 (no half-feature).
+8. **Menus, panels and the rest of the boards** (02 Camera boards and notes, section 17.4):
+   - Top bar in OKEN's order: Flash · Photo size · Filter · Grid · Settings. One menu at a time; the open menu's icon turns green; tapping its icon again, tapping outside or Back closes it. The live outline and auto shutter pause while a menu is open.
+   - Flash: Flash Auto · Flash On · Flash Off · Torch. Torch keeps the light on while aiming and switches off when you leave the camera.
+   - Photo size: the phone's real 4:3 sizes of at least 1600 × 1200, largest first, written like "12M (4080x3060)".
+   - Filter panel: the 7 filters with No shadow marked Beta. The chosen filter is used for the next photos and becomes the default (the same setting as Settings › Starting filter).
+   - Grid: 3 × 3 lines over the preview, remembered.
+   - Settings panel: Auto shutter, Auto crop images, Crop screen after a photo (the three choices), Mute mode, and the line "Also in Settings → Scanning". They are the same settings as in Settings (section 8).
+   - Bottom: ✕ (a back arrow after the first photo) · shutter · Import (photos, through Android's photo picker) · Import Files (picture files now; PDFs once Block 16 is built).
+   - After the first photo: the mode slider shows only the current mode, and the right side shows the last page's thumbnail with the page count; tapping it opens Review. An amber dot on the thumbnail means a page needs a look (blurry, or a crop worth checking).
+   - Portrait only: when the phone is turned sideways, the icons, labels and hint turn to stay upright.
+   - Hints: "Too dark" (suggests the flash) and "Glare" come in this block; the ones that need page edges ("Searching for a page…" after 4 frames with no page, "Move closer" when the page fills less than 25% of the frame, "Move farther" above 92%, "Hold still…") come in Block 3. Hints show even when auto shutter is off, and the shutter button always works.
+   - Back with pages taken: "Discard 3 pages?" with KEEP SCANNING | DISCARD (07 board 16).
+   **Check:** every menu, panel and hint matches its board and note; a setting changed here shows the same value in Settings once Block 9 exists.
+9. **Leaving the camera.** For now, "done" with photos shows a simple Holo list of the session's photos (debug builds only) so the owner can confirm they were kept. Release builds still don't show the camera button until Block 6 (no half-feature).
    **Check:** the debug build shows all captured photos, upright.
-9. **Finish** (0.4). This block's test version is a **debug** build so the camera can be reached.
+10. **Finish** (0.4). This block's test version is a **debug** build so the camera can be reached.
 
 **Owner test:**
 
@@ -1009,11 +1026,11 @@ Each block has:
    **Check:** the owner chooses; the losing candidate is removed.
 5. **Live outline.** Run the chosen finder on the analysis stream at 8–15 frames per second, smoothing corners between frames so the outline doesn't jitter. Draw the outline as on the boards.
    **Check:** smooth outline on the owner's phone; no visible lag in the preview.
-6. **Auto shutter.** Take the photo when: a page is found with confidence above a threshold, corners have moved less than ~1% for about 0.6 s, and the image is sharp (blur measure above a threshold). Show the countdown or ring as on the boards. The setting and the camera-panel switch are the same (D10).
+6. **Auto shutter.** Take the photo when: a page is found with confidence above a threshold, corners have moved less than 2% for about 0.8 s (02 Camera notes), with the ring filling around the shutter during those 0.8 s, and the image is sharp (blur measure above a threshold). Show the countdown or ring as on the boards. The setting and the camera-panel switch are the same (D10).
    **Check:** auto shutter fires on a steady page and never fires on the "no page" photos.
 7. **"Unsure" signal.** Save the corners and confidence with each photo. A photo is "unsure" when the confidence is below a threshold chosen from the benchmark (so the crop screen appears only when needed, D9).
    **Check:** most clear photos are "sure"; the hard ones are "unsure".
-8. **Guidance with edges.** Add edge-based messages ("Move closer", "Fit the whole page") to the guidance state machine.
+8. **Guidance with edges.** Add edge-based messages ("Searching for a page…", "Move closer", "Move farther", "Hold still…", with the thresholds in Block 2, step 8). After a photo, auto shutter waits 1.5 s and for the page to move or leave, so the same page is never taken twice to the guidance state machine.
    **Check:** guidance unit tests updated and passing.
 9. **Finish** (0.4) (debug build, as Block 2).
 
@@ -1045,9 +1062,19 @@ Each block has:
    **Check:** unit tests for dragging rules, fold prevention and warp output size.
 3. **Screen.** Build the crop screen to the boards: no title bar, full-width photo, 8 handles with a magnified view while dragging (if on the boards), Auto Crop switch (off = whole photo), Retake, Continue.
    **Check:** matches every board state.
-4. **When it appears.** After a photo: "only when unsure" (default) shows it only for unsure photos; "after every photo" always; "never" never. Store the final quad in the page's `cropQuad` and keep the full photo as `orig/` so the crop can be redone later.
+4. **Details from the boards and notes** (03 Crop, section 17.5):
+   - The message at the top says why the screen opened ("Check the corners. The page edges weren't clear.") and fades after 3 s.
+   - While dragging, a magnifier shows the area under the finger at 2.6× with a crosshair, on the side of the screen away from the finger.
+   - Handles snap to a found page edge when within about 12 px, and can't leave the photo.
+   - Auto Crop on: the found corners. Off: the whole photo ("Auto Crop is off. The whole photo will be kept."). On again: back to the found corners.
+   - Corners crossing: the outline and handles turn red, the message reads "Two corners cross. Move them back to the page corners." and Continue is disabled until the shape is fixed.
+   - No page found: the corners start at the photo's corners, with "Couldn't find the page edges. Drag the corners onto the page."
+   - Retake deletes this photo and goes back to the camera. Back asks "Discard this photo?" ("It won't be added to your scan. Pages you already took stay.") with KEEP EDITING | DISCARD.
+   - The full photo is always kept, so the crop can be changed later in Review, even made bigger.
+   **Check:** each state matches its board (03 Crop boards 1–6).
+5. **When it appears.** After a photo: "only when unsure" (default) shows it only for unsure photos; "after every photo" always; "never" never. Store the final quad in the page's `cropQuad` and keep the full photo as `orig/` so the crop can be redone later.
    **Check:** all three settings behave as described (temporary debug switch until Settings exists in Block 9).
-5. **Finish** (0.4) (debug build).
+6. **Finish** (0.4) (debug build).
 
 **Owner test:**
 
@@ -1080,9 +1107,20 @@ Each block has:
    **Check:** matches every board state; filter thumbnails appear within half a second.
 4. **Actions.** Retake replaces this page via the camera; Add returns to the camera to add pages; Left rotates; Crop opens the crop screen for this page; the bin removes the page (with Undo); "Apply to all pages" applies the current filter to every page.
    **Check:** each action works and survives rotating through the pages.
-5. **Done** saves through `AddPagesUseCase` (5.3). Until Block 6 exists, Done in debug builds shows the saved files list.
+5. **Details from the boards and notes** (04 Review & filters, section 17.6):
+   - Opens from the camera's page thumbnail, or after Continue when the crop screen is set to "After every photo". Swipe or ‹ › to move between pages.
+   - The name starts as "New Doc 27-11-2026 14.05" (the name pattern); tap it to type a new one.
+   - A filter changes this page only, unless Apply to all pages is on. The 7 filters in OKEN's order, each showing this page; Magic Color by default; the chosen one in green.
+   - Blurry page: an amber warning "This page looks blurry" with RETAKE and KEEP; KEEP hides it for that page (Block 3's sharpness measure).
+   - The bin on the page's corner deletes it; "Page 2 deleted · UNDO" stays for 5 s.
+   - Long-press the page to arrange pages: "Arrange pages", "Drag a page to its new place.", DONE.
+   - Crop opens the crop screen with the original photo, so the crop can be made bigger.
+   - Back returns to the camera with every page kept. Done saves and opens the Document screen (in To Text mode, the Text view). Reading text and the searchable PDF finish in the background.
+   - The name offered from the page text (04 board 2) comes in Block 8.
+   **Check:** every state matches its board (04 boards 1 and 3–6).
+6. **Done** saves through `AddPagesUseCase` (5.3). Until Block 6 exists, Done in debug builds shows the saved files list.
    **Check:** saved pages have the chosen filter and crop.
-6. **Finish** (0.4) (debug build).
+7. **Finish** (0.4) (debug build).
 
 **Owner test:**
 
@@ -1117,11 +1155,18 @@ Each block has:
    **Check:** reordering survives closing the app; Undo restores deleted pages exactly.
 5. **Share sheet.** PDF (waits for the rebuild with "Updating PDF…"), Pictures (JPEGs), Long image (pages stacked into one tall image, limited to a safe height). Shares go through `FileProvider` with read-only grants (S5).
    **Check:** sharing to WhatsApp and Gmail works for each type.
-6. **Documents-folder copy** (setting off by default, 7.3). The switch itself appears in Settings (Block 9); the code and its tests are written now.
+6. **More menu, selecting and sharing details** (05 Document boards and notes, section 17.7; 07 boards 9–10):
+   - More menu, in this order: Text (Block 8), Rename, Save PDF to phone (Android's save screen), Print (Android's print screen with the PDF; no permission needed), Add password (Block 25.2), Compress (Block 24.1), Page size (A4 / Letter / Auto dialog), Lock (Block 11), Book split (Block 19.4), Move to recycle bin. Items whose block isn't built yet are hidden.
+   - Select mode: the top shows "2 selected" with Select All / Deselect All; Share · Save to Gallery · Move (to another document or a new one) · Delete · More (Copy; Collage once Block 19.5 exists). Delete shows "2 pages deleted · UNDO" for 5 s. Deleting every page moves the whole document to the recycle bin instead. Back leaves select mode.
+   - Share sheet rows: PDF ("Searchable · 1.2 MB"), Word (".docx · text you can edit", Block 22), Text (".txt · just the words", Block 8), Pictures ("3 JPG files"), Long image ("All pages in one tall JPG"). Sizes are measured, not guessed. Word and Text wait for reading to finish, with progress.
+   - While text is read, the bar at the top says "Reading text · page 2 of 3 · Then the PDF becomes searchable. You can keep working." (Block 8).
+   - Tapping a page opens the page viewer (07 board 9); the dashed tile and Add open the camera, and new pages go at the end.
+   **Check:** each item works, or is hidden until its block; Print shows Android's print preview with the document.
+7. **Documents-folder copy** (setting off by default, 7.3). The switch itself appears in Settings (Block 9); the code and its tests are written now.
    **Check:** unit/instrumented test writes, renames and removes the copy.
-7. **The camera button goes live.** Home shows the camera button; the camera's Docs mode creates real documents and opens the Document screen when done.
+8. **The camera button goes live.** Home shows the camera button; the camera's Docs mode creates real documents and opens the Document screen when done.
    **Check:** scan → review → Done → Document screen works end to end.
-8. **Finish** (0.4).
+9. **Finish** (0.4).
 
 **Owner test:**
 
@@ -1132,6 +1177,8 @@ Each block has:
 5. Share as Pictures, then as one Long image.
 6. Select 2 pages and delete them, then tap Undo.
 7. Tap a page: can you zoom and swipe?
+8. More › Print: does Android's print preview show the document?
+9. More › Save PDF to phone: save it to Downloads and open it from the Files app.
 
 **Done when:** the owner's test passes.
 
@@ -1148,8 +1195,8 @@ Each block has:
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Get the boards approved:** 07 boards 1–8 and 15, if they aren't approved yet (3.2). **Stop for the owner's approval.**
-   **Check:** the approval is written in PROGRESS.md.
+1. **Read the boards and their notes:** 07 boards 1–8 and 15 and section 17.13. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
 2. **List and grid.** Rows with first page, name (Arabic, Urdu and Kannada in their own script and direction), date · pages, tag, ⋮. Grid as on board 2. Switch remembered.
    **Check:** 200 sample documents scroll smoothly on the owner's phone.
 3. **Filter, sort, select.** "All docs (n) ▾": All docs, Ungrouped, each tag with its count, Manage tags. Sort: last changed, date created, name. Select mode (long-press or the select button): Tags · Share · Delete now; Merge and Lock appear in Blocks 17 and 11.
@@ -1206,7 +1253,9 @@ Each block has:
    **Check:** the .docx opens correctly in Word and Google Docs, including Arabic paragraphs right-to-left.
 9. **Share sheet "Text"** on the Document screen now appears.
    **Check:** sharing text to a notes app works.
-10. **Finish** (0.4).
+10. **Name from the page** (04 Review board 2): once page 1's text is read (usually a second or two), Review shows "Name from this page" with a suggested name built from the largest text near the top of page 1 (at most 60 characters) and USE / ✕. USE renames the document; ✕ hides it for that document. If the text arrives after Review has closed, the offer shows on the Document screen instead.
+   **Check:** scanning the sample invoice offers "Al Noor Stationery invoice…"; after ✕ it is never offered again for that document.
+11. **Finish** (0.4).
 
 **Owner test:**
 
@@ -1270,8 +1319,8 @@ Each block has:
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Get the boards approved:** 07 boards 17–24, if they aren't approved yet (3.2). **Stop for the owner's approval.**
-   **Check:** approved.
+1. **Read the boards and their notes:** 07 boards 17–24 and section 17.13. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
 2. **Format v1** (write it into `docs/backup-format.md`): a zip with `manifest.json` (`format: "smscanner-backup"`, `formatVersion: 1`, app version, created time, counts), `data.json` (documents, pages, tags, document tags, QR history, signatures, workflows, through dedicated serializable classes, never the Room entities), and `files/docs/{docId}/{src|orig|pages|ocr}/{pageId}.{jpg|json}`, `files/signatures/{id}.png`. Thumbnails and PDFs are not included (they are rebuilt). Settings, PIN and recovery code are not included.
    **Check:** the format document is complete and reviewed.
 3. **Writer.** Snapshot the database in one read transaction; write the zip to `cacheDir/tmp` (images stored, JSON deflated); reopen and verify (manifest parses, entry count matches); copy to the destination; verify the size; only then update `lastBackupAt`.
@@ -1312,10 +1361,10 @@ Each block has:
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Get the boards approved:** 07 boards 25–30, if they aren't approved yet (3.2). **Stop for the owner's approval.**
-   **Check:** approved.
-2. **Lock logic** (pure code with tests): hashing, lock-out timing and recovery exactly as S8, with the attempt counter and lock-out time saved in DataStore. Tune the PBKDF2 iterations on the owner's phone to about 300 ms (never below 120,000) and store the count with the hash.
-   **Check:** unit tests for right PIN, wrong PIN, lock-out after 5, doubling, restart not resetting, recovery code.
+1. **Read the boards and their notes:** 07 boards 25–30 and section 17.13. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
+2. **Lock logic** (pure code with tests): the easy-PIN check (S8: one digit repeated, or a straight run up or down, any length 4–8; for example 0000, 1111, 1234, 4321, 56789, 98765432), hashing, lock-out timing and recovery exactly as S8, with the attempt counter and lock-out time saved in DataStore. Tune the PBKDF2 iterations on the owner's phone to about 300 ms (never below 120,000) and store the count with the hash.
+   **Check:** unit tests for the easy-PIN check (every repeated and straight-run PIN of 4 to 8 digits is caught; 1357, 2580 and 1122 are not); unit tests for right PIN, wrong PIN, lock-out after 5, doubling, restart not resetting, recovery code.
 3. **Screens.** Lock screen at app start and after "lock again after"; PIN set-up; the recovery code shown once with "I've written it down"; fingerprint through `BiometricPrompt` (`BIOMETRIC_STRONG`) on `MainActivity` (a `FragmentActivity`, old-app bug B1).
    **Check:** fingerprint works on the owner's phone; cancelling the prompt falls back to the PIN.
 4. **Hide in recent apps:** `FLAG_SECURE` on all screens while the setting is on (this also blocks screenshots of SMscanner).
@@ -1333,6 +1382,7 @@ Each block has:
 4. Use "Forgot PIN?" with the recovery code.
 5. Lock one document. Search for a word inside it: it must not appear.
 6. Open recent apps: is SMscanner's preview blank?
+7. Settings › App lock › Change PIN, and try 1234. It should warn "That PIN is easy to guess. Use it anyway?" Tap CHANGE and pick a better one.
 
 **Done when:** the owner's test passes.
 
@@ -1496,7 +1546,8 @@ Each sub-block goes through the full rhythm (0.1) on its own.
 0. **Start the block** (0.3).
 1. **Confirm the list of file types** with the owner (the wish list mentions about 31). For each type, decide: view directly (PDF, JPEG, PNG, WebP, HEIC), convert to PDF on import (Word, Excel, PowerPoint, text, web page, once Block 21 exists), or not supported. Write the table into this spec.
    **Check:** the owner approves the table.
-2. **Get the boards approved:** 07 boards 36–40, if they aren't approved yet (3.2). **Stop for the owner's approval.**
+2. **Read the boards and their notes:** 07 boards 36–40 and section 17.13. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
 3. **Choose the PDF viewing engine:** Android's built-in `PdfRenderer` versus MuPDF (AGPL), on 20 varied PDFs (scanned, text, large, damaged, password-protected): speed, correctness, text search support, APK size. Write up in `docs/benchmarks/pdf-viewer-YYYY-MM-DD.md`; the owner chooses.
    **Check:** decision recorded; loser removed.
 4. **"Open with" and share-to.** Intent filters for the approved types on a dedicated activity (exported, read-only, S5); size and type checks before opening; parsing off the main thread with limits (S14).
@@ -1562,8 +1613,8 @@ Each sub-block goes through the full rhythm (0.1) on its own.
 Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follows the full rhythm (0.1) and these steps:
 
 0. **Start the sub-block** (0.3).
-1. **Get the tool's boards approved** (08 Tool screens; the table in 3.2 lists them), if they aren't approved yet. **Stop for the owner's approval.**
-   **Check:** approved.
+1. **Read the tool's boards and their notes** (08 Tool screens, listed in 3.2; notes in section 17.14). Put every element and behaviour into the checklist in PROGRESS.md.
+   **Check:** every note for the tool is in the checklist.
 2. **The engine as pure code** with unit tests on small sample files in `test-pages/tools/<tool>/`: normal cases, a 200-page file, a password-protected file, a damaged file.
    **Check:** tests pass; the damaged file gives a clear error, never a crash (S14).
 3. **The screen** wired into the common flow (17, step 3).
@@ -1583,7 +1634,7 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 
 **Designs:** 08 boards 1–5.
 
-- **18.1 Split.** Split by page ranges ("1-3, 4-7"), every N pages, or one file per page. Result: several new documents. *Own test:* split a 10-page document into 1-3 and 4-10.
+- **18.1 Split.** Split by page ranges ("1-3, 4-10"), every N pages, or one file per page. The RESULT list under the choices updates as you type, and the button says how many documents it will make. A range outside the document, or one that can't be read, turns the field red with the message "Pages go from 1 to 10" (with the real page count) and the button stays off until it is fixed. Result: several new documents; "Keep the original" is ticked by default. *Own test:* split a 10-page document into 1-3 and 4-10; then type 1-30 and check the field turns red and the button is off.
 - **18.2 Remove pages.** Opens the page grid (same as Organize pages); tick pages; button "REMOVE N PAGES". *Own test:* remove 2 pages from a phone PDF.
 - **18.3 Extract pages.** Same grid; button "EXTRACT N PAGES" into a new document. *Own test:* extract pages 2 and 5.
 - **18.4 Organize pages.** Same grid: drag to reorder, rotate, delete, insert blank page. *Own test:* reorder a phone PDF and save it.
@@ -1620,7 +1671,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Get the boards approved:** 08 boards 12–14, if they aren't approved yet (3.2). **Stop for the owner's approval.**
+1. **Read the boards and their notes:** 08 boards 12–14 and section 17.14. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
 2. **Translator** behind the `Translator` interface (5.4): ML Kit on-device translation in the GitHub version; none in the F-Droid version (tile and settings hidden there). Source language from each page's `ocrLangs`, or detected.
    **Check:** unit tests with a fake translator for page splitting and joining; on the phone, a sample in each direction.
 3. **Language packs.** First use of a language shows the download dialog (board 3); downloads respect "Only on Wi-Fi"; Settings lists downloaded languages with their sizes and lets the user remove them.
@@ -1735,7 +1787,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Get the boards approved:** 07 boards 34–35, if they aren't approved yet (3.2). **Stop for the owner's approval.**
+1. **Read the boards and their notes:** 07 boards 34–35 and section 17.13. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
 2. **Authorization** behind `DriveCopy` (5.4) with Google Identity Services, asking only for `drive.file` (S10). Google Play services keeps the sign-in; we store only the account's display name for the Settings row.
    **Check:** the consent screen shows only "See, edit, create and delete only the specific Google Drive files you use with this app".
 3. **Upload** (`DriveCopyWorker`): after a successful automatic backup, a resumable upload over HTTPS into the "SMscanner" folder (created by the app), Wi-Fi only when set, keeping the last 3 of our own files. Failures retry later and show the Home banner after 3 failures.
@@ -1768,7 +1821,8 @@ Blocks 18–25 add tools one at a time. Every tool is a **sub-block** that follo
 **Steps:**
 
 0. **Start the block** (0.3).
-1. **Get the boards approved:** 08 boards 37–43, if they aren't approved yet (3.2). **Stop for the owner's approval.**
+1. **Read the boards and their notes:** 08 boards 37–43 and section 17.14. Put every element and behaviour into the block's checklist in PROGRESS.md.
+   **Check:** every note for these boards is in the checklist.
 2. **Model:** a workflow is a name and an ordered list of steps; each step is a tool ID plus that tool's options (JSON in `workflows.stepsJson`). Every tool exposes a small "run with these options on this document" entry point, the same one its screen uses.
    **Check:** unit tests: build, save, reload, run a 3-step chain on a sample document.
 3. **Ready-made workflows** (owner may change them at step 1):
@@ -1849,7 +1903,7 @@ Copies of every piece worth reusing are in this repository under [`docs/referenc
 | Q5 | The full list of file types to open (about 31 in the wish list) | Block 16, step 1 |
 | Q6 | PdfRenderer or MuPDF for viewing? | Block 16, step 3 |
 | Q7 | Is PDF to Excel good enough on the owner's real documents? | Block 22.4 |
-| Q8 | Approve the designs in 07 Everyday screens and 08 Tool screens (3.2) | Any time; at the latest, at the start of each block that uses them |
+| Q8 | Approve the designs in 07 Everyday screens and 08 Tool screens (3.2) | **Settled 27 Nov 2026: approved** (D24) |
 
 ---
 
@@ -1866,3 +1920,630 @@ Copies of every piece worth reusing are in this repository under [`docs/referenc
 - **CI:** GitHub Actions, the robot that builds and tests every change.
 - **FTS:** full-text search, the database index that finds words inside pages.
 - **SAF:** Android's file and folder picker.
+
+---
+
+## 17. Behaviour notes from the designs
+
+Every note from every design canvas, word for word, grouped by design (the same text is in each `docs/design/<folder>/README.md`). They are part of the design and part of this spec: build every behaviour they describe. Where a note and the rest of this spec disagree, the rest of this spec wins; tell the owner. Regenerate this section with `node docs/design/_export/make-spec-notes.cjs docs/SPEC.md` whenever a design changes.
+
+### 17.1 01 Scan flow
+
+Folder: [`docs/design/01-scan-flow/`](design/01-scan-flow/) · used in blocks 2–6. The whole page, in words:
+
+**Decided**
+- Crop screen: **only when unsure**. Changeable in the camera settings panel and in Settings: Only when unsure, After every photo (exactly OKEN), or Never.
+- Camera: **our own camera**. Google's scanner stays available as a backup in Settings. The page detector is chosen by testing, before building on it.
+- Auto-capture: **on, with a setting**. "Auto shutter" switch in the camera settings panel, as in OKEN, and the same switch in Settings › Scanning.
+
+**The flow at a glance:** Tap Scan → Camera (page outline + hints) → Capture (auto shutter or button) → Sharp? (no: blurry warning, retake or keep) → Auto-crop + flatten (original photo kept) → Edges sure? (no: crop screen, 8 handles, Continue) → More pages? (yes: next photo, the camera stays open) → tap the thumbnail → Review & filters (name, 7 filters, Done) → in the background: upright, OCR, searchable PDF (while you keep using the app) → Document (Add · Share · Edit PDF). Every photo is checked and auto-cropped the moment it is taken, and the camera stays open for the next page.
+
+**The one real difference from OKEN:** in a 3-page scan where the app is unsure about page 2, OKEN goes Camera, Crop, Review for every page and you tap Add to return to the camera. SMscanner keeps the camera open and opens the crop screen only for page 2. With the crop screen set to "After every photo", SMscanner behaves exactly like OKEN.
+
+**Screen by screen (OKEN → SMscanner)**
+1. Camera. OKEN: top bar Flash · HD (photo size) · Filter · Grid · Settings; a hint over the preview ("Searching doc…", "Please move closer"); mode slider Book · To Text · Docs · ID Card · QR Code; bottom ✕ close · shutter · Import · Import Files; portrait only. SMscanner: same layout and controls; adds a live outline on the page and more hints (Hold still, Too dark, Glare); a ring fills around the shutter for about 0.8 s before auto-capture fires; Import picks photos, Import Files picks PDFs and image files.
+2. Camera settings panel (gear). OKEN: four switches: Auto shutter · Auto crop images · Crop images after each scan · Mute mode. SMscanner: the same four rows, also in Settings › Scanning; "Crop images after each scan" becomes three choices (Only when unsure, the default · After every photo · Never); Auto shutter on by default.
+3. Crop screen. OKEN: the whole photo with 8 handles (4 corners and the middle of each edge); a line explaining you can drag the handles now or use the crop tool later; bottom Auto Crop switch · Retake · Continue. SMscanner: same screen and buttons; adds a magnifier above your finger and handles that snap to a page edge; the outline turns red and Continue is disabled if the shape crosses itself; "Couldn't find the page edges" when no page was found. Opens when the app is unsure (default), after every photo, or never.
+4. Camera after the first page. OKEN: the mode slider shrinks to the current mode only; left a back arrow; right the last page's thumbnail with a green count badge and ›, which opens Review. SMscanner: same; adds an amber dot on the thumbnail when a page needs a look (blurry, or a crop worth checking).
+5. Review and filters. OKEN: back, the document name (tap to edit, e.g. "New Doc 11-10-2026 15.59"), Done; the page large with a delete button on its corner and a ‹ 1/3 › pager; "Apply to all pages" above 7 filters: No shadow (Beta) · Original · Lighten · Magic Color · Grayscale · B&W · Eco, Magic Color selected; bottom Retake · Add · Left (rotate) · Crop. SMscanner: same screen, same 7 filters in the same order, Magic Color by default; adds a one-tap name suggestion from the page once the text is read (such as "Electricity bill"); long-press to reorder pages; No shadow loses its Beta label once it passes our image tests.
+6. Document. OKEN: back, name with a pencil, a select button; two-column page grid with 01, 02 badges and a dashed "Tap to add new pages" tile; bottom Add · Collage (paid) · Share · Edit PDF · More. SMscanner: same layout; Collage is free; adds text-reading progress ("Reading text, page 2 of 5") and the recognised text under More › Text; Share offers PDF, Word, TXT and JPG.
+7. Page select. OKEN: "1 selected" with Select All / Deselect All, a tick on each page; bottom Share · Save to Gallery · Move · Delete · More (Copy, Collage). SMscanner: same; adds Undo after Delete.
+
+**The five modes** (same as OKEN's slider, same order)
+- Book: one photo of the open book. The app finds the spine, splits the spread into two pages and orders them left to right, or right to left for Arabic and Urdu books. The split line can be moved. Flattening curved text near the spine is a later improvement.
+- To Text: the same capture, crop and Review steps. Done opens the recognised text (copy, share, edit) instead of the page grid. The document is still saved.
+- Docs: the default: single pages, receipts, letters, multi-page documents.
+- ID Card: a card-shaped frame with "Front" then "Back" prompts. Both sides on one A4 page at real card size, 85.6 × 54 mm, so it prints 1:1. Or two separate pages.
+- QR Code: a square scanning frame; no photo is saved. The result opens straight away with the right actions (open link, join Wi-Fi, call, copy) and goes into QR history.
+
+**After Done, in the background**
+- Sideways or upside-down pages are turned upright using the direction of the text.
+- The text is read (OCR) in your languages, set once in Settings: English, Arabic, Urdu and Kannada. Arabic and Urdu share an alphabet, so the list tells the app which models to use; any document can override it.
+- A searchable PDF is built: the page picture plus an invisible text layer, so text can be selected, copied and found in any PDF app.
+- The text goes into the app's search.
+- A notification appears only if you have left the app and the work takes longer than about 10 s.
+
+**When things go wrong**
+
+| Situation | What happens |
+| --- | --- |
+| App closed or phone restarts mid-scan | Each page is saved to the app's own storage the moment it is taken. Next launch: "Continue your unfinished scan (3 pages)?" with Continue or Discard. |
+| Back pressed in the camera with pages taken | "Discard 3 pages?" with Keep scanning or Discard. |
+| No page in the photo | The photo is kept and the crop screen opens with the whole photo selected. |
+| Dark room | The hint suggests the flash; the torch is in the flash menu. |
+| Storage almost full | Under 200 MB free: a warning before scanning. Under 50 MB: scanning stops, with a note on how to free space. |
+| Camera busy in another app | A message with Try again. |
+| Very long document, 50+ pages | Pages are processed one at a time so memory use stays flat. |
+
+**Still open:** where does OKEN's Continue go after cropping (section 15, Q1)?
+
+### 17.2 Logo
+
+Folder: [`docs/design/logo/`](design/logo/) · used in block 0.
+
+**Boards:** A · Viewfinder; B · Page; C · Half scanned; Side by side; D1 · C + A, green corners; D2 · C + A, white corners
+
+#### SMscanner logo · three concepts
+
+**The three ideas**
+
+A · Viewfinder: SM inside the green corner brackets the camera draws around a page, with a scan line running through. Links the icon to the camera screen.
+
+B · Page: SM printed on a white page with a folded corner. The scan beam is part-way down; the lines below it are not scanned yet. A bright green tile that stands out on any wallpaper.
+
+C · Half scanned: a big SM split by a scan line. Above the line the letters are solid green (scanned), below it only outlines (paper). Shows what the app does at a glance.
+
+Fonts: A uses Roboto Black, the Android font of the Holo years; B and C use Montserrat ExtraBold. In the finished icon the letters become drawn shapes, so the app needs no font for it.
+
+#### Merged: C inside A's corners
+
+**The merge**
+
+From C: the big SM cut by a glowing scan line, solid green above (scanned) and white outlines below (paper).
+
+From A: the dark tile and the four viewfinder corners the camera draws around a page. The scan line now runs from corner to corner, as if the camera is reading the page.
+
+D1 has green corners: one colour, very bold.
+D2 has white corners: the green letters stand out more, and the corners read as the camera frame.
+
+The corners stay inside the round-icon safe area, so nothing is cut off on phones with round icons.
+
+### 17.3 Opening screen
+
+Folder: [`docs/design/opening-screen/`](design/opening-screen/) · used in block 0.
+
+**Boards:** Opening animation (loops here); Frame by frame; Welcome 1 · Scan any page; Welcome 2 · Reads the words; Welcome 3 · Kept on your phone
+
+#### Opening screen · logo animation
+
+**How the opening works**
+
+- Every start: SMscanner black. The white corners close in (0.2 to 0.6 s), a green scan line sweeps down and turns the top of SM green (0.6 to 1.4 s), then the name fades in (1.4 to 1.8 s). Home opens as soon as the app is ready; the animation never keeps you waiting.
+- On Android 12 and later this runs on the system start-up screen, which allows an animated icon of about 1 second, so the corners and the sweep fit there; the name fades in on SMscanner's own first frame.
+- If the phone's Remove animations setting is on, the finished logo shows straight away.
+- The canvas plays it on a loop so you can watch it; the app plays it once.
+
+#### First-run welcome
+
+**First-run welcome**
+
+- Shown once, after the opening animation, the first time SMscanner is opened. SKIP goes straight to Home; the pages can be seen again from Settings › About.
+- Swipe or tap NEXT to move between the three pages; the dots show where you are.
+- Page 3: "Tell me when a new version is out" is ticked by default. GET STARTED then asks Android for notification permission (Android 13 and later). If you say no, SMscanner shows a small update banner on Home instead.
+- The camera permission is not asked here. It is asked the first time you tap the camera button.
+
+### 17.4 02 Camera
+
+Folder: [`docs/design/02-camera/`](design/02-camera/) · used in blocks 2, 3, 19.
+
+**Boards:** 1 · Searching for a page; 2 · Move closer; 3 · Hold still, auto-capture; 4 · After the first pages; 5 · Flash menu; 6 · Photo size menu; 7 · Filter panel; 8 · Settings panel, grid on; 9 · Book; 10 · To Text; 11 · ID Card; 12 · QR Code
+
+#### Capture states
+
+**Capture states**
+
+- Searching for a page… : no page found for 4 frames in a row.
+- Move closer : the page fills less than 25% of the frame. Move farther : more than 92%.
+- Hold still… : page found, green outline drawn. After about 0.8 s steady (corners move less than 2%), the ring around the shutter fills and the photo is taken.
+- After a photo, auto-capture waits 1.5 s and for the page to move or leave, so the same page is never taken twice.
+- The shutter button always works. Hints still show when Auto shutter is off.
+- The app stays portrait. When the phone is turned sideways, the icons, labels and hint turn to stay upright, as in OKEN.
+- After the first photo the mode slider shows only the current mode, ✕ becomes a back arrow, and the right side shows the last page with a count. Tap it to open Review.
+
+**Same as OKEN**
+
+Top bar order, full-screen 3:4 preview, mode names and order, ✕ · shutter · Import · Import Files, the page count thumbnail, the four menus and their options, the 7 filters.
+
+SMscanner adds
+- A ring that fills around the shutter before auto-capture.
+- More hints: Move farther, Hold still, Too dark, Glare.
+- An amber dot on the thumbnail when a page needs a look.
+- Crop screen as a 3-way choice instead of an on/off switch.
+
+Own look
+Icons, colours and wording are SMscanner's own, drawn to match OKEN's layout.
+
+#### Top bar menus
+
+**Top bar menus**
+
+- Order, as in OKEN: Flash · Photo size (HD) · Filter · Grid · Settings.
+- One menu open at a time. Tap its icon again, tap outside, or press Back to close it. The open menu's icon turns green.
+- The live outline and auto-capture pause while a menu is open.
+- Flash: Auto · On · Off · Torch. Torch keeps the light on while aiming and switches off when you leave the camera.
+- Photo size: the phone's real 4:3 sizes of at least 1600 × 1200, largest first. The sizes drawn here are examples.
+- Filter: the chosen filter is used for the next photos and becomes the default.
+- Grid: 3 × 3 lines, remembered.
+- Settings: the same switches as Settings → Scanning. Crop screen has three choices: Only when unsure · After every photo · Never.
+
+#### Camera modes
+
+**Modes, same names and order as OKEN**
+
+- Swipe the slider or tap a name; the chosen mode sits in the middle in green.
+- Book: put the spine on the dashed line. Each photo becomes two pages, A then B (B then A for right-to-left books).
+- To Text: the same capture. Done opens the recognised text instead of the page grid.
+- ID Card: front, then back. Both sides go on one A4 page at 85.6 × 54 mm.
+- QR Code: scans by itself, so there is no shutter. Import reads a QR code from a photo. Turn light on helps in the dark.
+
+### 17.5 03 Crop
+
+Folder: [`docs/design/03-crop/`](design/03-crop/) · used in block 4.
+
+**Boards:** 1 · Opened because the edges were unclear; 2 · Dragging a corner, magnifier; 3 · Auto Crop off, whole photo; 4 · No page found; 5 · Corners crossed; 6 · Back pressed
+
+#### Adjusting the crop
+
+**How the crop screen works**
+
+- Opens after a photo only when the app is unsure of the page edges (default). Settings can make it open after every photo, as in OKEN, or never.
+- The top message says why it opened. It fades after 3 s.
+- 8 handles: 4 corners and the middle of each edge. A corner moves on its own; an edge handle moves that whole edge and keeps it parallel.
+- While you drag, a magnifier shows the area under your finger at 2.6× with a crosshair, on the side of the screen away from your finger.
+- Handles snap to a detected page edge when they come within about 12 px, and can't leave the photo.
+- Auto Crop on: the detected corners. Off: the whole photo. Turning it back on returns to the detected corners.
+- Retake: deletes this photo and goes back to the camera.
+- Continue: keeps this crop and goes back to the camera for the next page. With "After every photo" it opens Review instead, as in OKEN (to be confirmed on your phone).
+- The original photo is always kept, so the crop can be changed later in Review, even made bigger.
+
+**Same as OKEN**
+
+No title bar, the photo across the full width, 8 round handles on a green outline, the helper line with the crop-tool icon, and Auto Crop · Retake · Continue in one row.
+
+SMscanner adds
+- The reason the screen opened, at the top.
+- The magnifier and snapping while you drag.
+- Red outline and a disabled Continue when corners cross.
+- A Discard check on Back.
+
+Own look
+Icons, colours and wording are SMscanner's own.
+
+#### When something is wrong
+
+**When something is wrong**
+
+- No page found: the corners start at the photo's corners and the message says so. You drag them onto the page, or keep the whole photo.
+- Corners crossing: the outline and handles turn red and Continue is disabled until the shape is fixed.
+- Back: asks "Discard this photo?" so a photo is never lost by accident. Pages already taken stay in the scan.
+
+### 17.6 04 Review & filters
+
+Folder: [`docs/design/04-review/`](design/04-review/) · used in block 5.
+
+**Boards:** 1 · Review, page 1 of 3; 2 · Name from the page; 3 · B&W applied to all pages; 4 · Blurry page warning; 5 · Page deleted, Undo; 6 · Arrange pages
+
+#### Review and filters
+
+**How Review works**
+
+- Opens when you tap the page thumbnail in the camera, or after Continue when the crop screen is set to "After every photo".
+- Swipe left or right, or tap ‹ ›, to move between pages.
+- The name at the top starts as "New Doc 27-11-2026 14.05", as in OKEN. Tap it to type a new one.
+- Once page 1's text is read (usually a second or two), a name from the page is offered. Use applies it; ✕ hides it. If the text comes later, the offer shows on the document instead.
+- Filters: the 7 from OKEN, in OKEN's order, each showing this page. Magic Color is the default. A filter changes this page only, unless Apply to all pages is on.
+- Retake: replaces this page with a new photo. Add: back to the camera, same scan. Left: turns the page 90° left. Crop: opens the crop screen for this page, with the original photo, so the crop can even be made bigger.
+- Done saves and opens the document (in To Text mode, the text). Text reading and the searchable PDF finish in the background.
+- Back returns to the camera with every page kept.
+
+**Same as OKEN**
+
+Back, the editable name and Done at the top; the page with a bin on its corner; ‹ 1/3 ›; Apply to all pages; the 7-filter strip with Beta on No shadow and the chosen filter in green; Retake · Add · Left · Crop.
+
+SMscanner adds
+- A name offered from the page text.
+- The blurry-page warning.
+- Undo after deleting a page.
+- Arranging pages by long-press.
+
+Look: Android 2012 (Holo)
+Dark action bar with a thin Roboto Light name over a plain underline, a "✓ DONE" button set off by a divider, square Holo checkboxes, a Gmail-style Undo bar, capital-letter labels in the bottom bar, and SMscanner green (#33D69B) where Holo used blue.
+
+#### Fixing pages
+
+**Fixing pages**
+
+- A page that looks blurry shows an amber warning with Retake and Keep. Keep hides it for that page.
+- The bin on the page's corner deletes it. "Page 2 deleted · Undo" stays for 5 s.
+- Long-press the page to arrange pages: drag a page to its new place, then Done.
+
+### 17.7 05 Document
+
+Folder: [`docs/design/05-document/`](design/05-document/) · used in blocks 6, 8.
+
+**Boards:** 1 · Just saved, reading text; 2 · Share; 3 · More; 4 · Selecting pages; 5 · Selecting: More; 6 · Pages deleted, Undo
+
+#### Document
+
+**How the Document screen works**
+
+- Opens after Done in Review. The scan is already saved. Reading the text and building the searchable PDF carry on in the background, shown in the bar at the top until they finish.
+- Tap a page to open it full screen. Long-press a page to start selecting.
+- The pencil renames the document. The button at the top right starts selecting pages.
+- The dashed tile adds pages: the camera opens and new pages go at the end.
+- Add: same as the dashed tile. Collage: put 2 to 4 pages on one A4 page (free). Share: PDF, Word, Text, Pictures or one long image. Edit PDF: the page editor (crop, rotate, filters, signature, watermark). More: everything else.
+- Word and Text use the recognised text. If reading isn't finished yet, sharing them waits and shows progress.
+- File sizes in the Share dialog are examples; the real ones are measured.
+
+**Same as OKEN**
+
+The name with a pencil and a select button at the top; the 2-column page grid with 01, 02 badges and the dashed "Tap to add new pages" tile; Add · Collage · Share · Edit PDF · More; select mode with Share · Save to Gallery · Move · Delete · More (Copy, Collage).
+
+SMscanner adds
+- Text-reading progress at the top.
+- Word and Text in Share, Text in More.
+- Undo after deleting pages.
+- Collage is free, with no premium badge.
+
+Look: Android 2012 (Holo)
+Dark action bar with a thin Roboto Light title; a slim green progress line while text is read; Share as a Holo dialog with a green title and line and CANCEL at the bottom; square pop-up menus with dividers; square Holo checkboxes; a green line under the select bar; capital-letter labels in the bottom bar; a Gmail-style Undo bar. SMscanner green (#33D69B) where Holo used blue.
+
+#### Selecting pages
+
+**Selecting pages**
+
+- The top shows how many are selected, with Select All or Deselect All.
+- Share, Save to Gallery, Move (to another document or a new one), Delete, and More: Copy, Collage.
+- Delete shows "2 pages deleted · Undo" for 5 s. Deleting every page moves the whole document to the recycle bin instead.
+- The back arrow, or the phone's Back, leaves select mode.
+
+### 17.8 06 Home
+
+Folder: [`docs/design/06-home/`](design/06-home/) · used in blocks 7, 9, 13.
+
+**Boards:** 1 · Home, list; 2 · Home, grid; 3 · Search inside pages; 4 · Selecting documents; 5 · First launch; 6 · New screenshot offered; 7 · Light mode; 8 · Earlier option: 2015 look
+
+#### Home · 2012 Holo look
+
+**How Home works**
+
+- Top: Settings, the app name, Search, as in OKEN.
+- "All docs (7) ▾" opens the filter: All docs, Ungrouped, each tag with its count, Manage tags. Beside it: sort (Last changed, Date created, Name), list or grid, and select.
+- Each row: the first page, the name, date and page count, its tag, and ⋮ (Rename, Tags, Share, Lock, Move to recycle bin). Tap opens the document; long-press starts selecting.
+- Names in Arabic, Urdu and Kannada show in their own script and direction.
+- A locked document shows a blurred page with a lock and asks for your PIN.
+- Search looks in names and in the text read from every page, in all four languages, and shows the words where they were found.
+- Select: Tags · Share · Merge · Lock · Delete.
+- The green camera button opens the camera in Docs mode. Tools holds the PDF and conversion tools.
+- After you take a screenshot, the New screenshot card offers to scan it. Settings › Camera & scanning › Offer new screenshots turns it off.
+
+**Same as OKEN**
+
+Settings · name · search on top; the filter row with sort, grid and select; rows with first page, date, pages, tag and ⋮; Docs · camera button · Tools at the bottom; the New screenshot card above the camera button.
+
+SMscanner adds
+- Search inside the text of every page, with the found words shown.
+- Names in four scripts.
+- No premium banner and no sign-in bar.
+
+Where the layout comes from
+The owner's OKEN screenshots don't include OKEN's Home, so this follows the old repo's OKEN-based Home design.
+
+#### First launch, screenshot card, light mode, 2015 option
+
+**The look: Android 2012 (Holo), chosen**
+
+Artboards 1 to 6. Black background; a dark action bar with the app icon and a thin Roboto Light title; a green capital-letter section header with a line under it; thin dark dividers; square-cornered grey tags; capital-letter tabs with a green underline; a green line under the select bar. Noto fonts for Arabic, Urdu and Kannada.
+
+The green is SMscanner's own (#33D69B), used where Holo used its blue.
+
+Artboard 7 is light mode (Settings › Theme: Dark, Light or Same as phone). Same layout as Holo Light: light grey background, dark text, a light action bar. Green text and lines use the deeper green #0F7A55, because the bright green is too faint on a light background. Dark stays the default.
+
+Artboard 8 keeps the earlier 2015 option for reference.
+
+Review and Document now follow this look too; the camera and crop screens stay black.
+
+### 17.9 Text view
+
+Folder: [`docs/design/text-view/`](design/text-view/) · used in blocks 8, 20.
+
+**Boards:** 1 · Text, words to check underlined; 2 · Still reading; 3 · Fixing an uncertain word; 4 · Find in text; 5 · Arabic, right to left; 6 · Urdu and Kannada pages; 7 · Save as
+
+#### Text view
+
+**How the Text view works**
+
+- Opens from To Text mode (after Done) or Document › More › Text.
+- Each page's text sits under a green PAGE header. The small page button shows that page's picture, to compare.
+- Tap anywhere to edit. Corrections save to the document as you type and update search; the page picture never changes.
+- Words the reader wasn't sure about get a dotted amber underline, and the line at the top counts them. Tap one for choices: the suggested fix, keep it, or edit it.
+- READ IN picks the languages. Auto uses the ones set in Settings. Changing it reads the pages again.
+- Find (magnifier) highlights every match and steps through them.
+- Bottom: COPY ALL, SHARE (as text), SAVE AS (.txt or Word).
+- While pages are still being read, finished pages show at once and the rest fill in. CANCEL stops reading.
+
+#### Other scripts and saving
+
+**Scripts**
+
+- Each page is laid out in its own direction: Arabic and Urdu right to left, English and Kannada left to right. A Latin line inside an Arabic page (like "Bill No. 5530") keeps its own direction.
+- Fonts: Noto Naskh Arabic for Arabic, Noto Nastaliq Urdu for Urdu (it needs taller lines), Noto Sans Kannada for Kannada.
+- Arabic-Indic digits such as ٥٥٣٠ stay as printed; search finds them when you type 5530 too.
+- Save as Word keeps page breaks and each page's direction.
+
+### 17.10 Settings
+
+Folder: [`docs/design/settings/`](design/settings/) · used in blocks 9–13, 26.
+
+**Boards:** 1 · Settings; 2 · Camera & scanning; 3 · When to show the crop screen; 4 · Text recognition; 5 · Names & PDF; 6 · App lock; 7 · Backup & restore; 8 · Online & updates; 9 · A new version is out; 10 · Dark or light
+
+#### Settings
+
+**How Settings works**
+
+- Opens from the gear at the top left of Home.
+- Holo preference screens: green section headers, each setting's current value under its name, square tick boxes. ON/OFF switches only for whole features (reading text, app lock, Google Drive copy).
+- Changes save at once. There is no Save button.
+- Auto shutter here and the switch in the camera panel are the same setting.
+- Crop screen has three choices. The default is only when unsure.
+- Scanner: Google's scanner is offered only on phones that have Google Play services.
+- The four languages are built into the app, so nothing is downloaded. Fewer ticked languages read faster. Unticking one keeps the text already read.
+
+#### Documents, privacy, updates and theme
+
+**Privacy, backup, updates and theme**
+
+- App lock: after 5 wrong PINs the app waits 30 seconds, doubling each time. Fingerprint uses Android's own fingerprint prompt. Locked documents never show in search.
+- Recovery code: shown once when the PIN is set, for when the PIN is forgotten.
+- Backup is one .smbackup file holding the pages, their text and the documents list. Restore only adds; nothing on the phone is deleted.
+- Back up now opens Android's save screen, so the file can go to the phone, an SD card or Google Drive. Restore can open a file from any of them. Neither needs a sign-in inside SMscanner.
+- Copy to Google Drive (off until you turn it on): sign in with Google once, then each automatic backup is uploaded to an SMscanner folder in your Drive, on Wi-Fi only by default, keeping the last 3. SMscanner asks Google only for the files it made itself, so it can't see anything else in your Drive. It uses the internet, so it is also listed in Online & updates.
+- Theme: Dark (the default), Light, or Same as phone. The camera and crop screens stay black, and scanned pages stay white, in every theme.
+- Online & updates is the one screen for everything that uses the internet. The update check follows the tick on the last welcome page and only reads the newest release on GitHub.
+- Translate runs on the phone. Each language downloads once from Google (about 30 MB), then translating works offline and the text never leaves the phone. Downloaded languages are listed here and can be removed. GitHub version only: F-Droid doesn't allow Google's translator. There is no AI summary.
+- New version: a phone notification opens this dialog. DOWNLOAD gets the APK from the GitHub release and hands it to Android's installer, which asks once to allow installs from SMscanner.
+
+### 17.11 Tools
+
+Folder: [`docs/design/tools/`](design/tools/) · used in blocks 17–27.
+
+**Boards:** 1 · Tools tab; 2 · Finding a tool; 3 · Translate, first time; 4 · The whole list, scrolled; 5 · Where the files come from; 6 · Choosing documents; 7 · Merge: order and name; 8 · Working; 9 · Done
+
+#### Tools
+
+**How the Tools tab works**
+
+- Same top bar as Home (Settings, SMscanner, search) and the same bottom bar, with TOOLS lit.
+- OKEN's layout: sections of square tiles, four across. Sections: Scan, Convert to PDF, Convert from PDF, Organize, Edit, Optimize, Security, Automate.
+- Repeats in the wish list are merged. JPG to PDF and Import files are one tool, Pictures to PDF. Remove pages and Extract pages open the same page grid as Organize pages, with a different button.
+- Convert tiles show the file type on the page icon.
+- Translate sits next to To text. Pick a document and the language to translate into; the translation opens in the Text view, where it can be copied, shared or saved. It runs on the phone: each language is downloaded once from Google (about 30 MB), then it works offline and the text never leaves the phone. It translates through English, so Arabic to Urdu goes Arabic → English → Urdu. GitHub version only, because F-Droid doesn't allow Google's translator.
+- There is no AI summary.
+- A tile appears only once its tool is built. No "coming soon" tiles.
+- Search matches names and other words people use: jpg, image, combine, password, smaller, ocr.
+
+#### Using a tool, with Merge as the example
+
+**Every file tool works the same way**
+
+1. Where the files come from: documents in SMscanner, or PDF files on the phone. Camera tools (ID card, Book, QR code) skip this.
+2. Pick the files. The order you tap them is the merge order, shown on each picture.
+3. The tool's own screen: only the choices that tool needs, and one button at the bottom saying what will happen.
+4. A progress box with CANCEL. Long jobs keep going if you leave the app, with a notification.
+5. Done. The result is a new document in Docs, and the originals stay unless you untick it. Results made from phone files are saved in Documents/SMscanner, with a button to add them to SMscanner.
+
+Password-protected PDFs ask for their password first.
+
+### 17.12 Page editor (Edit PDF)
+
+Folder: [`docs/design/page-editor/`](design/page-editor/) · used in block 15.
+
+**Boards:** 1 · Edit PDF; 2 · Filter; 3 · Adjust; 4 · Pages: order, rotate, delete; 5 · Placing a signature; 6 · Drawing a new signature; 7 · Adding text; 8 · Highlighter and pen; 9 · Watermark
+
+#### Page editor (Edit PDF)
+
+**How the page editor works**
+
+- Opens from Edit PDF on the Document screen, or from Tools › Edit PDF after picking a document or a PDF file.
+- Like OKEN's, it edits pages as pictures with marks on top. It doesn't retype the PDF's own text.
+- Swipe, or ‹ ›, for other pages. Changes save as you go; ↶ undoes one step at a time.
+- The tool strip scrolls sideways: Crop, Rotate, Filter, Adjust, Sign, Text, Draw, Watermark, Pages, Retake.
+- Crop opens the crop screen on the original photo, so a page can always be cropped again. Rotate turns it 90° each tap. Retake opens the camera for this one page and keeps its filter.
+- A tool with choices opens a panel above the strip, and the top bar becomes ✕ CANCEL | ✓ DONE.
+- The original photo is never changed. Marks (signatures, text, drawings, watermarks) stay separate: tap one later to move, change or delete it.
+
+#### Signing and marking up
+
+**Signing and marks**
+
+- Signatures are drawn once and kept on the phone, up to 5. Black or blue ink; the paper around them is see-through.
+- Boards 5 to 9 show one page being marked up step by step, so earlier marks stay on it.
+- Text boxes take English, Arabic, Urdu or Kannada, with the right font and direction. "White box behind" only covers what's under it. To remove something for real, use Redact in Tools.
+- Draw: pen, highlighter (see-through) and an eraser that only removes drawn strokes.
+- Watermark: text, see-through, diagonal or straight, on this page or all pages.
+- Pages: drag to reorder; select pages to rotate, duplicate, move to a new document or delete (with UNDO).
+- Shared PDFs and pictures include the marks. Search still uses the page's own text.
+
+### 17.13 07 Everyday screens
+
+Folder: [`docs/design/07-everyday/`](design/07-everyday/) · used in blocks 0, 2, 6, 7, 10–13, 16, 26.
+
+**Boards:** 1 · Home: filter menu; 2 · Home: sort menu; 3 · Home: a document’s ⋮ menu; 4 · Rename; 5 · Tags for one document; 6 · Manage tags (⋮ open); 7 · Recycle bin; 8 · Empty the bin?; 9 · Page viewer; 10 · Move pages to…; 11 · Crash report (opt-in); 12 · Camera access is off; 13 · Unfinished scan; 14 · Screenshot card: asking once; 15 · Phone almost full; 16 · Leaving the camera with pages; 17 · Backing up; 18 · Backup password; 19 · Backup saved; 20 · Restore this backup?; 21 · Wrong backup password; 22 · Restored; 23 · Automatic backup; 24 · Automatic backup failed; 25 · Lock screen; 26 · Too many wrong PINs; 27 · Set a PIN; 28 · PINs didn’t match; 29 · Recovery code; 30 · Forgot PIN; 31 · Downloading an update; 32 · Update couldn’t be checked; 33 · Allow updates once; 34 · Copy to Google Drive; 35 · Stop copying to Drive; 36 · File opened from another app; 37 · Find in the file; 38 · PDF with a password; 39 · File couldn’t be opened; 40 · Added to Docs
+
+#### Home and documents (blocks 6 and 7)
+
+**Home menus and dialogs**
+
+- Filter (tap "ALL DOCS (8) ▾"): All docs, Ungrouped (no tags), then every tag A to Z with its count, then Manage tags. The chosen one has the green tick and is remembered. Counts never include documents in the recycle bin.
+- Sort (sort icon): Last changed (default), Date created, Name A to Z. Remembered.
+- ⋮ on a row: Rename, Tags, Share, Lock (Unlock on a locked one; only once App lock is set up, otherwise it opens App lock set-up), Move to recycle bin (shows "Moved to recycle bin · UNDO" for 5 s).
+- Rename: the whole name is selected, so typing replaces it. RENAME is off while the name is empty. Names can be up to 120 characters in any script; the search index and the Documents-folder copy follow at once.
+- Tags: tick any number. "New tag…" adds a field; the new tag is ticked straight away. Tag names are unique, ignoring capital letters.
+- All menus: Holo pop-up, square corners, closes on a tap outside or Back.
+
+#### Tags, recycle bin, viewing and moving pages (blocks 6 and 7)
+
+**Tags, recycle bin, pages**
+
+- Manage tags (from the filter menu): every tag with its count. ⋮: Rename (same dialog as Rename) or Delete tag ("Delete the tag Bills? The 2 documents keep everything else." CANCEL | DELETE). NEW TAG adds one. The ID Card tag is added to ID-card scans automatically; if it is deleted, the next ID card scan creates it again.
+- Recycle bin (Settings or the filter menu when it has documents): newest first, days left in amber when 3 or fewer. RESTORE puts it back exactly as it was, tags included. Long-press selects several (RESTORE · DELETE FOREVER). Tapping a document opens it read-only.
+- EMPTY BIN asks first; "DELETE FOREVER" removes files and search rows at once. The daily clean-up does the same for documents past 30 days. Paths go through SafePaths only (SPEC S1).
+- Page viewer (tap a page on the Document screen): black background, pinch or double-tap to zoom, swipe between pages. T shows that page's read text; Share sends this page as a picture or PDF; ⋮: Rotate, Retake, Edit, Delete page.
+- Move (select pages › Move): to a new document or the end of another. The pages leave this document; Undo bar for 5 s.
+
+#### Starting up, camera and storage (blocks 0, 2, 13)
+
+**Safety dialogs**
+
+- Crash report: shown once on the next start after a crash. SEND opens Android's share sheet with the report as plain text (nothing is sent by the app). NO deletes the report. Never shown twice for the same crash.
+- Camera access: the first time, Android's own dialog asks. If refused, the camera shows this screen instead of the preview: OPEN SETTINGS opens SMscanner's Android settings; IMPORT FROM GALLERY still works without the camera. ✕ goes back.
+- Unfinished scan: on start, if a scan session has photos that were never saved (app killed or phone restarted). CONTINUE opens the camera with them; DISCARD deletes the session folder.
+- Screenshot card, asking once (block 13): the first time Home shows after that block, this card sits at the top of the list (not a blocking dialog). ALLOW asks Android for photo access; NO THANKS hides it for good. Settings › Camera & scanning › Offer new screenshots can turn it on later.
+- Phone almost full: before saving a scan, backup or tool result. Under 200 MB: this warning, once a day. Under 50 MB: "Not enough space to save. Free up at least 50 MB and try again." with OK, and nothing is saved.
+- Back in the camera with pages taken: KEEP SCANNING or DISCARD (deletes this scan's photos).
+
+#### Backup and restore (block 10)
+
+**Backup and restore flow**
+
+- Back up now: if "Protect backups with a password" is ticked, the password dialog comes first (8+ characters; both fields must match; BACK UP stays off until they do; the eye shows the text). Then Android's save screen (name SMscanner-backup-yyyy-MM-dd.smbackup). Then progress with CANCEL (cancel deletes the half-made file), then "Backup saved" with size and place.
+- Restore from a backup file: Android's file picker (phone, SD card or Drive). The file is checked first (SPEC S1, S2, S9). Then the summary. A protected backup asks for its password; a wrong one shows the red message and stays open. Then progress ("Restoring · 120 of 212 pages") and the result.
+- Old Abdul's Scanner backups (.zip) restore the same way; the summary says "From Abdul's Scanner".
+- Automatic backup screen (from the Automatic backup row): switch, folder (Android's folder picker, permission kept), day (radio dialog Monday…Sunday), keep last 3, status. Turning it on asks for notifications on Android 13+.
+- Failed: a red banner on Home (FIX opens the folder picker) plus a notification. The banner disappears after the next good backup. Copy to Google Drive failures (block 26) use the same banner: "Copy to Google Drive failed. Tap to try again."
+
+#### App lock (block 11)
+
+**App lock**
+
+- Lock screen: when the app opens, and after "Lock again after" away. Dots show how many digits were typed (4 to 8; the length is not revealed). The PIN is checked as soon as it is the right length. The fingerprint key opens Android's fingerprint prompt (also shown by itself when the screen appears, if fingerprint is on). Wrong PIN: the dots shake and clear.
+- After 5 wrong PINs: "Too many wrong tries", a countdown, keypad dimmed; 30 s, doubling each time up to 1 hour; survives closing the app (SPEC S8).
+- Set a PIN (turning on Lock SMscanner, or Change PIN): 4 to 8 digits, NEXT, then enter it again. No match: red message and start again. Weak PINs like 1111 or 1234 get "That PIN is easy to guess. Use it anyway?" USE IT | CHANGE.
+- Recovery code: shown once right after the first PIN, 12 characters in 3 groups. DONE stays off until the box is ticked. Settings › App lock › Recovery code shows it again only after a fingerprint check.
+- Forgot PIN: enter the recovery code, then set a new PIN. A wrong code counts toward the same wait as wrong PINs.
+- Opening a locked document while the app is unlocked shows the same lock screen with the subtitle "Unlock Passport copy".
+
+#### Updates and Google Drive (blocks 12 and 26)
+
+**Updates (GitHub version) and Drive**
+
+- After DOWNLOAD in the new-version dialog: progress with CANCEL. The download continues if the app is closed, with a notification. When done the file is checked (SPEC S6); if it passes, Android's installer opens.
+- The first time, Android needs permission to install from SMscanner: the "Allow" dialog explains it, CONTINUE opens the Android setting.
+- Any failed check: "This update couldn't be checked", the file is deleted. TRY AGAIN downloads again.
+- Copy to Google Drive (switch in Backup & restore): this explanation, then SIGN IN opens Google's own account chooser and consent screen (Google's design, not ours). Back in SMscanner the switch is ON with the account shown.
+- Turning the switch off: the Stop dialog. STOP signs out and revokes access; files already in Drive stay.
+
+#### Opening files from other apps (block 16)
+
+**File viewer**
+
+- Opens when another app sends SMscanner a PDF or picture ("Open with" or Share). Title: the file name; subtitle: pages, size and where it came from. Pages scroll up and down; pinch to zoom.
+- Find (magnifier): works on text PDFs straight away; for scanned PDFs it reads the text first ("Reading page 3 of 12…"). Count and ‹ › move between matches.
+- Share sends the original file unchanged. ⋮: Open in another app, File details (name, size, pages, created by, has text or not).
+- ADD TO SMSCANNER copies it into Docs as a new document (named from the file name). The bar then reads "ADDED TO SMSCANNER" and a bar offers OPEN.
+- Password-protected PDFs ask first; wrong password: "That password didn't open the PDF." Damaged or unsupported files show the "couldn't be opened" dialog and never crash the app (SPEC S14).
+- Pictures open the same way, one picture per page.
+
+### 17.14 08 Tool screens
+
+Folder: [`docs/design/08-tool-screens/`](design/08-tool-screens/) · used in blocks 18–25, 27.
+
+**Boards:** 1 · Split; 2 · Remove pages; 3 · Extract pages; 4 · Organize pages; 5 · Rotate; 6 · QR code: a link; 7 · QR code: Wi-Fi; 8 · QR history; 9 · ID card result; 10 · Book: split at the fold; 11 · Collage; 12 · Translate to; 13 · Translating; 14 · Translation in the Text view; 15 · Pictures to PDF; 16 · Word / Excel / PowerPoint to PDF; 17 · Web page to PDF; 18 · PDF to JPG; 19 · PDF to Word; 20 · PDF to Excel; 21 · PDF to PowerPoint; 22 · PDF to Markdown; 23 · PDF to PDF/A; 24 · Page numbers; 25 · Watermark (tool); 26 · Crop pages; 27 · Fill a form; 28 · Compress; 29 · Repair; 30 · Repaired; 31 · Make searchable; 32 · Protect; 33 · Unlock; 34 · Redact; 35 · Redact: confirm; 36 · Compare; 37 · Workflows; 38 · Edit a workflow; 39 · Add a step; 40 · A step’s options; 41 · Running a workflow; 42 · Workflow done; 43 · A step couldn’t finish
+
+#### Organize (block 18)
+
+**Organize tools**
+
+All of them start with the common flow on the Tools canvas (where the files come from › pick › this screen › progress › done). The result is a new document; the original stays unless "Keep the original" is unticked (Split) or the result screen says otherwise.
+- Split: by page ranges ("1-3, 4-10"; a wrong range turns the field red: "Pages go from 1 to 10"), every N pages (a number field appears), or every page. The RESULT list updates as you type; the button names how many documents.
+- Remove pages and Extract pages open the same 3-column grid as Organize, in select mode. The button counts the ticked pages and is off at 0. Removing every page is refused: "A document needs at least one page."
+- Organize pages: long-press and drag to move; tap to select; Rotate (90° right per tap), Blank page (white page after the selection, same size), Duplicate, Delete. SAVE writes it; CANCEL asks "Discard your changes?" if anything changed.
+- Rotate: all pages or the ticked ones; LEFT 90°, RIGHT 90°, 180°. Phone PDFs are rotated without re-encoding (page rotation setting), so quality never drops.
+
+#### Scan tools (block 19)
+
+**Scan tools**
+
+- QR code: opens by itself when the camera's QR Code mode reads a code (or Import reads one from a picture). The card shows the kind and the full content. Links never open without a tap, and the full address is shown. Actions by kind: link (OPEN LINK, COPY, SHARE), Wi-Fi (JOIN NETWORK through Android, COPY PASSWORD, password hidden until SHOW), phone (CALL, COPY), email (WRITE EMAIL, COPY), SMS (SEND SMS), location (OPEN MAP), contact (ADD CONTACT), text (COPY, SHARE).
+- QR history: newest first, kept on the phone, included in backups. Swipe a row away to delete it; the bin clears all ("Clear all 7 codes?" CANCEL | CLEAR).
+- ID card: after front and back are taken (camera boards 11), this result: one A4 page with both sides at 85.6 × 54 mm, or two pages. Retake the back or front from here. Saved with the tag ID Card.
+- Book: each photo of an open book shows this screen when the fold is found with low confidence (otherwise it is split automatically and the screen is skipped, like the crop screen). Drag the dashed line; A/B shows the page order; RIGHT TO LEFT swaps it.
+- To text: no screen of its own; the camera's To Text mode opens the Text view after Done.
+- Collage: from Tools or the Document screen (pages chosen). Layouts 2, 4, 6 or 1 big + 2 small; spacing; page size A4 / Letter. Tap a picture to swap it; drag to reorder. The result is a one-page document.
+
+#### Translate (block 20, GitHub version)
+
+**Translate**
+
+- Starts from Tools › Translate (pick a document) or the Text view ⋮ › Translate.
+- "Translate to" lists the four languages with their own names; the document's own language is greyed out. The first time a language is needed, the "Download Urdu?" dialog from the Tools canvas appears first (about 30 MB, once, Wi-Fi only by default).
+- Progress goes page by page with CANCEL; it runs on the phone.
+- The result opens in the Text view as a new text document linked to the original: green banner "Translated from Urdu on this phone. It may contain mistakes." ORIGINAL switches to the original text. COPY ALL, SHARE and SAVE AS (.txt or .docx) work as in the Text view. Between two non-English languages it goes through English, and the banner says so.
+
+#### Convert to PDF (block 21)
+
+**Convert to PDF**
+
+- Pictures to PDF: pick pictures with Android's photo picker (no permission needed). Drag to reorder; long-press removes one. Page size: A4, Letter, or "Same as the picture". Margins: None, Small, Big. "Read the text" makes the result searchable (on by default when reading is on in Settings).
+- Word, Excel and PowerPoint to PDF share one screen; the title and options follow the file type. Word: page size only. Excel: orientation, fit to width, which sheets. PowerPoint: one slide per page, notes not included. The note lists honestly what is kept and what isn't.
+- Web page to PDF: http and https only; the preview loads as you type the address (after you stop typing for a second). The one tool that loads a web page; it uses the internet only for that page.
+
+#### Convert from PDF (block 22)
+
+**Convert from PDF**
+
+- Results are files (not documents): saved through Android's save screen or shared; JPGs go to the gallery (Pictures/SMscanner) or are shared.
+- PDF to JPG: all or chosen pages (the page grid), Standard or High quality.
+- PDF to Word: Editable text (paragraphs, headings, simple tables) or Text over the page picture (looks identical, text still copyable). Right-to-left kept.
+- PDF to Excel: shows the tables it found before making the file. If none are found: "No tables were found in this PDF." and the button is off.
+- PDF to PowerPoint: one slide per page with the page picture; optional editable text boxes; 16:9 or 4:3.
+- PDF to Markdown: a preview of the text with headings and lists; saved as .md (UTF-8).
+- PDF to PDF/A: lists the checks before converting; a password-protected PDF must be unlocked first. Each result is checked against PDF/A-2b in CI on sample files.
+
+#### Edit tools (block 23)
+
+**Edit tools**
+
+- Page numbers: 6 positions, 3 formats, start number, skip the first page, Arabic-Indic digits, size 8–20 pt. The preview updates at once.
+- Watermark (tool): the page editor's watermark for several documents or phone PDFs at once. TEXT or PICTURE (pick an image; its strength and size can change), strength 5–60%, diagonal or straight, all pages or chosen pages.
+- Crop pages: drag the box or its 8 handles; outside is darkened. ALL PAGES applies the same box to every page; THIS PAGE only to the one shown. RESET returns to the full page. For phone PDFs this sets the crop box; nothing is re-encoded.
+- Fill a form: works on PDFs with form fields. Fields are highlighted on the page; tap one to fill it below (text, date, tick box, choice list). ‹ › on the keyboard move between fields. "Flatten when saving" makes the answers part of the page. PDFs without fields: "This PDF has no form fields. To write on it, use Edit PDF › Text."
+
+#### Optimize (block 24)
+
+**Optimize**
+
+- Compress: four choices with the estimated size for this document (worked out from its pictures). The target sizes try lower quality, then lower resolution, until the file is small enough; if it can't reach the target: "The smallest it could get was 5.6 MB." with the result kept.
+- Repair: for PDFs that won't open. The result says how many pages were recovered; pages that couldn't be are listed. The damaged file is never changed.
+- Make searchable: tick the languages on the pages (defaults from Settings). Progress per page; pages that already have text are skipped and counted ("2 pages already had text").
+
+#### Security (block 25)
+
+**Security tools**
+
+- Sign has no screen of its own: Tools › Sign picks a phone PDF and opens the page editor's Sign tool (page editor boards 5 and 6); the signed copy is saved next to the original.
+- Protect: password at least 6 characters, typed twice; the eye shows it. Optional: block printing, block copying text. AES-256. The password is never stored.
+- Unlock: needs the current password; wrong: "That password didn't open the PDF." The copy has no password.
+- Redact: MARK TEXT (drag over words; snaps to whole words using the text) or DRAW BOX (any rectangle, also over pictures). Tap a box to select, move, resize or delete it (✕). Swipe between pages. REDACT asks first, then works on a copy: scanned pages get the box burned into the picture and the words removed from the read text; text PDFs have those pages turned into pictures so nothing can be copied back.
+- Compare: pick two documents. Pages side by side; amber = changed, red = removed, green = added. The list shows this page's changes; Previous / Next change move through all of them.
+
+#### Workflows (block 27)
+
+**Workflows**
+
+- List: four ready-made workflows and your own. ▶ runs one: pick documents (the common pick screen), then it runs with progress and CANCEL. Tap a row to see or edit its steps; ready-made ones can be copied and changed, not deleted.
+- Edit: name, up to 5 steps, drag to reorder, ⋮ per step: Options, Remove. "Add a step" lists only tools that are built (Translate only in the GitHub version). A step's options are set once here (for example Compress › Under 2 MB); Protect asks for its password each time the workflow runs, never stored.
+- Run: one step after another per document; the result is a new document, originals kept. Cancel leaves no half-made files.
+- If a step fails, everything stops, nothing is saved, and the dialog names the step and the reason in plain words.
+- No timers, no watched folders: a workflow runs only when you tap ▶.
+

@@ -2,7 +2,7 @@
 
 Design for SMscanner, used in block 18–25, 27 of [docs/SPEC.md](../../SPEC.md). Where this design and the spec disagree, the spec wins.
 
-> Designed 27 November 2026: every tool’s own screen and Workflows. **Waiting for the owner’s approval**: approve this canvas (or each block’s boards) before building from it.
+> Every tool’s own screen and Workflows. Designed and approved on 27 November 2026 (SPEC 3.2, decision D24). Every note below is also in SPEC section 17.14.
 
 **Files**
 

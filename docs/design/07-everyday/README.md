@@ -2,7 +2,7 @@
 
 Design for SMscanner, used in block 0, 2, 6, 7, 10, 11, 12, 13, 16, 26 of [docs/SPEC.md](../../SPEC.md). Where this design and the spec disagree, the spec wins.
 
-> Designed 27 November 2026 to fill every gap in SPEC 3.2. **Waiting for the owner’s approval**: approve this canvas (or each block’s boards) before building from it.
+> Designed and approved on 27 November 2026 (SPEC 3.2, decision D24). Every note below is also in SPEC section 17.13.
 
 **Files**
 
