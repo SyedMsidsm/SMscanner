@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.02.0 (Block 2 — Camera)
+
+- Closed Block 2 after owner verification on Samsung Galaxy S24 Ultra: full-screen CameraX 1.7.0 camera with portrait lock, 4-way upright EXIF saving, 24 dp top bar icons in OKEN order, Android Files picker for `Import Files`, Gallery picker for `Import`, centered shutter button, live quality hints & `CaptureGuidance`, persistent `ScanSessionStore` with unfinished-scan recovery and discard confirmation, and camera permission screen.
+
 ## 0.02.0-beta.1 (Block 2 — Camera)
 
 - Added the full-screen Camera screen (CameraX 1.7.0) with portrait lock, smooth 4-way icon/hint rotation, tap-to-focus, and upright EXIF photo saving in all 4 orientations.

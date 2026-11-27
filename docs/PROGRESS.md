@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 2 — Camera (🧪 waiting for the owner's test)
-- **Current step:** Step 10 — Owner testing `v0.02.0-beta.1` on Samsung Galaxy S24 Ultra
-- **Last test version:** `v0.02.0-beta.1` (Block 2)
+- **Current block:** Block 2 — Camera (✅ Done — waiting for owner to say when to start Block 3)
+- **Current step:** Closed Block 2 (`v0.02.0`)
+- **Last test version:** `v0.02.0` (Block 2 closed)
 
 ## Owner's phone
 
@@ -26,7 +26,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | --- | --- | --- | --- | --- |
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
 | 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
-| 2 | Camera | 🧪 | | |
+| 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
 | 4 | Crop screen | ⬜ | | |
 | 5 | Review and filters | ⬜ | | |
@@ -165,3 +165,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-27 | Started Block 1 (`block-01-ocr-benchmark`). Added Block 1 checklist to PROGRESS.md. |
 | 2026-11-28 | Closed Block 1 (`v0.01.0`). Measured Tesseract 5 `fast`/`best`, ML Kit Latin, and PaddleOCR PP-OCRv5 ONNX on Samsung Galaxy S24 Ultra; recorded winners in SPEC D26; removed losing engines; bundled `tessdata_fast` (10.06 MB). Owner confirmed "green and block 1 is ok". Merged `block-01-ocr-benchmark` into `main` and tagged `v0.01.0`. Waiting for owner to say when to start Block 2. |
 | 2026-11-28 | Completed Block 2 (`block-02-camera`) implementation and checks: CameraX 1.7.0, ExifInterface 1.4.2, upright EXIF saving in all 4 orientations, 5-icon OKEN top bar + menus, live brightness/glare/blur hints + `CaptureGuidance`, persistent `ScanSessionStore` + unfinished-scan & discard dialogs, Photo Picker / Import Files, camera permission screen, and debug-only Home Camera FAB + Session Photos viewer. All tests, lint, R8 release builds (39.51 MB GitHub / 20.75 MB F-Droid), and F-Droid dependency check passed. Tagged `v0.02.0-beta.1` and installed debug APK on S24 Ultra for owner testing. |
+| 2026-11-28 | Closed Block 2 (`v0.02.0`). Fixed `Import Files` to use Android Files picker (`OpenMultipleDocuments`), upgraded top-bar icons to crisp 24–26 dp vector icons, restored `🖼`/`📁` import icons, and centered the shutter button. Owner confirmed "block 2 ok" on Samsung Galaxy S24 Ultra. Merged `block-02-camera` into `main` and tagged `v0.02.0`. Waiting for owner to say when to start Block 3. |
