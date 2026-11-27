@@ -682,21 +682,19 @@ fun CameraScreen(
                 )
             }
 
-            // Bottom bar (64 dp + breathing padding)
-            Row(
+            // Bottom bar (84 dp): Box keeps the shutter dead-center regardless of left/right widths
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(84.dp)
                     .background(Color.Black)
                     .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 // Left button: ✕ before first photo, ← after first photo
                 Box(
                     modifier = Modifier
-                        .width(84.dp)
-                        .height(52.dp)
+                        .align(Alignment.CenterStart)
+                        .size(52.dp)
                         .clickable(role = Role.Button) { requestExit() },
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -714,10 +712,11 @@ fun CameraScreen(
                     )
                 }
 
-                // Center 60 dp Shutter button
+                // Center 64 dp Shutter button (exact horizontal center)
                 val shutterCd = stringResource(R.string.camera_cd_shutter)
                 Box(
                     modifier = Modifier
+                        .align(Alignment.Center)
                         .size(64.dp)
                         .clip(CircleShape)
                         .border(3.dp, Color.White, CircleShape)
@@ -731,8 +730,8 @@ fun CameraScreen(
                 // Right slot: Import / Import Files before first photo, or last-page thumbnail + count + ›
                 if (pages.isEmpty()) {
                     Row(
-                        modifier = Modifier.width(120.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                        modifier = Modifier.align(Alignment.CenterEnd),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(
@@ -744,9 +743,11 @@ fun CameraScreen(
                                     )
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            GalleryIcon(tint = Color.White)
+                            BasicText(
+                                text = "🖼",
+                                style = TextStyle(fontSize = 20.sp, color = Color.White),
+                            )
                             BasicText(
                                 text = stringResource(R.string.camera_import),
                                 style = TextStyle(
@@ -761,9 +762,11 @@ fun CameraScreen(
                                 .rotate(animatedIconRotation)
                                 .clickable(role = Role.Button) { filesPicker.launch(arrayOf("image/*")) },
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            FolderIcon(tint = Color.White)
+                            BasicText(
+                                text = "📁",
+                                style = TextStyle(fontSize = 20.sp, color = Color.White),
+                            )
                             BasicText(
                                 text = stringResource(R.string.camera_import_files),
                                 style = TextStyle(
@@ -777,7 +780,7 @@ fun CameraScreen(
                 } else {
                     Row(
                         modifier = Modifier
-                            .width(120.dp)
+                            .align(Alignment.CenterEnd)
                             .clickable(role = Role.Button) {
                                 session?.sessionId?.let(onOpenSessionPhotos)
                             },
@@ -1054,44 +1057,6 @@ private fun SettingsIcon(tint: Color) {
             drawCircle(Color.Black, radius = 3.5.dp.toPx(), center = Offset(ks[i], ys[i]))
             drawCircle(tint, radius = 3.5.dp.toPx(), center = Offset(ks[i], ys[i]), style = Stroke(sw))
         }
-    }
-}
-
-@Composable
-private fun GalleryIcon(tint: Color) {
-    Canvas(modifier = Modifier.size(24.dp)) {
-        val w = size.width
-        val h = size.height
-        val sw = 1.8.dp.toPx()
-        drawRoundRect(tint, topLeft = Offset(2.dp.toPx(), 3.dp.toPx()), size = ComposeSize(w - 4.dp.toPx(), h - 6.dp.toPx()), cornerRadius = CornerRadius(2.dp.toPx()), style = Stroke(sw))
-        drawCircle(tint, radius = 2.dp.toPx(), center = Offset(w * 0.34f, h * 0.38f))
-        val mtn = Path().apply {
-            moveTo(w * 0.16f, h * 0.78f)
-            lineTo(w * 0.44f, h * 0.50f)
-            lineTo(w * 0.62f, h * 0.68f)
-            lineTo(w * 0.74f, h * 0.56f)
-            lineTo(w * 0.86f, h * 0.78f)
-        }
-        drawPath(mtn, color = tint, style = Stroke(width = sw, join = StrokeJoin.Round))
-    }
-}
-
-@Composable
-private fun FolderIcon(tint: Color) {
-    Canvas(modifier = Modifier.size(24.dp)) {
-        val w = size.width
-        val h = size.height
-        val sw = 1.8.dp.toPx()
-        val folder = Path().apply {
-            moveTo(w * 0.10f, h * 0.24f)
-            lineTo(w * 0.42f, h * 0.24f)
-            lineTo(w * 0.50f, h * 0.36f)
-            lineTo(w * 0.90f, h * 0.36f)
-            lineTo(w * 0.90f, h * 0.80f)
-            lineTo(w * 0.10f, h * 0.80f)
-            close()
-        }
-        drawPath(folder, color = tint, style = Stroke(width = sw, join = StrokeJoin.Round))
     }
 }
 
