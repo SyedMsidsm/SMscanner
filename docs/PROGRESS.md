@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 1 — Reading benchmark (waiting for the owner's test)
-- **Current step:** Step 10 — `v0.01.0-beta.1` tagged; waiting for owner approval on GitHub Actions and Block 1 sign-off
-- **Last test version:** `v0.01.0-beta.1`
+- **Current block:** Block 1 — Reading benchmark (closed ✅)
+- **Current step:** waiting for the owner to say when to start Block 2 (Camera)
+- **Last test version:** `v0.01.0` (Block 1 closed)
 
 ## Owner's phone
 
@@ -25,7 +25,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | Block | Name | Status | Closed on | Owner's words |
 | --- | --- | --- | --- | --- |
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
-| 1 | Reading benchmark | 🧪 | | |
+| 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
 | 2 | Camera | ⬜ | | |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
 | 4 | Crop screen | ⬜ | | |
@@ -141,3 +141,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-27 | Completed Block 0 steps 1–13: repo basics, newest stable versions, Gradle project (github/fdroid), SHA-256 dependency verification, CI workflows, Room DB v1, DataStore settings, Holo kit + Look book, bundled Roboto & Noto fonts, D2 adaptive/monochrome icon, opening animation, 3 welcome pages, empty Home, and opt-in crash report dialog. All local checks, lint, and R8 release builds passed (2.23 MB APK). Ready for PR and owner items O0.3–O0.4 before tagging `v0.00.0-beta.1`. |
 | 2026-11-27 | Closed Block 0 (`v0.00.0`). Owner tested `v0.00.0-beta.1` ("all work") and `v0.00.0-beta.2` in-place upgrade on Samsung Galaxy S24 Ultra (Android 17), confirmed "Block 0 is ok". Merged `block-00-foundation` into `main` and tagged `v0.00.0`. Waiting for owner to say when to start Block 1. |
 | 2026-11-27 | Started Block 1 (`block-01-ocr-benchmark`). Added Block 1 checklist to PROGRESS.md. |
+| 2026-11-28 | Closed Block 1 (`v0.01.0`). Measured Tesseract 5 `fast`/`best`, ML Kit Latin, and PaddleOCR PP-OCRv5 ONNX on Samsung Galaxy S24 Ultra; recorded winners in SPEC D26; removed losing engines; bundled `tessdata_fast` (10.06 MB). Owner confirmed "green and block 1 is ok". Merged `block-01-ocr-benchmark` into `main` and tagged `v0.01.0`. Waiting for owner to say when to start Block 2. |

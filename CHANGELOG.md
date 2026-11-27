@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.01.0 (Block 1 — Reading Benchmark)
+
+- Finalized offline OCR engine selection on Samsung Galaxy S24 Ultra (decision D26): ML Kit Latin for English (GitHub version) and Tesseract 5 `tessdata_fast` (10.06 MB total) for English (F-Droid & mixed pages), Arabic, Kannada, and Urdu (Beta).
+
 ## 0.01.0-beta.1 (Block 1 — Reading Benchmark)
 
 - Measured OCR engines on Samsung Galaxy S24 Ultra across English, Arabic, Urdu, and Kannada (full results in `docs/benchmarks/ocr-2026-11-27.md`).
