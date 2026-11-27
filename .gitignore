@@ -1,0 +1,36 @@
+# Signing keys and secrets: never commit (SPEC 11.4, S7)
+*.jks
+*.keystore
+keystore.properties
+local.properties
+*.p12
+*.pem
+
+# Private test pages stay on the owner's computer (SPEC 12.4)
+test-pages-private/
+
+# Gradle and Android build output
+.gradle/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+output-metadata.json
+
+# Kotlin
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local tools
+.code-review-graph/
