@@ -6,6 +6,8 @@ data class EdgeResult(
     val quad: Quad?,
     val confidence: Float, // 0..1
     val elapsedMs: Long,
+    val frameWidth: Int = 0,
+    val frameHeight: Int = 0,
 ) {
     val isUnsure: Boolean get() = quad == null || confidence < UNSURE_CONFIDENCE_THRESHOLD
 

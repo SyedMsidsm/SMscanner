@@ -36,6 +36,8 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateOffsetAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -309,6 +311,7 @@ fun CameraScreen(
     var openMenu by remember { mutableStateOf<CameraMenu?>(null) }
     var guidanceHint by remember { mutableStateOf(GuidanceHint.SEARCHING) }
     var liveQuad by remember { mutableStateOf<Quad?>(null) }
+    var liveFrameAspect by remember { mutableFloatStateOf(3f / 4f) }
     var steadyProgress by remember { mutableFloatStateOf(0f) }
     var autoCaptureSeq by remember { mutableIntStateOf(0) }
     var lastFrameBlurry by remember { mutableStateOf(false) }
@@ -405,9 +408,13 @@ fun CameraScreen(
         var guidanceState = GuidanceState()
         var smoothedQuad: Quad? = null
         val imageAnalysis = ImageAnalysis.Builder()
+            .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
             .setResolutionSelector(
                 ResolutionSelector.Builder()
                     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(
+                        ResolutionStrategy(Size(960, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
+                    )
                     .build(),
             )
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -416,38 +423,35 @@ fun CameraScreen(
                 analysis.setAnalyzer(analysisExecutor) { proxy ->
                     try {
                         val now = System.currentTimeMillis()
-                        if (now - lastAnalyzeMs >= 90L) {
+                        if (now - lastAnalyzeMs >= 65L) {
                             lastAnalyzeMs = now
-                            val planes = proxy.planes
-                            if (planes.size >= 3) {
-                                val yPlane = planes[0]
-                                val uPlane = planes[1]
-                                val vPlane = planes[2]
-                                val quality = ImageOrientation.analyzeYPlane(
-                                    buffer = yPlane.buffer,
+                            val plane = proxy.planes.firstOrNull()
+                            if (plane != null) {
+                                val quality = edgeFinder.analyzeRgbaQuality(
+                                    rgbaBuffer = plane.buffer,
                                     width = proxy.width,
                                     height = proxy.height,
-                                    rowStride = yPlane.rowStride,
+                                    rowStride = plane.rowStride,
                                 )
-                                val edgeRes = edgeFinder.findEdgesYuv(
-                                    yBuffer = yPlane.buffer,
-                                    yRowStride = yPlane.rowStride,
-                                    uBuffer = uPlane.buffer,
-                                    vBuffer = vPlane.buffer,
-                                    uvRowStride = uPlane.rowStride,
-                                    uvPixelStride = uPlane.pixelStride,
+                                val edgeRes = edgeFinder.findEdgesRgba(
+                                    rgbaBuffer = plane.buffer,
                                     width = proxy.width,
                                     height = proxy.height,
+                                    rowStride = plane.rowStride,
                                     rotationDegrees = proxy.imageInfo.rotationDegrees,
-                                    workLongSide = 480,
+                                    workLongSide = 640,
                                 )
-                                val rawQuad = edgeRes.quad
-                                smoothedQuad = when {
-                                    rawQuad == null -> null
-                                    smoothedQuad == null -> rawQuad
-                                    else -> smoothQuad(smoothedQuad!!, rawQuad, alpha = 0.38f)
+                                if (edgeRes.frameWidth > 0 && edgeRes.frameHeight > 0) {
+                                    liveFrameAspect = edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
                                 }
-                                val scaledForGuidance = smoothedQuad?.let { scaleQuad(it, 1000f, 1000f) }
+                                val rawQuad = edgeRes.quad
+                                // Keep smoothedQuad across brief single-frame misses; only clear when guidance loses page
+                                val nextSmoothed = when {
+                                    rawQuad != null && smoothedQuad != null -> smoothQuad(smoothedQuad!!, rawQuad, alpha = 0.45f)
+                                    rawQuad != null -> rawQuad
+                                    else -> smoothedQuad
+                                }
+                                val scaledForGuidance = rawQuad?.let { scaleQuad(it, 1000f, 1000f) }
                                 val decision = CaptureGuidance.update(
                                     state = guidanceState,
                                     quad = scaledForGuidance,
@@ -459,8 +463,13 @@ fun CameraScreen(
                                     confidence = edgeRes.confidence,
                                 )
                                 guidanceState = decision.state
+                                if (decision.state.quad == null) {
+                                    smoothedQuad = null
+                                } else {
+                                    smoothedQuad = nextSmoothed
+                                }
                                 lastFrameBlurry = quality.sharpness < CaptureGuidance.BLUR_SHARPNESS_THRESHOLD
-                                liveQuad = if (decision.state.quad != null) smoothedQuad else null
+                                liveQuad = smoothedQuad
                                 guidanceHint = decision.state.hint
                                 steadyProgress = decision.steadyProgress
                                 if (decision.shouldCapture) {
@@ -699,15 +708,35 @@ fun CameraScreen(
                         }
                     }
 
-                    // Live smoothed green page outline (SPEC Block 3 step 5)
+                    // Live 120 Hz interpolated green page outline with FILL_CENTER aspect-ratio mapping (SPEC Block 3 step 5)
                     liveQuad?.let { q ->
+                        val animSpec = tween<Offset>(durationMillis = 70)
+                        val animTl by animateOffsetAsState(Offset(q.tl.x, q.tl.y), animationSpec = animSpec, label = "tl")
+                        val animTr by animateOffsetAsState(Offset(q.tr.x, q.tr.y), animationSpec = animSpec, label = "tr")
+                        val animBr by animateOffsetAsState(Offset(q.br.x, q.br.y), animationSpec = animSpec, label = "br")
+                        val animBl by animateOffsetAsState(Offset(q.bl.x, q.bl.y), animationSpec = animSpec, label = "bl")
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val pts = listOf(
-                                Offset(q.tl.x * size.width, q.tl.y * size.height),
-                                Offset(q.tr.x * size.width, q.tr.y * size.height),
-                                Offset(q.br.x * size.width, q.br.y * size.height),
-                                Offset(q.bl.x * size.width, q.bl.y * size.height),
-                            )
+                            val viewAspect = size.width / size.height.coerceAtLeast(1f)
+                            val frameAspect = liveFrameAspect.coerceAtLeast(0.1f)
+                            val scaleX: Float
+                            val scaleY: Float
+                            val offX: Float
+                            val offY: Float
+                            if (frameAspect > viewAspect) {
+                                // Analysis frame is wider than viewfinder; FILL_CENTER crops left/right
+                                scaleY = size.height
+                                scaleX = size.height * frameAspect
+                                offX = (size.width - scaleX) * 0.5f
+                                offY = 0f
+                            } else {
+                                // Analysis frame is taller than viewfinder; FILL_CENTER crops top/bottom
+                                scaleX = size.width
+                                scaleY = size.width / frameAspect
+                                offX = 0f
+                                offY = (size.height - scaleY) * 0.5f
+                            }
+                            fun mapPt(p: Offset) = Offset(offX + p.x * scaleX, offY + p.y * scaleY)
+                            val pts = listOf(mapPt(animTl), mapPt(animTr), mapPt(animBr), mapPt(animBl))
                             val path = Path().apply {
                                 moveTo(pts[0].x, pts[0].y)
                                 lineTo(pts[1].x, pts[1].y)

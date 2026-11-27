@@ -70,84 +70,116 @@ class OpenCvEdgeFinder : EdgeFinder {
     }
 
     /**
-     * Fast live-preview detection directly from a CameraX YUV_420_888 ImageProxy (Y, U, V planes).
-     * Avoids allocating a full-resolution Bitmap every frame.
+     * Accurate, anti-aliased live-preview detection from a CameraX RGBA_8888 ImageProxy.
+     * Uses native-converted RGBA + OpenCV INTER_AREA downscale (exact match to reference_detect.py).
      */
-    fun findEdgesYuv(
-        yBuffer: ByteBuffer,
-        yRowStride: Int,
-        uBuffer: ByteBuffer,
-        vBuffer: ByteBuffer,
-        uvRowStride: Int,
-        uvPixelStride: Int,
+    fun findEdgesRgba(
+        rgbaBuffer: ByteBuffer,
         width: Int,
         height: Int,
+        rowStride: Int,
         rotationDegrees: Int,
-        workLongSide: Int = 480,
+        workLongSide: Int = 640,
     ): EdgeResult {
         val t0 = SystemClock.elapsedRealtime()
         if (!ensureLoaded() || width <= 0 || height <= 0) {
             return EdgeResult(quad = null, confidence = 0f, elapsedMs = SystemClock.elapsedRealtime() - t0)
         }
-
-        // Subsample directly into a compact BGR Mat (longest side <= workLongSide)
-        val step = max(1, max(width, height) / workLongSide)
-        val dstW = max(1, width / step)
-        val dstH = max(1, height / step)
-        val raw = Mat(dstH, dstW, CvType.CV_8UC3)
-        val rowData = ByteArray(dstW * 3)
-        val yLim = yBuffer.limit()
-        val uLim = uBuffer.limit()
-        val vLim = vBuffer.limit()
-
-        for (dy in 0 until dstH) {
-            val sy = dy * step
-            val uvY = sy shr 1
-            for (dx in 0 until dstW) {
-                val sx = dx * step
-                val yIdx = sy * yRowStride + sx
-                val yVal = if (yIdx in 0 until yLim) yBuffer.get(yIdx).toInt() and 0xFF else 128
-                val uvIdx = uvY * uvRowStride + (sx shr 1) * uvPixelStride
-                val uVal = (if (uvIdx in 0 until uLim) uBuffer.get(uvIdx).toInt() and 0xFF else 128) - 128
-                val vVal = (if (uvIdx in 0 until vLim) vBuffer.get(uvIdx).toInt() and 0xFF else 128) - 128
-
-                val r = (yVal + (1.370705f * vVal)).toInt().coerceIn(0, 255)
-                val g = (yVal - (0.337633f * uVal) - (0.698001f * vVal)).toInt().coerceIn(0, 255)
-                val b = (yVal + (1.732446f * uVal)).toInt().coerceIn(0, 255)
-
-                val outIdx = dx * 3
-                rowData[outIdx] = b.toByte()
-                rowData[outIdx + 1] = g.toByte()
-                rowData[outIdx + 2] = r.toByte()
-            }
-            raw.put(dy, 0, rowData)
-        }
-
+        val rgba = Mat(height, width, CvType.CV_8UC4)
+        val bgr = Mat()
         val oriented = Mat()
         try {
+            val rowBytes = width * 4
+            val bytes = ByteArray(height * rowBytes)
+            val dup = rgbaBuffer.duplicate().apply { rewind() }
+            if (rowStride == rowBytes) {
+                dup.get(bytes, 0, min(bytes.size, dup.remaining()))
+            } else {
+                for (y in 0 until height) {
+                    val pos = y * rowStride
+                    if (pos + rowBytes <= dup.limit()) {
+                        dup.position(pos)
+                        dup.get(bytes, y * rowBytes, rowBytes)
+                    }
+                }
+            }
+            rgba.put(0, 0, bytes)
+            Imgproc.cvtColor(rgba, bgr, Imgproc.COLOR_RGBA2BGR)
             when ((rotationDegrees % 360 + 360) % 360) {
-                90 -> Core.rotate(raw, oriented, Core.ROTATE_90_CLOCKWISE)
-                180 -> Core.rotate(raw, oriented, Core.ROTATE_180)
-                270 -> Core.rotate(raw, oriented, Core.ROTATE_90_COUNTERCLOCKWISE)
-                else -> raw.copyTo(oriented)
+                90 -> Core.rotate(bgr, oriented, Core.ROTATE_90_CLOCKWISE)
+                180 -> Core.rotate(bgr, oriented, Core.ROTATE_180)
+                270 -> Core.rotate(bgr, oriented, Core.ROTATE_90_COUNTERCLOCKWISE)
+                else -> bgr.copyTo(oriented)
             }
             val res = findEdgesBgr(oriented, workLongSide, t0)
-            // Normalize corners to 0..1 relative to the oriented frame so overlay mapping is exact
-            val ow = oriented.cols().toFloat().coerceAtLeast(1f)
-            val oh = oriented.rows().toFloat().coerceAtLeast(1f)
+            val ow = oriented.cols()
+            val oh = oriented.rows()
             val normQuad = res.quad?.let { q ->
                 Quad(
-                    tl = QuadPoint(q.tl.x / ow, q.tl.y / oh),
-                    tr = QuadPoint(q.tr.x / ow, q.tr.y / oh),
-                    br = QuadPoint(q.br.x / ow, q.br.y / oh),
-                    bl = QuadPoint(q.bl.x / ow, q.bl.y / oh),
+                    tl = QuadPoint(q.tl.x / ow.toFloat(), q.tl.y / oh.toFloat()),
+                    tr = QuadPoint(q.tr.x / ow.toFloat(), q.tr.y / oh.toFloat()),
+                    br = QuadPoint(q.br.x / ow.toFloat(), q.br.y / oh.toFloat()),
+                    bl = QuadPoint(q.bl.x / ow.toFloat(), q.bl.y / oh.toFloat()),
                 )
             }
-            return res.copy(quad = normQuad)
+            return res.copy(quad = normQuad, frameWidth = ow, frameHeight = oh)
         } finally {
-            raw.release()
+            rgba.release()
+            bgr.release()
             oriented.release()
         }
+    }
+
+    /**
+     * Fast luma, glare, and Laplacian sharpness metrics directly on a CameraX RGBA_8888 buffer.
+     */
+    fun analyzeRgbaQuality(
+        rgbaBuffer: ByteBuffer,
+        width: Int,
+        height: Int,
+        rowStride: Int,
+    ): FrameQuality {
+        val step = max(2, max(width, height) / 160)
+        val limit = rgbaBuffer.limit()
+        fun lumaAt(x: Int, y: Int): Int {
+            val idx = y * rowStride + x * 4
+            if (idx < 0 || idx + 2 >= limit) return 0
+            val r = rgbaBuffer.get(idx).toInt() and 0xFF
+            val g = rgbaBuffer.get(idx + 1).toInt() and 0xFF
+            val b = rgbaBuffer.get(idx + 2).toInt() and 0xFF
+            return (77 * r + 150 * g + 29 * b) shr 8
+        }
+        var lumaSum = 0.0
+        var brightCount = 0
+        var sampleCount = 0
+        var lapSum = 0.0
+        var lapSqSum = 0.0
+        var lapCount = 0
+        var y = step
+        while (y < height - step) {
+            var x = step
+            while (x < width - step) {
+                val c = lumaAt(x, y)
+                lumaSum += c
+                if (c >= 245) brightCount++
+                sampleCount++
+                val lap = (4 * c - lumaAt(x - step, y) - lumaAt(x + step, y) - lumaAt(x, y - step) - lumaAt(x, y + step)).toDouble()
+                lapSum += lap
+                lapSqSum += lap * lap
+                lapCount++
+                x += step
+            }
+            y += step
+        }
+        val meanLuma = if (sampleCount > 0) (lumaSum / sampleCount).toFloat() else 128f
+        val glareRatio = if (sampleCount > 0) brightCount.toFloat() / sampleCount.toFloat() else 0f
+        val variance = if (lapCount > 1) {
+            val meanLap = lapSum / lapCount
+            (lapSqSum / lapCount - meanLap * meanLap).coerceAtLeast(0.0).toFloat()
+        } else {
+            100f
+        }
+        return FrameQuality(meanLuma = meanLuma, brightPixelRatio = glareRatio, sharpness = variance)
     }
 
     fun findEdgesBgr(bgr: Mat, workLongSide: Int = 1000, t0: Long = SystemClock.elapsedRealtime()): EdgeResult {
