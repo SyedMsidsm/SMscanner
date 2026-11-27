@@ -1,0 +1,77 @@
+package io.github.syedmsidsm.smscanner.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import io.github.syedmsidsm.smscanner.data.settings.AppSettings
+import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
+import io.github.syedmsidsm.smscanner.di.AppContainer
+import io.github.syedmsidsm.smscanner.domain.security.CrashReportStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+data class MainUiState(
+    val loaded: Boolean = false,
+    val settings: AppSettings = AppSettings(),
+    val pendingCrashReport: String? = null,
+)
+
+class MainViewModel(
+    private val settingsRepository: SettingsRepository,
+    private val crashReportStore: CrashReportStore,
+    private val warmupDatabase: suspend () -> Unit,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MainUiState())
+    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val initialSettings = settingsRepository.settings.first()
+            val pendingCrash = withContext(Dispatchers.IO) {
+                warmupDatabase()
+                crashReportStore.readPendingReport()
+            }
+            _uiState.value = MainUiState(
+                loaded = true,
+                settings = initialSettings,
+                pendingCrashReport = pendingCrash,
+            )
+            settingsRepository.settings.collect { updated ->
+                _uiState.update { it.copy(settings = updated) }
+            }
+        }
+    }
+
+    fun completeFirstRun(updateCheck: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.completeFirstRun(updateCheck)
+        }
+    }
+
+    fun dismissCrashReport() {
+        _uiState.update { it.copy(pendingCrashReport = null) }
+        viewModelScope.launch(Dispatchers.IO) {
+            crashReportStore.clearPendingReport()
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    MainViewModel(
+                        settingsRepository = container.settingsRepository,
+                        crashReportStore = container.crashReportStore,
+                        warmupDatabase = { container.database.tagDao().getAll() },
+                    ) as T
+            }
+    }
+}

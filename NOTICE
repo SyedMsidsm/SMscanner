@@ -1,0 +1,20 @@
+SMscanner — Third-Party Software & Font Notices
+===============================================
+
+SMscanner is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+This file lists every third-party library and bundled font used by SMscanner along with its licence.
+
+Bundled Fonts
+-------------
+- Roboto (Google Fonts) — Apache License 2.0
+- Noto Naskh Arabic (Google Fonts) — SIL Open Font License 1.1
+- Noto Nastaliq Urdu (Google Fonts) — SIL Open Font License 1.1
+- Noto Sans Kannada (Google Fonts) — SIL Open Font License 1.1
+- Montserrat ExtraBold (used as static vector paths for the app logo) — SIL Open Font License 1.1
+
+Libraries
+---------
+(Updated as libraries are added in each block; see gradle/libs.versions.toml and docs/VERSIONS.md.)
+- Kotlin Standard Library & Coroutines — Apache License 2.0
+- AndroidX Core, Activity, Fragment, Lifecycle, SplashScreen, Compose, Navigation, Room, DataStore, WorkManager — Apache License 2.0
+- kotlinx.serialization — Apache License 2.0

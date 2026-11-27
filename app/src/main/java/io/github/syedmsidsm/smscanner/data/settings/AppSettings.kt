@@ -1,0 +1,80 @@
+package io.github.syedmsidsm.smscanner.data.settings
+
+import java.util.Locale
+
+enum class ScannerChoice { SMSCANNER, GOOGLE }
+enum class CropScreenMode { ONLY_WHEN_UNSURE, AFTER_EVERY_PHOTO, NEVER }
+enum class PageFilter { NO_SHADOW, ORIGINAL, LIGHTEN, MAGIC_COLOR, GRAYSCALE, BW, ECO }
+enum class PageSize { A4, LETTER, AUTO }
+enum class FileSizePreset { SMALL, BALANCED, BEST }
+enum class ShareAs { ASK, PDF, PICTURES }
+enum class RelockAfter { IMMEDIATELY, ONE_MINUTE, FIVE_MINUTES }
+enum class AppTheme { DARK, LIGHT, SYSTEM }
+enum class SortOrder { LAST_CHANGED, DATE_CREATED, NAME }
+enum class HomeViewMode { LIST, GRID }
+
+enum class OcrLanguage(val code: String) {
+    ENGLISH("en"),
+    ARABIC("ar"),
+    URDU("ur"),
+    KANNADA("kn"),
+}
+
+/**
+ * Complete application settings with defaults matching SPEC section 8.
+ */
+data class AppSettings(
+    // Camera & scanning
+    val autoShutter: Boolean = true,
+    val shutterSound: Boolean = true,
+    val autoCrop: Boolean = true,
+    val volumeKeysShoot: Boolean = false,
+    val scanner: ScannerChoice = ScannerChoice.SMSCANNER,
+    val cropScreen: CropScreenMode = CropScreenMode.ONLY_WHEN_UNSURE,
+    val startFilter: PageFilter = PageFilter.MAGIC_COLOR,
+    val offerScreenshots: Boolean = false,
+    // Text recognition
+    val readText: Boolean = true,
+    val ocrLanguages: Set<OcrLanguage> = defaultOcrLanguages(Locale.getDefault()),
+    val markUnsure: Boolean = true,
+    val joinLines: Boolean = true,
+    // Names & PDF
+    val namePattern: String = "New Doc dd-MM-yyyy HH.mm",
+    val mirrorPdf: Boolean = false,
+    val pageSize: PageSize = PageSize.A4,
+    val fileSize: FileSizePreset = FileSizePreset.BALANCED,
+    val searchablePdf: Boolean = true,
+    val shareAs: ShareAs = ShareAs.ASK,
+    // Backup & restore
+    val autoBackup: Boolean = false,
+    val protectBackups: Boolean = false,
+    val driveCopy: Boolean = false,
+    val driveWifiOnly: Boolean = true,
+    val driveKeepLast: Int = 3,
+    // App lock
+    val lockOn: Boolean = false,
+    val fingerprint: Boolean = true,
+    val relockAfter: RelockAfter = RelockAfter.ONE_MINUTE,
+    val hideInRecents: Boolean = true,
+    // Online & updates
+    val updateCheck: Boolean = true,
+    val testVersions: Boolean = false,
+    val translateWifiOnly: Boolean = true,
+    // App & internal
+    val theme: AppTheme = AppTheme.DARK,
+    val firstRunDone: Boolean = false,
+    val sortOrder: SortOrder = SortOrder.LAST_CHANGED,
+    val homeView: HomeViewMode = HomeViewMode.LIST,
+) {
+    companion object {
+        fun defaultOcrLanguages(locale: Locale): Set<OcrLanguage> {
+            val result = linkedSetOf(OcrLanguage.ENGLISH)
+            when (locale.language.lowercase(Locale.ROOT)) {
+                "ar" -> result += OcrLanguage.ARABIC
+                "ur" -> result += OcrLanguage.URDU
+                "kn" -> result += OcrLanguage.KANNADA
+            }
+            return result
+        }
+    }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="holo_status_strip">#000000</color>
+    <color name="holo_page_dark">#0C0C0C</color>
+    <color name="holo_action_bar_dark">#1C1C1C</color>
+    <color name="holo_accent">#33D69B</color>
+</resources>

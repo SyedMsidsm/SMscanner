@@ -1,0 +1,12 @@
+# Changelog
+
+All user-visible changes to SMscanner are listed here in plain English.
+
+## 0.00.0-beta.1 (Block 0 — Foundation)
+
+- First installable build of SMscanner with the approved D2 app icon (white viewfinder corners, green/white SM, and Android 13+ monochrome themed icon).
+- Opening scan-line animation on first launch (and straight to Home on later launches).
+- Three first-run welcome pages introducing scanning, four-language reading (English, Arabic, Urdu, Kannada), and offline privacy — with the optional "Tell me when a new version is out" tick on the GitHub version.
+- Empty Home screen ("No documents yet") in the dark Android 2012 Holo look, with bundled Roboto and Noto fonts.
+- Opt-in crash report dialog: if SMscanner ever closes unexpectedly, the next launch lets you review and share a technical-only report (never any document names or text).
+- Full open-source repository setup: AGPL-3.0 licence, plain-English privacy policy, security policy, Gradle SHA-256 dependency verification, and automated GitHub Actions builds for both GitHub and F-Droid versions.
