@@ -1,0 +1,96 @@
+package io.github.syedmsidsm.smscanner.data.files
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.util.UUID
+
+@Serializable
+data class ScanSessionPage(
+    val id: String,
+    val fileName: String,
+    val capturedAt: Long,
+    val blurry: Boolean = false,
+)
+
+@Serializable
+data class ScanSession(
+    val sessionId: String,
+    val createdAt: Long,
+    val pages: List<ScanSessionPage> = emptyList(),
+)
+
+/**
+ * Persistent scan session stored in filesDir/scan-session/ (NEVER cacheDir — SPEC 7.1, Block 2 step 4).
+ * Uses atomic temp-file + rename for session.json and SafePaths for every path (SPEC 0.2 rule 3, S1).
+ */
+class ScanSessionStore(private val filesDir: File) {
+
+    private val json = Json { ignoreUnknownKeys = true; prettyPrint = false }
+    private val sessionsRoot: File get() = File(filesDir, "scan-session")
+
+    fun createNewSession(nowMs: Long = System.currentTimeMillis()): ScanSession {
+        val id = UUID.randomUUID().toString().lowercase()
+        val session = ScanSession(sessionId = id, createdAt = nowMs, pages = emptyList())
+        saveSession(session)
+        return session
+    }
+
+    fun sessionDir(sessionId: String): File {
+        SafePaths.requireUuidV4(sessionId)
+        return SafePaths.child(sessionsRoot, sessionId).apply { mkdirs() }
+    }
+
+    fun newPageFile(sessionId: String): Pair<String, File> {
+        val pageId = UUID.randomUUID().toString().lowercase()
+        val file = SafePaths.child(sessionDir(sessionId), "$pageId.jpg")
+        return pageId to file
+    }
+
+    fun pageFile(sessionId: String, fileName: String): File =
+        SafePaths.child(sessionDir(sessionId), fileName)
+
+    fun saveSession(session: ScanSession) {
+        val dir = sessionDir(session.sessionId)
+        val target = SafePaths.child(dir, SESSION_JSON)
+        val tmp = SafePaths.child(dir, "$SESSION_JSON.tmp")
+        val encoded = json.encodeToString(ScanSession.serializer(), session)
+        tmp.writeText(encoded, Charsets.UTF_8)
+        if (!tmp.renameTo(target)) {
+            target.writeText(encoded, Charsets.UTF_8)
+            tmp.delete()
+        }
+    }
+
+    fun addPage(session: ScanSession, page: ScanSessionPage): ScanSession {
+        val updated = session.copy(pages = session.pages + page)
+        saveSession(updated)
+        return updated
+    }
+
+    fun findUnfinishedSession(): ScanSession? {
+        if (!sessionsRoot.exists()) return null
+        val dirs = sessionsRoot.listFiles { f -> f.isDirectory && SafePaths.isValidUuidV4(f.name) }
+            ?: return null
+        return dirs
+            .mapNotNull { dir ->
+                val meta = File(dir, SESSION_JSON)
+                if (!meta.exists()) return@mapNotNull null
+                runCatching {
+                    val s = json.decodeFromString(ScanSession.serializer(), meta.readText(Charsets.UTF_8))
+                    val validPages = s.pages.filter { p -> File(dir, p.fileName).exists() }
+                    if (validPages.isEmpty()) null else s.copy(pages = validPages)
+                }.getOrNull()
+            }
+            .maxByOrNull { it.createdAt }
+    }
+
+    fun discardSession(sessionId: String) {
+        SafePaths.requireUuidV4(sessionId)
+        SafePaths.child(sessionsRoot, sessionId).deleteRecursively()
+    }
+
+    companion object {
+        private const val SESSION_JSON = "session.json"
+    }
+}

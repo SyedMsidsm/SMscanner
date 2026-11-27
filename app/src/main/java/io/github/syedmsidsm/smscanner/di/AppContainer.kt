@@ -2,6 +2,7 @@ package io.github.syedmsidsm.smscanner.di
 
 import android.content.Context
 import io.github.syedmsidsm.smscanner.data.db.SMscannerDatabase
+import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.security.CrashReportStore
 
@@ -14,4 +15,5 @@ class AppContainer(context: Context) {
     val database: SMscannerDatabase by lazy { SMscannerDatabase.build(appContext) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
     val crashReportStore: CrashReportStore by lazy { CrashReportStore(appContext.filesDir) }
+    val scanSessionStore: ScanSessionStore by lazy { ScanSessionStore(appContext.filesDir) }
 }

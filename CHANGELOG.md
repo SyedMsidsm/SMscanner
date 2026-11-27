@@ -2,6 +2,15 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.02.0-beta.1 (Block 2 — Camera)
+
+- Added the full-screen Camera screen (CameraX 1.7.0) with portrait lock, smooth 4-way icon/hint rotation, tap-to-focus, and upright EXIF photo saving in all 4 orientations.
+- Added the 5-icon top bar in OKEN order: Flash (Auto · On · Off · Torch, turning Torch off on exit), Photo size (real 4:3 resolutions from your camera), Filter (7 filters with Magic Color default and No shadow Beta), Grid (3×3 overlay), and Camera Settings panel (`Auto shutter`, `Auto crop images`, `Crop screen after a photo`, `Mute mode`).
+- Added live brightness, glare, and steadiness hints plus the pure-Kotlin capture guidance state machine (`CaptureGuidance`) and unit tests.
+- Added persistent scan sessions (`filesDir/scan-session/` with atomic JSON) so captured pages survive app restarts, with the "Continue your unfinished scan?" dialog on Home and "Discard N pages?" dialog on exit.
+- Added `Import` (Android Photo Picker) and `Import Files` (images), shutter sound / mute mode, hardware volume-key shutter, and the "Camera access is off" permission screen.
+- Debug builds include the green Camera button on Home and the Session Photos viewer so you can test Block 2; release builds keep the Camera button hidden until saving is ready in Block 6.
+
 ## 0.01.0 (Block 1 — Reading Benchmark)
 
 - Finalized offline OCR engine selection on Samsung Galaxy S24 Ultra (decision D26): ML Kit Latin for English (GitHub version) and Tesseract 5 `tessdata_fast` (10.06 MB total) for English (F-Droid & mixed pages), Arabic, Kannada, and Urdu (Beta).

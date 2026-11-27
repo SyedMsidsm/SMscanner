@@ -65,6 +65,7 @@ data class AppSettings(
     val firstRunDone: Boolean = false,
     val sortOrder: SortOrder = SortOrder.LAST_CHANGED,
     val homeView: HomeViewMode = HomeViewMode.LIST,
+    val cameraGridOn: Boolean = false,
 ) {
     companion object {
         fun defaultOcrLanguages(locale: Locale): Set<OcrLanguage> {

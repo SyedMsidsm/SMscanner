@@ -16,7 +16,7 @@ Libraries
 ---------
 (Updated as libraries are added in each block; see gradle/libs.versions.toml and docs/VERSIONS.md.)
 - Kotlin Standard Library & Coroutines — Apache License 2.0
-- AndroidX Core, Activity, Fragment, Lifecycle, SplashScreen, Compose, Navigation, Room, DataStore, WorkManager — Apache License 2.0
+- AndroidX Core, Activity, Fragment, Lifecycle, SplashScreen, Compose, Navigation, Room, DataStore, WorkManager, CameraX, ExifInterface — Apache License 2.0
 - kotlinx.serialization — Apache License 2.0
 - Tesseract4Android (`cz.adaptech.tesseract4android:tesseract4android`) — Apache License 2.0
 - Tesseract `tessdata_fast` trained models (`eng`, `ara`, `urd`, `kan`) — Apache License 2.0

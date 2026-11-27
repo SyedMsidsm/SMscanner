@@ -171,6 +171,13 @@ dependencies {
     implementation(libs.tesseract4android)
     "githubImplementation"(libs.mlkit.text.recognition)
 
+    // Block 2 CameraX & EXIF orientation
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.exifinterface)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

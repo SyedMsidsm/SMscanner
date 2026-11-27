@@ -5,25 +5,42 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.syedmsidsm.smscanner.data.files.ScanSession
 import io.github.syedmsidsm.smscanner.ui.MainViewModel
+import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
+import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
 import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
 import io.github.syedmsidsm.smscanner.ui.screens.benchmark.BenchmarkScreen
+import io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScreen
+import io.github.syedmsidsm.smscanner.ui.screens.camera.SessionPhotosScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
@@ -36,14 +53,30 @@ class MainActivity : FragmentActivity() {
         MainViewModel.factory((application as SMscannerApp).container)
     }
 
+    private var isOnCameraScreen = false
+    private val volumeShutterSeq = mutableIntStateOf(0)
+
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { /* If denied, SMscanner shows an in-app update banner on Home in Block 12 */ }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (isOnCameraScreen &&
+            viewModel.uiState.value.settings.volumeKeysShoot &&
+            (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
+            volumeShutterSeq.intValue++
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { !viewModel.uiState.value.loaded }
+
+        val container = (application as SMscannerApp).container
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -59,6 +92,11 @@ class MainActivity : FragmentActivity() {
 
             HoloTheme(appTheme = state.settings.theme) {
                 val navController = rememberNavController()
+                val backStackEntry by navController.currentBackStackEntryAsState()
+                val currentRoute = backStackEntry?.destination?.route
+                isOnCameraScreen = currentRoute == ROUTE_CAMERA
+
+                var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
                 val startDestination = if (state.settings.firstRunDone) ROUTE_HOME else ROUTE_OPENING
 
                 NavHost(
@@ -100,9 +138,45 @@ class MainActivity : FragmentActivity() {
                                     navController.navigate(ROUTE_LOOKBOOK)
                                 }
                             },
+                            onOpenCamera = {
+                                if (BuildConfig.DEBUG) {
+                                    pendingResumeSession = null
+                                    navController.navigate(ROUTE_CAMERA)
+                                }
+                            },
+                        )
+                    }
+                    composable(ROUTE_CAMERA) {
+                        CameraScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            scanSessionStore = container.scanSessionStore,
+                            initialSession = pendingResumeSession,
+                            volumeShutterTrigger = volumeShutterSeq.intValue,
+                            onClose = {
+                                pendingResumeSession = null
+                                viewModel.refreshUnfinishedSession()
+                                navController.popBackStack()
+                            },
+                            onOpenSessionPhotos = {
+                                if (BuildConfig.DEBUG) {
+                                    navController.navigate(ROUTE_SESSION_PHOTOS)
+                                }
+                            },
                         )
                     }
                     if (BuildConfig.DEBUG) {
+                        composable(ROUTE_SESSION_PHOTOS) {
+                            SessionPhotosScreen(
+                                scanSessionStore = container.scanSessionStore,
+                                onBack = { navController.popBackStack() },
+                                onSessionDiscarded = {
+                                    pendingResumeSession = null
+                                    viewModel.refreshUnfinishedSession()
+                                    navController.popBackStack(ROUTE_HOME, inclusive = false)
+                                },
+                            )
+                        }
                         composable(ROUTE_LOOKBOOK) {
                             LookBookScreen(
                                 onClose = { navController.popBackStack() },
@@ -122,6 +196,7 @@ class MainActivity : FragmentActivity() {
                 }
 
                 val pendingCrash = state.pendingCrashReport
+                val unfinished = state.unfinishedSession
                 if (pendingCrash != null) {
                     CrashReportDialog(
                         onDismiss = { viewModel.dismissCrashReport() },
@@ -130,6 +205,30 @@ class MainActivity : FragmentActivity() {
                             shareCrashReport(pendingCrash)
                         },
                     )
+                } else if (state.showUnfinishedPrompt && unfinished != null && currentRoute == ROUTE_HOME) {
+                    HoloDialog(
+                        title = stringResource(R.string.unfinished_scan_title),
+                        onDismissRequest = { viewModel.dismissUnfinishedPrompt() },
+                        negativeText = stringResource(R.string.unfinished_scan_discard),
+                        onNegative = { viewModel.discardUnfinishedSession() },
+                        positiveText = stringResource(R.string.unfinished_scan_continue),
+                        onPositive = {
+                            pendingResumeSession = unfinished
+                            viewModel.dismissUnfinishedPrompt()
+                            navController.navigate(ROUTE_CAMERA)
+                        },
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.unfinished_scan_body, unfinished.pages.size),
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontSize = 15.sp,
+                                lineHeight = 22.sp,
+                                color = HoloTheme.colors.text,
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -163,6 +262,8 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_OPENING = "opening"
         private const val ROUTE_WELCOME = "welcome"
         private const val ROUTE_HOME = "home"
+        private const val ROUTE_CAMERA = "camera"
+        private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"
         private const val ROUTE_BENCHMARK = "benchmark"
     }
