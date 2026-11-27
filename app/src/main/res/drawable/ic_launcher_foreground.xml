@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- Scale 0.68 centered at 512,512 so viewfinder corners stay inside the 72dp adaptive safe zone -->
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+
+        <!-- Soft green scan glow above the scan line -->
+        <path android:pathData="M200,428H824V512H200Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="512"
+                    android:endY="512"
+                    android:startX="512"
+                    android:startY="428"
+                    android:type="linear">
+                    <item android:color="#0033D69B" android:offset="0" />
+                    <item android:color="#5733D69B" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Upper half of SM: solid #33D69B -->
+        <group>
+            <clip-path android:pathData="M0,0H1024V512H0Z" />
+            <path
+                android:fillColor="#FF33D69B"
+                android:pathData="M374.6,621.2Q348.9,621.2 325.0,614.8Q301.1,608.3 286.1,598.1L305.6,554.3Q319.8,563.3 338.2,569.2Q356.6,575.0 374.9,575.0Q387.3,575.0 394.8,572.8Q402.3,570.5 405.7,566.8Q409.1,563.0 409.1,557.9Q409.1,550.7 402.5,546.5Q395.9,542.3 385.4,539.6Q374.9,536.9 362.2,534.2Q349.4,531.5 336.7,527.3Q323.9,523.1 313.4,516.3Q302.9,509.6 296.4,498.7Q289.8,487.7 289.8,470.9Q289.8,452.0 300.1,436.7Q310.4,421.4 331.1,412.1Q351.9,402.8 382.8,402.8Q403.4,402.8 423.4,407.5Q443.4,412.1 458.9,421.1L440.6,465.2Q425.6,457.1 410.9,453.0Q396.3,449.0 382.4,449.0Q370.1,449.0 362.6,451.5Q355.1,454.1 351.9,458.3Q348.6,462.5 348.6,467.9Q348.6,474.8 355.0,478.9Q361.4,482.9 372.1,485.5Q382.8,488.0 395.5,490.7Q408.3,493.4 421.0,497.5Q433.8,501.5 444.3,508.3Q454.8,515.0 461.2,526.0Q467.6,536.9 467.6,553.4Q467.6,571.7 457.3,587.2Q446.9,602.6 426.4,611.9Q405.9,621.2 374.6,621.2ZM487.0,617.0L487.0,407.0L535.9,407.0L622.9,549.8L597.0,549.8L681.7,407.0L730.5,407.0L731.2,617.0L676.5,617.0L676.0,490.1L685.2,490.1L622.0,596.3L595.5,596.3L530.5,490.1L541.9,490.1L541.9,617.0L487.0,617.0Z" />
+        </group>
+
+        <!-- Lower half of SM: white outline stroke 9 -->
+        <group>
+            <clip-path android:pathData="M0,512H1024V1024H0Z" />
+            <path
+                android:fillColor="#00000000"
+                android:pathData="M374.6,621.2Q348.9,621.2 325.0,614.8Q301.1,608.3 286.1,598.1L305.6,554.3Q319.8,563.3 338.2,569.2Q356.6,575.0 374.9,575.0Q387.3,575.0 394.8,572.8Q402.3,570.5 405.7,566.8Q409.1,563.0 409.1,557.9Q409.1,550.7 402.5,546.5Q395.9,542.3 385.4,539.6Q374.9,536.9 362.2,534.2Q349.4,531.5 336.7,527.3Q323.9,523.1 313.4,516.3Q302.9,509.6 296.4,498.7Q289.8,487.7 289.8,470.9Q289.8,452.0 300.1,436.7Q310.4,421.4 331.1,412.1Q351.9,402.8 382.8,402.8Q403.4,402.8 423.4,407.5Q443.4,412.1 458.9,421.1L440.6,465.2Q425.6,457.1 410.9,453.0Q396.3,449.0 382.4,449.0Q370.1,449.0 362.6,451.5Q355.1,454.1 351.9,458.3Q348.6,462.5 348.6,467.9Q348.6,474.8 355.0,478.9Q361.4,482.9 372.1,485.5Q382.8,488.0 395.5,490.7Q408.3,493.4 421.0,497.5Q433.8,501.5 444.3,508.3Q454.8,515.0 461.2,526.0Q467.6,536.9 467.6,553.4Q467.6,571.7 457.3,587.2Q446.9,602.6 426.4,611.9Q405.9,621.2 374.6,621.2ZM487.0,617.0L487.0,407.0L535.9,407.0L622.9,549.8L597.0,549.8L681.7,407.0L730.5,407.0L731.2,617.0L676.5,617.0L676.0,490.1L685.2,490.1L622.0,596.3L595.5,596.3L530.5,490.1L541.9,490.1L541.9,617.0L487.0,617.0Z"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="9" />
+        </group>
+
+        <!-- Green scan line with bright core -->
+        <path
+            android:fillColor="#FF33D69B"
+            android:pathData="M206,506H818A6,6 0 0,1 824,512A6,6 0 0,1 818,518H206A6,6 0 0,1 200,512A6,6 0 0,1 206,506Z" />
+        <path
+            android:fillColor="#FFE8FFF5"
+            android:pathData="M238,510H786A2,2 0 0,1 788,512A2,2 0 0,1 786,514H238A2,2 0 0,1 236,512A2,2 0 0,1 238,510Z" />
+
+        <!-- Four white viewfinder corners -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M200,310 V200 H310 M714,200 H824 V310 M824,714 V824 H714 M310,824 H200 V714"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="40" />
+    </group>
+</vector>

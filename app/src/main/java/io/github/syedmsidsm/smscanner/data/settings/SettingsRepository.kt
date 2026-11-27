@@ -1,0 +1,114 @@
+package io.github.syedmsidsm.smscanner.data.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.util.Locale
+
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "smscanner_settings",
+)
+
+class SettingsRepository(private val dataStore: DataStore<Preferences>) {
+
+    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
+
+    val settings: Flow<AppSettings> = dataStore.data.map { prefs ->
+        val defaults = AppSettings(ocrLanguages = AppSettings.defaultOcrLanguages(Locale.getDefault()))
+        AppSettings(
+            autoShutter = prefs[Keys.AUTO_SHUTTER] ?: defaults.autoShutter,
+            shutterSound = prefs[Keys.SHUTTER_SOUND] ?: defaults.shutterSound,
+            autoCrop = prefs[Keys.AUTO_CROP] ?: defaults.autoCrop,
+            volumeKeysShoot = prefs[Keys.VOLUME_KEYS_SHOOT] ?: defaults.volumeKeysShoot,
+            scanner = enumOrDefault(prefs[Keys.SCANNER], defaults.scanner),
+            cropScreen = enumOrDefault(prefs[Keys.CROP_SCREEN], defaults.cropScreen),
+            startFilter = enumOrDefault(prefs[Keys.START_FILTER], defaults.startFilter),
+            offerScreenshots = prefs[Keys.OFFER_SCREENSHOTS] ?: defaults.offerScreenshots,
+            readText = prefs[Keys.READ_TEXT] ?: defaults.readText,
+            ocrLanguages = prefs[Keys.OCR_LANGUAGES]
+                ?.mapNotNull { code -> OcrLanguage.entries.firstOrNull { it.code == code } }
+                ?.toSet()
+                ?.takeIf { it.isNotEmpty() }
+                ?: defaults.ocrLanguages,
+            markUnsure = prefs[Keys.MARK_UNSURE] ?: defaults.markUnsure,
+            joinLines = prefs[Keys.JOIN_LINES] ?: defaults.joinLines,
+            namePattern = prefs[Keys.NAME_PATTERN] ?: defaults.namePattern,
+            mirrorPdf = prefs[Keys.MIRROR_PDF] ?: defaults.mirrorPdf,
+            pageSize = enumOrDefault(prefs[Keys.PAGE_SIZE], defaults.pageSize),
+            fileSize = enumOrDefault(prefs[Keys.FILE_SIZE], defaults.fileSize),
+            searchablePdf = prefs[Keys.SEARCHABLE_PDF] ?: defaults.searchablePdf,
+            shareAs = enumOrDefault(prefs[Keys.SHARE_AS], defaults.shareAs),
+            autoBackup = prefs[Keys.AUTO_BACKUP] ?: defaults.autoBackup,
+            protectBackups = prefs[Keys.PROTECT_BACKUPS] ?: defaults.protectBackups,
+            driveCopy = prefs[Keys.DRIVE_COPY] ?: defaults.driveCopy,
+            driveWifiOnly = prefs[Keys.DRIVE_WIFI_ONLY] ?: defaults.driveWifiOnly,
+            driveKeepLast = prefs[Keys.DRIVE_KEEP_LAST] ?: defaults.driveKeepLast,
+            lockOn = prefs[Keys.LOCK_ON] ?: defaults.lockOn,
+            fingerprint = prefs[Keys.FINGERPRINT] ?: defaults.fingerprint,
+            relockAfter = enumOrDefault(prefs[Keys.RELOCK_AFTER], defaults.relockAfter),
+            hideInRecents = prefs[Keys.HIDE_IN_RECENTS] ?: defaults.hideInRecents,
+            updateCheck = prefs[Keys.UPDATE_CHECK] ?: defaults.updateCheck,
+            testVersions = prefs[Keys.TEST_VERSIONS] ?: defaults.testVersions,
+            translateWifiOnly = prefs[Keys.TRANSLATE_WIFI_ONLY] ?: defaults.translateWifiOnly,
+            theme = enumOrDefault(prefs[Keys.THEME], defaults.theme),
+            firstRunDone = prefs[Keys.FIRST_RUN_DONE] ?: defaults.firstRunDone,
+            sortOrder = enumOrDefault(prefs[Keys.SORT_ORDER], defaults.sortOrder),
+            homeView = enumOrDefault(prefs[Keys.HOME_VIEW], defaults.homeView),
+        )
+    }
+
+    suspend fun completeFirstRun(updateCheck: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.FIRST_RUN_DONE] = true
+            prefs[Keys.UPDATE_CHECK] = updateCheck
+        }
+    }
+
+    private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
+        raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
+
+    private object Keys {
+        val AUTO_SHUTTER = booleanPreferencesKey("autoShutter")
+        val SHUTTER_SOUND = booleanPreferencesKey("shutterSound")
+        val AUTO_CROP = booleanPreferencesKey("autoCrop")
+        val VOLUME_KEYS_SHOOT = booleanPreferencesKey("volumeKeysShoot")
+        val SCANNER = stringPreferencesKey("scanner")
+        val CROP_SCREEN = stringPreferencesKey("cropScreen")
+        val START_FILTER = stringPreferencesKey("startFilter")
+        val OFFER_SCREENSHOTS = booleanPreferencesKey("offerScreenshots")
+        val READ_TEXT = booleanPreferencesKey("readText")
+        val OCR_LANGUAGES = stringSetPreferencesKey("ocrLanguages")
+        val MARK_UNSURE = booleanPreferencesKey("markUnsure")
+        val JOIN_LINES = booleanPreferencesKey("joinLines")
+        val NAME_PATTERN = stringPreferencesKey("namePattern")
+        val MIRROR_PDF = booleanPreferencesKey("mirrorPdf")
+        val PAGE_SIZE = stringPreferencesKey("pageSize")
+        val FILE_SIZE = stringPreferencesKey("fileSize")
+        val SEARCHABLE_PDF = booleanPreferencesKey("searchablePdf")
+        val SHARE_AS = stringPreferencesKey("shareAs")
+        val AUTO_BACKUP = booleanPreferencesKey("autoBackup")
+        val PROTECT_BACKUPS = booleanPreferencesKey("protectBackups")
+        val DRIVE_COPY = booleanPreferencesKey("driveCopy")
+        val DRIVE_WIFI_ONLY = booleanPreferencesKey("driveWifiOnly")
+        val DRIVE_KEEP_LAST = intPreferencesKey("driveKeepLast")
+        val LOCK_ON = booleanPreferencesKey("lockOn")
+        val FINGERPRINT = booleanPreferencesKey("fingerprint")
+        val RELOCK_AFTER = stringPreferencesKey("relockAfter")
+        val HIDE_IN_RECENTS = booleanPreferencesKey("hideInRecents")
+        val UPDATE_CHECK = booleanPreferencesKey("updateCheck")
+        val TEST_VERSIONS = booleanPreferencesKey("testVersions")
+        val TRANSLATE_WIFI_ONLY = booleanPreferencesKey("translateWifiOnly")
+        val THEME = stringPreferencesKey("theme")
+        val FIRST_RUN_DONE = booleanPreferencesKey("firstRunDone")
+        val SORT_ORDER = stringPreferencesKey("sortOrder")
+        val HOME_VIEW = stringPreferencesKey("homeView")
+    }
+}

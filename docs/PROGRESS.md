@@ -4,17 +4,17 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 0 — Foundation (not started)
-- **Current step:** waiting for the owner to say "start Block 0"
-- **Last test version:** none yet
+- **Current block:** Block 0 — Foundation (closed ✅)
+- **Current step:** waiting for the owner to say when to start Block 1
+- **Last test version:** `v0.00.0` (Block 0 closed; `beta.1` and `beta.2` passed)
 
 ## Owner's phone
 
 | | |
 | --- | --- |
-| Make and model | (Block 0, owner item O0.2) |
-| Android version | |
-| Google Play services | yes / no |
+| Make and model | Samsung Galaxy S24 Ultra |
+| Android version | Android 17 |
+| Google Play services | yes |
 
 A cheap Android phone (3 GB of memory or less) is added for Block 28 (SPEC 12.3).
 
@@ -24,7 +24,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 
 | Block | Name | Status | Closed on | Owner's words |
 | --- | --- | --- | --- | --- |
-| 0 | Foundation: repository, rules, signing, opening screen | ⬜ | | |
+| 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
 | 1 | Reading benchmark | ⬜ | | |
 | 2 | Camera | ⬜ | | |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
@@ -62,6 +62,57 @@ See SPEC section 15.
 
 Each block adds its own section here when it starts: the checklist of elements from its design boards (SPEC 0.3, step 3), each step's check result, APK sizes, links to test versions, and the owner's results.
 
+### Block 0 — Foundation
+
+**Design checklist (SPEC 0.3, step 3):**
+
+- **Logo (D2 — `MergedWhite`):**
+  - [x] Dark tile vertical gradient `#2A2A2A` → `#121212` (adaptive icon background)
+  - [x] White viewfinder corners inside safe area (stroke 40 on 1024 grid, round caps/joins)
+  - [x] "SM" converted to vector paths (Montserrat ExtraBold): solid `#33D69B` above y = 512, white outline (stroke 9) below y = 512
+  - [x] Green scan line `#33D69B` (x 200–824, y 506–518, rx 6) with inner `#E8FFF5` highlight and soft green top glow
+  - [x] Monochrome one-colour version for Android 13+ themed icons
+- **Opening screen (`Main`, `Storyboard`):**
+  - [x] System splash screen API with static icon; on first launch play full animation on `#0C0C0C` background
+  - [x] White corners close in (0.2–0.6 s), green scan line sweeps down turning top of SM green (0.6–1.4 s), "SMscanner" (bold SM + light scanner, 34 sp) and subtitle "Scans and reads, right on your phone" (14 sp `#A8A8A8`) fade in (1.4–1.8 s)
+  - [x] Respect system "Remove animations" (show finished logo immediately)
+  - [x] On later launches, show only while app loads (no artificial wait)
+- **Welcome pages (`Welcome`, `Welcome2`, `Welcome3`):**
+  - [x] Shown once after first-launch animation; swipe or tap buttons; 3 indicator dots (`#33D69B` active, `#4A4A4A` inactive); top-left 32 dp logo + "SMscanner"
+  - [x] Page 1: page-in-viewfinder graphic, "Scan any page", body text, bottom bar `SKIP | NEXT ›`
+  - [x] Page 2: 4 language rows (`EN` Roboto, `AR` Noto Naskh Arabic, `UR` Noto Nastaliq Urdu, `KN` Noto Sans Kannada with RTL/LTR), "Reads the words", body text, bottom bar `SKIP | NEXT ›`
+  - [x] Page 3: phone-with-shield graphic, "Kept on your phone", body text, ticked checkbox card "Tell me when a new version is out" / "Uses Android's notification permission" (GitHub version only; hidden on F-Droid), bottom bar `BACK | GET STARTED`
+  - [x] Tapping `SKIP` goes straight to Home; tapping `GET STARTED` saves `updateCheck` and, if ticked on Android 13+, asks for `POST_NOTIFICATIONS` permission; camera permission is NOT asked here
+- **Empty Home screen (`06-home/Empty`):**
+  - [x] Dark Holo background `#0C0C0C`, 56 dp `#1C1C1C` action bar with 32 dp logo + Roboto Light 22 sp "SMscanner"
+  - [x] Empty state illustration (circle `#16261F`, white page with green scan line), "No documents yet", subtitle "Everything stays on your phone."
+  - [x] Hide unbuilt controls per SPEC Block 0 step 10 & golden rule 5: no camera button, no Tools tab, no Settings/Search/Filter/Sort/Grid/Select/Scan/Import buttons whose blocks aren't built yet
+- **Crash report dialog (`07-everyday/CrashReport`):**
+  - [x] On crash, save stack trace, phone model, Android version, app version in private storage (no document names or text, S12)
+  - [x] On next launch, show Holo dialog `#1C1C1C` with `#3A3A3A` border, green title "SMscanner closed unexpectedly" + 2 dp `#33D69B` underline, explanation paragraphs, two-button grid `NO | SEND`
+  - [x] `NO` deletes the report; `SEND` opens Android share sheet with plain text report; never shown twice for the same crash
+
+**APK sizes (SPEC 0.4, step 3 — budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **2.23 MB** (2,334,338 bytes)
+- `app-fdroid-release.apk`: **2.23 MB** (2,334,182 bytes)
+
+**Step checks:**
+- Step 0 (Start Block 0): ✅ Branch `block-00-foundation` created from clean `main`; Block 0 design boards read and checklist recorded.
+- Step 1 (Confirm identity): ✅ Owner confirmed "yes" (`SMscanner`, `io.github.syedmsidsm.smscanner`, `GNU AGPL-3.0`). Owner items O0.1 (GitHub 2FA) and O0.2 (Samsung Galaxy S24 Ultra, Android 17, Play services: yes) done.
+- Step 2 (Repository basics): ✅ `LICENSE` (AGPL-3.0), `README.md`, `SECURITY.md`, `PRIVACY.md`, `CHANGELOG.md`, `NOTICE`, `.gitignore`, `.editorconfig` verified; secret scan clean.
+- Step 3 (Check versions): ✅ Newest stable versions checked 2026-11-27 (Gradle 9.9.2, AGP 9.5.3, Kotlin 2.4.21, KSP 2.3.14, Compose BOM 2026.11.01, compileSdk 37.2 / targetSdk 37 / minSdk 26) in `gradle/libs.versions.toml` and `docs/VERSIONS.md`.
+- Step 4 (Gradle project): ✅ `assembleGithubDebug` and `assembleFdroidDebug` succeeded; `assembleGithubRelease` without signing config failed with clear error.
+- Step 5 (Dependency safety): ✅ `gradle/verification-metadata.xml` (SHA-256) and `.github/dependabot.yml` added; tampered-checksum test failed as expected.
+- Step 6 (CI): ✅ `.github/workflows/build.yml` and `release.yml` added with actions pinned to commit SHAs, F-Droid dependency check, and secret scan.
+- Step 7 (App skeleton): ✅ `SMscannerApp`, `AppContainer`, `MainActivity` (`FragmentActivity`), Room v1 schema exported (`app/schemas/.../1.json`) with all 8 tables + starter tags, DataStore settings with SPEC section 8 defaults, `SafePaths`, `CrashReportStore`; all unit tests passed (`testGithubDebugUnitTest`, `testFdroidDebugUnitTest`).
+- Step 8 (Holo kit): ✅ `ui/holo/` dark/light tokens, bundled Roboto, all Holo components, and debug-only Look book (long-press Home title in debug builds).
+- Step 9 (Fonts & icon): ✅ Bundled Roboto, Noto Naskh Arabic, Noto Nastaliq Urdu, Noto Sans Kannada; D2 adaptive + monochrome launcher icons with Montserrat ExtraBold "SM" as static vector paths.
+- Step 10 (Opening, welcome, empty Home): ✅ Splash API + first-launch scan-line animation + 3 welcome pages (update tick GitHub-only) + empty Home without unbuilt controls.
+- Step 11 (Crash report): ✅ Opt-in Holo crash dialog + unit tests verifying technical-only payload (S12).
+- Step 12 (Design copies): ✅ All 14 design folders verified (`01-scan-flow` overview + 13 board folders with matching PNG and HTML counts).
+- Step 13 (PROGRESS.md): ✅ Updated with phone details, step checks, and APK sizes.
+- Step 14 (Finish): ✅ Local `testGithubDebugUnitTest`, `testFdroidDebugUnitTest`, `lintGithubRelease`, `lintFdroidRelease`, `assembleGithubRelease`, `assembleFdroidRelease`, merged manifest check, and F-Droid dependency check all passed. Owner items O0.3 & O0.4 done. Tagged `v0.00.0-beta.1` and pushed for GitHub Actions release build.
+
 ## Log
 
 | Date | What happened |
@@ -70,3 +121,6 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-27 | SPEC.md 1.1: all 12 designs exported into `docs/design/` (84 boards as pictures and exact HTML, sources, notes); AGENTS.md and GEMINI.md added so any AI agent can build from the repository. |
 | 2026-11-27 | SPEC.md 1.2: every remaining screen designed: 07 Everyday screens (40 boards) and 08 Tool screens (43 boards), **waiting for the owner's approval** (SPEC 3.2, Q8). Old-app reusable pieces copied into `docs/reference/old-app/`. |
 | 2026-11-27 | The owner approved designs 07 and 08 ("Ok I approve"). SPEC.md 1.3: every note from every design copied into SPEC section 17; the easy-PIN warning (S8, Block 11) and the Split range check (Block 18.1) written into their blocks with owner tests. Every board detail missing from the blocks added (camera menus and hints, crop details, Review details, the Document More menu including Print, name from the page, auto shutter timing 0.8 s / 2%). Settings › Camera & scanning gains "Auto crop images" to match the approved camera panel (Settings canvas v14). All designs are now approved. |
+| 2026-11-27 | Started Block 0 (`block-00-foundation`). Added Block 0 design checklist to PROGRESS.md. Waiting for owner identity confirmation (step 1) and owner items (O0.1–O0.5). |
+| 2026-11-27 | Completed Block 0 steps 1–13: repo basics, newest stable versions, Gradle project (github/fdroid), SHA-256 dependency verification, CI workflows, Room DB v1, DataStore settings, Holo kit + Look book, bundled Roboto & Noto fonts, D2 adaptive/monochrome icon, opening animation, 3 welcome pages, empty Home, and opt-in crash report dialog. All local checks, lint, and R8 release builds passed (2.23 MB APK). Ready for PR and owner items O0.3–O0.4 before tagging `v0.00.0-beta.1`. |
+| 2026-11-27 | Closed Block 0 (`v0.00.0`). Owner tested `v0.00.0-beta.1` ("all work") and `v0.00.0-beta.2` in-place upgrade on Samsung Galaxy S24 Ultra (Android 17), confirmed "Block 0 is ok". Merged `block-00-foundation` into `main` and tagged `v0.00.0`. Waiting for owner to say when to start Block 1. |

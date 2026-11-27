@@ -1,0 +1,80 @@
+name: Build and Verify
+
+on:
+  push:
+    branches: ["main", "block-*"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Secret scan (SPEC S11)
+        run: |
+          if git grep -nE '(AIza[0-9A-Za-z_-]{35}|BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY|ghp_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{20,}|AKIA[0-9A-Z]{16})'; then
+            echo "::error::Potential secret found in repository!"
+            exit 1
+          fi
+          echo "Secret scan clean."
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Ensure Android SDK 37.2 is installed
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2"
+
+      - name: Generate throwaway CI signing key (never published)
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-throwaway.jks" \
+            -alias ci \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "ci-throwaway-pass" \
+            -keypass "ci-throwaway-pass" \
+            -dname "CN=CI Throwaway, O=SMscanner"
+
+      - name: Unit tests, lint, and release builds
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/ci-throwaway.jks
+          KEYSTORE_PASSWORD: ci-throwaway-pass
+          KEY_ALIAS: ci
+          KEY_PASSWORD: ci-throwaway-pass
+        run: |
+          ./gradlew \
+            testGithubDebugUnitTest \
+            testFdroidDebugUnitTest \
+            lintGithubRelease \
+            lintFdroidRelease \
+            assembleGithubRelease \
+            assembleFdroidRelease
+
+      - name: Check F-Droid dependency tree has no closed Google libraries (SPEC 5.4)
+        run: |
+          ./gradlew :app:dependencies --configuration fdroidReleaseRuntimeClasspath > "$RUNNER_TEMP/fdroid-deps.txt"
+          if grep -E '(com\.google\.android\.gms|com\.google\.mlkit|com\.google\.firebase)' "$RUNNER_TEMP/fdroid-deps.txt"; then
+            echo "::error::Closed Google dependency found in fdroid flavor!"
+            exit 1
+          fi
+          echo "F-Droid dependency check clean."
+
+      - name: Upload GitHub-flavor APK artifact (throwaway-signed)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smscanner-github-release-ci
+          path: app/build/outputs/apk/github/release/*.apk
+          retention-days: 7

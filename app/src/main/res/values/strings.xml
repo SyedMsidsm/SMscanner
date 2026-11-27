@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_title">SMscanner</string>
+    <string name="app_brand_sm">SM</string>
+    <string name="app_brand_scanner">scanner</string>
+    <string name="opening_tagline">Scans and reads, right on your phone</string>
+
+    <!-- Holo shared controls -->
+    <string name="switch_on">ON</string>
+    <string name="switch_off">OFF</string>
+    <string name="done_bar_cancel">✕ CANCEL</string>
+    <string name="done_bar_done">✓ DONE</string>
+    <string name="undo_action">UNDO</string>
+    <string name="dialog_cancel">CANCEL</string>
+    <string name="dialog_ok">OK</string>
+
+    <!-- Welcome pages (Opening screen boards 3–5) -->
+    <string name="welcome_skip">SKIP</string>
+    <string name="welcome_next">NEXT  ›</string>
+    <string name="welcome_back">BACK</string>
+    <string name="welcome_get_started">GET STARTED</string>
+
+    <string name="welcome_1_title">Scan any page</string>
+    <string name="welcome_1_body">Point the camera at a page. SMscanner finds the edges, straightens it and cleans it up.</string>
+
+    <string name="welcome_2_title">Reads the words</string>
+    <string name="welcome_2_body">English, Arabic, Urdu and Kannada. Every page can be searched, copied and shared as text.</string>
+    <string name="welcome_2_code_en">EN</string>
+    <string name="welcome_2_sample_en">Total due: BD 23.600</string>
+    <string name="welcome_2_code_ar">AR</string>
+    <string name="welcome_2_sample_ar">فاتورة الكهرباء</string>
+    <string name="welcome_2_code_ur">UR</string>
+    <string name="welcome_2_sample_ur">کرایہ نامہ</string>
+    <string name="welcome_2_code_kn">KN</string>
+    <string name="welcome_2_sample_kn">ಕನ್ನಡ ಪಾಠ</string>
+
+    <string name="welcome_3_title">Kept on your phone</string>
+    <string name="welcome_3_body">No account, no ads, nothing uploaded. Updates come from GitHub.</string>
+    <string name="welcome_3_body_fdroid">No account, no ads, nothing uploaded. Everything stays offline on your phone.</string>
+    <string name="welcome_3_update_title">Tell me when a new version is out</string>
+    <string name="welcome_3_update_summary">Uses Android\'s notification permission</string>
+
+    <!-- Home empty state (06 Home board 5) -->
+    <string name="home_empty_title">No documents yet</string>
+    <string name="home_empty_body">Everything stays on your phone.</string>
+    <string name="home_debug_lookbook_hint">Debug: long-press the SMscanner title to open the Holo Look book</string>
+
+    <!-- Crash report dialog (07 Everyday board 11) -->
+    <string name="crash_dialog_title">SMscanner closed unexpectedly</string>
+    <string name="crash_dialog_body_1">Send a report to help fix it? It holds only technical details: where the app went wrong, your phone model and the Android version.</string>
+    <string name="crash_dialog_body_2">None of your documents, their names or their text are in it. You’ll see the whole report and choose how to send it, for example by email.</string>
+    <string name="crash_dialog_no">NO</string>
+    <string name="crash_dialog_send">SEND</string>
+    <string name="crash_share_subject">SMscanner crash report</string>
+    <string name="crash_share_chooser">Send crash report</string>
+
+    <!-- Debug Look book (SPEC Block 0 step 8) -->
+    <string name="lookbook_title">Holo Look book</string>
+    <string name="lookbook_theme_section">Theme</string>
+    <string name="lookbook_dark_mode">Dark Holo theme</string>
+    <string name="lookbook_dark_summary">Dark (#0C0C0C) with SMscanner green (#33D69B)</string>
+    <string name="lookbook_light_summary">Light (#F7F7F7) with deep green (#0F7A55)</string>
+    <string name="lookbook_controls_section">Controls</string>
+    <string name="lookbook_checkbox_row">Holo tick box</string>
+    <string name="lookbook_checkbox_summary">22 dp square with overflowing green tick</string>
+    <string name="lookbook_switch_row">Holo ON/OFF switch</string>
+    <string name="lookbook_switch_summary">Used only for whole features</string>
+    <string name="lookbook_dialogs_section">Dialogs &amp; diagnostics</string>
+    <string name="lookbook_open_dialog">Show sample Holo dialog</string>
+    <string name="lookbook_test_crash">Simulate crash (debug test)</string>
+    <string name="lookbook_test_crash_summary">Writes a technical report and closes the app so the next launch shows the crash dialog</string>
+    <string name="lookbook_undo_sample">2 pages deleted</string>
+    <string name="lookbook_dialog_title">Sample Holo dialog</string>
+    <string name="lookbook_dialog_body">Green title with a 2 dp green line, square corners, and a two-button grid at the bottom.</string>
+</resources>
