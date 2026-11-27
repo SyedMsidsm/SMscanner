@@ -260,10 +260,13 @@ class OpenCvEdgeFinder : EdgeFinder {
             Core.split(hsv, channels)
             val sCh = channels[1]
             val vCh = channels[2]
+            val meanV = Core.mean(vCh).`val`[0]
             Imgproc.threshold(vCh, vOtsu, 0.0, 255.0, Imgproc.THRESH_BINARY + Imgproc.THRESH_OTSU)
             Core.compare(vCh, Scalar(200.0), vBright, Core.CMP_GT)
             Core.bitwise_or(vOtsu, vBright, vMask)
-            Core.compare(sCh, Scalar(70.0), sMask, Core.CMP_LT)
+            // Under dim warm indoor lighting, white paper has slightly higher HSV saturation
+            val satLimit = if (meanV < 95.0) 110.0 else 75.0
+            Core.compare(sCh, Scalar(satLimit), sMask, Core.CMP_LT)
             Core.bitwise_and(vMask, sMask, result)
             return result
         } finally {

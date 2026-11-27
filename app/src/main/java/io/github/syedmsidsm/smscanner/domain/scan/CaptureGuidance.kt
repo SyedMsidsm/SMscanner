@@ -73,9 +73,9 @@ object CaptureGuidance {
     const val COOLDOWN_MS = 1_500L
     const val LOST_FRAMES = 4
 
-    const val DARK_LUMA_THRESHOLD = 48f
+    const val DARK_LUMA_THRESHOLD = 30f
     const val GLARE_RATIO_THRESHOLD = 0.35f
-    const val BLUR_SHARPNESS_THRESHOLD = 65f
+    const val BLUR_SHARPNESS_THRESHOLD = 55f
 
     fun evaluateQualityOnly(quality: FrameQuality): GuidanceHint = when {
         quality.meanLuma < DARK_LUMA_THRESHOLD -> GuidanceHint.TOO_DARK
@@ -94,18 +94,18 @@ object CaptureGuidance {
         quality: FrameQuality? = null,
         confidence: Float = 1f,
     ): GuidanceDecision {
-        // Lighting/glare warnings take precedence when severe
+        // Lighting/glare warnings take precedence when severe, while still keeping any detected outline visible
         if (quality != null) {
             if (quality.meanLuma < DARK_LUMA_THRESHOLD) {
                 return GuidanceDecision(
-                    state = state.copy(hint = GuidanceHint.TOO_DARK, steadySinceMs = null, prevQuad = quad),
+                    state = state.copy(hint = GuidanceHint.TOO_DARK, quad = quad, steadySinceMs = null, prevQuad = quad),
                     shouldCapture = false,
                     steadyProgress = 0f,
                 )
             }
             if (quality.brightPixelRatio > GLARE_RATIO_THRESHOLD) {
                 return GuidanceDecision(
-                    state = state.copy(hint = GuidanceHint.GLARE, steadySinceMs = null, prevQuad = quad),
+                    state = state.copy(hint = GuidanceHint.GLARE, quad = quad, steadySinceMs = null, prevQuad = quad),
                     shouldCapture = false,
                     steadyProgress = 0f,
                 )
