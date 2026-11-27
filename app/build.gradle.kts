@@ -167,6 +167,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
+    // Block 1 winning OCR engines (decision D26)
+    implementation(libs.tesseract4android)
+    "githubImplementation"(libs.mlkit.text.recognition)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

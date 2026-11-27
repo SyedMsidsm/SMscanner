@@ -72,4 +72,11 @@
     <string name="lookbook_undo_sample">2 pages deleted</string>
     <string name="lookbook_dialog_title">Sample Holo dialog</string>
     <string name="lookbook_dialog_body">Green title with a 2 dp green line, square corners, and a two-button grid at the bottom.</string>
+
+    <!-- Debug OCR Benchmark (SPEC Block 1 step 3) -->
+    <string name="benchmark_title">OCR Benchmark</string>
+    <string name="benchmark_row_summary">Run Tesseract 5 (fast/best) and ML Kit on test sheets</string>
+    <string name="benchmark_run">RUN BENCHMARK</string>
+    <string name="benchmark_export_csv">EXPORT CSV</string>
+    <string name="benchmark_csv_subject">SMscanner OCR Benchmark CSV</string>
 </resources>

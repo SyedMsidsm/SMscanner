@@ -47,6 +47,7 @@ import io.github.syedmsidsm.smscanner.ui.holo.HoloUndoBar
 @Composable
 fun LookBookScreen(
     onClose: () -> Unit,
+    onOpenBenchmark: () -> Unit,
     onTriggerTestCrash: () -> Unit,
 ) {
     var darkTheme by remember { mutableStateOf(true) }
@@ -110,6 +111,11 @@ fun LookBookScreen(
                 }
 
                 HoloSectionHeader(title = stringResource(R.string.lookbook_dialogs_section))
+                HoloPreferenceRow(
+                    title = stringResource(R.string.benchmark_title),
+                    summary = stringResource(R.string.benchmark_row_summary),
+                    onClick = onOpenBenchmark,
+                )
                 HoloPreferenceRow(
                     title = stringResource(R.string.lookbook_open_dialog),
                     onClick = { showDialog = true },

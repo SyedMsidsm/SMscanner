@@ -1,0 +1,5 @@
+Warranty and Storage Terms (Small Print)
+1. Equipment covered by this standard service notice must be stored in a dry indoor room between 10 and 35 degrees Celsius. Exposure to direct sunlight or moisture may reduce print longevity.
+2. Routine maintenance includes cleaning the feed rollers every 5,000 pages and replacing worn separation pads. Keep all serial numbers and purchase dates together for faster service lookup.
+3. Replacement parts are supplied with a 90-day workmanship guarantee from the date of installation. No personal information or account credentials are required to verify a standard parts receipt.
+4. For general technical documentation, refer to Manual Section 4.2 (pages 18 through 24) and Table 7-B for supported paper weights from 60 gsm to 160 gsm.

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 0 — Foundation (closed ✅)
-- **Current step:** waiting for the owner to say when to start Block 1
-- **Last test version:** `v0.00.0` (Block 0 closed; `beta.1` and `beta.2` passed)
+- **Current block:** Block 1 — Reading benchmark (closed ✅)
+- **Current step:** waiting for the owner to say when to start Block 2 (Camera)
+- **Last test version:** `v0.01.0` (Block 1 closed)
 
 ## Owner's phone
 
@@ -25,7 +25,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | Block | Name | Status | Closed on | Owner's words |
 | --- | --- | --- | --- | --- |
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
-| 1 | Reading benchmark | ⬜ | | |
+| 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
 | 2 | Camera | ⬜ | | |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
 | 4 | Crop screen | ⬜ | | |
@@ -113,6 +113,22 @@ Each block adds its own section here when it starts: the checklist of elements f
 - Step 13 (PROGRESS.md): ✅ Updated with phone details, step checks, and APK sizes.
 - Step 14 (Finish): ✅ Local `testGithubDebugUnitTest`, `testFdroidDebugUnitTest`, `lintGithubRelease`, `lintFdroidRelease`, `assembleGithubRelease`, `assembleFdroidRelease`, merged manifest check, and F-Droid dependency check all passed. Owner items O0.3 & O0.4 done. Tagged `v0.00.0-beta.1` and pushed for GitHub Actions release build.
 
+### Block 1 — Reading benchmark
+
+**Checklist (SPEC Block 1):**
+- [x] Step 0: Create `block-01-ocr-benchmark` from clean `main`, mark in progress, push.
+- [x] Step 1: Generate printable A4 test sheets (plain 12 pt, small 9 pt, two columns, receipt with numbers, plus mixed-with-English) and ground-truth `.txt` files for English, Arabic, Urdu, and Kannada in `test-pages/ocr/`.
+- [x] Step 2: Implement `OcrEngine` interface + candidates (Tesseract 5 `tessdata_best` & `tessdata_fast` for `eng`, `ara`, `urd`, `kan`; ML Kit Text Recognition Latin for English in `github` flavor only).
+- [x] Step 3: Pure-Kotlin CER/WER scorer (NFC + Arabic/Urdu letter-form folding) with unit tests + debug-only Holo Benchmark screen exporting CSV (CER, WER, seconds/page, peak memory).
+- [x] Step 5–7: Ran benchmark on Samsung Galaxy S24 Ultra (Tesseract 5 `fast`, Tesseract 5 `best`, ML Kit Latin, PaddleOCR PP-OCRv5 ONNX), pulled CSV (`docs/benchmarks/ocr-2026-11-27.csv`), wrote `docs/benchmarks/ocr-2026-11-27.md` with honest Nastaliq Urdu assessment (> 10% CER).
+- [x] Step 8: Recorded owner's engine choices in SPEC section 2 (decision D26): ML Kit Latin (GitHub English) + Tesseract 5 `tessdata_fast` (F-Droid English, Arabic, Kannada, Urdu marked Beta).
+- [x] Step 9: Removed PaddleOCR/ONNX Runtime and `tessdata_best`; bundled 4 winning `tessdata_fast` models (10.06 MB) in `app/src/main/assets/tessdata/` with `OcrModelStore`; kept debug-only Benchmark screen; all unit tests pass (`OcrMetricsTest`, `BenchmarkRunnerTest`).
+- [x] Step 10: Local unit tests, lint, R8 release builds, merged manifest check, and F-Droid dependency check all passed. Tagged `v0.01.0-beta.1`.
+
+**APK sizes (SPEC 0.4, step 3 — budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **38.91 MB** (40,802,208 bytes)
+- `app-fdroid-release.apk`: **20.12 MB** (21,098,278 bytes)
+
 ## Log
 
 | Date | What happened |
@@ -124,3 +140,5 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-27 | Started Block 0 (`block-00-foundation`). Added Block 0 design checklist to PROGRESS.md. Waiting for owner identity confirmation (step 1) and owner items (O0.1–O0.5). |
 | 2026-11-27 | Completed Block 0 steps 1–13: repo basics, newest stable versions, Gradle project (github/fdroid), SHA-256 dependency verification, CI workflows, Room DB v1, DataStore settings, Holo kit + Look book, bundled Roboto & Noto fonts, D2 adaptive/monochrome icon, opening animation, 3 welcome pages, empty Home, and opt-in crash report dialog. All local checks, lint, and R8 release builds passed (2.23 MB APK). Ready for PR and owner items O0.3–O0.4 before tagging `v0.00.0-beta.1`. |
 | 2026-11-27 | Closed Block 0 (`v0.00.0`). Owner tested `v0.00.0-beta.1` ("all work") and `v0.00.0-beta.2` in-place upgrade on Samsung Galaxy S24 Ultra (Android 17), confirmed "Block 0 is ok". Merged `block-00-foundation` into `main` and tagged `v0.00.0`. Waiting for owner to say when to start Block 1. |
+| 2026-11-27 | Started Block 1 (`block-01-ocr-benchmark`). Added Block 1 checklist to PROGRESS.md. |
+| 2026-11-28 | Closed Block 1 (`v0.01.0`). Measured Tesseract 5 `fast`/`best`, ML Kit Latin, and PaddleOCR PP-OCRv5 ONNX on Samsung Galaxy S24 Ultra; recorded winners in SPEC D26; removed losing engines; bundled `tessdata_fast` (10.06 MB). Owner confirmed "green and block 1 is ok". Merged `block-01-ocr-benchmark` into `main` and tagged `v0.01.0`. Waiting for owner to say when to start Block 2. |
