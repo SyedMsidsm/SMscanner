@@ -113,6 +113,8 @@ import io.github.syedmsidsm.smscanner.data.settings.CropScreenMode
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.scan.CaptureGuidance
+import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
+import io.github.syedmsidsm.smscanner.domain.scan.EdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceHint
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceState
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
@@ -223,7 +225,8 @@ fun CameraScreen(
     }
 
     // Persistent scan session
-    val edgeFinder = remember { OpenCvEdgeFinder() }
+    val docAligner = remember(context) { DocAlignerEdgeFinder(context.applicationContext) }
+    val qualityAnalyzer = remember { OpenCvEdgeFinder() }
     var session by remember { mutableStateOf(initialSession) }
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
@@ -254,7 +257,7 @@ fun CameraScreen(
                     val ok = ImageOrientation.copyUriToUprightJpeg(context.contentResolver, uri, destFile)
                     if (ok) {
                         val (normCorners, conf, unsure) = withContext(Dispatchers.IO) {
-                            detectNormalizedCorners(edgeFinder, destFile)
+                            detectNormalizedCorners(docAligner, destFile)
                         }
                         current = withContext(Dispatchers.IO) {
                             scanSessionStore.addPage(
@@ -427,19 +430,18 @@ fun CameraScreen(
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
-                                val quality = edgeFinder.analyzeRgbaQuality(
+                                val quality = qualityAnalyzer.analyzeRgbaQuality(
                                     rgbaBuffer = plane.buffer,
                                     width = proxy.width,
                                     height = proxy.height,
                                     rowStride = plane.rowStride,
                                 )
-                                val edgeRes = edgeFinder.findEdgesRgba(
+                                val edgeRes = docAligner.findEdgesRgba(
                                     rgbaBuffer = plane.buffer,
                                     width = proxy.width,
                                     height = proxy.height,
                                     rowStride = plane.rowStride,
                                     rotationDegrees = proxy.imageInfo.rotationDegrees,
-                                    workLongSide = 640,
                                 )
                                 if (edgeRes.frameWidth > 0 && edgeRes.frameHeight > 0) {
                                     liveFrameAspect = edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
@@ -519,7 +521,7 @@ fun CameraScreen(
                             try {
                                 ImageOrientation.bakeUprightJpeg(destFile)
                                 val (normCorners, conf, unsure) = withContext(Dispatchers.IO) {
-                                    detectNormalizedCorners(edgeFinder, destFile)
+                                    detectNormalizedCorners(docAligner, destFile)
                                 }
                                 val updated = withContext(Dispatchers.IO) {
                                     scanSessionStore.addPage(
@@ -1626,7 +1628,7 @@ private fun scaleQuad(q: Quad, w: Float, h: Float): Quad = Quad(
 )
 
 private fun detectNormalizedCorners(
-    edgeFinder: OpenCvEdgeFinder,
+    edgeFinder: EdgeFinder,
     file: java.io.File,
 ): Triple<List<Float>?, Float, Boolean> {
     val bmp = ImageOrientation.decodeThumbnail(file, maxSidePx = 1000) ?: return Triple(null, 0f, true)

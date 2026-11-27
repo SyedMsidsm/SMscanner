@@ -22,3 +22,4 @@ Libraries
 - Tesseract `tessdata_fast` trained models (`eng`, `ara`, `urd`, `kan`) — Apache License 2.0
 - Google ML Kit Text Recognition Latin (GitHub flavor only) — Google APIs Terms of Service
 - OpenCV for Android (`org.opencv:opencv`) — Apache License 2.0
+- DocAligner LCNet100 document-corner model (`DocsaidLab/DocAligner`) — Apache License 2.0
