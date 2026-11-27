@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 0 — Foundation (in progress)
-- **Current step:** Step 14 — PR pushed & waiting on owner items O0.3 & O0.4 to tag and publish `v0.00.0-beta.1`
-- **Last test version:** none yet (ready to tag `v0.00.0-beta.1`)
+- **Current block:** Block 0 — Foundation (waiting for the owner's test)
+- **Current step:** Step 14 — `v0.00.0-beta.1` tagged; waiting for owner approval in GitHub Actions and phone test results
+- **Last test version:** `v0.00.0-beta.1`
 
 ## Owner's phone
 
@@ -24,7 +24,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 
 | Block | Name | Status | Closed on | Owner's words |
 | --- | --- | --- | --- | --- |
-| 0 | Foundation: repository, rules, signing, opening screen | 🟡 | | |
+| 0 | Foundation: repository, rules, signing, opening screen | 🧪 | | |
 | 1 | Reading benchmark | ⬜ | | |
 | 2 | Camera | ⬜ | | |
 | 3 | Finding page edges and auto shutter | ⬜ | | |
@@ -111,7 +111,7 @@ Each block adds its own section here when it starts: the checklist of elements f
 - Step 11 (Crash report): ✅ Opt-in Holo crash dialog + unit tests verifying technical-only payload (S12).
 - Step 12 (Design copies): ✅ All 14 design folders verified (`01-scan-flow` overview + 13 board folders with matching PNG and HTML counts).
 - Step 13 (PROGRESS.md): ✅ Updated with phone details, step checks, and APK sizes.
-- Step 14 (Finish): ✅ Local `testGithubDebugUnitTest`, `testFdroidDebugUnitTest`, `lintGithubRelease`, `lintFdroidRelease`, `assembleGithubRelease`, `assembleFdroidRelease`, merged manifest check, and F-Droid dependency check all passed. ⏳ Waiting on owner items O0.3 & O0.4 before tagging `v0.00.0-beta.1`.
+- Step 14 (Finish): ✅ Local `testGithubDebugUnitTest`, `testFdroidDebugUnitTest`, `lintGithubRelease`, `lintFdroidRelease`, `assembleGithubRelease`, `assembleFdroidRelease`, merged manifest check, and F-Droid dependency check all passed. Owner items O0.3 & O0.4 done. Tagged `v0.00.0-beta.1` and pushed for GitHub Actions release build.
 
 ## Log
 
