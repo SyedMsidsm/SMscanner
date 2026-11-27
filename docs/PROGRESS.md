@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 2 — Camera (✅ Done — waiting for owner to say when to start Block 3)
-- **Current step:** Closed Block 2 (`v0.02.0`)
-- **Last test version:** `v0.02.0` (Block 2 closed)
+- **Current block:** Block 3 — Finding page edges and auto shutter (🧪 waiting for the owner's test)
+- **Current step:** Step 9 — Owner testing `v0.03.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.03.0-beta.1` (Block 3)
 
 ## Owner's phone
 
@@ -27,7 +27,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
 | 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
 | 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
-| 3 | Finding page edges and auto shutter | ⬜ | | |
+| 3 | Finding page edges and auto shutter | 🧪 | | |
 | 4 | Crop screen | ⬜ | | |
 | 5 | Review and filters | ⬜ | | |
 | 6 | Saving and the Document screen | ⬜ | | |
@@ -151,6 +151,24 @@ Each block adds its own section here when it starts: the checklist of elements f
 - Local `testGithubDebugUnitTest`, `testFdroidDebugUnitTest`, `lintGithubRelease`, `lintFdroidRelease`, `assembleGithubRelease`, `assembleFdroidRelease`, F-Droid dependency check (CLEAN), and merged manifest permission check (`CAMERA` added) all passed.
 - Installed fresh `app-github-debug.apk` (`v0.02.0-beta.1`) on owner's Samsung Galaxy S24 Ultra (`R5CY34L920Y`) and tagged `v0.02.0-beta.1`.
 
+### Block 3 — Finding page edges and auto shutter
+
+**Checklist (SPEC Block 3):**
+- [x] Step 0: Create `block-03-page-edges` from clean `main`, mark in progress.
+- [x] Step 1: Copy 7 golden test photos + `expected.json` into `test-pages/edges/`.
+- [x] Step 2: Pure-Kotlin `EdgeMetrics` corner-error scoring (% of diagonal, ≤ 2% pass / null match) with unit tests (`EdgeMetricsTest`).
+- [x] Step 3: `EdgeFinder` interface + OpenCV 4.14.0 `OpenCvEdgeFinder` (1:1 port of `reference_detect.py` returning corners + `0..1` confidence).
+- [x] Step 4: Ran edge benchmark on Samsung Galaxy S24 Ultra (`EdgeBenchmarkInstrumentedTest`): 7/7 passed (100%), 0.48% avg corner error, 14.4 ms/frame live; committed `docs/benchmarks/edges-2026-11-28.md` and `.csv`.
+- [x] Step 5: Live smoothed green page outline on Camera preview at ~10–12 fps with no lag.
+- [x] Step 6: Auto shutter (confidence ≥ 0.45, corners steady < 2% for 0.8 s with green ring filling around shutter, sharp frame; respects `Auto shutter` switch).
+- [x] Step 7: Save detected corners, confidence, and `unsure` flag (< 0.55) with each captured/imported page in `ScanSessionPage`, rendered as green/amber overlays in debug `SessionPhotosScreen`.
+- [x] Step 8: Edge-based guidance hints (`Searching for a page…`, `Move closer`, `Move farther`, `Hold still…`, `Capturing…`) + 1.5 s cooldown and page-move/leave gate so the same page is never captured twice; unit tests updated and passing (`CaptureGuidanceTest`).
+- [x] Step 9: Full checks (unit tests, S24 Ultra instrumented benchmark, lint, R8 release builds, F-Droid clean, APK sizes) + debug APK installed on S24 Ultra + tag `v0.03.0-beta.1`.
+
+**APK sizes (SPEC 0.4, step 3 — budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **40.88 MB**
+- `app-fdroid-release.apk`: **31.61 MB**
+
 ## Log
 
 | Date | What happened |
@@ -166,3 +184,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Closed Block 1 (`v0.01.0`). Measured Tesseract 5 `fast`/`best`, ML Kit Latin, and PaddleOCR PP-OCRv5 ONNX on Samsung Galaxy S24 Ultra; recorded winners in SPEC D26; removed losing engines; bundled `tessdata_fast` (10.06 MB). Owner confirmed "green and block 1 is ok". Merged `block-01-ocr-benchmark` into `main` and tagged `v0.01.0`. Waiting for owner to say when to start Block 2. |
 | 2026-11-28 | Completed Block 2 (`block-02-camera`) implementation and checks: CameraX 1.7.0, ExifInterface 1.4.2, upright EXIF saving in all 4 orientations, 5-icon OKEN top bar + menus, live brightness/glare/blur hints + `CaptureGuidance`, persistent `ScanSessionStore` + unfinished-scan & discard dialogs, Photo Picker / Import Files, camera permission screen, and debug-only Home Camera FAB + Session Photos viewer. All tests, lint, R8 release builds (39.51 MB GitHub / 20.75 MB F-Droid), and F-Droid dependency check passed. Tagged `v0.02.0-beta.1` and installed debug APK on S24 Ultra for owner testing. |
 | 2026-11-28 | Closed Block 2 (`v0.02.0`). Fixed `Import Files` to use Android Files picker (`OpenMultipleDocuments`), upgraded top-bar icons to crisp 24–26 dp vector icons, restored `🖼`/`📁` import icons, and centered the shutter button. Owner confirmed "block 2 ok" on Samsung Galaxy S24 Ultra. Merged `block-02-camera` into `main` and tagged `v0.02.0`. Waiting for owner to say when to start Block 3. |
+| 2026-11-28 | Completed Block 3 (`block-03-page-edges`) implementation, S24 Ultra 7/7 golden edge benchmark (0.48% avg corner error, 14.4 ms/frame live), live smoothed green outline, 0.8 s auto-shutter progress ring, page-change anti-duplicate gate, and saved edge overlays. Enabled compressed `jniLibs` (`useLegacyPackaging = true`): GitHub APK 40.88 MB / F-Droid 31.61 MB (CLEAN). Installed `v0.03.0-beta.1` debug APK on S24 Ultra for owner testing. |

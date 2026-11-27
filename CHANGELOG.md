@@ -2,6 +2,15 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.03.0-beta.1 (Block 3 — Finding Page Edges & Auto Shutter)
+
+- Added real-time page-edge detection (`OpenCvEdgeFinder`, OpenCV 4.14.0 Apache-2.0) running at ~10–12 fps on the camera preview with smooth corner interpolation and a live green page outline.
+- Added hands-free **Auto shutter**: when a page is steady (< 2% corner movement for ~0.8 s) and sharp, a green progress ring fills around the shutter button and takes the photo automatically; waits 1.5 s and for the page to move or leave so the same page is never captured twice.
+- Added edge-based live hints (`Searching for a page…`, `Move closer`, `Move farther`, `Hold still…`, `Capturing…`) alongside dark/glare/blur warnings.
+- Saved detected corners, confidence, and the `unsure` flag with every captured/imported photo (shown as green/amber outlines in the debug Session Photos list).
+- Benchmarked on Samsung Galaxy S24 Ultra (`docs/benchmarks/edges-2026-11-28.md`): 7/7 golden scenes passed (0.48% average corner error, 14.4 ms/frame live).
+- Enabled compressed native library packaging (`useLegacyPackaging = true`), keeping release APKs compact (**40.88 MB** GitHub / **31.61 MB** F-Droid).
+
 ## 0.02.0 (Block 2 — Camera)
 
 - Closed Block 2 after owner verification on Samsung Galaxy S24 Ultra: full-screen CameraX 1.7.0 camera with portrait lock, 4-way upright EXIF saving, 24 dp top bar icons in OKEN order, Android Files picker for `Import Files`, Gallery picker for `Import`, centered shutter button, live quality hints & `CaptureGuidance`, persistent `ScanSessionStore` with unfinished-scan recovery and discard confirmation, and camera permission screen.

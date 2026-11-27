@@ -82,4 +82,34 @@ class CaptureGuidanceTest {
         assertEquals(GuidanceHint.BLURRY, CaptureGuidance.evaluateQualityOnly(FrameQuality(120f, 0.05f, 25f)))
         assertEquals(GuidanceHint.NONE, CaptureGuidance.evaluateQualityOnly(FrameQuality(130f, 0.05f, 180f)))
     }
+
+    @Test
+    fun samePageDoesNotRecaptureUntilPageMovesOrLeaves() {
+        val good = rectQuad(100f, 100f, 800f, 800f)
+        var d = CaptureGuidance.update(GuidanceState(), good, 1000, 1000, nowMs = 1_000L)
+        d = CaptureGuidance.update(d.state, good, 1000, 1000, nowMs = 1_850L)
+        assertTrue(d.shouldCapture)
+
+        // Even well past 1.5s cooldown, holding the exact same page must NOT fire again
+        d = CaptureGuidance.update(d.state, good, 1000, 1000, nowMs = 5_000L)
+        assertFalse(d.shouldCapture)
+        d = CaptureGuidance.update(d.state, good, 1000, 1000, nowMs = 7_000L)
+        assertFalse(d.shouldCapture)
+
+        // Once the page leaves (null), returning a page and holding steady 0.8s captures again
+        d = CaptureGuidance.update(d.state, null, 1000, 1000, nowMs = 7_200L)
+        d = CaptureGuidance.update(d.state, good, 1000, 1000, nowMs = 7_500L)
+        assertFalse(d.shouldCapture)
+        d = CaptureGuidance.update(d.state, good, 1000, 1000, nowMs = 8_350L)
+        assertTrue(d.shouldCapture)
+    }
+
+    @Test
+    fun lowConfidenceNeverTriggersAutoCapture() {
+        val good = rectQuad(100f, 100f, 800f, 800f)
+        var d = CaptureGuidance.update(GuidanceState(), good, 1000, 1000, nowMs = 1_000L, confidence = 0.25f)
+        d = CaptureGuidance.update(d.state, good, 1000, 1000, nowMs = 2_500L, confidence = 0.25f)
+        assertFalse(d.shouldCapture)
+        assertEquals(0f, d.steadyProgress, 1e-6f)
+    }
 }

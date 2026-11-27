@@ -26,6 +26,7 @@ Checked on **2026-11-27** against official upstream feeds (`services.gradle.org`
 | `com.google.mlkit:text-recognition` *(GitHub only)* | `16.0.1` | Google Maven |
 | `androidx.camera:camera-*` (CameraX) | `1.7.0` | Google Maven |
 | `androidx.exifinterface:exifinterface` | `1.4.2` | Google Maven |
+| `org.opencv:opencv` | `4.14.0` | Maven Central (Apache-2.0) |
 | `junit:junit` | `4.13.2` | Maven Central |
 | `androidx.test.ext:junit` | `1.3.0` | Google Maven |
 | `androidx.test.espresso:espresso-core` | `3.7.0` | Google Maven |

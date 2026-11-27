@@ -1,6 +1,7 @@
 package io.github.syedmsidsm.smscanner.ui.screens.camera
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,7 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.data.files.ScanSession
 import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
@@ -179,21 +183,34 @@ fun SessionPhotosScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val bmp = thumbs[page.id]
-                        if (bmp != null) {
-                            Image(
-                                bitmap = bmp.asImageBitmap(),
-                                contentDescription = null,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .size(width = 84.dp, height = 112.dp)
-                                    .background(Color.Black),
-                            )
-                        } else {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = 84.dp, height = 112.dp)
-                                    .background(Color.Black),
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(width = 84.dp, height = 112.dp)
+                                .background(Color.Black),
+                        ) {
+                            if (bmp != null) {
+                                Image(
+                                    bitmap = bmp.asImageBitmap(),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillBounds,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                val corners = page.corners
+                                if (corners != null && corners.size == 8) {
+                                    val outlineColor = if (page.unsure) Color(0xFFF0A020) else Color(0xFF33D69B)
+                                    Canvas(modifier = Modifier.fillMaxSize()) {
+                                        val path = Path().apply {
+                                            moveTo(corners[0] * size.width, corners[1] * size.height)
+                                            lineTo(corners[2] * size.width, corners[3] * size.height)
+                                            lineTo(corners[4] * size.width, corners[5] * size.height)
+                                            lineTo(corners[6] * size.width, corners[7] * size.height)
+                                            close()
+                                        }
+                                        drawPath(path, color = outlineColor.copy(alpha = 0.18f))
+                                        drawPath(path, color = outlineColor, style = Stroke(width = 2.dp.toPx()))
+                                    }
+                                }
+                            }
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -213,6 +230,20 @@ fun SessionPhotosScreen(
                                     fontFamily = HoloFonts.Roboto,
                                     fontSize = 13.sp,
                                     color = c.secondaryText,
+                                ),
+                            )
+                            val edgeStatus = if (page.corners == null) {
+                                "No edges found (unsure)"
+                            } else {
+                                val pct = (page.edgeConfidence * 100f).roundToInt()
+                                if (page.unsure) "Edges $pct% (unsure)" else "Edges $pct% (sure)"
+                            }
+                            BasicText(
+                                text = edgeStatus,
+                                style = TextStyle(
+                                    fontFamily = HoloFonts.Roboto,
+                                    fontSize = 12.sp,
+                                    color = if (page.unsure) Color(0xFFF0A020) else c.accent,
                                 ),
                             )
                             if (page.blurry) {

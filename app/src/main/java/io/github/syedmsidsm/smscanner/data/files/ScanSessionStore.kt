@@ -11,6 +11,9 @@ data class ScanSessionPage(
     val fileName: String,
     val capturedAt: Long,
     val blurry: Boolean = false,
+    val corners: List<Float>? = null, // 8 normalized 0..1 coords: tl.x, tl.y, tr.x, tr.y, br.x, br.y, bl.x, bl.y
+    val edgeConfidence: Float = 0f,
+    val unsure: Boolean = true,
 )
 
 @Serializable
