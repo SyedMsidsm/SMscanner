@@ -114,4 +114,43 @@ object ReadingOrderFormatter {
             .trim()
         return candidate.takeIf { it.length >= 3 }
     }
+
+    /**
+     * A positioned OCR text block (e.g. from ML Kit) used to reconstruct natural top-to-bottom,
+     * left-to-right reading order and drop low-confidence single-word visual noise (reflections, QR edges).
+     */
+    data class PositionedBlock(
+        val text: String,
+        val left: Int,
+        val top: Int,
+        val right: Int,
+        val bottom: Int,
+        val avgConfidence: Float,
+    )
+
+    fun formatBlocksInReadingOrder(blocks: List<PositionedBlock>): String {
+        if (blocks.isEmpty()) return ""
+        val cleaned = blocks.filter { b ->
+            val trimmed = b.text.trim()
+            if (trimmed.isEmpty()) return@filter false
+            // Drop low-confidence tiny visual noise (e.g., machine reflections or QR-code artifacts)
+            val isTinyNoise = trimmed.length <= 4 && b.avgConfidence < 0.50f
+            val isSingleCharNoise = trimmed.length == 1 && !trimmed[0].isDigit() && b.avgConfidence < 0.75f
+            !isTinyNoise && !isSingleCharNoise
+        }
+        if (cleaned.isEmpty()) return ""
+
+        // Sort strictly top-to-bottom, breaking near-horizontal ties left-to-right
+        val sorted = cleaned.sortedWith { a, b ->
+            val aHeight = (a.bottom - a.top).coerceAtLeast(16)
+            val bHeight = (b.bottom - b.top).coerceAtLeast(16)
+            val sameRowTol = minOf(aHeight, bHeight) * 0.45f
+            if (abs(a.top - b.top) <= sameRowTol) {
+                a.left.compareTo(b.left)
+            } else {
+                a.top.compareTo(b.top)
+            }
+        }
+        return sorted.joinToString("\n\n") { it.text.trim() }
+    }
 }

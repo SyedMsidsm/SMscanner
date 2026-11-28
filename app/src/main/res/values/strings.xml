@@ -318,4 +318,5 @@
     <string name="text_fix_keep">KEEP</string>
     <string name="text_find_hint">Find in text…</string>
     <string name="text_edit_dialog_title">Edit page text</string>
+    <string name="doc_text_ready">Text ready · tap to view</string>
 </resources>

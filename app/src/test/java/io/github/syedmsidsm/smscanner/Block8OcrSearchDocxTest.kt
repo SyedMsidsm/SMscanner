@@ -66,4 +66,20 @@ class Block8OcrSearchDocxTest {
         assertTrue(xml.contains("<w:bidi/>"))
         assertTrue(xml.contains("فاتورة ضريبية ٥٥٣٠"))
     }
+
+    @Test
+    fun readingOrderFormatter_sorts_blocks_top_to_bottom_and_drops_noise() {
+        val blocks = listOf(
+            ReadingOrderFormatter.PositionedBlock("theM", 268, 694, 327, 709, 0.32f),
+            ReadingOrderFormatter.PositionedBlock("Bottom Footer", 90, 1600, 400, 1640, 0.90f),
+            ReadingOrderFormatter.PositionedBlock("THE NEW STANDARD OF CARE", 180, 200, 1000, 265, 0.85f),
+            ReadingOrderFormatter.PositionedBlock("F", 100, 1500, 115, 1520, 0.55f),
+            ReadingOrderFormatter.PositionedBlock("Middle Section", 100, 600, 500, 660, 0.88f),
+        )
+        val out = ReadingOrderFormatter.formatBlocksInReadingOrder(blocks)
+        assertEquals(
+            "THE NEW STANDARD OF CARE\n\nMiddle Section\n\nBottom Footer",
+            out,
+        )
+    }
 }

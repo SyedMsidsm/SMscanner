@@ -41,11 +41,22 @@ class MlKitLatinOcrEngine : OcrEngine {
                         .addOnSuccessListener { if (cont.isActive) cont.resume(it) }
                         .addOnFailureListener { if (cont.isActive) cont.resumeWithException(it) }
                 }
+                val positionedBlocks = mutableListOf<ReadingOrderFormatter.PositionedBlock>()
                 val words = buildList {
                     for (block in visionText.textBlocks) {
-                        for (line in block.lines) {
+                        val bBox = block.boundingBox
+                        val blockConfs = mutableListOf<Float>()
+                        val sortedLines = block.lines.sortedBy { it.boundingBox?.top ?: 0 }
+                        val lineTexts = mutableListOf<String>()
+                        for (line in sortedLines) {
+                            val lineWords = mutableListOf<String>()
                             for (el in line.elements) {
                                 val box = el.boundingBox ?: continue
+                                val conf = el.confidence ?: 1f
+                                // Skip stray low-confidence 1-char artifacts (e.g. QR code edge "F")
+                                if (el.text.length == 1 && !el.text[0].isDigit() && conf < 0.65f) continue
+                                blockConfs += conf
+                                lineWords += el.text
                                 add(
                                     OcrWord(
                                         text = el.text,
@@ -53,16 +64,32 @@ class MlKitLatinOcrEngine : OcrEngine {
                                         top = box.top,
                                         right = box.right,
                                         bottom = box.bottom,
-                                        confidence = el.confidence ?: 1f,
+                                        confidence = conf,
                                     ),
                                 )
                             }
+                            if (lineWords.isNotEmpty()) {
+                                lineTexts += lineWords.joinToString(" ")
+                            }
+                        }
+                        if (bBox != null && lineTexts.isNotEmpty()) {
+                            val avgConf = if (blockConfs.isEmpty()) 1f else blockConfs.average().toFloat()
+                            positionedBlocks += ReadingOrderFormatter.PositionedBlock(
+                                text = lineTexts.joinToString("\n"),
+                                left = bBox.left,
+                                top = bBox.top,
+                                right = bBox.right,
+                                bottom = bBox.bottom,
+                                avgConfidence = avgConf,
+                            )
                         }
                     }
                 }
+                val orderedText = ReadingOrderFormatter.formatBlocksInReadingOrder(positionedBlocks)
+                    .ifBlank { visionText.text }
                 val memAfter = (runtime.totalMemory() - runtime.freeMemory()) / (1024.0 * 1024.0)
                 OcrResult(
-                    text = visionText.text,
+                    text = orderedText,
                     words = words,
                     durationMs = (System.nanoTime() - startNs) / 1_000_000L,
                     peakMemoryMb = maxOf(memBefore, memAfter),

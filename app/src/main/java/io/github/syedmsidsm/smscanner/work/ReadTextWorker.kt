@@ -69,13 +69,13 @@ class ReadTextWorker(
                 pageDao.updateOcr(page.id, "", langSpec, "FAILED", null)
                 continue
             }
-            val bmp = ImageOrientation.decodeThumbnail(renderedFile, maxSidePx = 1800)
+            val bmp = ImageOrientation.decodeThumbnail(renderedFile, maxSidePx = 2400)
             if (bmp == null) {
                 pageDao.updateOcr(page.id, "", langSpec, "FAILED", null)
                 continue
             }
-            // Gently lighten/boost contrast for raw ORIGINAL photos so OCR reads faint ink & shadows better
-            val ocrInput = if (page.filter == PageFilter.ORIGINAL.name) {
+            // Only lighten raw ORIGINAL photos when actually dim/dark so well-lit pages keep crisp ink over creases
+            val ocrInput = if (page.filter == PageFilter.ORIGINAL.name && estimateMeanLuma(bmp) < 105) {
                 RenderPipeline.applyFilterToBitmap(bmp, PageFilter.LIGHTEN, rotationDeg = 0)
             } else {
                 bmp
@@ -123,6 +123,31 @@ class ReadTextWorker(
             PdfRebuildWorker.enqueue(applicationContext, docId)
         }
         return Result.success()
+    }
+
+    private fun estimateMeanLuma(bmp: android.graphics.Bitmap): Int {
+        val w = bmp.width
+        val h = bmp.height
+        if (w <= 0 || h <= 0) return 128
+        var sum = 0L
+        var count = 0
+        val stepX = (w / 8).coerceAtLeast(1)
+        val stepY = (h / 8).coerceAtLeast(1)
+        var y = stepY / 2
+        while (y < h) {
+            var x = stepX / 2
+            while (x < w) {
+                val px = bmp.getPixel(x, y)
+                val r = (px shr 16) and 0xFF
+                val g = (px shr 8) and 0xFF
+                val b = px and 0xFF
+                sum += (r * 77 + g * 150 + b * 29) shr 8
+                count++
+                x += stepX
+            }
+            y += stepY
+        }
+        return if (count == 0) 128 else (sum / count).toInt()
     }
 
     companion object {

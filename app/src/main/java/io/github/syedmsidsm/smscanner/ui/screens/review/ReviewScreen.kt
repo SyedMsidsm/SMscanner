@@ -171,24 +171,25 @@ fun ReviewScreen(
     LaunchedEffect(sessionId) { reloadSession() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { reloadSession() }
 
-    // Background page-1 OCR on Review so "Name from this page" appears right on Review (04 Review board 2, SPEC Block 8 step 10)
+    // Background page-1 OCR on Review so "Reading page 1…" and "Name from this page" appear right on Review (04 Review board 2, SPEC Block 8 step 10)
     val firstReviewPage = pages.firstOrNull()
     LaunchedEffect(firstReviewPage?.id, settings.readText) {
         val s = session ?: return@LaunchedEffect
         val p = firstReviewPage ?: return@LaunchedEffect
         if (!settings.readText || reviewNameDismissed || !s.docName.startsWith("New Doc", ignoreCase = true)) return@LaunchedEffect
         isReadingPage1 = true
+        val startMs = System.currentTimeMillis()
         try {
             val srcName = p.croppedFileName ?: p.fileName
             val srcFile = scanSessionStore.pageFile(s.sessionId, srcName)
             val suggestion = withContext(Dispatchers.IO) {
-                val base = ImageOrientation.decodeThumbnail(srcFile, maxSidePx = 1400) ?: return@withContext null
-                val ocrBmp = RenderPipeline.applyFilterToBitmap(base, PageFilter.LIGHTEN, p.rotationDeg)
-                base.recycle()
+                val base = ImageOrientation.decodeThumbnail(srcFile, maxSidePx = 1800) ?: return@withContext null
+                val rotated = RenderPipeline.rotateBitmap(base, p.rotationDeg)
+                if (rotated !== base) base.recycle()
                 try {
-                    val res = OcrCoordinator(context).recognize(ocrBmp, settings.ocrLanguages)
+                    val res = OcrCoordinator(context).recognize(rotated, settings.ocrLanguages)
                     val stored = res.words.map { StoredOcrWord(it.text, it.left, it.top, it.right, it.bottom, it.confidence) }
-                    ReadingOrderFormatter.suggestNameFromPage(stored, ocrBmp.height)
+                    ReadingOrderFormatter.suggestNameFromPage(stored, rotated.height)
                         ?.takeIf { it.any { ch -> ch.isLetter() } }
                         ?: res.text.lineSequence()
                             .map { it.trim() }
@@ -196,9 +197,12 @@ fun ReviewScreen(
                             ?.take(60)
                             ?.trim()
                 } finally {
-                    ocrBmp.recycle()
+                    rotated.recycle()
                 }
             }
+            // Keep "Reading page 1 of N…" visible briefly (~650ms) so fast phones don't flash past it unseen
+            val elapsed = System.currentTimeMillis() - startMs
+            if (elapsed < 650L) delay(650L - elapsed)
             if (!reviewNameDismissed && suggestion != null) {
                 reviewNameOffer = suggestion
             }

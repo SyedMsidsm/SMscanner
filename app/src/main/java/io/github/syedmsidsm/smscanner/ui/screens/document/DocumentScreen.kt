@@ -412,6 +412,19 @@ fun DocumentScreen(
 
             // Reading-text progress banner while background OCR runs (05 Document Main board, SPEC Block 8 step 1)
             val pendingOcrCount = localPages.count { it.ocrStatus == "PENDING" }
+            var sawOcrRunning by remember(docId) { mutableStateOf(false) }
+            var showTextReadyBanner by remember(docId) { mutableStateOf(false) }
+            LaunchedEffect(pendingOcrCount, localPages.size) {
+                if (pendingOcrCount > 0) {
+                    sawOcrRunning = true
+                    showTextReadyBanner = false
+                } else if (sawOcrRunning && localPages.any { !it.ocrText.isNullOrBlank() }) {
+                    showTextReadyBanner = true
+                    delay(3500)
+                    showTextReadyBanner = false
+                    sawOcrRunning = false
+                }
+            }
             if (pendingOcrCount > 0 && localPages.isNotEmpty()) {
                 val doneCount = (localPages.size - pendingOcrCount).coerceAtLeast(0)
                 val currentReadingPage = (doneCount + 1).coerceAtMost(localPages.size)
@@ -429,6 +442,33 @@ fun DocumentScreen(
                     Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(Color(0xFF233830))) {
                         Box(modifier = Modifier.fillMaxWidth(frac).fillMaxHeight().background(DocGreen))
                     }
+                }
+            } else if (showTextReadyBanner && !isSelectMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF15241E))
+                        .clickable(role = Role.Button) {
+                            showTextReadyBanner = false
+                            onOpenTextView(docId)
+                        }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.doc_text_ready),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = DocGreen),
+                    )
+                    BasicText(
+                        text = stringResource(R.string.doc_more_text).uppercase(Locale.getDefault()),
+                        style = TextStyle(
+                            fontFamily = HoloFonts.Roboto,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = DocGreen,
+                        ),
+                    )
                 }
             }
 
