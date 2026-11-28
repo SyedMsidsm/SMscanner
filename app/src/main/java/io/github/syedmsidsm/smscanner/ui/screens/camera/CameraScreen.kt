@@ -613,7 +613,7 @@ fun CameraScreen(
                                     liveQuadSnapshot != null &&
                                     !CropGeometry.isCrossedOrInvalid(liveQuadSnapshot)
                                 val normCorners = if (useLiveFallback) {
-                                    CropGeometry.toNormalizedList(liveQuadSnapshot!!)
+                                    CropGeometry.toNormalizedList(liveQuadSnapshot)
                                 } else {
                                     rawCorners
                                 }

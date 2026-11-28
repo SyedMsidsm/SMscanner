@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 7 — Home, tags, search by name, recycle bin (🧪 waiting for the owner's test)
-- **Current step:** Step 8 — Owner testing `v0.07.0-beta.1` on Samsung Galaxy S24 Ultra
-- **Last test version:** `v0.07.0-beta.1` (Block 7)
+- **Current block:** Block 7 — Home, tags, search by name, recycle bin (✅ done; waiting for owner to start Block 8)
+- **Current step:** Closed `v0.07.0`
+- **Last test version:** `v0.07.0` (Block 7)
 
 ## Owner's phone
 
@@ -31,7 +31,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 4 | Crop screen | ✅ | 2026-11-28 | now it works fine |
 | 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
 | 6 | Saving and the Document screen | ✅ | 2026-11-28 | ok now everything works fine |
-| 7 | Home, tags, search by name, recycle bin | 🧪 | | |
+| 7 | Home, tags, search by name, recycle bin | ✅ | 2026-11-28 | ok it works fine now |
 | 8 | Reading text and the Text view | ⬜ | | |
 | 9 | Settings and theme | ⬜ | | |
 | 10 | Backup and restore | ⬜ | | |
@@ -245,3 +245,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Closed Block 4 (`v0.04.0`). Built `CropGeometry` + `CropGeometryTest`, `PerspectiveWarper` (OpenCV `warpPerspective` keeping originals untouched), full-screen `CropScreen` (8 handles, 2.6× magnifier, `systemGestureExclusion`, snap-on-release, live red crossing guard, Auto Crop/Retake/Continue, Discard dialog), and wired all 3 `Crop screen after a photo` modes. Owner verified on Samsung Galaxy S24 Ultra ("now it works fine"). Merged `block-04-crop` into `main` and tagged `v0.04.0`. Waiting for owner to say when to start Block 5. |
 | 2026-11-28 | Closed Block 5 (`v0.05.0`). Ported all 7 filters (`Filters.kt` + `FiltersTest` + `RenderPipeline`), built OKEN/Holo `ReviewScreen` (smooth `HorizontalPager` slide, editable doc name, fast `✓ DONE` save, corner Bin + 5 s Undo bar, blurry warning, Arrange pages, `Apply to all pages`, live 7-filter strip, 24 dp bottom icons, non-destructive Retake), and stabilized the live camera green outline (main-thread dispatch, deadband, 1-frame outlier guard). Owner verified on Samsung Galaxy S24 Ultra ("now its working fine"). Merged `block-05-review-filters` into `main` and tagged `v0.05.0`. Waiting for owner to say when to start Block 6. |
 | 2026-11-28 | Closed Block 6 (`v0.06.0`). Built atomic `AddPagesUseCase` + Room DAOs + `FileStore` + `MirrorStore`, PdfBox-Android 2.0.27.0 `PdfBuilder` + `PdfRebuildWorker` (8 standard page sizes), `LongImageBuilder`, `DocumentPrintAdapter`, Holo `DocumentScreen` (drag-to-reorder, Select mode, Share sheet via read-only `FileProvider`, EDIT-back-to-Review, More menu, 5 s Undo), `PageViewerScreen`, switched default filter to Original, fixed OOM on uncropped shots + `CameraScreen` `rememberSaveable` session preservation + `discardAllSessions()`, and made Camera + saved documents live on Home. Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works fine"). Merged `block-06-saving-document` into `main` and tagged `v0.06.0`. Waiting for owner to say when to start Block 7. |
+| 2026-11-28 | Closed Block 7 (`v0.07.0`). Built full Holo `HomeScreen` (List/Grid remembered, `ALL DOCS (n) ▾` tag filter + counts, Sort remembered, Select mode, `⋮` menu + 5 s Undo, Arabic/Urdu/Kannada script rendering, FTS4 live search by name, Gallery import on Empty state), `ManageTagsScreen`, `RecycleBinScreen`, and daily 30-day `TrashPurgeWorker`. Also improved book-cover edge detection, live-quad Auto Crop fallback, smooth `TextureView` + 120–160 ms exit transition, and background CameraX + DocAligner singleton pre-warming. Owner verified on Samsung Galaxy S24 Ultra ("ok it works fine now"). Merged `block-07-home-tags-search-bin` into `main` and tagged `v0.07.0`. Waiting for owner to say when to start Block 8. |

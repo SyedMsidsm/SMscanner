@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.07.0 (Block 7 — Home, Tags, Search by Name, Recycle Bin)
+
+- Closed Block 7 after owner verification on Samsung Galaxy S24 Ultra: full Holo **Home screen** (List & Grid views remembered, `ALL DOCS (n) ▾` filter with tags & live counts, Sort remembered, Select mode `TAGS · SHARE · DELETE`, `⋮` menu with Rename / Tags / Share PDF / Move to recycle bin + 5 s Undo bar, Arabic/Urdu/Kannada script rendering with bundled Noto fonts, FTS4 live Search by name, Empty state with Camera + Import from Gallery), **Manage tags**, **Recycle bin** + daily 30-day `TrashPurgeWorker`, plus scanner polish (improved book-cover edge detection, live-quad Auto Crop fallback, smooth `TextureView` + 120–160 ms exit transition, and background pre-warming of CameraX + shared DocAligner singleton for fast startup).
+
 ## 0.07.0-beta.1 (Block 7 — Home, Tags, Search by Name, Recycle Bin)
 
 - Built the full Holo **Home screen** (`HomeScreen`): List and Grid views (remembered), `"ALL DOCS (n) ▾"` tag filter menu (`All docs`, `Ungrouped`, tags A–Z with live counts, `Manage tags`, `Recycle bin`), Sort menu (`Last changed`, `Date created`, `Name A to Z`, remembered), Select mode (`TAGS · SHARE · DELETE`), and per-document `⋮` menu (`Rename`, `Tags`, `Share PDF`, `Move to recycle bin` with 5 s Undo bar).
