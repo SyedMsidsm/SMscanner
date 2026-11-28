@@ -60,6 +60,7 @@ import io.github.syedmsidsm.smscanner.ui.screens.home.ManageTagsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.home.RecycleBinScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
 import io.github.syedmsidsm.smscanner.ui.screens.opening.OpeningScreen
+import io.github.syedmsidsm.smscanner.ui.screens.text.TextViewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -429,6 +430,22 @@ class MainActivity : FragmentActivity() {
                                     }
                                 }
                             },
+                            onOpenTextView = { targetId ->
+                                navController.navigate("text_view/$targetId")
+                            },
+                            onOpenPageViewer = { targetId, pageIndex ->
+                                navController.navigate("page_viewer/$targetId/$pageIndex")
+                            },
+                        )
+                    }
+                    composable(ROUTE_TEXT_VIEW) { entry ->
+                        val docId = entry.arguments?.getString("docId").orEmpty()
+                        TextViewScreen(
+                            docId = docId,
+                            settings = state.settings,
+                            documentRepository = container.documentRepository,
+                            fileStore = container.fileStore,
+                            onBack = { navController.popBackStack() },
                             onOpenPageViewer = { targetId, pageIndex ->
                                 navController.navigate("page_viewer/$targetId/$pageIndex")
                             },
@@ -549,6 +566,7 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_CROP = "crop/{sessionId}/{pageId}"
         private const val ROUTE_REVIEW = "review/{sessionId}"
         private const val ROUTE_DOCUMENT = "document/{docId}"
+        private const val ROUTE_TEXT_VIEW = "text_view/{docId}"
         private const val ROUTE_PAGE_VIEWER = "page_viewer/{docId}/{pageIndex}"
         private const val ROUTE_MANAGE_TAGS = "manage_tags"
         private const val ROUTE_RECYCLE_BIN = "recycle_bin"

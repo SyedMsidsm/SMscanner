@@ -128,11 +128,11 @@ interface DocumentDao {
         """
         SELECT d.* FROM documents d
         INNER JOIN document_search ds ON ds.rowid = d.searchRowId
-        WHERE d.deletedAt IS NULL AND d.locked = 0 AND ds.name MATCH :ftsQuery
+        WHERE d.deletedAt IS NULL AND d.locked = 0 AND document_search MATCH :ftsQuery
         ORDER BY d.updatedAt DESC
         """,
     )
-    suspend fun searchLiveByNameFts(ftsQuery: String): List<DocumentEntity>
+    suspend fun searchLiveFts(ftsQuery: String): List<DocumentEntity>
 
     @Query(
         """
@@ -160,6 +160,12 @@ interface PageDao {
 
     @Query("UPDATE pages SET position = :position WHERE id = :pageId")
     suspend fun updatePosition(pageId: String, position: Int)
+
+    @Query("UPDATE pages SET ocrText = :text, ocrLangs = :langs, ocrStatus = :status, ocrWordsPath = :wordsPath WHERE id = :pageId")
+    suspend fun updateOcr(pageId: String, text: String?, langs: String?, status: String, wordsPath: String?)
+
+    @Query("UPDATE pages SET ocrStatus = :status WHERE documentId = :docId")
+    suspend fun updateAllOcrStatus(docId: String, status: String)
 
     @Query("DELETE FROM pages WHERE id IN (:pageIds)")
     suspend fun deleteByIds(pageIds: List<String>)

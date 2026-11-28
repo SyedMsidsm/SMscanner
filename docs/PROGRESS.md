@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 7 — Home, tags, search by name, recycle bin (✅ done; waiting for owner to start Block 8)
-- **Current step:** Closed `v0.07.0`
-- **Last test version:** `v0.07.0` (Block 7)
+- **Current block:** Block 8 — Reading text and the Text view (🧪 waiting for the owner's test)
+- **Current step:** Step 11 — Ready to install `v0.08.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.08.0-beta.1` (Block 8)
 
 ## Owner's phone
 
@@ -32,7 +32,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
 | 6 | Saving and the Document screen | ✅ | 2026-11-28 | ok now everything works fine |
 | 7 | Home, tags, search by name, recycle bin | ✅ | 2026-11-28 | ok it works fine now |
-| 8 | Reading text and the Text view | ⬜ | | |
+| 8 | Reading text and the Text view | 🧪 | | |
 | 9 | Settings and theme | ⬜ | | |
 | 10 | Backup and restore | ⬜ | | |
 | 11 | App lock | ⬜ | | |
@@ -224,6 +224,21 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.09 MB**
 - `app-fdroid-release.apk`: **41.77 MB** (CLEAN)
+
+### Block 8 — Reading text and the Text view
+
+**Design checklist (Text view boards 1–7; 05 Document reading banner & Name from page; 06 Home search inside pages):**
+- [x] Background `ReadTextWorker` + `OcrCoordinator` (D26 winners: ML Kit Latin / Tesseract 5 `tessdata_fast`), resumable page-by-page, saves `ocr/{pageId}.json` + `pages.ocrText`
+- [x] `ReadingOrderFormatter` (LTR/RTL/mixed, broken-line join, `suggestNameFromPage`) + `OcrWordStore`
+- [x] Invisible searchable PDF text layer (`PdfBuilder`, `RenderingMode.NEITHER` + bundled TTF fonts)
+- [x] `SearchNormalizer` ported + Home full-text FTS4 search with matched snippets (locked docs excluded, S8)
+- [x] `TextViewScreen`: `PAGE` headers, `VIEW PAGE`, `EDIT`, script/direction fonts, amber dotted underline on unsure words + Fix Word popup, Find bar (`‹ ›`), `READ IN ▾`, `COPY ALL · SHARE · SAVE AS` (`.txt` / `.docx` via `DocxExporter`)
+- [x] `DocumentScreen`: reading-text progress banner, Name-from-page (`USE | ✕`), `More › Text`, `Share › Text`
+- [x] Unit tests (`Block8OcrSearchDocxTest`)
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.25 MB**
+- `app-fdroid-release.apk`: **41.92 MB** (CLEAN)
 
 ## Log
 

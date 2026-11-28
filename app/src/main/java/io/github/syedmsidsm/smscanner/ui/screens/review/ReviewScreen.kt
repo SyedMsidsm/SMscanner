@@ -78,6 +78,7 @@ import io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline
 import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.work.PdfRebuildWorker
+import io.github.syedmsidsm.smscanner.work.ReadTextWorker
 import androidx.compose.ui.platform.LocalContext
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
@@ -408,6 +409,9 @@ fun ReviewScreen(
                                         replaceExistingPages = replaceExistingPages,
                                     )
                                     PdfRebuildWorker.enqueue(context, savedDocId)
+                                    if (settings.readText) {
+                                        ReadTextWorker.enqueue(context, savedDocId)
+                                    }
                                     onDoneSaved(savedDocId)
                                 } finally {
                                     isSavingDone = false

@@ -1,0 +1,751 @@
+package io.github.syedmsidsm.smscanner.ui.screens.text
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.syedmsidsm.smscanner.R
+import io.github.syedmsidsm.smscanner.data.db.PageEntity
+import io.github.syedmsidsm.smscanner.data.files.FileStore
+import io.github.syedmsidsm.smscanner.data.files.SafePaths
+import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
+import io.github.syedmsidsm.smscanner.data.settings.AppSettings
+import io.github.syedmsidsm.smscanner.data.settings.OcrLanguage
+import io.github.syedmsidsm.smscanner.domain.ocr.OcrWordStore
+import io.github.syedmsidsm.smscanner.domain.ocr.PageOcrData
+import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
+import io.github.syedmsidsm.smscanner.domain.ocr.StoredOcrWord
+import io.github.syedmsidsm.smscanner.domain.office.DocxExporter
+import io.github.syedmsidsm.smscanner.domain.search.SearchNormalizer
+import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
+import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
+import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
+import io.github.syedmsidsm.smscanner.work.ReadTextWorker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val TextAmber = Color(0xFFF0A020)
+
+private data class FixWordTarget(
+    val pageId: String,
+    val wordIndex: Int,
+    val word: StoredOcrWord,
+)
+
+/**
+ * Full Holo Text View matching docs/design/text-view/ boards 1–7 (SPEC Block 8 steps 5–8).
+ * Shows PAGE headers, script/direction-aware text, amber dotted underlines on unsure words,
+ * Fix Word popup, Find bar, READ IN language re-read, and COPY ALL · SHARE · SAVE AS (.txt / .docx).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TextViewScreen(
+    docId: String,
+    settings: AppSettings,
+    documentRepository: DocumentRepository,
+    fileStore: FileStore,
+    onBack: () -> Unit,
+    onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
+) {
+    val c = HoloTheme.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val doc by documentRepository.observeDocument(docId).collectAsState(initial = null)
+    val pages by documentRepository.observePages(docId).collectAsState(initial = emptyList())
+    val wordDataByPage = remember { mutableStateMapOf<String, PageOcrData>() }
+
+    // Load per-page word boxes whenever pages update
+    LaunchedEffect(pages) {
+        for (p in pages) {
+            val path = p.ocrWordsPath ?: continue
+            val data = withContext(Dispatchers.IO) { OcrWordStore.load(fileStore.resolve(path)) }
+            if (data != null) wordDataByPage[p.id] = data
+        }
+    }
+
+    // Trigger OCR automatically if pages haven't been read yet
+    LaunchedEffect(docId, pages.size) {
+        if (pages.isNotEmpty() && pages.all { it.ocrStatus == "NONE" }) {
+            ReadTextWorker.enqueue(context, docId)
+        }
+    }
+
+    var isFindOpen by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var activeMatchIdx by remember { mutableIntStateOf(0) }
+    var showReadInDialog by remember { mutableStateOf(false) }
+    var showSaveAsDialog by remember { mutableStateOf(false) }
+    var fixTarget by remember { mutableStateOf<FixWordTarget?>(null) }
+    var editPageTarget by remember { mutableStateOf<PageEntity?>(null) }
+
+    val copiedToast = stringResource(R.string.text_copied_toast)
+    val savedToast = stringResource(R.string.text_saved_toast)
+    val shareTitle = stringResource(R.string.text_share)
+
+    val allPageTexts = remember(pages) { pages.map { it.ocrText.orEmpty() } }
+    val combinedText = remember(allPageTexts) { allPageTexts.filter { it.isNotBlank() }.joinToString("\n\n") }
+
+    // Save as .txt (UTF-8)
+    val saveTxtLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(combinedText.toByteArray(Charsets.UTF_8))
+                    }
+                    true
+                }.getOrDefault(false)
+            }
+            if (ok) Toast.makeText(context, savedToast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Save as .docx (OOXML with page breaks & RTL paragraphs)
+    val saveDocxLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        DocxExporter.writeDocx(allPageTexts, out)
+                    }
+                    true
+                }.getOrDefault(false)
+            }
+            if (ok) Toast.makeText(context, savedToast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Count unsure words & find matches
+    val unsureCount = remember(pages, wordDataByPage.toMap(), settings.markUnsure) {
+        if (!settings.markUnsure) 0 else pages.sumOf { p ->
+            wordDataByPage[p.id]?.words?.count {
+                !it.fixedByUser && it.confidence < ReadingOrderFormatter.UNSURE_CONFIDENCE_THRESHOLD
+            } ?: 0
+        }
+    }
+
+    val normFind = remember(findQuery) { SearchNormalizer.normalize(findQuery.trim()) }
+    val totalMatches = remember(pages, wordDataByPage.toMap(), normFind) {
+        if (normFind.isEmpty()) 0 else pages.sumOf { p ->
+            val words = wordDataByPage[p.id]?.words
+            if (!words.isNullOrEmpty()) {
+                words.count { SearchNormalizer.normalize(it.text).contains(normFind) }
+            } else {
+                val normText = SearchNormalizer.normalize(p.ocrText.orEmpty())
+                var cnt = 0; var pos = 0
+                while (true) {
+                    val idx = normText.indexOf(normFind, pos)
+                    if (idx < 0) break
+                    cnt++; pos = idx + normFind.length
+                }
+                cnt
+            }
+        }
+    }
+
+    BackHandler(enabled = isFindOpen) {
+        isFindOpen = false
+        findQuery = ""
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(c.page)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // 56 dp Holo action bar
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .background(c.actionBar)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier.size(48.dp).clickable(role = Role.Button, onClick = onBack),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText("←", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 22.sp, color = c.textStrong))
+                }
+                BasicText(
+                    text = stringResource(R.string.text_view_title),
+                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Light, fontSize = 20.sp, color = c.textStrong),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clickable(role = Role.Button) {
+                            isFindOpen = !isFindOpen
+                            if (!isFindOpen) findQuery = ""
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FindIcon(tint = if (isFindOpen) c.accent else c.textStrong)
+                }
+                Box(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .clickable(role = Role.Button) { showReadInDialog = true }
+                        .padding(horizontal = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.text_read_in),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = c.accent),
+                    )
+                }
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
+
+            // Find bar (board 4)
+            if (isFindOpen) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .background(Color(0xFF181818))
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (findQuery.isEmpty()) {
+                            BasicText(
+                                text = stringResource(R.string.text_find_hint),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, color = c.secondaryText),
+                            )
+                        }
+                        BasicTextField(
+                            value = findQuery,
+                            onValueChange = { findQuery = it; activeMatchIdx = 0 },
+                            singleLine = true,
+                            cursorBrush = SolidColor(c.accent),
+                            textStyle = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, color = c.textStrong),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    if (normFind.isNotEmpty()) {
+                        BasicText(
+                            text = if (totalMatches == 0) "0/0" else "${(activeMatchIdx % totalMatches) + 1}/$totalMatches",
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, color = c.secondaryText),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        BasicText(
+                            text = "‹",
+                            modifier = Modifier
+                                .clickable(enabled = totalMatches > 0) {
+                                    activeMatchIdx = (activeMatchIdx - 1 + totalMatches) % totalMatches
+                                }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 20.sp, color = c.textStrong),
+                        )
+                        BasicText(
+                            text = "›",
+                            modifier = Modifier
+                                .clickable(enabled = totalMatches > 0) {
+                                    activeMatchIdx = (activeMatchIdx + 1) % totalMatches
+                                }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 20.sp, color = c.textStrong),
+                        )
+                    }
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.accent.copy(alpha = 0.5f)))
+            }
+
+            // Still reading banner with CANCEL (board 2)
+            val pendingCount = pages.count { it.ocrStatus == "PENDING" }
+            if (pendingCount > 0 && pages.isNotEmpty()) {
+                val done = (pages.size - pendingCount).coerceAtLeast(0)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF15241E))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.text_reading_status, (done + 1).coerceAtMost(pages.size), pages.size),
+                        modifier = Modifier.weight(1f),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, color = Color(0xFFD5F5E8)),
+                    )
+                    BasicText(
+                        text = stringResource(R.string.text_cancel_reading),
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { ReadTextWorker.cancel(context, docId) }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = c.accent),
+                    )
+                }
+            }
+
+            // Unsure words count bar (board 1)
+            if (unsureCount > 0) {
+                val summary = if (unsureCount == 1) {
+                    stringResource(R.string.text_unsure_summary_one)
+                } else {
+                    stringResource(R.string.text_unsure_summary_many, unsureCount)
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF282010))
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                ) {
+                    BasicText(
+                        text = summary,
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = TextAmber),
+                    )
+                }
+            }
+
+            // Pages text body
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                itemsIndexed(pages, key = { _, p -> p.id }) { idx, page ->
+                    val pageText = page.ocrText.orEmpty()
+                    val wordData = wordDataByPage[page.id]
+                    val isRtl = ReadingOrderFormatter.isRtlText(pageText)
+                    val font = pickScriptFont(pageText)
+                    val lineHeightSp = if (font == HoloFonts.NotoUrdu) 34.sp else 24.sp
+
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        // Green PAGE header + VIEW PAGE + EDIT buttons
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            BasicText(
+                                text = stringResource(R.string.text_page_header, idx + 1),
+                                modifier = Modifier.weight(1f),
+                                style = TextStyle(
+                                    fontFamily = HoloFonts.Roboto,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.5.sp,
+                                    letterSpacing = 0.8.sp,
+                                    color = c.accent,
+                                ),
+                            )
+                            BasicText(
+                                text = stringResource(R.string.text_view_page_btn),
+                                modifier = Modifier
+                                    .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = c.secondaryText),
+                            )
+                            BasicText(
+                                text = stringResource(R.string.text_edit_page_btn),
+                                modifier = Modifier
+                                    .clickable(role = Role.Button) { editPageTarget = page }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = c.accent),
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.accent.copy(alpha = 0.45f)))
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        val words = wordData?.words
+                        if (pageText.isBlank() && words.isNullOrEmpty()) {
+                            BasicText(
+                                text = if (page.ocrStatus == "PENDING") {
+                                    stringResource(R.string.text_reading_status, idx + 1, pages.size)
+                                } else {
+                                    stringResource(R.string.text_empty_page)
+                                },
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = c.secondaryText),
+                            )
+                        } else if (!words.isNullOrEmpty()) {
+                            CompositionLocalProvider(
+                                LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                            ) {
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    words.forEachIndexed { wordIdx, w ->
+                                        val isUnsure = settings.markUnsure && !w.fixedByUser &&
+                                            w.confidence < ReadingOrderFormatter.UNSURE_CONFIDENCE_THRESHOLD
+                                        val isMatch = normFind.isNotEmpty() &&
+                                            SearchNormalizer.normalize(w.text).contains(normFind)
+                                        BasicText(
+                                            text = w.text,
+                                            modifier = Modifier
+                                                .then(
+                                                    if (isMatch) {
+                                                        Modifier.background(c.accent.copy(alpha = 0.35f), RoundedCornerShape(2.dp))
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                )
+                                                .then(
+                                                    if (isUnsure) {
+                                                        Modifier.drawBehind {
+                                                            drawLine(
+                                                                color = TextAmber,
+                                                                start = Offset(0f, size.height),
+                                                                end = Offset(size.width, size.height),
+                                                                strokeWidth = 2.dp.toPx(),
+                                                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)),
+                                                            )
+                                                        }
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                )
+                                                .clickable { fixTarget = FixWordTarget(page.id, wordIdx, w) }
+                                                .padding(horizontal = 1.dp, vertical = 1.dp),
+                                            style = TextStyle(
+                                                fontFamily = font,
+                                                fontSize = 16.sp,
+                                                lineHeight = lineHeightSp,
+                                                color = c.textStrong,
+                                                textDirection = if (isRtl) TextDirection.Rtl else TextDirection.Content,
+                                            ),
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            BasicText(
+                                text = pageText,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { editPageTarget = page },
+                                style = TextStyle(
+                                    fontFamily = font,
+                                    fontSize = 16.sp,
+                                    lineHeight = lineHeightSp,
+                                    color = c.textStrong,
+                                    textDirection = if (isRtl) TextDirection.Rtl else TextDirection.Content,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Bottom bar: COPY ALL · SHARE · SAVE AS (SPEC Block 8 step 5)
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(54.dp).background(c.actionBar),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val hasText = combinedText.isNotBlank()
+                TextBottomBtn(
+                    text = stringResource(R.string.text_copy_all),
+                    enabled = hasText,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    cm?.setPrimaryClip(ClipData.newPlainText(doc?.name ?: "SMscanner", combinedText))
+                    Toast.makeText(context, copiedToast, Toast.LENGTH_SHORT).show()
+                }
+                Box(modifier = Modifier.width(1.dp).height(26.dp).background(Color(0xFF3A3A3A)))
+                TextBottomBtn(
+                    text = stringResource(R.string.text_share),
+                    enabled = hasText,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, doc?.name.orEmpty())
+                        putExtra(Intent.EXTRA_TEXT, combinedText)
+                    }
+                    context.startActivity(Intent.createChooser(intent, shareTitle))
+                }
+                Box(modifier = Modifier.width(1.dp).height(26.dp).background(Color(0xFF3A3A3A)))
+                TextBottomBtn(
+                    text = stringResource(R.string.text_save_as),
+                    enabled = hasText,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    showSaveAsDialog = true
+                }
+            }
+        }
+
+        // Fix word popup (board 3)
+        val targetWord = fixTarget
+        if (targetWord != null) {
+            var draft by remember(targetWord) { mutableStateOf(targetWord.word.text) }
+            HoloDialog(
+                title = stringResource(R.string.text_fix_word_title),
+                onDismissRequest = { fixTarget = null },
+                negativeText = stringResource(R.string.text_fix_keep),
+                onNegative = {
+                    val t = targetWord
+                    fixTarget = null
+                    scope.launch { documentRepository.fixOcrWord(docId, t.pageId, t.wordIndex, t.word.text) }
+                },
+                positiveText = stringResource(R.string.review_save_btn),
+                onPositive = {
+                    val t = targetWord
+                    fixTarget = null
+                    scope.launch { documentRepository.fixOcrWord(docId, t.pageId, t.wordIndex, draft) }
+                },
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp)) {
+                    BasicTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        singleLine = true,
+                        cursorBrush = SolidColor(c.accent),
+                        textStyle = TextStyle(fontFamily = pickScriptFont(draft), fontSize = 17.sp, color = c.textStrong),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(c.accent))
+                }
+            }
+        }
+
+        // Full page text edit dialog
+        val editPage = editPageTarget
+        if (editPage != null) {
+            var draft by remember(editPage.id) { mutableStateOf(editPage.ocrText.orEmpty()) }
+            HoloDialog(
+                title = stringResource(R.string.text_edit_dialog_title),
+                onDismissRequest = { editPageTarget = null },
+                negativeText = stringResource(R.string.dialog_cancel),
+                onNegative = { editPageTarget = null },
+                positiveText = stringResource(R.string.review_save_btn),
+                onPositive = {
+                    val pid = editPage.id
+                    editPageTarget = null
+                    scope.launch { documentRepository.updatePageOcrText(docId, pid, draft) }
+                },
+            ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    BasicTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        minLines = 5,
+                        maxLines = 12,
+                        cursorBrush = SolidColor(c.accent),
+                        textStyle = TextStyle(fontFamily = pickScriptFont(draft), fontSize = 15.sp, color = c.textStrong),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, c.accent.copy(alpha = 0.6f))
+                            .padding(10.dp),
+                    )
+                }
+            }
+        }
+
+        // READ IN language picker dialog
+        if (showReadInDialog) {
+            val langOptions = listOf(
+                null to R.string.text_lang_auto,
+                setOf(OcrLanguage.ENGLISH) to R.string.text_lang_en,
+                setOf(OcrLanguage.ARABIC, OcrLanguage.ENGLISH) to R.string.text_lang_ar,
+                setOf(OcrLanguage.URDU, OcrLanguage.ENGLISH) to R.string.text_lang_ur,
+                setOf(OcrLanguage.KANNADA, OcrLanguage.ENGLISH) to R.string.text_lang_kn,
+            )
+            HoloDialog(
+                title = stringResource(R.string.text_read_in_title),
+                onDismissRequest = { showReadInDialog = false },
+                negativeText = stringResource(R.string.dialog_cancel),
+                onNegative = { showReadInDialog = false },
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    langOptions.forEachIndexed { idx, (langs, labelRes) ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showReadInDialog = false
+                                    ReadTextWorker.enqueue(context, docId, forceReread = true, languages = langs)
+                                }
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
+                        ) {
+                            BasicText(
+                                text = stringResource(labelRes),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.textStrong),
+                            )
+                        }
+                        if (idx < langOptions.lastIndex) {
+                            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF343434)))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Save As dialog (.txt or .docx, board 7)
+        if (showSaveAsDialog) {
+            val baseName = SafePaths.sanitizeFileName(doc?.name.orEmpty().ifBlank { "Document" })
+            HoloDialog(
+                title = stringResource(R.string.text_save_as_title),
+                onDismissRequest = { showSaveAsDialog = false },
+                negativeText = stringResource(R.string.dialog_cancel),
+                onNegative = { showSaveAsDialog = false },
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                showSaveAsDialog = false
+                                saveTxtLauncher.launch("$baseName.txt")
+                            }
+                            .padding(horizontal = 18.dp, vertical = 15.dp),
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.text_save_txt),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.textStrong),
+                        )
+                    }
+                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF343434)))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                showSaveAsDialog = false
+                                saveDocxLauncher.launch("$baseName.docx")
+                            }
+                            .padding(horizontal = 18.dp, vertical = 15.dp),
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.text_save_docx),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.textStrong),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextBottomBtn(
+    text: String,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val c = HoloTheme.colors
+    Box(
+        modifier = modifier.fillMaxHeight().clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = text,
+            style = TextStyle(
+                fontFamily = HoloFonts.Roboto,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.5.sp,
+                letterSpacing = 0.7.sp,
+                color = if (enabled) c.textStrong else Color(0xFF666666),
+            ),
+        )
+    }
+}
+
+private fun pickScriptFont(text: String): FontFamily {
+    var hasArabic = false
+    var hasUrdu = false
+    var hasKannada = false
+    for (ch in text) {
+        val code = ch.code
+        when {
+            code in 0x0C80..0x0CFF -> hasKannada = true
+            code == 0x0679 || code == 0x0688 || code == 0x0691 || code == 0x06BA || code == 0x06C1 || code == 0x06D2 -> {
+                hasUrdu = true; hasArabic = true
+            }
+            code in 0x0600..0x06FF || code in 0x0750..0x077F -> hasArabic = true
+        }
+    }
+    return when {
+        hasUrdu -> HoloFonts.NotoUrdu
+        hasArabic -> HoloFonts.NotoArabic
+        hasKannada -> HoloFonts.NotoKannada
+        else -> HoloFonts.Roboto
+    }
+}
+
+@Composable
+private fun FindIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(20.dp)) {
+        val w = size.width; val h = size.height; val sw = 2.dp.toPx()
+        drawCircle(tint, w * 0.28f, Offset(w * 0.42f, h * 0.42f), style = Stroke(sw))
+        drawLine(tint, Offset(w * 0.63f, h * 0.63f), Offset(w * 0.86f, h * 0.86f), sw, StrokeCap.Round)
+    }
+}

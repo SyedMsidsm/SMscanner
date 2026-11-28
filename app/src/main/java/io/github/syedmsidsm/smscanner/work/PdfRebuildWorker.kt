@@ -10,6 +10,7 @@ import androidx.work.WorkerParameters
 import io.github.syedmsidsm.smscanner.SMscannerApp
 import io.github.syedmsidsm.smscanner.data.files.SafePaths
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
+import io.github.syedmsidsm.smscanner.domain.ocr.OcrWordStore
 import io.github.syedmsidsm.smscanner.domain.pdf.PdfBuilder
 import kotlinx.coroutines.flow.first
 
@@ -38,6 +39,11 @@ class PdfRebuildWorker(
         val settings = container.settingsRepository.settings.first()
         val pageSize = runCatching { PageSize.valueOf(doc.pageSize) }.getOrDefault(settings.pageSize)
         val renderedFiles = pages.map { container.fileStore.resolve(it.renderedPath) }
+        val ocrList = if (settings.searchablePdf) {
+            pages.map { p -> p.ocrWordsPath?.let { OcrWordStore.load(container.fileStore.resolve(it)) } }
+        } else {
+            emptyList()
+        }
         val destPdf = container.fileStore.pdfFile(docId)
 
         val ok = PdfBuilder.buildPdf(
@@ -46,6 +52,8 @@ class PdfRebuildWorker(
             title = doc.name,
             pageSize = pageSize,
             fileSize = settings.fileSize,
+            appContext = applicationContext,
+            pageOcrList = ocrList,
         )
         if (!ok) return Result.retry()
 
