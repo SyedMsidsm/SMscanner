@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -192,11 +193,13 @@ fun CropScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Full-width photo area with 8 draggable handles + 2.6x magnifier
+            // Extra horizontal inset + systemGestureExclusion prevents Android's edge-back gesture from stealing side-handle drags
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
+                    .padding(horizontal = 24.dp, vertical = 14.dp)
+                    .systemGestureExclusion()
                     .onSizeChanged { containerSize = it },
                 contentAlignment = Alignment.Center,
             ) {
@@ -218,8 +221,8 @@ fun CropScreen(
                     val leftOff = (boxW - dispW) * 0.5f
                     val topOff = (boxH - dispH) * 0.5f
 
-                    val hitRadiusPx = with(density) { 30.dp.toPx() }
-                    val snapRadiusNorm = (with(density) { 12.dp.toPx() } / min(dispW, dispH).coerceAtLeast(1f))
+                    val hitRadiusPx = with(density) { 44.dp.toPx() }
+                    val snapRadiusNorm = (with(density) { 8.dp.toPx() } / min(dispW, dispH).coerceAtLeast(1f))
 
                     Box(
                         modifier = Modifier
@@ -353,8 +356,8 @@ fun CropScreen(
                     }
                 }
 
-                // Top pill message (03 Crop boards 1, 3, 4, 5)
-                if (activeBanner != null && activeHandle == null) {
+                // Top pill message (03 Crop boards 1, 3, 4, 5) — crossing warning stays visible even while dragging
+                if (activeBanner != null && (isCrossed || activeHandle == null)) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
@@ -411,11 +414,12 @@ fun CropScreen(
                                 currentQuad = CropGeometry.FULL_PHOTO_QUAD
                                 showTransient(msgAutoOff)
                             } else {
-                                autoCropOn = true
                                 val found = detectedQuad
                                 if (found != null) {
+                                    autoCropOn = true
                                     currentQuad = found
                                 } else {
+                                    autoCropOn = false
                                     showTransient(msgNoPage)
                                 }
                             }
