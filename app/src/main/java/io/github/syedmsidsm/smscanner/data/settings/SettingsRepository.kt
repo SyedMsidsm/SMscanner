@@ -101,6 +101,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.SCANNER] = choice.name }
     }
 
+    suspend fun setSortOrder(order: SortOrder) {
+        dataStore.edit { it[Keys.SORT_ORDER] = order.name }
+    }
+
+    suspend fun setHomeView(mode: HomeViewMode) {
+        dataStore.edit { it[Keys.HOME_VIEW] = mode.name }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 

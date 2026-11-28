@@ -2,6 +2,18 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.07.0 (Block 7 — Home, Tags, Search by Name, Recycle Bin)
+
+- Closed Block 7 after owner verification on Samsung Galaxy S24 Ultra: full Holo **Home screen** (List & Grid views remembered, `ALL DOCS (n) ▾` filter with tags & live counts, Sort remembered, Select mode `TAGS · SHARE · DELETE`, `⋮` menu with Rename / Tags / Share PDF / Move to recycle bin + 5 s Undo bar, Arabic/Urdu/Kannada script rendering with bundled Noto fonts, FTS4 live Search by name, Empty state with Camera + Import from Gallery), **Manage tags**, **Recycle bin** + daily 30-day `TrashPurgeWorker`, plus scanner polish (improved book-cover edge detection, live-quad Auto Crop fallback, smooth `TextureView` + 120–160 ms exit transition, and background pre-warming of CameraX + shared DocAligner singleton for fast startup).
+
+## 0.07.0-beta.1 (Block 7 — Home, Tags, Search by Name, Recycle Bin)
+
+- Built the full Holo **Home screen** (`HomeScreen`): List and Grid views (remembered), `"ALL DOCS (n) ▾"` tag filter menu (`All docs`, `Ungrouped`, tags A–Z with live counts, `Manage tags`, `Recycle bin`), Sort menu (`Last changed`, `Date created`, `Name A to Z`, remembered), Select mode (`TAGS · SHARE · DELETE`), and per-document `⋮` menu (`Rename`, `Tags`, `Share PDF`, `Move to recycle bin` with 5 s Undo bar).
+- Added automatic script/direction rendering on document names for English, Arabic, Urdu, and Kannada using the bundled Noto fonts.
+- Added live **Search by name** using the FTS4 search index (cancelling prior queries on every keystroke, updating index on rename, and excluding locked/deleted docs).
+- Added **Manage tags** (`ManageTagsScreen`: create, rename, delete tags with document counts) and **Recycle bin** (`RecycleBinScreen`: 30-day retention with amber ≤ 3-day badge, Restore, Delete forever, Empty bin, and daily `TrashPurgeWorker` using `SafePaths`).
+- Updated Empty Home state with the **Import from Gallery** button alongside the green Camera button.
+
 ## 0.06.0 (Block 6 — Saving and the Document Screen)
 
 - Closed Block 6 after owner verification on Samsung Galaxy S24 Ultra: atomic document saving (`AddPagesUseCase`, Room `DocumentDao`/`PageDao`, `FileStore`, `MirrorStore`), PdfBox-Android 2.0.27.0 PDF builder + `PdfRebuildWorker` with 8 standard page sizes (`Auto`, `A4`, `A3`, `A5`, `B5`, `Letter`, `Legal`, `Business Card`), Holo **Document screen** (Pencil rename, long-press & drag reorder, Select mode with Share / Save to Gallery / Move / Delete + 5 s Undo / Copy, Share sheet for PDF / Pictures / Long image via read-only `FileProvider`, **EDIT** button to reopen saved documents in Review, More menu with Save PDF to phone / Print / Page size / Move to recycle bin), zoomable/swipeable **Page viewer**, **Original** as default filter, strict downscaling in `decodeThumbnail` (no OOM on full uncropped shots), clean `discardAllSessions()`, and live Camera button + saved documents list on Home.

@@ -12,10 +12,57 @@ import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
+data class TagWithCount(
+    val id: Long,
+    val name: String,
+    val createdAt: Long,
+    val docCount: Int,
+)
+
 @Dao
 interface TagDao {
-    @Query("SELECT * FROM tags ORDER BY name ASC")
+    @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE ASC")
     suspend fun getAll(): List<TagEntity>
+
+    @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE ASC")
+    fun observeAll(): Flow<List<TagEntity>>
+
+    @Query(
+        """
+        SELECT t.id, t.name, t.createdAt,
+               COUNT(d.id) AS docCount
+        FROM tags t
+        LEFT JOIN document_tags dt ON dt.tagId = t.id
+        LEFT JOIN documents d ON d.id = dt.documentId AND d.deletedAt IS NULL
+        GROUP BY t.id
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    fun observeAllWithCounts(): Flow<List<TagWithCount>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(tag: TagEntity): Long
+
+    @Query("SELECT * FROM tags WHERE name = :name COLLATE NOCASE LIMIT 1")
+    suspend fun findByName(name: String): TagEntity?
+
+    @Query("UPDATE tags SET name = :newName WHERE id = :tagId")
+    suspend fun rename(tagId: Long, newName: String)
+
+    @Query("DELETE FROM tags WHERE id = :tagId")
+    suspend fun deleteById(tagId: Long)
+
+    @Query("SELECT * FROM document_tags")
+    fun observeAllCrossRefs(): Flow<List<DocumentTagCrossRef>>
+
+    @Query("SELECT tagId FROM document_tags WHERE documentId = :docId")
+    suspend fun getTagIdsForDocument(docId: String): List<Long>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCrossRef(ref: DocumentTagCrossRef)
+
+    @Query("DELETE FROM document_tags WHERE documentId = :docId")
+    suspend fun clearTagsForDocument(docId: String)
 }
 
 @Dao
@@ -25,6 +72,12 @@ interface DocumentDao {
 
     @Query("SELECT * FROM documents WHERE deletedAt IS NULL ORDER BY updatedAt DESC")
     suspend fun getLiveDocuments(): List<DocumentEntity>
+
+    @Query("SELECT * FROM documents WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
+    fun observeDeletedDocuments(): Flow<List<DocumentEntity>>
+
+    @Query("SELECT * FROM documents WHERE deletedAt IS NOT NULL AND deletedAt < :cutoffMs")
+    suspend fun getExpiredDeletedDocuments(cutoffMs: Long): List<DocumentEntity>
 
     @Query("SELECT * FROM documents WHERE id = :docId LIMIT 1")
     fun observeById(docId: String): Flow<DocumentEntity?>
@@ -56,11 +109,39 @@ interface DocumentDao {
     @Query("UPDATE documents SET deletedAt = :deletedAt, updatedAt = :deletedAt WHERE id = :docId")
     suspend fun moveToRecycleBin(docId: String, deletedAt: Long)
 
+    @Query("UPDATE documents SET deletedAt = NULL, updatedAt = :restoredAt WHERE id = :docId")
+    suspend fun restoreFromRecycleBin(docId: String, restoredAt: Long)
+
+    @Query("DELETE FROM documents WHERE id = :docId")
+    suspend fun deleteForever(docId: String)
+
     @Query("UPDATE documents SET pageCount = :count, coverPageId = :coverPageId, updatedAt = :updatedAt WHERE id = :docId")
     suspend fun updatePageSummary(docId: String, count: Int, coverPageId: String?, updatedAt: Long)
 
     @Query("INSERT OR REPLACE INTO document_search (rowid, name, body) VALUES (:searchRowId, :name, :body)")
     suspend fun upsertSearchIndex(searchRowId: Long, name: String, body: String)
+
+    @Query("DELETE FROM document_search WHERE rowid = :searchRowId")
+    suspend fun deleteSearchIndex(searchRowId: Long)
+
+    @Query(
+        """
+        SELECT d.* FROM documents d
+        INNER JOIN document_search ds ON ds.rowid = d.searchRowId
+        WHERE d.deletedAt IS NULL AND d.locked = 0 AND ds.name MATCH :ftsQuery
+        ORDER BY d.updatedAt DESC
+        """,
+    )
+    suspend fun searchLiveByNameFts(ftsQuery: String): List<DocumentEntity>
+
+    @Query(
+        """
+        SELECT * FROM documents
+        WHERE deletedAt IS NULL AND locked = 0 AND name LIKE '%' || :query || '%' COLLATE NOCASE
+        ORDER BY updatedAt DESC
+        """,
+    )
+    suspend fun searchLiveByNameLike(query: String): List<DocumentEntity>
 }
 
 @Dao

@@ -11,6 +11,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,7 +55,9 @@ import io.github.syedmsidsm.smscanner.ui.screens.document.DocumentScreen
 import io.github.syedmsidsm.smscanner.ui.screens.document.PageViewerScreen
 import io.github.syedmsidsm.smscanner.ui.screens.review.ReviewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
-import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
+import io.github.syedmsidsm.smscanner.ui.screens.home.HomeScreen
+import io.github.syedmsidsm.smscanner.ui.screens.home.ManageTagsScreen
+import io.github.syedmsidsm.smscanner.ui.screens.home.RecycleBinScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
 import io.github.syedmsidsm.smscanner.ui.screens.opening.OpeningScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
@@ -114,8 +119,6 @@ class MainActivity : FragmentActivity() {
                 var pendingRetakePageId by remember { mutableStateOf<String?>(null) }
                 var pendingTargetDocId by remember { mutableStateOf<String?>(null) }
                 var pendingReplaceDocPages by remember { mutableStateOf(false) }
-                val liveDocuments by container.documentRepository.observeLiveDocuments()
-                    .collectAsStateWithLifecycle(initialValue = emptyList())
                 val startDestination = if (state.settings.firstRunDone) ROUTE_HOME else ROUTE_OPENING
 
                 val googleScannerLauncher = rememberLauncherForActivityResult(
@@ -163,6 +166,10 @@ class MainActivity : FragmentActivity() {
                 NavHost(
                     navController = navController,
                     startDestination = startDestination,
+                    enterTransition = { fadeIn(animationSpec = tween(160)) },
+                    exitTransition = { fadeOut(animationSpec = tween(120)) },
+                    popEnterTransition = { fadeIn(animationSpec = tween(160)) },
+                    popExitTransition = { fadeOut(animationSpec = tween(120)) },
                 ) {
                     composable(ROUTE_OPENING) {
                         OpeningScreen(
@@ -193,8 +200,10 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                     composable(ROUTE_HOME) {
-                        HomeEmptyScreen(
-                            documents = liveDocuments,
+                        HomeScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            documentRepository = container.documentRepository,
                             fileStore = container.fileStore,
                             onOpenDebugLookBook = {
                                 if (BuildConfig.DEBUG) {
@@ -219,9 +228,64 @@ class MainActivity : FragmentActivity() {
                                     navController.navigate(ROUTE_CAMERA)
                                 }
                             },
+                            onImportGalleryUris = { uris ->
+                                scope.launch {
+                                    var session = withContext(Dispatchers.IO) {
+                                        container.scanSessionStore.createNewSession()
+                                    }
+                                    for (uri in uris) {
+                                        val (pageId, destFile) = withContext(Dispatchers.IO) {
+                                            container.scanSessionStore.newPageFile(session.sessionId)
+                                        }
+                                        val ok = ImageOrientation.copyUriToUprightJpeg(contentResolver, uri, destFile)
+                                        if (ok) {
+                                            session = withContext(Dispatchers.IO) {
+                                                container.scanSessionStore.addPage(
+                                                    session,
+                                                    ScanSessionPage(
+                                                        id = pageId,
+                                                        fileName = destFile.name,
+                                                        capturedAt = System.currentTimeMillis(),
+                                                        blurry = false,
+                                                        corners = listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
+                                                        edgeConfidence = 1f,
+                                                        unsure = false,
+                                                        filter = state.settings.startFilter,
+                                                    ),
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (session.pages.isNotEmpty()) {
+                                        pendingTargetDocId = null
+                                        pendingReplaceDocPages = false
+                                        navController.navigate("review/${session.sessionId}")
+                                    }
+                                }
+                            },
                             onOpenDocument = { docId ->
                                 navController.navigate("document/$docId")
                             },
+                            onOpenManageTags = {
+                                navController.navigate(ROUTE_MANAGE_TAGS)
+                            },
+                            onOpenRecycleBin = {
+                                navController.navigate(ROUTE_RECYCLE_BIN)
+                            },
+                        )
+                    }
+                    composable(ROUTE_MANAGE_TAGS) {
+                        ManageTagsScreen(
+                            documentRepository = container.documentRepository,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(ROUTE_RECYCLE_BIN) {
+                        RecycleBinScreen(
+                            documentRepository = container.documentRepository,
+                            fileStore = container.fileStore,
+                            onBack = { navController.popBackStack() },
+                            onOpenDocument = { docId -> navController.navigate("document/$docId") },
                         )
                     }
                     composable(ROUTE_CAMERA) {
@@ -232,6 +296,7 @@ class MainActivity : FragmentActivity() {
                             initialSession = pendingResumeSession,
                             volumeShutterTrigger = volumeShutterSeq.intValue,
                             retakePageId = pendingRetakePageId,
+                            sharedEdgeFinder = container.edgeFinder,
                             onClose = {
                                 pendingResumeSession = null
                                 pendingRetakePageId = null
@@ -485,6 +550,8 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_REVIEW = "review/{sessionId}"
         private const val ROUTE_DOCUMENT = "document/{docId}"
         private const val ROUTE_PAGE_VIEWER = "page_viewer/{docId}/{pageIndex}"
+        private const val ROUTE_MANAGE_TAGS = "manage_tags"
+        private const val ROUTE_RECYCLE_BIN = "recycle_bin"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"
         private const val ROUTE_BENCHMARK = "benchmark"

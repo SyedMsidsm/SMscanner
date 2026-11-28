@@ -225,4 +225,60 @@
     <string name="doc_new_document">+ New document</string>
     <string name="home_doc_pages_one">1 page</string>
     <string name="home_doc_pages_many">%1$d pages</string>
+
+    <!-- Block 7: Home, tags, search, recycle bin -->
+    <string name="home_all_docs">ALL DOCS (%1$d)</string>
+    <string name="home_ungrouped">UNGROUPED (%1$d)</string>
+    <string name="home_tag_filter_header">%1$s (%2$d)</string>
+    <string name="home_filter_all">All docs</string>
+    <string name="home_filter_ungrouped">Ungrouped</string>
+    <string name="home_filter_manage_tags">Manage tags</string>
+    <string name="home_filter_recycle_bin">Recycle bin</string>
+    <string name="home_sort_last_changed">Last changed</string>
+    <string name="home_sort_date_created">Date created</string>
+    <string name="home_sort_name">Name (A to Z)</string>
+    <string name="home_search_hint">Search documents…</string>
+    <string name="home_search_empty">No matching documents</string>
+    <string name="home_filter_empty">No documents in this tag</string>
+    <string name="home_menu_rename">Rename</string>
+    <string name="home_menu_tags">Tags</string>
+    <string name="home_menu_share">Share PDF</string>
+    <string name="home_menu_recycle_bin">Move to recycle bin</string>
+    <string name="home_select_tags">TAGS</string>
+    <string name="home_select_share">SHARE</string>
+    <string name="home_select_delete">DELETE</string>
+    <string name="home_moved_to_bin_one">Moved to recycle bin</string>
+    <string name="home_moved_to_bin_many">%1$d moved to recycle bin</string>
+    <string name="home_import_gallery">IMPORT FROM GALLERY</string>
+    <string name="home_cd_search">Search documents</string>
+    <string name="home_cd_sort">Sort documents</string>
+    <string name="home_cd_view_toggle">Switch list or grid view</string>
+    <string name="home_cd_select">Select documents</string>
+    <string name="home_cd_more">Document options</string>
+    <string name="home_cd_clear_search">Clear search</string>
+
+    <string name="tags_dialog_title">Tags</string>
+    <string name="tags_new_hint">New tag…</string>
+    <string name="tags_add_btn">ADD</string>
+    <string name="tags_manage_title">Manage tags</string>
+    <string name="tags_new_tag_btn">NEW TAG</string>
+    <string name="tags_rename_title">Rename tag</string>
+    <string name="tags_delete_title">Delete tag?</string>
+    <string name="tags_delete_body">Delete the tag \"%1$s\"? The %2$d documents keep everything else.</string>
+    <string name="tags_delete_btn">DELETE</string>
+    <string name="tags_doc_count_one">1 document</string>
+    <string name="tags_doc_count_many">%1$d documents</string>
+
+    <string name="bin_title">Recycle bin</string>
+    <string name="bin_empty_btn">EMPTY BIN</string>
+    <string name="bin_empty_state">Recycle bin is empty</string>
+    <string name="bin_empty_sub">Deleted documents stay here for 30 days before being removed forever.</string>
+    <string name="bin_days_left_one">1 day left</string>
+    <string name="bin_days_left_many">%1$d days left</string>
+    <string name="bin_restore">RESTORE</string>
+    <string name="bin_delete_forever">DELETE FOREVER</string>
+    <string name="bin_empty_dialog_title">Empty recycle bin?</string>
+    <string name="bin_empty_dialog_body">Delete all %1$d documents forever? This cannot be undone.</string>
+    <string name="bin_delete_selected_title">Delete forever?</string>
+    <string name="bin_delete_selected_body">Delete %1$d documents forever? This cannot be undone.</string>
 </resources>
