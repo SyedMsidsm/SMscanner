@@ -48,6 +48,7 @@ import io.github.syedmsidsm.smscanner.ui.screens.benchmark.BenchmarkScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.SessionPhotosScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crop.CropScreen
+import io.github.syedmsidsm.smscanner.ui.screens.review.ReviewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
@@ -224,10 +225,8 @@ class MainActivity : FragmentActivity() {
                                 viewModel.refreshUnfinishedSession()
                                 navController.popBackStack()
                             },
-                            onOpenSessionPhotos = {
-                                if (BuildConfig.DEBUG) {
-                                    navController.navigate(ROUTE_SESSION_PHOTOS)
-                                }
+                            onOpenSessionPhotos = { sid ->
+                                navController.navigate("review/$sid")
                             },
                             onOpenCrop = { sid, pid ->
                                 navController.navigate("crop/$sid/$pid")
@@ -244,12 +243,31 @@ class MainActivity : FragmentActivity() {
                             scanSessionStore = container.scanSessionStore,
                             onRetakeOrDiscard = { navController.popBackStack() },
                             onContinue = { openReview ->
-                                if (openReview && BuildConfig.DEBUG) {
-                                    navController.navigate(ROUTE_SESSION_PHOTOS) {
+                                if (openReview) {
+                                    navController.navigate("review/$sid") {
                                         popUpTo(ROUTE_CROP) { inclusive = true }
                                     }
                                 } else {
                                     navController.popBackStack()
+                                }
+                            },
+                        )
+                    }
+                    composable(ROUTE_REVIEW) { entry ->
+                        val sid = entry.arguments?.getString("sessionId").orEmpty()
+                        ReviewScreen(
+                            sessionId = sid,
+                            settings = state.settings,
+                            scanSessionStore = container.scanSessionStore,
+                            onBackToCamera = { navController.popBackStack() },
+                            onOpenCrop = { cropSid, pid ->
+                                navController.navigate("crop/$cropSid/$pid")
+                            },
+                            onDoneSaved = {
+                                if (BuildConfig.DEBUG) {
+                                    navController.navigate(ROUTE_SESSION_PHOTOS)
+                                } else {
+                                    navController.popBackStack(ROUTE_HOME, inclusive = false)
                                 }
                             },
                         )
@@ -356,6 +374,7 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_HOME = "home"
         private const val ROUTE_CAMERA = "camera"
         private const val ROUTE_CROP = "crop/{sessionId}/{pageId}"
+        private const val ROUTE_REVIEW = "review/{sessionId}"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"
         private const val ROUTE_BENCHMARK = "benchmark"

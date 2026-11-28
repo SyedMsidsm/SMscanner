@@ -75,7 +75,7 @@ fun SessionPhotosScreen(
         if (loaded != null) {
             val map = withContext(Dispatchers.IO) {
                 loaded.pages.mapNotNull { page ->
-                    val displayName = page.croppedFileName ?: page.fileName
+                    val displayName = page.renderedFileName ?: page.croppedFileName ?: page.fileName
                     val file = scanSessionStore.pageFile(loaded.sessionId, displayName)
                     ImageOrientation.decodeThumbnail(file, 480)?.let { page.id to it }
                 }.toMap()

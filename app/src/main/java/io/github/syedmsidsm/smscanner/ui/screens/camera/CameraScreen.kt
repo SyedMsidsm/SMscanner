@@ -567,6 +567,7 @@ fun CameraScreen(
                                             edgeConfidence = conf,
                                             unsure = unsure,
                                             croppedFileName = croppedName,
+                                            filter = settings.startFilter,
                                         ),
                                     )
                                 }
