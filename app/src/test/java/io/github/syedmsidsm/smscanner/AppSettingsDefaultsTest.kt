@@ -27,10 +27,7 @@ class AppSettingsDefaultsTest {
         assertTrue(s.shutterSound)
         assertTrue(s.autoCrop)
         assertFalse(s.volumeKeysShoot)
-        assertEquals(
-            if (BuildConfig.IS_GITHUB_FLAVOR) ScannerChoice.GOOGLE else ScannerChoice.SMSCANNER,
-            s.scanner,
-        )
+        assertEquals(ScannerChoice.SMSCANNER, s.scanner)
         assertEquals(CropScreenMode.ONLY_WHEN_UNSURE, s.cropScreen)
         assertEquals(PageFilter.MAGIC_COLOR, s.startFilter)
         assertFalse(s.offerScreenshots)

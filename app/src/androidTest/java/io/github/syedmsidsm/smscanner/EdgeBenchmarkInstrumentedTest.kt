@@ -1,33 +1,57 @@
 package io.github.syedmsidsm.smscanner
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.EdgeMetrics
-import io.github.syedmsidsm.smscanner.domain.scan.OpenCvEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.Quad
 import io.github.syedmsidsm.smscanner.domain.scan.QuadPoint
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class EdgeBenchmarkInstrumentedTest {
 
+    private fun darken(src: Bitmap, factor: Float): Bitmap {
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val p = Paint().apply {
+            colorFilter = ColorMatrixColorFilter(
+                ColorMatrix(
+                    floatArrayOf(
+                        factor, 0f, 0f, 0f, 0f,
+                        0f, factor, 0f, 0f, 0f,
+                        0f, 0f, factor, 0f, 0f,
+                        0f, 0f, 0f, 1f, 0f,
+                    ),
+                ),
+            )
+        }
+        c.drawBitmap(src, 0f, 0f, p)
+        return out
+    }
+
     @Test
-    fun benchmarkOpenCvEdgeFinderOnGoldenSet() {
+    fun benchmarkHybridDetectorNormalAndDimLight() {
         val testContext = InstrumentationRegistry.getInstrumentation().context
         val targetContext = InstrumentationRegistry.getInstrumentation().targetContext
         val assets = testContext.assets
-        val openCv = OpenCvEdgeFinder()
+        val finder = DocAlignerEdgeFinder(targetContext)
+        finder.warmUp()
 
         val jsonText = assets.open("edges/expected.json").bufferedReader().use { it.readText() }
         val root = JSONObject(jsonText)
-        val csvLines = mutableListOf("engine,scene,pass,avg_err_pct,max_err_pct,confidence,unsure,still_ms,live_ms")
 
-        var cvPassed = 0
+        var normalPassed = 0
+        var dimPassed = 0
         var total = 0
         val keys = root.keys().asSequence().toList().sorted()
 
@@ -47,32 +71,35 @@ class EdgeBenchmarkInstrumentedTest {
             }
 
             val bmp = assets.open("edges/$key.jpg").use { BitmapFactory.decodeStream(it) }
-            val cvStill = openCv.findEdges(bmp, workLongSide = 1000)
-            val cvLive = openCv.findEdges(bmp, workLongSide = 480)
-            val cvScore = EdgeMetrics.score(expected, cvStill.quad, bmp.width, bmp.height, thresholdPct = 2.0)
-            if (cvScore.passed) cvPassed++
-            csvLines.add(
+            val normalRes = finder.findEdges(bmp)
+            val normalScore = EdgeMetrics.score(expected, normalRes.quad, bmp.width, bmp.height, thresholdPct = 2.0)
+            if (normalScore.passed) normalPassed++
+
+            val dimBmp = darken(bmp, 0.35f)
+            val dimRes = finder.findEdges(dimBmp)
+            val dimScore = EdgeMetrics.score(expected, dimRes.quad, dimBmp.width, dimBmp.height, thresholdPct = 2.5)
+            if (dimScore.passed) dimPassed++
+
+            android.util.Log.i(
+                "SMscannerEdgeBench",
                 String.format(
                     java.util.Locale.US,
-                    "OpenCV,%s,%s,%.2f,%.2f,%.2f,%s,%d,%d",
+                    "%s | normal=%s(%.2f%%,%dms) | dim35%%=%s(%.2f%%,%dms)",
                     key,
-                    if (cvScore.passed) "PASS" else "FAIL",
-                    cvScore.avgCornerErrorPct,
-                    cvScore.maxCornerErrorPct,
-                    cvStill.confidence,
-                    cvStill.isUnsure,
-                    cvStill.elapsedMs,
-                    cvLive.elapsedMs,
+                    if (normalScore.passed) "PASS" else "FAIL",
+                    normalScore.maxCornerErrorPct,
+                    normalRes.elapsedMs,
+                    if (dimScore.passed) "PASS" else "FAIL",
+                    dimScore.maxCornerErrorPct,
+                    dimRes.elapsedMs,
                 ),
             )
+            dimBmp.recycle()
             bmp.recycle()
         }
 
-        val outFile = File(targetContext.getExternalFilesDir(null), "edge-benchmark.csv")
-        outFile.writeText(csvLines.joinToString("\n"))
-        for (line in csvLines) {
-            android.util.Log.i("SMscannerEdgeBench", line)
-        }
-        assertTrue("Expected OpenCV 7/7, got $cvPassed/$total", cvPassed == total)
+        android.util.Log.i("SMscannerEdgeBench", "SUMMARY: normal=$normalPassed/$total, dim35%=$dimPassed/$total")
+        assertTrue("Expected 7/7 normal, got $normalPassed/$total", normalPassed == total)
+        assertTrue("Expected 7/7 dim (35% brightness), got $dimPassed/$total", dimPassed == total)
     }
 }

@@ -113,6 +113,7 @@ import io.github.syedmsidsm.smscanner.data.settings.CropScreenMode
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.scan.CaptureGuidance
+import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.EdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceHint
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceState
@@ -224,7 +225,11 @@ fun CameraScreen(
     }
 
     // Persistent scan session
-    val edgeFinder = remember { OpenCvEdgeFinder() }
+    val edgeFinder = remember(context) { DocAlignerEdgeFinder(context.applicationContext) }
+    LaunchedEffect(edgeFinder) {
+        withContext(Dispatchers.IO) { edgeFinder.warmUp() }
+    }
+    val qualityAnalyzer = remember { OpenCvEdgeFinder() }
     var session by remember { mutableStateOf(initialSession) }
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
@@ -428,7 +433,7 @@ fun CameraScreen(
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
-                                val quality = edgeFinder.analyzeRgbaQuality(
+                                val quality = qualityAnalyzer.analyzeRgbaQuality(
                                     rgbaBuffer = plane.buffer,
                                     width = proxy.width,
                                     height = proxy.height,
@@ -440,7 +445,6 @@ fun CameraScreen(
                                     height = proxy.height,
                                     rowStride = plane.rowStride,
                                     rotationDegrees = proxy.imageInfo.rotationDegrees,
-                                    workLongSide = 640,
                                 )
                                 if (edgeRes.frameWidth > 0 && edgeRes.frameHeight > 0) {
                                     liveFrameAspect = edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
