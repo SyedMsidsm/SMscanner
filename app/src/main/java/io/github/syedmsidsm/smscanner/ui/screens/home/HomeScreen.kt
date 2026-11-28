@@ -591,10 +591,18 @@ fun HomeScreen(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (doc.locked != 0) {
-                                        BasicText(
-                                            text = "🔒",
-                                            style = TextStyle(fontSize = 20.sp, color = Color.White),
-                                        )
+                                        LockedPadlockIcon(tint = Color.White, size = 18.dp)
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(3.dp)
+                                                .size(16.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.Black),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            LockedPadlockIcon(tint = Color.White, size = 10.dp)
+                                        }
                                     } else if (coverBmp != null) {
                                         Image(
                                             bitmap = coverBmp.asImageBitmap(),
@@ -708,9 +716,25 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(0.85f)
-                                        .background(Color(0xFF242424)),
+                                        .background(if (doc.locked != 0) Color(0xFF7A7A7A) else c.card),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    if (coverBmp != null) {
+                                    if (doc.locked != 0) {
+                                        LockedPadlockIcon(tint = Color.White, size = 34.dp)
+                                        if (!isSelectMode) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(6.dp)
+                                                    .size(24.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color.Black),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                LockedPadlockIcon(tint = Color.White, size = 14.dp)
+                                            }
+                                        }
+                                    } else if (coverBmp != null) {
                                         Image(
                                             bitmap = coverBmp.asImageBitmap(),
                                             contentDescription = null,
@@ -1430,5 +1454,14 @@ private fun SettingsGearIcon(tint: Color) {
         }
         drawCircle(tint, innerR, Offset(cx, cy), style = Stroke(2.2.dp.toPx()))
         drawCircle(tint, holeR * 0.55f, Offset(cx, cy), style = Stroke(1.6.dp.toPx()))
+    }
+}
+
+@Composable
+private fun LockedPadlockIcon(tint: Color, size: androidx.compose.ui.unit.Dp) {
+    Canvas(modifier = Modifier.size(size)) {
+        val w = this.size.width; val h = this.size.height; val sw = (w * 0.11f).coerceAtLeast(1.3.dp.toPx())
+        drawArc(tint, 180f, 180f, false, Offset(w * 0.28f, h * 0.10f), Size(w * 0.44f, h * 0.44f), style = Stroke(sw, cap = StrokeCap.Round))
+        drawRoundRect(tint, Offset(w * 0.18f, h * 0.42f), Size(w * 0.64f, h * 0.48f), androidx.compose.ui.geometry.CornerRadius(w * 0.10f))
     }
 }
