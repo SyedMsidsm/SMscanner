@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.06.0 (Block 6 — Saving and the Document Screen)
+
+- Closed Block 6 after owner verification on Samsung Galaxy S24 Ultra: atomic document saving (`AddPagesUseCase`, Room `DocumentDao`/`PageDao`, `FileStore`, `MirrorStore`), PdfBox-Android 2.0.27.0 PDF builder + `PdfRebuildWorker` with 8 standard page sizes (`Auto`, `A4`, `A3`, `A5`, `B5`, `Letter`, `Legal`, `Business Card`), Holo **Document screen** (Pencil rename, long-press & drag reorder, Select mode with Share / Save to Gallery / Move / Delete + 5 s Undo / Copy, Share sheet for PDF / Pictures / Long image via read-only `FileProvider`, **EDIT** button to reopen saved documents in Review, More menu with Save PDF to phone / Print / Page size / Move to recycle bin), zoomable/swipeable **Page viewer**, **Original** as default filter, strict downscaling in `decodeThumbnail` (no OOM on full uncropped shots), clean `discardAllSessions()`, and live Camera button + saved documents list on Home.
+
 ## 0.06.0-beta.1 (Block 6 — Saving and the Document Screen)
 
 - Added atomic document saving (`AddPagesUseCase`, Room `DocumentDao`/`PageDao`, `FileStore`, `MirrorStore`) storing untouched originals, cropped sources, rendered pages, and 360 px thumbnails inside private storage (`SafePaths`).
