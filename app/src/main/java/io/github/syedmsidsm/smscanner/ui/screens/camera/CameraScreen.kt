@@ -76,6 +76,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -238,14 +239,20 @@ fun CameraScreen(
         withContext(Dispatchers.IO) { edgeFinder.warmUp() }
     }
     val qualityAnalyzer = remember { OpenCvEdgeFinder() }
+    var activeSessionId by rememberSaveable { mutableStateOf(initialSession?.sessionId) }
     var session by remember { mutableStateOf(initialSession) }
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
 
-    // Refresh session on resume (e.g. after returning from CropScreen via Continue or Retake)
+    // Reload session whenever returning to Camera from CropScreen or ReviewScreen (activeSessionId survives back-stack disposal)
+    LaunchedEffect(activeSessionId) {
+        val id = activeSessionId ?: return@LaunchedEffect
+        val reloaded = withContext(Dispatchers.IO) { scanSessionStore.loadSession(id) }
+        if (reloaded != null) session = reloaded
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        val id = session?.sessionId
+        val id = activeSessionId ?: session?.sessionId
         if (id != null) {
             scope.launch {
                 val reloaded = withContext(Dispatchers.IO) { scanSessionStore.loadSession(id) }
@@ -273,6 +280,7 @@ fun CameraScreen(
             isCapturing = true
             try {
                 var current = session ?: withContext(Dispatchers.IO) { scanSessionStore.createNewSession() }
+                activeSessionId = current.sessionId
                 for (uri in uris) {
                     val (pageId, destFile) = withContext(Dispatchers.IO) {
                         scanSessionStore.newPageFile(current.sessionId)
@@ -572,6 +580,7 @@ fun CameraScreen(
         val blurryNow = lastFrameBlurry
         scope.launch {
             val current = session ?: withContext(Dispatchers.IO) { scanSessionStore.createNewSession() }
+            activeSessionId = current.sessionId
             if (session == null) session = current
             val (pageId, destFile) = withContext(Dispatchers.IO) {
                 scanSessionStore.newPageFile(current.sessionId)
