@@ -6,7 +6,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -18,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +37,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.syedmsidsm.smscanner.data.files.ScanSession
+import io.github.syedmsidsm.smscanner.data.files.ScanSessionPage
+import io.github.syedmsidsm.smscanner.data.settings.ScannerChoice
+import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.ui.MainViewModel
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -46,6 +52,9 @@ import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
 import io.github.syedmsidsm.smscanner.ui.screens.opening.OpeningScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : FragmentActivity() {
 
@@ -92,12 +101,55 @@ class MainActivity : FragmentActivity() {
 
             HoloTheme(appTheme = state.settings.theme) {
                 val navController = rememberNavController()
+                val scope = rememberCoroutineScope()
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
                 isOnCameraScreen = currentRoute == ROUTE_CAMERA
 
                 var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
                 val startDestination = if (state.settings.firstRunDone) ROUTE_HOME else ROUTE_OPENING
+
+                val googleScannerLauncher = rememberLauncherForActivityResult(
+                    ActivityResultContracts.StartIntentSenderForResult(),
+                ) { activityResult ->
+                    val uris = container.googleScanner.extractPageUris(
+                        activityResult.resultCode,
+                        activityResult.data,
+                    )
+                    if (uris.isNotEmpty()) {
+                        scope.launch {
+                            var session = withContext(Dispatchers.IO) {
+                                container.scanSessionStore.createNewSession()
+                            }
+                            for (uri in uris) {
+                                val (pageId, destFile) = withContext(Dispatchers.IO) {
+                                    container.scanSessionStore.newPageFile(session.sessionId)
+                                }
+                                val ok = ImageOrientation.copyUriToUprightJpeg(contentResolver, uri, destFile)
+                                if (ok) {
+                                    session = withContext(Dispatchers.IO) {
+                                        container.scanSessionStore.addPage(
+                                            session,
+                                            ScanSessionPage(
+                                                id = pageId,
+                                                fileName = destFile.name,
+                                                capturedAt = System.currentTimeMillis(),
+                                                blurry = false,
+                                                corners = listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
+                                                edgeConfidence = 1f,
+                                                unsure = false,
+                                            ),
+                                        )
+                                    }
+                                }
+                            }
+                            viewModel.refreshUnfinishedSession()
+                            if (BuildConfig.DEBUG) {
+                                navController.navigate(ROUTE_SESSION_PHOTOS)
+                            }
+                        }
+                    }
+                }
 
                 NavHost(
                     navController = navController,
@@ -141,7 +193,20 @@ class MainActivity : FragmentActivity() {
                             onOpenCamera = {
                                 if (BuildConfig.DEBUG) {
                                     pendingResumeSession = null
-                                    navController.navigate(ROUTE_CAMERA)
+                                    if (state.settings.scanner == ScannerChoice.GOOGLE && container.googleScanner.isAvailable) {
+                                        container.googleScanner.buildStartIntentSender(
+                                            activity = this@MainActivity,
+                                            onReady = { sender ->
+                                                googleScannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
+                                            },
+                                            onError = {
+                                                // Fallback to SMscanner's own offline camera if Play Services unavailable
+                                                navController.navigate(ROUTE_CAMERA)
+                                            },
+                                        )
+                                    } else {
+                                        navController.navigate(ROUTE_CAMERA)
+                                    }
                                 }
                             },
                         )

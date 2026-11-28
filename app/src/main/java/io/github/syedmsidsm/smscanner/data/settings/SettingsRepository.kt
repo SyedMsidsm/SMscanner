@@ -97,6 +97,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.CAMERA_GRID_ON] = enabled }
     }
 
+    suspend fun setScanner(choice: ScannerChoice) {
+        dataStore.edit { it[Keys.SCANNER] = choice.name }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 

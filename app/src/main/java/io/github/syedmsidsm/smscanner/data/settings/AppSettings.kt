@@ -1,5 +1,6 @@
 package io.github.syedmsidsm.smscanner.data.settings
 
+import io.github.syedmsidsm.smscanner.BuildConfig
 import java.util.Locale
 
 enum class ScannerChoice { SMSCANNER, GOOGLE }
@@ -29,7 +30,7 @@ data class AppSettings(
     val shutterSound: Boolean = true,
     val autoCrop: Boolean = true,
     val volumeKeysShoot: Boolean = false,
-    val scanner: ScannerChoice = ScannerChoice.SMSCANNER,
+    val scanner: ScannerChoice = if (BuildConfig.IS_GITHUB_FLAVOR) ScannerChoice.GOOGLE else ScannerChoice.SMSCANNER,
     val cropScreen: CropScreenMode = CropScreenMode.ONLY_WHEN_UNSURE,
     val startFilter: PageFilter = PageFilter.MAGIC_COLOR,
     val offerScreenshots: Boolean = false,

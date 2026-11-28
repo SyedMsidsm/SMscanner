@@ -181,8 +181,9 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.exifinterface)
 
-    // Block 3 OpenCV page-edge detection (Apache-2.0)
+    // Block 3 OpenCV page-edge detection (Apache-2.0) & Google Document Scanner (GitHub flavor only)
     implementation(libs.opencv)
+    "githubImplementation"(libs.mlkit.document.scanner)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
