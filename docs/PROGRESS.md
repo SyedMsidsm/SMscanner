@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 6 — Saving and the Document screen (✅ done; waiting for owner to start Block 7)
-- **Current step:** Closed `v0.06.0`
-- **Last test version:** `v0.06.0` (Block 6)
+- **Current block:** Block 7 — Home, tags, search by name, recycle bin (🧪 waiting for the owner's test)
+- **Current step:** Step 8 — Owner testing `v0.07.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.07.0-beta.1` (Block 7)
 
 ## Owner's phone
 
@@ -31,7 +31,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 4 | Crop screen | ✅ | 2026-11-28 | now it works fine |
 | 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
 | 6 | Saving and the Document screen | ✅ | 2026-11-28 | ok now everything works fine |
-| 7 | Home, tags, search by name, recycle bin | ⬜ | | |
+| 7 | Home, tags, search by name, recycle bin | 🧪 | | |
 | 8 | Reading text and the Text view | ⬜ | | |
 | 9 | Settings and theme | ⬜ | | |
 | 10 | Backup and restore | ⬜ | | |
@@ -208,6 +208,22 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.02 MB**
 - `app-fdroid-release.apk`: **41.70 MB** (CLEAN)
+
+### Block 7 — Home, tags, search by name, recycle bin
+
+**Design checklist (06 Home boards 1–5; 07 Everyday boards 1–8):**
+- [x] List & Grid views with remembered switch (`SettingsRepository.setHomeView`), automatic Arabic/Urdu/Kannada Noto font + RTL/LTR direction on document names
+- [x] `"ALL DOCS (n) ▾"` filter menu: All docs, Ungrouped, tags A–Z with live counts (excluding recycle bin), Manage tags, Recycle bin
+- [x] Sort menu (`Last changed`, `Date created`, `Name A to Z`, remembered via `SettingsRepository.setSortOrder`)
+- [x] Select mode (`TAGS · SHARE · DELETE`; Merge & Lock hidden until Blocks 17 & 11) + `⋮` menu (`Rename`, `Tags`, `Share PDF`, `Move to recycle bin` with 5 s Undo bar)
+- [x] Live Search by name via FTS4 (`document_search`) + LIKE fallback; cancels prior query on each keystroke; Rename updates search index immediately; locked & deleted docs excluded
+- [x] `ManageTagsScreen`: live counts, create, rename, delete tag with confirmation
+- [x] `RecycleBinScreen` + daily `TrashPurgeWorker` (30-day retention, amber ≤ 3-day badge, Restore, Delete forever, Empty bin, `SafePaths` only)
+- [x] Empty state with green Camera button + Import from Gallery (Photo Picker)
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.09 MB**
+- `app-fdroid-release.apk`: **41.77 MB** (CLEAN)
 
 ## Log
 

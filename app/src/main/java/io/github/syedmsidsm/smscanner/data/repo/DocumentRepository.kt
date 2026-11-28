@@ -3,8 +3,11 @@ package io.github.syedmsidsm.smscanner.data.repo
 import android.content.Context
 import androidx.room.withTransaction
 import io.github.syedmsidsm.smscanner.data.db.DocumentEntity
+import io.github.syedmsidsm.smscanner.data.db.DocumentTagCrossRef
 import io.github.syedmsidsm.smscanner.data.db.PageEntity
 import io.github.syedmsidsm.smscanner.data.db.SMscannerDatabase
+import io.github.syedmsidsm.smscanner.data.db.TagEntity
+import io.github.syedmsidsm.smscanner.data.db.TagWithCount
 import io.github.syedmsidsm.smscanner.data.files.FileStore
 import io.github.syedmsidsm.smscanner.data.files.MirrorStore
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
@@ -14,6 +17,7 @@ import io.github.syedmsidsm.smscanner.work.PdfRebuildWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -29,9 +33,108 @@ class DocumentRepository(
     private val settingsRepository: SettingsRepository,
 ) {
     fun observeLiveDocuments(): Flow<List<DocumentEntity>> = database.documentDao().observeLiveDocuments()
+    fun observeTrashDocuments(): Flow<List<DocumentEntity>> = database.documentDao().observeDeletedDocuments()
     fun observeDocument(docId: String): Flow<DocumentEntity?> = database.documentDao().observeById(docId)
     fun observePages(docId: String): Flow<List<PageEntity>> = database.pageDao().observePages(docId)
+    fun observeTagsWithCounts(): Flow<List<TagWithCount>> = database.tagDao().observeAllWithCounts()
+    fun observeDocumentTagIdsMap(): Flow<Map<String, Set<Long>>> =
+        database.tagDao().observeAllCrossRefs().map { refs ->
+            refs.groupBy({ it.documentId }, { it.tagId }).mapValues { it.value.toSet() }
+        }
     suspend fun getLiveDocuments(): List<DocumentEntity> = database.documentDao().getLiveDocuments()
+
+    suspend fun createTag(rawName: String): Long? = withContext(Dispatchers.IO) {
+        val clean = rawName.trim().take(60)
+        if (clean.isEmpty()) return@withContext null
+        val existing = database.tagDao().findByName(clean)
+        if (existing != null) return@withContext existing.id
+        val inserted = database.tagDao().insert(TagEntity(name = clean, createdAt = System.currentTimeMillis()))
+        if (inserted > 0L) inserted else database.tagDao().findByName(clean)?.id
+    }
+
+    suspend fun renameTag(tagId: Long, newName: String): Boolean = withContext(Dispatchers.IO) {
+        val clean = newName.trim().take(60)
+        if (clean.isEmpty()) return@withContext false
+        val collision = database.tagDao().findByName(clean)
+        if (collision != null && collision.id != tagId) return@withContext false
+        database.tagDao().rename(tagId, clean)
+        true
+    }
+
+    suspend fun deleteTag(tagId: Long) = withContext(Dispatchers.IO) {
+        database.tagDao().deleteById(tagId)
+    }
+
+    suspend fun setDocumentTags(docIds: Set<String>, tagIds: Set<Long>) = withContext(Dispatchers.IO) {
+        if (docIds.isEmpty()) return@withContext
+        database.withTransaction {
+            val tagDao = database.tagDao()
+            for (docId in docIds) {
+                tagDao.clearTagsForDocument(docId)
+                for (tagId in tagIds) {
+                    tagDao.insertCrossRef(DocumentTagCrossRef(docId, tagId))
+                }
+            }
+        }
+    }
+
+    suspend fun searchByName(rawQuery: String): List<DocumentEntity> = withContext(Dispatchers.IO) {
+        val q = rawQuery.trim()
+        if (q.isEmpty()) return@withContext database.documentDao().getLiveDocuments()
+        val fts = buildFtsPrefixQuery(q)
+        val ftsMatches = if (fts != null) {
+            runCatching { database.documentDao().searchLiveByNameFts(fts) }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+        val likeMatches = database.documentDao().searchLiveByNameLike(q)
+        (ftsMatches + likeMatches).distinctBy { it.id }
+    }
+
+    suspend fun restoreFromRecycleBin(docIds: Set<String>) = withContext(Dispatchers.IO) {
+        if (docIds.isEmpty()) return@withContext
+        val now = System.currentTimeMillis()
+        database.withTransaction {
+            val dao = database.documentDao()
+            for (id in docIds) {
+                dao.restoreFromRecycleBin(id, now)
+            }
+        }
+    }
+
+    suspend fun deleteDocumentsForever(docIds: Set<String>) = withContext(Dispatchers.IO) {
+        if (docIds.isEmpty()) return@withContext
+        for (docId in docIds) {
+            val doc = database.documentDao().getById(docId) ?: continue
+            doc.mirrorUri?.let { mirrorStore.removeCopy(it) }
+            database.withTransaction {
+                database.documentDao().deleteForever(docId)
+                database.documentDao().deleteSearchIndex(doc.searchRowId)
+            }
+            fileStore.deleteDocumentFiles(docId)
+        }
+    }
+
+    suspend fun emptyRecycleBin() = withContext(Dispatchers.IO) {
+        val trashed = database.documentDao().observeDeletedDocuments().first()
+        deleteDocumentsForever(trashed.map { it.id }.toSet())
+    }
+
+    suspend fun purgeExpiredTrash(cutoffMs: Long) = withContext(Dispatchers.IO) {
+        val expired = database.documentDao().getExpiredDeletedDocuments(cutoffMs)
+        deleteDocumentsForever(expired.map { it.id }.toSet())
+    }
+
+    companion object {
+        fun buildFtsPrefixQuery(raw: String): String? {
+            val tokens = raw.trim()
+                .split(Regex("\\s+"))
+                .map { it.replace(Regex("[\"*^():\\-]"), "") }
+                .filter { it.isNotEmpty() }
+            if (tokens.isEmpty()) return null
+            return tokens.joinToString(" ") { "$it*" }
+        }
+    }
 
     suspend fun renameDocument(docId: String, newName: String) = withContext(Dispatchers.IO) {
         val clean = newName.trim()
