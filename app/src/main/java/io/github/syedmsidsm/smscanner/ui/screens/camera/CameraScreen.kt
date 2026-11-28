@@ -36,6 +36,8 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateOffsetAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -71,6 +73,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -110,8 +113,14 @@ import io.github.syedmsidsm.smscanner.data.settings.CropScreenMode
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.scan.CaptureGuidance
+import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
+import io.github.syedmsidsm.smscanner.domain.scan.EdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceHint
+import io.github.syedmsidsm.smscanner.domain.scan.GuidanceState
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
+import io.github.syedmsidsm.smscanner.domain.scan.OpenCvEdgeFinder
+import io.github.syedmsidsm.smscanner.domain.scan.Quad
+import io.github.syedmsidsm.smscanner.domain.scan.QuadPoint
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -216,6 +225,11 @@ fun CameraScreen(
     }
 
     // Persistent scan session
+    val edgeFinder = remember(context) { DocAlignerEdgeFinder(context.applicationContext) }
+    LaunchedEffect(edgeFinder) {
+        withContext(Dispatchers.IO) { edgeFinder.warmUp() }
+    }
+    val qualityAnalyzer = remember { OpenCvEdgeFinder() }
     var session by remember { mutableStateOf(initialSession) }
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
@@ -245,6 +259,9 @@ fun CameraScreen(
                     }
                     val ok = ImageOrientation.copyUriToUprightJpeg(context.contentResolver, uri, destFile)
                     if (ok) {
+                        val (normCorners, conf, unsure) = withContext(Dispatchers.IO) {
+                            detectNormalizedCorners(edgeFinder, destFile)
+                        }
                         current = withContext(Dispatchers.IO) {
                             scanSessionStore.addPage(
                                 current,
@@ -253,6 +270,9 @@ fun CameraScreen(
                                     fileName = destFile.name,
                                     capturedAt = System.currentTimeMillis(),
                                     blurry = false,
+                                    corners = normCorners,
+                                    edgeConfidence = conf,
+                                    unsure = unsure,
                                 ),
                             )
                         }
@@ -295,10 +315,18 @@ fun CameraScreen(
     var selectedSize by remember(availableSizes) { mutableStateOf(availableSizes.firstOrNull()) }
     var flashOption by remember { mutableStateOf(FlashOption.AUTO) }
     var openMenu by remember { mutableStateOf<CameraMenu?>(null) }
-    var qualityHint by remember { mutableStateOf(GuidanceHint.NONE) }
+    var guidanceHint by remember { mutableStateOf(GuidanceHint.SEARCHING) }
+    var liveQuad by remember { mutableStateOf<Quad?>(null) }
+    var liveFrameAspect by remember { mutableFloatStateOf(3f / 4f) }
+    var steadyProgress by remember { mutableFloatStateOf(0f) }
+    var autoCaptureSeq by remember { mutableIntStateOf(0) }
     var lastFrameBlurry by remember { mutableStateOf(false) }
     var focusRingOffset by remember { mutableStateOf<Offset?>(null) }
     var focusRingSeq by remember { mutableLongStateOf(0L) }
+
+    val autoShutterLatest by rememberUpdatedState(settings.autoShutter)
+    val isCapturingLatest by rememberUpdatedState(isCapturing)
+    val openMenuLatest by rememberUpdatedState(openMenu)
 
     LaunchedEffect(focusRingSeq) {
         if (focusRingOffset != null) {
@@ -383,26 +411,74 @@ fun CameraScreen(
             .build()
 
         var lastAnalyzeMs = 0L
+        var guidanceState = GuidanceState()
+        var smoothedQuad: Quad? = null
         val imageAnalysis = ImageAnalysis.Builder()
+            .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+            .setResolutionSelector(
+                ResolutionSelector.Builder()
+                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(
+                        ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
+                    )
+                    .build(),
+            )
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .build()
             .also { analysis ->
                 analysis.setAnalyzer(analysisExecutor) { proxy ->
                     try {
                         val now = System.currentTimeMillis()
-                        if (now - lastAnalyzeMs >= 250L) {
+                        if (now - lastAnalyzeMs >= 50L) {
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
-                                val q = ImageOrientation.analyzeYPlane(
-                                    buffer = plane.buffer,
+                                val quality = qualityAnalyzer.analyzeRgbaQuality(
+                                    rgbaBuffer = plane.buffer,
                                     width = proxy.width,
                                     height = proxy.height,
                                     rowStride = plane.rowStride,
                                 )
-                                val hint = CaptureGuidance.evaluateQualityOnly(q)
-                                lastFrameBlurry = q.sharpness < CaptureGuidance.BLUR_SHARPNESS_THRESHOLD
-                                qualityHint = hint
+                                val edgeRes = edgeFinder.findEdgesRgba(
+                                    rgbaBuffer = plane.buffer,
+                                    width = proxy.width,
+                                    height = proxy.height,
+                                    rowStride = plane.rowStride,
+                                    rotationDegrees = proxy.imageInfo.rotationDegrees,
+                                )
+                                if (edgeRes.frameWidth > 0 && edgeRes.frameHeight > 0) {
+                                    liveFrameAspect = edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
+                                }
+                                val rawQuad = edgeRes.quad
+                                val nextSmoothed = when {
+                                    rawQuad != null && smoothedQuad != null -> smoothQuad(smoothedQuad!!, rawQuad, alpha = 0.55f)
+                                    rawQuad != null -> rawQuad
+                                    else -> smoothedQuad
+                                }
+                                val scaledForGuidance = rawQuad?.let { scaleQuad(it, 1000f, 1000f) }
+                                val decision = CaptureGuidance.update(
+                                    state = guidanceState,
+                                    quad = scaledForGuidance,
+                                    frameW = 1000,
+                                    frameH = 1000,
+                                    nowMs = now,
+                                    autoShutterEnabled = autoShutterLatest && !isCapturingLatest && openMenuLatest == null,
+                                    quality = quality,
+                                    confidence = edgeRes.confidence,
+                                )
+                                guidanceState = decision.state
+                                if (rawQuad == null && decision.state.quad == null) {
+                                    smoothedQuad = null
+                                } else {
+                                    smoothedQuad = nextSmoothed
+                                }
+                                lastFrameBlurry = quality.sharpness < CaptureGuidance.BLUR_SHARPNESS_THRESHOLD
+                                liveQuad = smoothedQuad
+                                guidanceHint = decision.state.hint
+                                steadyProgress = decision.steadyProgress
+                                if (decision.shouldCapture) {
+                                    autoCaptureSeq++
+                                }
                             }
                         }
                     } finally {
@@ -446,6 +522,9 @@ fun CameraScreen(
                         scope.launch {
                             try {
                                 ImageOrientation.bakeUprightJpeg(destFile)
+                                val (normCorners, conf, unsure) = withContext(Dispatchers.IO) {
+                                    detectNormalizedCorners(edgeFinder, destFile)
+                                }
                                 val updated = withContext(Dispatchers.IO) {
                                     scanSessionStore.addPage(
                                         current,
@@ -454,6 +533,9 @@ fun CameraScreen(
                                             fileName = destFile.name,
                                             capturedAt = System.currentTimeMillis(),
                                             blurry = blurryNow,
+                                            corners = normCorners,
+                                            edgeConfidence = conf,
+                                            unsure = unsure,
                                         ),
                                     )
                                 }
@@ -476,6 +558,13 @@ fun CameraScreen(
     // Hardware volume-key shutter trigger (SPEC Block 2 step 6)
     LaunchedEffect(volumeShutterTrigger) {
         if (volumeShutterTrigger > 0 && settings.volumeKeysShoot) {
+            takePhoto()
+        }
+    }
+
+    // Auto-shutter trigger when steady & sharp (SPEC Block 3 step 6)
+    LaunchedEffect(autoCaptureSeq) {
+        if (autoCaptureSeq > 0 && settings.autoShutter && openMenu == null) {
             takePhoto()
         }
     }
@@ -623,6 +712,54 @@ fun CameraScreen(
                         }
                     }
 
+                    // Live 120 Hz interpolated green page outline with FILL_CENTER aspect-ratio mapping (SPEC Block 3 step 5)
+                    liveQuad?.let { q ->
+                        val animSpec = tween<Offset>(durationMillis = 70)
+                        val animTl by animateOffsetAsState(Offset(q.tl.x, q.tl.y), animationSpec = animSpec, label = "tl")
+                        val animTr by animateOffsetAsState(Offset(q.tr.x, q.tr.y), animationSpec = animSpec, label = "tr")
+                        val animBr by animateOffsetAsState(Offset(q.br.x, q.br.y), animationSpec = animSpec, label = "br")
+                        val animBl by animateOffsetAsState(Offset(q.bl.x, q.bl.y), animationSpec = animSpec, label = "bl")
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val viewAspect = size.width / size.height.coerceAtLeast(1f)
+                            val frameAspect = liveFrameAspect.coerceAtLeast(0.1f)
+                            val scaleX: Float
+                            val scaleY: Float
+                            val offX: Float
+                            val offY: Float
+                            if (frameAspect > viewAspect) {
+                                // Analysis frame is wider than viewfinder; FILL_CENTER crops left/right
+                                scaleY = size.height
+                                scaleX = size.height * frameAspect
+                                offX = (size.width - scaleX) * 0.5f
+                                offY = 0f
+                            } else {
+                                // Analysis frame is taller than viewfinder; FILL_CENTER crops top/bottom
+                                scaleX = size.width
+                                scaleY = size.width / frameAspect
+                                offX = 0f
+                                offY = (size.height - scaleY) * 0.5f
+                            }
+                            fun mapPt(p: Offset) = Offset(offX + p.x * scaleX, offY + p.y * scaleY)
+                            val pts = listOf(mapPt(animTl), mapPt(animTr), mapPt(animBr), mapPt(animBl))
+                            val path = Path().apply {
+                                moveTo(pts[0].x, pts[0].y)
+                                lineTo(pts[1].x, pts[1].y)
+                                lineTo(pts[2].x, pts[2].y)
+                                lineTo(pts[3].x, pts[3].y)
+                                close()
+                            }
+                            drawPath(path, color = Color(0x2633D69B))
+                            drawPath(
+                                path,
+                                color = Color(0xFF33D69B),
+                                style = Stroke(width = 2.5.dp.toPx(), join = StrokeJoin.Round),
+                            )
+                            for (p in pts) {
+                                drawCircle(color = Color(0xFF33D69B), radius = 4.5.dp.toPx(), center = p)
+                            }
+                        }
+                    }
+
                     focusRingOffset?.let { pos ->
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             drawCircle(
@@ -634,12 +771,17 @@ fun CameraScreen(
                         }
                     }
 
-                    // Live quality hint pill
-                    val hintText = when (qualityHint) {
+                    // Live guidance & quality hint pill (SPEC Block 3 step 8)
+                    val hintText = when (guidanceHint) {
                         GuidanceHint.TOO_DARK -> stringResource(R.string.camera_hint_too_dark)
                         GuidanceHint.GLARE -> stringResource(R.string.camera_hint_glare)
                         GuidanceHint.BLURRY -> stringResource(R.string.camera_hint_blurry)
-                        else -> null
+                        GuidanceHint.SEARCHING -> stringResource(R.string.camera_hint_searching)
+                        GuidanceHint.MOVE_CLOSER -> stringResource(R.string.camera_hint_move_closer)
+                        GuidanceHint.MOVE_FARTHER -> stringResource(R.string.camera_hint_move_farther)
+                        GuidanceHint.HOLD_STILL -> stringResource(R.string.camera_hint_hold_still)
+                        GuidanceHint.CAPTURING -> stringResource(R.string.camera_hint_capturing)
+                        GuidanceHint.NONE -> null
                     }
                     if (hintText != null && openMenu == null) {
                         Box(
@@ -712,20 +854,37 @@ fun CameraScreen(
                     )
                 }
 
-                // Center 64 dp Shutter button (exact horizontal center)
+                // Center 64 dp Shutter button with 0.8s green auto-shutter progress ring (SPEC Block 3 step 6)
                 val shutterCd = stringResource(R.string.camera_cd_shutter)
                 Box(
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .border(3.dp, Color.White, CircleShape)
-                        .padding(5.dp)
-                        .clip(CircleShape)
-                        .background(if (isCapturing) Color(0xFFBDBDBD) else Color.White)
-                        .semantics { contentDescription = shutterCd }
-                        .clickable(enabled = !isCapturing, role = Role.Button) { takePhoto() },
-                )
+                        .size(74.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (steadyProgress > 0.01f && settings.autoShutter) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawArc(
+                                color = Color(0xFF33D69B),
+                                startAngle = -90f,
+                                sweepAngle = 360f * steadyProgress.coerceIn(0f, 1f),
+                                useCenter = false,
+                                style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round),
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .border(3.dp, Color.White, CircleShape)
+                            .padding(5.dp)
+                            .clip(CircleShape)
+                            .background(if (isCapturing) Color(0xFFBDBDBD) else Color.White)
+                            .semantics { contentDescription = shutterCd }
+                            .clickable(enabled = !isCapturing, role = Role.Button) { takePhoto() },
+                    )
+                }
 
                 // Right slot: Import / Import Files before first photo, or last-page thumbnail + count + ›
                 if (pages.isEmpty()) {
@@ -1452,3 +1611,46 @@ private fun formatShortMp(size: Size): String {
 
 private fun formatFullPhotoSize(size: Size): String =
     "${formatShortMp(size)} (${size.width}x${size.height})"
+
+private fun smoothQuad(prev: Quad, next: Quad, alpha: Float): Quad {
+    fun lerp(a: Float, b: Float) = a + (b - a) * alpha
+    return Quad(
+        tl = QuadPoint(lerp(prev.tl.x, next.tl.x), lerp(prev.tl.y, next.tl.y)),
+        tr = QuadPoint(lerp(prev.tr.x, next.tr.x), lerp(prev.tr.y, next.tr.y)),
+        br = QuadPoint(lerp(prev.br.x, next.br.x), lerp(prev.br.y, next.br.y)),
+        bl = QuadPoint(lerp(prev.bl.x, next.bl.x), lerp(prev.bl.y, next.bl.y)),
+    )
+}
+
+private fun scaleQuad(q: Quad, w: Float, h: Float): Quad = Quad(
+    tl = QuadPoint(q.tl.x * w, q.tl.y * h),
+    tr = QuadPoint(q.tr.x * w, q.tr.y * h),
+    br = QuadPoint(q.br.x * w, q.br.y * h),
+    bl = QuadPoint(q.bl.x * w, q.bl.y * h),
+)
+
+private fun detectNormalizedCorners(
+    edgeFinder: EdgeFinder,
+    file: java.io.File,
+): Triple<List<Float>?, Float, Boolean> {
+    val bmp = ImageOrientation.decodeThumbnail(file, maxSidePx = 1000) ?: return Triple(null, 0f, true)
+    try {
+        val res = edgeFinder.findEdges(bmp, workLongSide = 1000)
+        val q = res.quad ?: return Triple(null, res.confidence, true)
+        val w = bmp.width.toFloat().coerceAtLeast(1f)
+        val h = bmp.height.toFloat().coerceAtLeast(1f)
+        val norm = listOf(
+            (q.tl.x / w).coerceIn(0f, 1f),
+            (q.tl.y / h).coerceIn(0f, 1f),
+            (q.tr.x / w).coerceIn(0f, 1f),
+            (q.tr.y / h).coerceIn(0f, 1f),
+            (q.br.x / w).coerceIn(0f, 1f),
+            (q.br.y / h).coerceIn(0f, 1f),
+            (q.bl.x / w).coerceIn(0f, 1f),
+            (q.bl.y / h).coerceIn(0f, 1f),
+        )
+        return Triple(norm, res.confidence, res.isUnsure)
+    } finally {
+        bmp.recycle()
+    }
+}

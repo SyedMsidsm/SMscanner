@@ -1,5 +1,6 @@
 package io.github.syedmsidsm.smscanner.data.settings
 
+import io.github.syedmsidsm.smscanner.BuildConfig
 import java.util.Locale
 
 enum class ScannerChoice { SMSCANNER, GOOGLE }

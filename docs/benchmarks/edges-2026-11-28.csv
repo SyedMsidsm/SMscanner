@@ -1,0 +1,15 @@
+engine,scene,pass,avg_err_pct,max_err_pct,confidence,unsure,still_ms,live_ms
+OpenCV,01-dark-desk-angled,PASS,0.38,0.43,0.87,false,94,14
+DocAligner,01-dark-desk-angled,PASS,0.56,0.73,0.93,false,171,171
+OpenCV,02-light-table-low-contrast,PASS,0.68,1.06,0.86,false,34,11
+DocAligner,02-light-table-low-contrast,PASS,0.44,0.53,0.93,false,40,40
+OpenCV,03-hand-shadow-over-corner,PASS,0.38,0.43,0.91,false,44,13
+DocAligner,03-hand-shadow-over-corner,PASS,0.54,0.68,0.93,false,47,47
+OpenCV,04-busy-carpet,PASS,0.62,0.71,0.84,false,46,10
+DocAligner,04-busy-carpet,PASS,0.43,0.57,0.94,false,37,37
+OpenCV,05-pen-across-edge,PASS,0.14,0.20,0.99,false,46,11
+DocAligner,05-pen-across-edge,PASS,0.97,1.99,0.89,false,36,36
+OpenCV,06-close-up-fills-frame,PASS,0.64,0.67,0.88,false,36,15
+DocAligner,06-close-up-fills-frame,PASS,0.64,0.87,0.93,false,44,44
+OpenCV,07-room-no-page,PASS,0.00,0.00,0.00,true,41,14
+DocAligner,07-room-no-page,PASS,0.00,0.00,0.00,true,47,47
