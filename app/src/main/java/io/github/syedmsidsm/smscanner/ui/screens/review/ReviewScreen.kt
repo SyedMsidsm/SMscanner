@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size as ComposeSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
@@ -231,7 +234,7 @@ fun ReviewScreen(
         scope.launch(Dispatchers.IO) { scanSessionStore.saveSession(updatedSession) }
     }
 
-    fun deleteCurrentPage(withUndo: Boolean) {
+    fun deleteCurrentPage(withUndo: Boolean, exitIfEmpty: Boolean = false) {
         val s = session ?: return
         val p = currentPage ?: return
         val idx = currentIndex
@@ -244,7 +247,9 @@ fun ReviewScreen(
             scanSessionStore.removePage(s, p.id, deleteFiles = !withUndo)
         }
         if (updatedSession.pages.isEmpty()) {
-            onBackToCamera()
+            previewBitmap = null
+            filterThumbs = emptyMap()
+            if (exitIfEmpty) onBackToCamera()
         } else if (currentIndex >= updatedSession.pages.size) {
             currentIndex = updatedSession.pages.size - 1
         }
@@ -464,32 +469,32 @@ fun ReviewScreen(
                     }
                 }
 
-                // Page preview with corner Bin button + horizontal swipe + long-press to arrange
+                // Page preview with corner Bin button (outside swipe gesture so taps always register)
                 var dragAccum by remember { mutableFloatStateOf(0f) }
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 14.dp)
-                        .pointerInput(pages.size, currentIndex) {
-                            detectHorizontalDragGestures(
-                                onDragStart = { dragAccum = 0f },
-                                onHorizontalDrag = { _, dx -> dragAccum += dx },
-                                onDragEnd = {
-                                    if (dragAccum < -60f && currentIndex < pages.lastIndex) {
-                                        currentIndex++
-                                    } else if (dragAccum > 60f && currentIndex > 0) {
-                                        currentIndex--
-                                    }
-                                },
-                            )
-                        },
+                        .padding(horizontal = 24.dp, vertical = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     val bmp = previewBitmap
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .pointerInput(pages.size, currentIndex) {
+                                detectHorizontalDragGestures(
+                                    onDragStart = { dragAccum = 0f },
+                                    onHorizontalDrag = { _, dx -> dragAccum += dx },
+                                    onDragEnd = {
+                                        if (dragAccum < -60f && currentIndex < pages.lastIndex) {
+                                            currentIndex++
+                                        } else if (dragAccum > 60f && currentIndex > 0) {
+                                            currentIndex--
+                                        }
+                                    },
+                                )
+                            }
                             .combinedClickable(
                                 onClick = {},
                                 onLongClick = { if (pages.size > 1) showArrangeMode = true },
@@ -506,17 +511,17 @@ fun ReviewScreen(
                         }
                     }
 
-                    // Corner Bin button (top-left of page area)
+                    // Corner Bin button (top-left of page area, 40 dp hit target outside swipe handler)
                     if (currentPage != null) {
                         val delCd = stringResource(R.string.review_cd_delete_page)
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopStart)
-                                .size(34.dp)
+                                .size(40.dp)
                                 .clip(CircleShape)
                                 .background(Color(0xE6787878))
                                 .semantics { contentDescription = delCd }
-                                .clickable(role = Role.Button) { deleteCurrentPage(withUndo = true) },
+                                .clickable(role = Role.Button) { deleteCurrentPage(withUndo = true, exitIfEmpty = false) },
                             contentAlignment = Alignment.Center,
                         ) {
                             TrashIcon()
@@ -718,34 +723,34 @@ fun ReviewScreen(
             ) {
                 ReviewBottomAction(
                     label = stringResource(R.string.review_retake),
-                    symbol = "↻",
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        deleteCurrentPage(withUndo = false)
+                        deleteCurrentPage(withUndo = false, exitIfEmpty = false)
                         onBackToCamera()
                     },
+                    icon = { RetakeIcon() },
                 )
                 ReviewBottomAction(
                     label = stringResource(R.string.review_add),
-                    symbol = "+",
                     modifier = Modifier.weight(1f),
                     onClick = onBackToCamera,
+                    icon = { AddPageIcon() },
                 )
                 ReviewBottomAction(
                     label = stringResource(R.string.review_left),
-                    symbol = "⟲",
                     modifier = Modifier.weight(1f),
                     onClick = { rotateLeft() },
+                    icon = { RotateLeftIcon() },
                 )
                 ReviewBottomAction(
                     label = stringResource(R.string.review_crop),
-                    symbol = "⌌",
                     modifier = Modifier.weight(1f),
                     onClick = {
                         val s = session ?: return@ReviewBottomAction
                         val p = currentPage ?: return@ReviewBottomAction
                         onOpenCrop(s.sessionId, p.id)
                     },
+                    icon = { CropIcon() },
                 )
             }
         }
@@ -758,15 +763,19 @@ fun ReviewScreen(
                 onUndo = {
                     val s = session
                     if (s != null) {
-                        val restored = scanSessionStore.insertPageAt(s, undo.page, undo.index)
-                        session = restored
-                        currentIndex = undo.index.coerceIn(0, (restored.pages.size - 1).coerceAtLeast(0))
+                        scope.launch {
+                            val restored = withContext(Dispatchers.IO) {
+                                scanSessionStore.insertPageAt(s, undo.page, undo.index)
+                            }
+                            session = restored
+                            currentIndex = undo.index.coerceIn(0, (restored.pages.size - 1).coerceAtLeast(0))
+                        }
                     }
                     pendingUndo = null
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 144.dp),
+                    .padding(bottom = 148.dp),
             )
         }
 
@@ -824,9 +833,9 @@ fun ReviewScreen(
 @Composable
 private fun ReviewBottomAction(
     label: String,
-    symbol: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    icon: @Composable () -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -835,15 +844,8 @@ private fun ReviewBottomAction(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        BasicText(
-            text = symbol,
-            style = TextStyle(
-                fontFamily = HoloFonts.Roboto,
-                fontSize = 22.sp,
-                color = Color.White,
-            ),
-        )
-        Spacer(modifier = Modifier.height(2.dp))
+        icon()
+        Spacer(modifier = Modifier.height(5.dp))
         BasicText(
             text = label,
             style = TextStyle(
@@ -854,6 +856,93 @@ private fun ReviewBottomAction(
                 color = Color.White,
             ),
         )
+    }
+}
+
+@Composable
+private fun RetakeIcon() {
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val sw = 1.8.dp.toPx()
+        // Camera body + lens
+        drawRoundRect(
+            color = Color.White,
+            topLeft = Offset(w * 0.12f, h * 0.30f),
+            size = ComposeSize(w * 0.76f, h * 0.52f),
+            cornerRadius = CornerRadius(2.dp.toPx()),
+            style = Stroke(sw),
+        )
+        drawLine(Color.White, Offset(w * 0.34f, h * 0.30f), Offset(w * 0.40f, h * 0.18f), sw, StrokeCap.Round)
+        drawLine(Color.White, Offset(w * 0.40f, h * 0.18f), Offset(w * 0.60f, h * 0.18f), sw, StrokeCap.Round)
+        drawLine(Color.White, Offset(w * 0.60f, h * 0.18f), Offset(w * 0.66f, h * 0.30f), sw, StrokeCap.Round)
+        drawCircle(Color.White, radius = w * 0.14f, center = Offset(w * 0.50f, h * 0.56f), style = Stroke(sw))
+    }
+}
+
+@Composable
+private fun AddPageIcon() {
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val sw = 1.8.dp.toPx()
+        // Page outline with plus inside
+        drawRoundRect(
+            color = Color.White,
+            topLeft = Offset(w * 0.18f, h * 0.10f),
+            size = ComposeSize(w * 0.64f, h * 0.80f),
+            cornerRadius = CornerRadius(2.dp.toPx()),
+            style = Stroke(sw),
+        )
+        drawLine(Color.White, Offset(w * 0.50f, h * 0.34f), Offset(w * 0.50f, h * 0.66f), sw, StrokeCap.Round)
+        drawLine(Color.White, Offset(w * 0.34f, h * 0.50f), Offset(w * 0.66f, h * 0.50f), sw, StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun RotateLeftIcon() {
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val sw = 1.8.dp.toPx()
+        drawArc(
+            color = Color.White,
+            startAngle = -60f,
+            sweepAngle = 260f,
+            useCenter = false,
+            topLeft = Offset(w * 0.16f, h * 0.18f),
+            size = ComposeSize(w * 0.68f, h * 0.68f),
+            style = Stroke(sw, cap = StrokeCap.Round),
+        )
+        // Arrowhead pointing counter-clockwise at top-left
+        val arrow = Path().apply {
+            moveTo(w * 0.28f, h * 0.12f)
+            lineTo(w * 0.18f, h * 0.32f)
+            lineTo(w * 0.40f, h * 0.30f)
+        }
+        drawPath(arrow, color = Color.White, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+@Composable
+private fun CropIcon() {
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val sw = 1.9.dp.toPx()
+        // Interlocking crop brackets (matches 03-crop / 04-review SVG)
+        val p1 = Path().apply {
+            moveTo(w * 0.26f, h * 0.10f)
+            lineTo(w * 0.26f, h * 0.74f)
+            lineTo(w * 0.90f, h * 0.74f)
+        }
+        val p2 = Path().apply {
+            moveTo(w * 0.10f, h * 0.26f)
+            lineTo(w * 0.74f, h * 0.26f)
+            lineTo(w * 0.74f, h * 0.90f)
+        }
+        drawPath(p1, color = Color.White, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(p2, color = Color.White, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

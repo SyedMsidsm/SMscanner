@@ -259,7 +259,18 @@ class MainActivity : FragmentActivity() {
                             sessionId = sid,
                             settings = state.settings,
                             scanSessionStore = container.scanSessionStore,
-                            onBackToCamera = { navController.popBackStack() },
+                            onBackToCamera = {
+                                if (!navController.popBackStack(ROUTE_CAMERA, inclusive = false)) {
+                                    scope.launch {
+                                        pendingResumeSession = withContext(Dispatchers.IO) {
+                                            container.scanSessionStore.loadSession(sid)
+                                        }
+                                        navController.navigate(ROUTE_CAMERA) {
+                                            popUpTo(ROUTE_HOME) { inclusive = false }
+                                        }
+                                    }
+                                }
+                            },
                             onOpenCrop = { cropSid, pid ->
                                 navController.navigate("crop/$cropSid/$pid")
                             },
