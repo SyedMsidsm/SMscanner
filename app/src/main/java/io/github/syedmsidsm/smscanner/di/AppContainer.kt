@@ -2,7 +2,12 @@ package io.github.syedmsidsm.smscanner.di
 
 import android.content.Context
 import io.github.syedmsidsm.smscanner.data.db.SMscannerDatabase
+import io.github.syedmsidsm.smscanner.data.files.FileStore
+import io.github.syedmsidsm.smscanner.data.files.MediaStoreMirrorBackend
+import io.github.syedmsidsm.smscanner.data.files.MirrorStore
 import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
+import io.github.syedmsidsm.smscanner.data.repo.AddPagesUseCase
+import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.scan.FlavorGoogleScanner
 import io.github.syedmsidsm.smscanner.domain.scan.GoogleScanner
@@ -18,5 +23,11 @@ class AppContainer(context: Context) {
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
     val crashReportStore: CrashReportStore by lazy { CrashReportStore(appContext.filesDir) }
     val scanSessionStore: ScanSessionStore by lazy { ScanSessionStore(appContext.filesDir) }
+    val fileStore: FileStore by lazy { FileStore(appContext.filesDir, appContext.cacheDir) }
+    val mirrorStore: MirrorStore by lazy { MirrorStore(MediaStoreMirrorBackend(appContext)) }
+    val addPagesUseCase: AddPagesUseCase by lazy { AddPagesUseCase(database, fileStore, scanSessionStore) }
+    val documentRepository: DocumentRepository by lazy {
+        DocumentRepository(appContext, database, fileStore, mirrorStore, settingsRepository)
+    }
     val googleScanner: GoogleScanner by lazy { FlavorGoogleScanner() }
 }

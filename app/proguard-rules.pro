@@ -10,3 +10,8 @@
 # Google ML Kit Text Recognition (GitHub flavor only)
 -keep class com.google.mlkit.** { *; }
 -dontwarn com.google.mlkit.**
+
+# PdfBox-Android / BouncyCastle optional desktop refs
+-dontwarn com.tom_roush.pdfbox.**
+-dontwarn org.bouncycastle.**
+-dontwarn java.awt.**

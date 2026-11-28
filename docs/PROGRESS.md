@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 5 — Review and filters (✅ done; waiting for owner to start Block 6)
-- **Current step:** Closed `v0.05.0`
-- **Last test version:** `v0.05.0` (Block 5)
+- **Current block:** Block 6 — Saving and the Document screen (✅ done; waiting for owner to start Block 7)
+- **Current step:** Closed `v0.06.0`
+- **Last test version:** `v0.06.0` (Block 6)
 
 ## Owner's phone
 
@@ -30,7 +30,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 3 | Finding page edges and auto shutter | ✅ | 2026-11-28 | ok lets start block 4 |
 | 4 | Crop screen | ✅ | 2026-11-28 | now it works fine |
 | 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
-| 6 | Saving and the Document screen | ⬜ | | |
+| 6 | Saving and the Document screen | ✅ | 2026-11-28 | ok now everything works fine |
 | 7 | Home, tags, search by name, recycle bin | ⬜ | | |
 | 8 | Reading text and the Text view | ⬜ | | |
 | 9 | Settings and theme | ⬜ | | |
@@ -193,6 +193,22 @@ Each block adds its own section here when it starts: the checklist of elements f
 - [x] Bottom 4-action bar: `RETAKE · ADD · LEFT · CROP` (Crop re-opens untouched original so crop can be expanded)
 - [x] `✓ DONE` renders all pages at full resolution with crop + rotation + filter into `ScanSessionStore`
 
+### Block 6 — Saving and the Document screen
+
+**Design checklist (05 Document boards 1–6; 07 Everyday boards 9–10):**
+- [x] Atomic saving (`AddPagesUseCase` + `DocumentDao`/`PageDao` + `FileStore` + `SafePaths`) + `MirrorStore` (`Block6StorageAndPdfTest`)
+- [x] PdfBox-Android 2.0.27.0 (`PdfBuilder` + `PdfRebuildWorker`): A4 / Letter / Auto, Small / Balanced / Best, PDF title = document name
+- [x] Holo `DocumentScreen`: title + Pencil rename + Select button, 2-column grid with `01`–`03` badges, dashed "Tap to add new pages" tile, bottom bar `ADD · SHARE · MORE`
+- [x] Long-press & drag page reordering persisted to Room; Select mode (`SHARE · SAVE · MOVE · DELETE · MORE (Copy)`) with 5 s `HoloUndoBar` (deleting all pages moves document to recycle bin)
+- [x] Share Holo dialog: PDF (waits with "Updating PDF…" + measured size), Pictures (JPEGs), Long image (stacked tall JPEG) via read-only `FileProvider` (`cacheDir/share/`)
+- [x] More menu in exact SPEC order (unbuilt blocks hidden): Rename, Save PDF to phone, Print (`DocumentPrintAdapter`), Page size (`A4 / Letter / Auto`), Move to recycle bin
+- [x] Full-screen zoomable, swipeable `PageViewerScreen`
+- [x] Camera button live in both debug and release builds; saved documents listed on Home
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.02 MB**
+- `app-fdroid-release.apk`: **41.70 MB** (CLEAN)
+
 ## Log
 
 | Date | What happened |
@@ -212,3 +228,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Closed Block 3 (`v0.03.0`). Upgraded live edge detection to hybrid DocAligner LCNet100 (Apache-2.0, 4.55 MB, dim-light auto-gain lift, running inside OpenCV 4.14.0 DNN) + high-confidence OpenCV fallback (14/14 passed across normal and 35% dark-room scenes, 0 false positives on empty rooms), plus Google ML Kit Document Scanner 16.0.0 wired behind `GoogleScanner` (GitHub flavor only, F-Droid CLEAN). Owner approved ("ok lets start block 4"). Merged `block-03-page-edges` into `main`, tagged `v0.03.0`, and started Block 4 (`block-04-crop`). |
 | 2026-11-28 | Closed Block 4 (`v0.04.0`). Built `CropGeometry` + `CropGeometryTest`, `PerspectiveWarper` (OpenCV `warpPerspective` keeping originals untouched), full-screen `CropScreen` (8 handles, 2.6× magnifier, `systemGestureExclusion`, snap-on-release, live red crossing guard, Auto Crop/Retake/Continue, Discard dialog), and wired all 3 `Crop screen after a photo` modes. Owner verified on Samsung Galaxy S24 Ultra ("now it works fine"). Merged `block-04-crop` into `main` and tagged `v0.04.0`. Waiting for owner to say when to start Block 5. |
 | 2026-11-28 | Closed Block 5 (`v0.05.0`). Ported all 7 filters (`Filters.kt` + `FiltersTest` + `RenderPipeline`), built OKEN/Holo `ReviewScreen` (smooth `HorizontalPager` slide, editable doc name, fast `✓ DONE` save, corner Bin + 5 s Undo bar, blurry warning, Arrange pages, `Apply to all pages`, live 7-filter strip, 24 dp bottom icons, non-destructive Retake), and stabilized the live camera green outline (main-thread dispatch, deadband, 1-frame outlier guard). Owner verified on Samsung Galaxy S24 Ultra ("now its working fine"). Merged `block-05-review-filters` into `main` and tagged `v0.05.0`. Waiting for owner to say when to start Block 6. |
+| 2026-11-28 | Closed Block 6 (`v0.06.0`). Built atomic `AddPagesUseCase` + Room DAOs + `FileStore` + `MirrorStore`, PdfBox-Android 2.0.27.0 `PdfBuilder` + `PdfRebuildWorker` (8 standard page sizes), `LongImageBuilder`, `DocumentPrintAdapter`, Holo `DocumentScreen` (drag-to-reorder, Select mode, Share sheet via read-only `FileProvider`, EDIT-back-to-Review, More menu, 5 s Undo), `PageViewerScreen`, switched default filter to Original, fixed OOM on uncropped shots + `CameraScreen` `rememberSaveable` session preservation + `discardAllSessions()`, and made Camera + saved documents live on Home. Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works fine"). Merged `block-06-saving-document` into `main` and tagged `v0.06.0`. Waiting for owner to say when to start Block 7. |

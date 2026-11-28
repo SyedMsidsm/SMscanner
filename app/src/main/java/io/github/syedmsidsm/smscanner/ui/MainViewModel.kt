@@ -74,12 +74,9 @@ class MainViewModel(
     }
 
     fun discardUnfinishedSession() {
-        val id = _uiState.value.unfinishedSession?.sessionId
         _uiState.update { it.copy(unfinishedSession = null, showUnfinishedPrompt = false) }
-        if (id != null) {
-            viewModelScope.launch(Dispatchers.IO) {
-                scanSessionStore.discardSession(id)
-            }
+        viewModelScope.launch(Dispatchers.IO) {
+            scanSessionStore.discardAllSessions()
         }
     }
 

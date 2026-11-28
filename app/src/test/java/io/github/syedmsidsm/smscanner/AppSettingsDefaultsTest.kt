@@ -29,7 +29,7 @@ class AppSettingsDefaultsTest {
         assertFalse(s.volumeKeysShoot)
         assertEquals(ScannerChoice.SMSCANNER, s.scanner)
         assertEquals(CropScreenMode.ONLY_WHEN_UNSURE, s.cropScreen)
-        assertEquals(PageFilter.MAGIC_COLOR, s.startFilter)
+        assertEquals(PageFilter.ORIGINAL, s.startFilter)
         assertFalse(s.offerScreenshots)
 
         assertTrue(s.readText)

@@ -24,3 +24,4 @@ Libraries
 - OpenCV for Android (`org.opencv:opencv`) — Apache License 2.0
 - DocAligner LCNet100 document-corner model (`DocsaidLab/DocAligner`) — Apache License 2.0
 - Google ML Kit Document Scanner (GitHub flavor only) — Google APIs Terms of Service
+- PdfBox-Android (`com.tom-roush:pdfbox-android`) — Apache License 2.0

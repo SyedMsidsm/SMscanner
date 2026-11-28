@@ -99,7 +99,7 @@ object RenderPipeline {
         filter: PageFilter,
         destFile: File,
         croppedFile: File? = null,
-        maxSidePx: Int = 2400,
+        maxSidePx: Int = 2000,
         brightness: Int = 0,
         contrast: Int = 0,
     ): Boolean = withContext(Dispatchers.IO) {

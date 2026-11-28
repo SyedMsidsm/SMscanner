@@ -17,7 +17,7 @@ data class ScanSessionPage(
     val unsure: Boolean = true,
     val croppedFileName: String? = null, // Perspective-warped crop; fileName stays the untouched original (SPEC Block 4 step 4)
     val rotationDeg: Int = 0,
-    val filter: PageFilter = PageFilter.MAGIC_COLOR,
+    val filter: PageFilter = PageFilter.ORIGINAL,
     val blurryDismissed: Boolean = false,
     val renderedFileName: String? = null, // Final filtered+rotated output saved on Review Done (SPEC Block 5)
 )
@@ -178,6 +178,13 @@ class ScanSessionStore(private val filesDir: File) {
     fun discardSession(sessionId: String) {
         SafePaths.requireUuidV4(sessionId)
         SafePaths.child(sessionsRoot, sessionId).deleteRecursively()
+    }
+
+    /** Removes every temporary scan session so stale/orphaned scans never resurface. */
+    fun discardAllSessions() {
+        if (!sessionsRoot.exists()) return
+        sessionsRoot.listFiles { f -> f.isDirectory && SafePaths.isValidUuidV4(f.name) }
+            ?.forEach { dir -> SafePaths.child(sessionsRoot, dir.name).deleteRecursively() }
     }
 
     companion object {

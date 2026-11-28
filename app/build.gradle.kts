@@ -185,6 +185,9 @@ dependencies {
     implementation(libs.opencv)
     "githubImplementation"(libs.mlkit.document.scanner)
 
+    // Block 6 PDF generation (Apache-2.0, works on both GitHub and F-Droid)
+    implementation(libs.pdfbox.android)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

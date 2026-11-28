@@ -2,6 +2,17 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.06.0 (Block 6 — Saving and the Document Screen)
+
+- Closed Block 6 after owner verification on Samsung Galaxy S24 Ultra: atomic document saving (`AddPagesUseCase`, Room `DocumentDao`/`PageDao`, `FileStore`, `MirrorStore`), PdfBox-Android 2.0.27.0 PDF builder + `PdfRebuildWorker` with 8 standard page sizes (`Auto`, `A4`, `A3`, `A5`, `B5`, `Letter`, `Legal`, `Business Card`), Holo **Document screen** (Pencil rename, long-press & drag reorder, Select mode with Share / Save to Gallery / Move / Delete + 5 s Undo / Copy, Share sheet for PDF / Pictures / Long image via read-only `FileProvider`, **EDIT** button to reopen saved documents in Review, More menu with Save PDF to phone / Print / Page size / Move to recycle bin), zoomable/swipeable **Page viewer**, **Original** as default filter, strict downscaling in `decodeThumbnail` (no OOM on full uncropped shots), clean `discardAllSessions()`, and live Camera button + saved documents list on Home.
+
+## 0.06.0-beta.1 (Block 6 — Saving and the Document Screen)
+
+- Added atomic document saving (`AddPagesUseCase`, Room `DocumentDao`/`PageDao`, `FileStore`, `MirrorStore`) storing untouched originals, cropped sources, rendered pages, and 360 px thumbnails inside private storage (`SafePaths`).
+- Added real PDF generation (`PdfBuilder` with PdfBox-Android 2.0.27.0 + `PdfRebuildWorker` via WorkManager) supporting A4 / Letter / Auto page sizes and Small / Balanced / Best quality presets.
+- Added the Holo **Document screen** (`DocumentScreen`): document title with Pencil rename, Select mode (`Share · Save to Gallery · Move · Delete · Copy` with 5 s Undo bar), 2-column page grid with `01`–`03` badges, long-press & drag page reordering, dashed "Tap to add new pages" tile, **Share sheet** (PDF, Pictures, Long image via read-only `FileProvider`), **More menu** (Rename, Save PDF to phone, Print via Android system Print, Page size, Move to recycle bin), and full-screen zoomable/swipeable **Page viewer** (`PageViewerScreen`).
+- Made the green **Camera button live** in both debug and release builds, with saved documents listed on Home.
+
 ## 0.05.0 (Block 5 — Review and Filters)
 
 - Closed Block 5 after owner verification on Samsung Galaxy S24 Ultra: all 7 document filters (`No shadow` Beta, `Original`, `Lighten`, `Magic Color`, `Grayscale`, `B&W`, `Eco`) + `FiltersTest` + `RenderPipeline`; OKEN/Holo **Review screen** with smooth `HorizontalPager` sliding transitions, editable document name, fast `✓ DONE` saving (2400 px ~300 DPI A4 with `SAVING…` indicator), corner Bin delete + 5 s Undo bar, blurry-page warning, long-press Arrange pages, `Apply to all pages`, live 7-filter strip, crisp 24 dp bottom icons (`RETAKE · ADD · LEFT · CROP`), non-destructive Retake (pressing Back midway keeps the original photo), and stabilized live camera green outline.
