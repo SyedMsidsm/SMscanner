@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.05.0 (Block 5 — Review and Filters)
+
+- Closed Block 5 after owner verification on Samsung Galaxy S24 Ultra: all 7 document filters (`No shadow` Beta, `Original`, `Lighten`, `Magic Color`, `Grayscale`, `B&W`, `Eco`) + `FiltersTest` + `RenderPipeline`; OKEN/Holo **Review screen** with smooth `HorizontalPager` sliding transitions, editable document name, fast `✓ DONE` saving (2400 px ~300 DPI A4 with `SAVING…` indicator), corner Bin delete + 5 s Undo bar, blurry-page warning, long-press Arrange pages, `Apply to all pages`, live 7-filter strip, crisp 24 dp bottom icons (`RETAKE · ADD · LEFT · CROP`), non-destructive Retake (pressing Back midway keeps the original photo), and stabilized live camera green outline.
+
 ## 0.05.0-beta.1 (Block 5 — Review and Filters)
 
 - Ported all 7 document filters in OKEN order (`No shadow` Beta, `Original`, `Lighten`, `Magic Color` default, `Grayscale`, `B&W`, `Eco`) with unit tests (`FiltersTest`) and the full `RenderPipeline`.
