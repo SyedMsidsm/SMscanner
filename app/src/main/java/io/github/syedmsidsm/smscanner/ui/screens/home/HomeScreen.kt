@@ -129,6 +129,8 @@ fun HomeScreen(
     onOpenRecycleBin: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onFixAutoBackup: () -> Unit = {},
+    onToggleDocumentLock: (DocumentEntity) -> Unit = {},
+    onOpenLockedDocument: (DocumentEntity) -> Unit = {},
 ) {
     val c = HoloTheme.colors
     val context = LocalContext.current
@@ -557,6 +559,8 @@ fun HomeScreen(
                                         onClick = {
                                             if (isSelectMode) {
                                                 selectedIds = if (isSel) selectedIds - doc.id else selectedIds + doc.id
+                                            } else if (doc.locked != 0) {
+                                                onOpenLockedDocument(doc)
                                             } else {
                                                 onOpenDocument(doc.id)
                                             }
@@ -582,10 +586,16 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(width = 48.dp, height = 64.dp)
                                         .clip(RoundedCornerShape(2.dp))
-                                        .background(Color(0xFF222222))
-                                        .border(1.dp, Color(0xFF333333), RoundedCornerShape(2.dp)),
+                                        .background(if (doc.locked != 0) Color(0xFF7A7A7A) else c.card)
+                                        .border(1.dp, c.cardBorder, RoundedCornerShape(2.dp)),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    if (coverBmp != null) {
+                                    if (doc.locked != 0) {
+                                        BasicText(
+                                            text = "🔒",
+                                            style = TextStyle(fontSize = 20.sp, color = Color.White),
+                                        )
+                                    } else if (coverBmp != null) {
                                         Image(
                                             bitmap = coverBmp.asImageBitmap(),
                                             contentDescription = null,
@@ -682,6 +692,8 @@ fun HomeScreen(
                                         onClick = {
                                             if (isSelectMode) {
                                                 selectedIds = if (isSel) selectedIds - doc.id else selectedIds + doc.id
+                                            } else if (doc.locked != 0) {
+                                                onOpenLockedDocument(doc)
                                             } else {
                                                 onOpenDocument(doc.id)
                                             }
@@ -984,13 +996,25 @@ fun HomeScreen(
                     PopupSep()
                     FilterPopupRow(stringResource(R.string.home_menu_share), false) {
                         rowMenuDoc = null
-                        scope.launch {
-                            val pdf = documentRepository.ensurePdfUpToDate(menuDoc.id) ?: return@launch
-                            val shareFile = withContext(Dispatchers.IO) {
-                                fileStore.copyToShareCache(pdf, "${menuDoc.name}.pdf")
+                        if (menuDoc.locked != 0) {
+                            onOpenLockedDocument(menuDoc)
+                        } else {
+                            scope.launch {
+                                val pdf = documentRepository.ensurePdfUpToDate(menuDoc.id) ?: return@launch
+                                val shareFile = withContext(Dispatchers.IO) {
+                                    fileStore.copyToShareCache(pdf, "${menuDoc.name}.pdf")
+                                }
+                                shareHomePdfSingle(context, shareFile)
                             }
-                            shareHomePdfSingle(context, shareFile)
                         }
+                    }
+                    PopupSep()
+                    FilterPopupRow(
+                        label = stringResource(if (menuDoc.locked != 0) R.string.doc_menu_unlock else R.string.doc_menu_lock),
+                        selected = false,
+                    ) {
+                        rowMenuDoc = null
+                        onToggleDocumentLock(menuDoc)
                     }
                     PopupSep()
                     FilterPopupRow(

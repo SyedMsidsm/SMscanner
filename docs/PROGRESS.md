@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 10 — Backup and restore (✅ closed — waiting for the owner to say when to start Block 11)
-- **Current step:** Done — merged into `main` and tagged `v0.10.0`
-- **Last test version:** `v0.10.0` (Block 10)
+- **Current block:** Block 11 — App lock (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.11.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.11.0-beta.1` (Block 11)
 
 ## Owner's phone
 
@@ -35,7 +35,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 8 | Reading text and the Text view | ✅ | 2026-11-29 | ok everything works fine |
 | 9 | Settings and theme | ✅ | 2026-11-29 | 1)yes looks good 2)yes 3)yes 4)works 5)works 6)works 7)github opened |
 | 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
-| 11 | App lock | ⬜ | | |
+| 11 | App lock | 🧪 | | |
 | 12 | New-version notice and in-app update | ⬜ | | |
 | 13 | Screenshot card | ⬜ | | |
 | 14 | F-Droid version | ⬜ | | |
@@ -272,6 +272,23 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.39 MB**
 - `app-fdroid-release.apk`: **42.07 MB** (CLEAN)
+
+### Block 11 — App lock
+
+**Design & security checklist (Settings board 6; 07 Everyday boards 25–30; SPEC S8):**
+- [x] `AppLockCrypto`: easy-PIN check (4–8 digits repeated or straight run up/down), PBKDF2-HMAC-SHA256 (≥ 120,000 iterations tuned ~300 ms, 16-byte random salt, constant-time compare), 12-char recovery code (`XXXX-XXXX-XXXX`), exponential lockout after 5 wrong tries (30 s doubling to 1 hour)
+- [x] `AppLockStore`: private DataStore saving PIN hash, salt, iterations, recovery hash, failed attempts, and `lockoutUntilMs` (survives app restart; never backed up)
+- [x] `BiometricHelper`: Android `BiometricPrompt` (`BIOMETRIC_STRONG`), cancels cleanly back to PIN
+- [x] Screens: `AppLockSettingsScreen` (Board 6), `SetPinScreen` + easy-PIN warning (`USE IT | CHANGE`) + mismatch reset, `RecoveryCodeScreen` (`I've written it down`), `LockScreen` + countdown + `FORGOT PIN?`
+- [x] `FLAG_SECURE` on `MainActivity` when `lockOn && hideInRecents`
+- [x] App-start lock & `relockAfter` (Immediately / 1 min / 5 min) background timer
+- [x] Per-document Lock/Unlock in Home `⋮` menu, locked placeholder thumbnail, PIN gate on open/share, mirror copy removed, excluded from search
+- [x] About SMscanner honest note: "The lock hides documents inside SMscanner. It does not encrypt the files."
+- [x] Unit tests (`Block11AppLockTest`) passing
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.44 MB**
+- `app-fdroid-release.apk`: **42.12 MB** (CLEAN)
 
 ## Log
 

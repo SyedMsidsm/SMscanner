@@ -106,6 +106,9 @@ interface DocumentDao {
     @Query("UPDATE documents SET mirrorUri = :uri WHERE id = :docId")
     suspend fun updateMirrorUri(docId: String, uri: String?)
 
+    @Query("UPDATE documents SET locked = :locked, updatedAt = :updatedAt WHERE id = :docId")
+    suspend fun setLocked(docId: String, locked: Int, updatedAt: Long)
+
     @Query("UPDATE documents SET deletedAt = :deletedAt, updatedAt = :deletedAt WHERE id = :docId")
     suspend fun moveToRecycleBin(docId: String, deletedAt: Long)
 

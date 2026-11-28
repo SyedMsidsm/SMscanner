@@ -2,6 +2,11 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.11.0-beta.1 (Block 11 — App Lock)
+
+- Added **App lock** (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`): 4–8 digit PIN with S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 hashing (≥ 120,000 iterations tuned ~300 ms, 16-byte random salt, constant-time compare), 12-character recovery code (`XXXX-XXXX-XXXX`), persistent exponential lock-out after 5 wrong tries (30 s doubling up to 1 hour, surviving app restarts), Android `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, configurable `Lock again after` (`Immediately` / `1 minute` / `5 minutes`), and `FLAG_SECURE` (`Hide in recent apps`).
+- Added **per-document locking** (Lock / Unlock in Home `⋮` menu, locked placeholder thumbnail, PIN/fingerprint unlock prompt on open/share, Documents-folder mirror removal, excluded from search) and the honest S8 note on **About SMscanner**.
+
 ## 0.10.0 (Block 10 — Backup and Restore)
 
 - Closed Block 10 after owner verification on Samsung Galaxy S24 Ultra and S15 security review (`docs/security/block-10.md`): one-file `.smbackup` Format v1 (`docs/backup-format.md`) backup & additive restore (`BackupManager`, `BackupArchive`, `BackupDtos`) with S1/S2 hardened validation and legacy Abdul's Scanner `.zip` import, optional AES-256-GCM password encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, authenticated header AAD), weekly **Automatic backup** (`AutoBackupWorker`, SAF folder picker, configurable Day, Time picker, Keep count `1/3/5/10/All`, failure notification + Home red banner with `FIX`), and Holo **Settings › Backup & restore** + **Automatic backup** screens (`BackupScreens.kt`).
