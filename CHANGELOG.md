@@ -2,6 +2,12 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.03.0 (Block 3 — Finding Page Edges & Auto Shutter)
+
+- Closed Block 3 after owner verification on Samsung Galaxy S24 Ultra: hybrid **DocAligner LCNet100** (Apache-2.0, 4.55 MB, running natively inside OpenCV 4.14.0 DNN with dim-light auto-gain lift) + high-confidence OpenCV fallback inside the OKEN/Holo camera UI (14/14 passed across normal and 35% dark-room scenes, 0 false positives on empty rooms).
+- Wired **Google ML Kit Document Scanner 16.0.0** behind the flavor-specific `GoogleScanner` interface (GitHub flavor only, ready as a Settings backup choice; F-Droid remains 100% Google-free).
+- Added 120 Hz corner-animated green outline, 0.8 s auto-shutter progress ring, anti-duplicate page-change gate, and saved normalized corners + confidence + `unsure` flag on every captured page.
+
 ## 0.03.0-beta.1 (Block 3 — Finding Page Edges & Auto Shutter)
 
 - Added real-time page-edge detection (`OpenCvEdgeFinder`, OpenCV 4.14.0 Apache-2.0) running at ~10–12 fps on the camera preview with smooth corner interpolation and a live green page outline.

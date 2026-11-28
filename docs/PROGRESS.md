@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 3 — Finding page edges and auto shutter (🧪 waiting for the owner's test)
-- **Current step:** Step 9 — Owner testing `v0.03.0-beta.1` on Samsung Galaxy S24 Ultra
-- **Last test version:** `v0.03.0-beta.1` (Block 3)
+- **Current block:** Block 4 — Crop screen (in progress)
+- **Current step:** Step 0–1 — Read 03 Crop designs and confirm "Continue" destination
+- **Last test version:** `v0.03.0` (Block 3 closed)
 
 ## Owner's phone
 
@@ -27,8 +27,8 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 0 | Foundation: repository, rules, signing, opening screen | ✅ | 2026-11-27 | Block 0 is ok |
 | 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
 | 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
-| 3 | Finding page edges and auto shutter | 🧪 | | |
-| 4 | Crop screen | ⬜ | | |
+| 3 | Finding page edges and auto shutter | ✅ | 2026-11-28 | ok lets start block 4 |
+| 4 | Crop screen | 🟡 | | |
 | 5 | Review and filters | ⬜ | | |
 | 6 | Saving and the Document screen | ⬜ | | |
 | 7 | Home, tags, search by name, recycle bin | ⬜ | | |
@@ -185,3 +185,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Completed Block 2 (`block-02-camera`) implementation and checks: CameraX 1.7.0, ExifInterface 1.4.2, upright EXIF saving in all 4 orientations, 5-icon OKEN top bar + menus, live brightness/glare/blur hints + `CaptureGuidance`, persistent `ScanSessionStore` + unfinished-scan & discard dialogs, Photo Picker / Import Files, camera permission screen, and debug-only Home Camera FAB + Session Photos viewer. All tests, lint, R8 release builds (39.51 MB GitHub / 20.75 MB F-Droid), and F-Droid dependency check passed. Tagged `v0.02.0-beta.1` and installed debug APK on S24 Ultra for owner testing. |
 | 2026-11-28 | Closed Block 2 (`v0.02.0`). Fixed `Import Files` to use Android Files picker (`OpenMultipleDocuments`), upgraded top-bar icons to crisp 24–26 dp vector icons, restored `🖼`/`📁` import icons, and centered the shutter button. Owner confirmed "block 2 ok" on Samsung Galaxy S24 Ultra. Merged `block-02-camera` into `main` and tagged `v0.02.0`. Waiting for owner to say when to start Block 3. |
 | 2026-11-28 | Completed Block 3 (`block-03-page-edges`) implementation, S24 Ultra 7/7 golden edge benchmark (0.48% avg corner error, 14.4 ms/frame live), live smoothed green outline, 0.8 s auto-shutter progress ring, page-change anti-duplicate gate, and saved edge overlays. Enabled compressed `jniLibs` (`useLegacyPackaging = true`): GitHub APK 40.88 MB / F-Droid 31.61 MB (CLEAN). Installed `v0.03.0-beta.1` debug APK on S24 Ultra for owner testing. |
+| 2026-11-28 | Closed Block 3 (`v0.03.0`). Upgraded live edge detection to hybrid DocAligner LCNet100 (Apache-2.0, 4.55 MB, dim-light auto-gain lift, running inside OpenCV 4.14.0 DNN) + high-confidence OpenCV fallback (14/14 passed across normal and 35% dark-room scenes, 0 false positives on empty rooms), plus Google ML Kit Document Scanner 16.0.0 wired behind `GoogleScanner` (GitHub flavor only, F-Droid CLEAN). Owner approved ("ok lets start block 4"). Merged `block-03-page-edges` into `main`, tagged `v0.03.0`, and started Block 4 (`block-04-crop`). |
