@@ -250,17 +250,30 @@ fun CropScreen(
                                         change.consume()
                                         val dx = dragAmount.x / dispW.coerceAtLeast(1f)
                                         val dy = dragAmount.y / dispH.coerceAtLeast(1f)
+                                        // Follow finger 1:1 with zero stickiness during drag; snap cleanly on release
                                         currentQuad = CropGeometry.dragHandle(
                                             quad = currentQuad,
                                             handle = h,
                                             deltaX = dx,
                                             deltaY = dy,
-                                            snapTarget = detectedQuad,
-                                            snapRadius = snapRadiusNorm,
+                                            snapTarget = null,
                                         )
                                         autoCropOn = !CropGeometry.isFullPhoto(currentQuad)
                                     },
-                                    onDragEnd = { activeHandle = null },
+                                    onDragEnd = {
+                                        val h = activeHandle
+                                        if (h != null && detectedQuad != null) {
+                                            currentQuad = CropGeometry.dragHandle(
+                                                quad = currentQuad,
+                                                handle = h,
+                                                deltaX = 0f,
+                                                deltaY = 0f,
+                                                snapTarget = detectedQuad,
+                                                snapRadius = snapRadiusNorm,
+                                            )
+                                        }
+                                        activeHandle = null
+                                    },
                                     onDragCancel = { activeHandle = null },
                                 )
                             },
