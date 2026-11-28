@@ -67,6 +67,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             hideInRecents = prefs[Keys.HIDE_IN_RECENTS] ?: defaults.hideInRecents,
             updateCheck = prefs[Keys.UPDATE_CHECK] ?: defaults.updateCheck,
             testVersions = prefs[Keys.TEST_VERSIONS] ?: defaults.testVersions,
+            lastUpdateCheckAt = prefs[Keys.LAST_UPDATE_CHECK_AT] ?: 0L,
             translateWifiOnly = prefs[Keys.TRANSLATE_WIFI_ONLY] ?: defaults.translateWifiOnly,
             theme = enumOrDefault(prefs[Keys.THEME], defaults.theme),
             firstRunDone = prefs[Keys.FIRST_RUN_DONE] ?: defaults.firstRunDone,
@@ -227,6 +228,18 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.HIDE_IN_RECENTS] = enabled }
     }
 
+    suspend fun setUpdateCheck(enabled: Boolean) {
+        dataStore.edit { it[Keys.UPDATE_CHECK] = enabled }
+    }
+
+    suspend fun setTestVersions(enabled: Boolean) {
+        dataStore.edit { it[Keys.TEST_VERSIONS] = enabled }
+    }
+
+    suspend fun recordUpdateCheck(atMs: Long) {
+        dataStore.edit { it[Keys.LAST_UPDATE_CHECK_AT] = atMs }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 
@@ -269,6 +282,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val HIDE_IN_RECENTS = booleanPreferencesKey("hideInRecents")
         val UPDATE_CHECK = booleanPreferencesKey("updateCheck")
         val TEST_VERSIONS = booleanPreferencesKey("testVersions")
+        val LAST_UPDATE_CHECK_AT = longPreferencesKey("lastUpdateCheckAt")
         val TRANSLATE_WIFI_ONLY = booleanPreferencesKey("translateWifiOnly")
         val THEME = stringPreferencesKey("theme")
         val FIRST_RUN_DONE = booleanPreferencesKey("firstRunDone")

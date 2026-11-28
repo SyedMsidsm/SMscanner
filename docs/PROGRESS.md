@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 11 — App lock (✅ closed — waiting for the owner to say when to start Block 12)
-- **Current step:** Done — merged into `main` and tagged `v0.11.0`
-- **Last test version:** `v0.11.0` (Block 11)
+- **Current block:** Block 12 — New-version notice and in-app update (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.12.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.12.0-beta.1` (Block 12)
 
 ## Owner's phone
 
@@ -36,7 +36,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 9 | Settings and theme | ✅ | 2026-11-29 | 1)yes looks good 2)yes 3)yes 4)works 5)works 6)works 7)github opened |
 | 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
 | 11 | App lock | ✅ | 2026-11-29 | works |
-| 12 | New-version notice and in-app update | ⬜ | | |
+| 12 | New-version notice and in-app update | 🧪 | | |
 | 13 | Screenshot card | ⬜ | | |
 | 14 | F-Droid version | ⬜ | | |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
@@ -289,6 +289,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.44 MB**
 - `app-fdroid-release.apk`: **42.12 MB** (CLEAN)
+
+### Block 12 — New-version notice and in-app update (GitHub version)
+
+**Design & security checklist (Settings boards 8–9; 07 Everyday boards 31–33; SPEC S6, S15):**
+- [x] `app/src/github/AndroidManifest.xml` declares `INTERNET` + `REQUEST_INSTALL_PACKAGES` (absent from F-Droid!)
+- [x] `UpdateReleaseParser`: parses GitHub releases JSON, skips drafts, respects `includePrereleases`, compares `versionCode`, strips HTML to plain text, validates HTTPS GitHub URLs, parses `SHA256SUMS`
+- [x] `UpdateApkVerifier` (S6): verifies SHA-256 against `SHA256SUMS`, `packageName`, signing certificate equality, and `versionCode > installed`; deletes file on any failure
+- [x] `FlavorUpdateChecker` (`github` real HTTPS + `fdroid` no-op stub) + `UpdateCheckWorker` daily network-constrained check + notification
+- [x] `OnlineUpdatesScreen` (Board 8), New version dialog (Board 9), Downloading dialog (Board 31), Failed check dialog (Board 32), Allow installs dialog (Board 33); hidden on F-Droid
+- [x] Security review `docs/security/block-12.md` + `Block12UpdateSecurityTest` passing
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.47 MB**
+- `app-fdroid-release.apk`: **42.14 MB** (CLEAN; zero `INTERNET`, zero `REQUEST_INSTALL_PACKAGES`)
 
 ## Log
 

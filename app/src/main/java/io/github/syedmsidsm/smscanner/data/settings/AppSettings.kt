@@ -69,6 +69,7 @@ data class AppSettings(
     // Online & updates
     val updateCheck: Boolean = true,
     val testVersions: Boolean = false,
+    val lastUpdateCheckAt: Long = 0L,
     val translateWifiOnly: Boolean = true,
     // App & internal
     val theme: AppTheme = AppTheme.DARK,

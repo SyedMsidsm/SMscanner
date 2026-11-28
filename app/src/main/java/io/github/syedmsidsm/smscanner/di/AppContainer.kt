@@ -16,6 +16,8 @@ import io.github.syedmsidsm.smscanner.domain.scan.FlavorGoogleScanner
 import io.github.syedmsidsm.smscanner.domain.scan.GoogleScanner
 import io.github.syedmsidsm.smscanner.domain.security.AppLockStore
 import io.github.syedmsidsm.smscanner.domain.security.CrashReportStore
+import io.github.syedmsidsm.smscanner.domain.update.FlavorUpdateChecker
+import io.github.syedmsidsm.smscanner.domain.update.UpdateChecker
 
 /**
  * Manual dependency container created once in SMscannerApp.onCreate() (SPEC 5.1).
@@ -40,4 +42,5 @@ class AppContainer(context: Context) {
         BackupManager(appContext, database, fileStore, documentRepository, settingsRepository)
     }
     val googleScanner: GoogleScanner by lazy { FlavorGoogleScanner() }
+    val updateChecker: UpdateChecker by lazy { FlavorUpdateChecker(appContext) }
 }

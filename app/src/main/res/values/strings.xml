@@ -553,4 +553,35 @@
     <string name="doc_menu_lock">Lock</string>
     <string name="doc_menu_unlock">Unlock</string>
     <string name="about_lock_note">The lock hides documents inside SMscanner. It does not encrypt the files.</string>
+
+    <!-- Block 12: Online & updates (GitHub version only) -->
+    <string name="settings_online_title">Online &amp; updates</string>
+    <string name="settings_online_summary_on">Update check on</string>
+    <string name="settings_online_summary_off">Update check off</string>
+    <string name="update_sec_updates">UPDATES</string>
+    <string name="update_tell_me">Tell me when a new version is out</string>
+    <string name="update_tell_me_sub">Asks GitHub once a day. No documents or personal details are sent.</string>
+    <string name="update_include_beta">Include test versions</string>
+    <string name="update_include_beta_sub">Also tell me about pre-releases, which may have bugs</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_checking">Checking GitHub…</string>
+    <string name="update_checked_at">Version %1$s · checked %2$s</string>
+    <string name="update_never_checked">Version %1$s · tap to check</string>
+    <string name="update_up_to_date">You have the newest version of SMscanner.</string>
+    <string name="update_notif_title">SMscanner %1$s is out</string>
+    <string name="update_notif_body">Tap to see what\'s new and download.</string>
+    <string name="update_dialog_whats_new">WHAT\'S NEW</string>
+    <string name="update_dialog_footer">%1$s, from SMscanner\'s GitHub page. Your documents stay as they are.</string>
+    <string name="update_later">LATER</string>
+    <string name="update_download">DOWNLOAD</string>
+    <string name="update_downloading_title">Downloading SMscanner %1$s</string>
+    <string name="update_downloading_from">From SMscanner\'s GitHub page</string>
+    <string name="update_downloading_note">When it\'s done, SMscanner checks the file before Android installs it.</string>
+    <string name="update_failed_title">This update couldn\'t be checked</string>
+    <string name="update_failed_body">So it wasn\'t installed. The download may have been damaged. Your SMscanner is unchanged.</string>
+    <string name="update_try_again">TRY AGAIN</string>
+    <string name="update_allow_title">Allow SMscanner to install updates</string>
+    <string name="update_allow_body">Android asks once. On the next screen, turn on "Allow from this source", then press Back to come here.</string>
+    <string name="update_allow_sub">This lets SMscanner install only its own updates, after checking them.</string>
+    <string name="update_continue">CONTINUE</string>
 </resources>

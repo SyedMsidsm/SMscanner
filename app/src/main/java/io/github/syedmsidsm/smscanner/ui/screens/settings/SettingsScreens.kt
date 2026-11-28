@@ -112,6 +112,8 @@ fun SettingsHomeScreen(
     onOpenDocuments: () -> Unit,
     onOpenBackup: () -> Unit = {},
     onOpenAppLock: () -> Unit = {},
+    updateSupported: Boolean = false,
+    onOpenOnlineUpdates: () -> Unit = {},
     onOpenAbout: () -> Unit,
 ) {
     val c = HoloTheme.colors
@@ -192,6 +194,17 @@ fun SettingsHomeScreen(
                 onClick = onOpenAppLock,
             )
             PrefDivider()
+            if (updateSupported) {
+                PrefNavRow(
+                    title = stringResource(R.string.settings_online_title),
+                    summary = stringResource(
+                        if (settings.updateCheck) R.string.settings_online_summary_on else R.string.settings_online_summary_off,
+                    ),
+                    icon = { GlobeRowIcon(c.textStrong) },
+                    onClick = onOpenOnlineUpdates,
+                )
+                PrefDivider()
+            }
 
             HoloSectionHeader(title = stringResource(R.string.settings_sec_app))
             PrefNavRow(
@@ -1175,5 +1188,15 @@ private fun PadlockRowIcon(tint: Color) {
         val w = size.width; val h = size.height; val sw = 1.9.dp.toPx()
         drawArc(tint, 180f, 180f, false, Offset(w * 0.28f, h * 0.12f), Size(w * 0.44f, h * 0.42f), style = Stroke(sw, cap = StrokeCap.Round))
         drawRoundRect(tint, Offset(w * 0.18f, h * 0.40f), Size(w * 0.64f, h * 0.46f), CornerRadius(2.5.dp.toPx()), style = Stroke(sw))
+    }
+}
+
+@Composable
+private fun GlobeRowIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
+        drawCircle(tint, w * 0.42f, Offset(w * 0.5f, h * 0.5f), style = Stroke(sw))
+        drawOval(tint, Offset(w * 0.28f, h * 0.08f), Size(w * 0.44f, h * 0.84f), style = Stroke(sw * 0.85f))
+        drawLine(tint, Offset(w * 0.10f, h * 0.50f), Offset(w * 0.90f, h * 0.50f), sw * 0.85f)
     }
 }
