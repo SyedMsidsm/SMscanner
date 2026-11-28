@@ -75,6 +75,9 @@ import io.github.syedmsidsm.smscanner.data.repo.AddPagesUseCase
 import io.github.syedmsidsm.smscanner.data.settings.AppSettings
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline
+import io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
+import io.github.syedmsidsm.smscanner.domain.ocr.StoredOcrWord
 import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.work.PdfRebuildWorker
@@ -128,6 +131,9 @@ fun ReviewScreen(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showArrangeMode by remember { mutableStateOf(false) }
     var pendingUndo by remember { mutableStateOf<DeletedPageUndo?>(null) }
+    var reviewNameOffer by remember(sessionId) { mutableStateOf<String?>(null) }
+    var reviewNameDismissed by remember(sessionId) { mutableStateOf(false) }
+    var isReadingPage1 by remember(sessionId) { mutableStateOf(false) }
 
     val pages = session?.pages.orEmpty()
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size.coerceAtLeast(1) })
@@ -164,6 +170,44 @@ fun ReviewScreen(
 
     LaunchedEffect(sessionId) { reloadSession() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { reloadSession() }
+
+    // Background page-1 OCR on Review so "Name from this page" appears right on Review (04 Review board 2, SPEC Block 8 step 10)
+    val firstReviewPage = pages.firstOrNull()
+    LaunchedEffect(firstReviewPage?.id, settings.readText) {
+        val s = session ?: return@LaunchedEffect
+        val p = firstReviewPage ?: return@LaunchedEffect
+        if (!settings.readText || reviewNameDismissed || !s.docName.startsWith("New Doc", ignoreCase = true)) return@LaunchedEffect
+        isReadingPage1 = true
+        try {
+            val srcName = p.croppedFileName ?: p.fileName
+            val srcFile = scanSessionStore.pageFile(s.sessionId, srcName)
+            val suggestion = withContext(Dispatchers.IO) {
+                val base = ImageOrientation.decodeThumbnail(srcFile, maxSidePx = 1400) ?: return@withContext null
+                val ocrBmp = RenderPipeline.applyFilterToBitmap(base, PageFilter.LIGHTEN, p.rotationDeg)
+                base.recycle()
+                try {
+                    val res = OcrCoordinator(context).recognize(ocrBmp, settings.ocrLanguages)
+                    val stored = res.words.map { StoredOcrWord(it.text, it.left, it.top, it.right, it.bottom, it.confidence) }
+                    ReadingOrderFormatter.suggestNameFromPage(stored, ocrBmp.height)
+                        ?.takeIf { it.any { ch -> ch.isLetter() } }
+                        ?: res.text.lineSequence()
+                            .map { it.trim() }
+                            .firstOrNull { it.length >= 3 && it.any { ch -> ch.isLetter() } }
+                            ?.take(60)
+                            ?.trim()
+                } finally {
+                    ocrBmp.recycle()
+                }
+            }
+            if (!reviewNameDismissed && suggestion != null) {
+                reviewNameOffer = suggestion
+            }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+        } finally {
+            isReadingPage1 = false
+        }
+    }
 
     // Auto-expire 5s Undo bar and clean up deleted page files
     LaunchedEffect(pendingUndo) {
@@ -454,6 +498,67 @@ fun ReviewScreen(
                     .background(ReviewStageBg),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // "Name from this page" offer bar on Review (04 Review board 2, SPEC Block 8 step 10)
+                val offer = reviewNameOffer
+                if (!reviewNameDismissed && offer != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFF182520))
+                            .border(1.dp, ReviewGreen.copy(alpha = 0.4f))
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            BasicText(
+                                text = stringResource(R.string.doc_name_from_page),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.sp, color = ReviewGreen),
+                            )
+                            BasicText(
+                                text = offer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color.White),
+                            )
+                        }
+                        BasicText(
+                            text = stringResource(R.string.doc_name_use),
+                            modifier = Modifier
+                                .clickable(role = Role.Button) {
+                                    reviewNameDismissed = true
+                                    reviewNameOffer = null
+                                    val s = session ?: return@clickable
+                                    val updated = s.copy(docName = offer)
+                                    session = updated
+                                    scope.launch(Dispatchers.IO) { scanSessionStore.saveSession(updated) }
+                                }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ReviewGreen),
+                        )
+                        BasicText(
+                            text = "✕",
+                            modifier = Modifier
+                                .clickable(role = Role.Button) {
+                                    reviewNameDismissed = true
+                                    reviewNameOffer = null
+                                }
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, color = Color(0xFFAAAAAA)),
+                        )
+                    }
+                } else if (isReadingPage1 && !reviewNameDismissed) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFF15241E))
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.text_reading_status, 1, pages.size.coerceAtLeast(1)),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = Color(0xFFD5F5E8)),
+                        )
+                    }
+                }
                 // Blurry page amber warning bar (04 Review board 4)
                 if (currentPage != null && currentPage.blurry && !currentPage.blurryDismissed) {
                     Row(

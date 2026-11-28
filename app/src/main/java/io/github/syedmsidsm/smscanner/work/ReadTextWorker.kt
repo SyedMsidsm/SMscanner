@@ -10,6 +10,8 @@ import androidx.work.WorkerParameters
 import io.github.syedmsidsm.smscanner.SMscannerApp
 import io.github.syedmsidsm.smscanner.data.files.SafePaths
 import io.github.syedmsidsm.smscanner.data.settings.OcrLanguage
+import io.github.syedmsidsm.smscanner.data.settings.PageFilter
+import io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline
 import io.github.syedmsidsm.smscanner.domain.ocr.OcrWordStore
 import io.github.syedmsidsm.smscanner.domain.ocr.PageOcrData
 import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
@@ -72,8 +74,14 @@ class ReadTextWorker(
                 pageDao.updateOcr(page.id, "", langSpec, "FAILED", null)
                 continue
             }
+            // Gently lighten/boost contrast for raw ORIGINAL photos so OCR reads faint ink & shadows better
+            val ocrInput = if (page.filter == PageFilter.ORIGINAL.name) {
+                RenderPipeline.applyFilterToBitmap(bmp, PageFilter.LIGHTEN, rotationDeg = 0)
+            } else {
+                bmp
+            }
             try {
-                val res = container.ocrCoordinator.recognize(bmp, languages)
+                val res = container.ocrCoordinator.recognize(ocrInput, languages)
                 val storedWords = res.words.map { w ->
                     StoredOcrWord(
                         text = w.text,
@@ -103,6 +111,7 @@ class ReadTextWorker(
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 pageDao.updateOcr(page.id, page.ocrText, langSpec, "FAILED", page.ocrWordsPath)
             } finally {
+                if (ocrInput !== bmp) ocrInput.recycle()
                 bmp.recycle()
             }
             // Refresh search index after each page so partial results are searchable immediately
