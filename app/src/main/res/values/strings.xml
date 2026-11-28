@@ -321,7 +321,10 @@
     <string name="doc_text_ready">Text ready · tap to view</string>
     <string name="text_lens_btn">LENS</string>
     <string name="text_lens_dialog_title">Read with Google Lens?</string>
-    <string name="text_lens_dialog_body">This sends this page image to Google Lens (uses internet) so you can copy handwritten text and paste it into Edit.</string>
+    <string name="text_lens_dialog_body">Opens this page in Google Lens (uses internet). Tap Copy text in Lens and come back to save it here.</string>
+    <string name="text_lens_auto_save">Auto-save copied text when returning</string>
+    <string name="text_lens_saved_toast">Saved text from Lens</string>
     <string name="text_lens_open">Open Lens</string>
     <string name="text_lens_chooser">Open with Lens</string>
+    <string name="text_lang_lens">Google Lens (online · handwriting)</string>
 </resources>

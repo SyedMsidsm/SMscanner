@@ -8,6 +8,8 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -81,11 +83,13 @@ import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
 import io.github.syedmsidsm.smscanner.domain.ocr.StoredOcrWord
 import io.github.syedmsidsm.smscanner.domain.office.DocxExporter
 import io.github.syedmsidsm.smscanner.domain.search.SearchNormalizer
+import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
 import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
 import io.github.syedmsidsm.smscanner.work.ReadTextWorker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -145,11 +149,34 @@ fun TextViewScreen(
     var fixTarget by remember { mutableStateOf<FixWordTarget?>(null) }
     var editPageTarget by remember { mutableStateOf<PageEntity?>(null) }
     var lensPageTarget by remember { mutableStateOf<PageEntity?>(null) }
+    var pendingLensPageId by remember { mutableStateOf<String?>(null) }
+    var clipboardBeforeLens by remember { mutableStateOf<String?>(null) }
+    var autoSaveFromLens by remember { mutableStateOf(true) }
 
     val copiedToast = stringResource(R.string.text_copied_toast)
     val savedToast = stringResource(R.string.text_saved_toast)
+    val lensSavedToast = stringResource(R.string.text_lens_saved_toast)
     val shareTitle = stringResource(R.string.text_share)
     val lensChooserTitle = stringResource(R.string.text_lens_chooser)
+
+    // When returning from Google Lens after tapping "Copy text", auto-save copied text into that page
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val pid = pendingLensPageId ?: return@LifecycleEventEffect
+        val before = clipboardBeforeLens
+        val shouldAutoSave = autoSaveFromLens
+        pendingLensPageId = null
+        clipboardBeforeLens = null
+        if (!shouldAutoSave) return@LifecycleEventEffect
+        scope.launch {
+            delay(200) // Android 10+ requires window focus before reading clipboard
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clipText = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+            if (!clipText.isNullOrBlank() && clipText != before) {
+                documentRepository.updatePageOcrText(docId, pid, clipText)
+                Toast.makeText(context, lensSavedToast, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     val allPageTexts = remember(pages) { pages.map { it.ocrText.orEmpty() } }
     val combinedText = remember(allPageTexts) { allPageTexts.filter { it.isNotBlank() }.joinToString("\n\n") }
@@ -679,6 +706,9 @@ fun TextViewScreen(
                     val target = lensPage
                     lensPageTarget = null
                     scope.launch {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        clipboardBeforeLens = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+                        pendingLensPageId = target.id
                         val sharedFile = withContext(Dispatchers.IO) {
                             val src = fileStore.resolve(target.renderedPath)
                             if (src.exists()) fileStore.copyToShareCache(src, "lens_${target.id}.jpg") else null
@@ -702,11 +732,30 @@ fun TextViewScreen(
                     }
                 },
             ) {
-                BasicText(
-                    text = stringResource(R.string.text_lens_dialog_body),
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.5.sp, lineHeight = 20.sp, color = c.text),
-                )
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    BasicText(
+                        text = stringResource(R.string.text_lens_dialog_body),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.5.sp, lineHeight = 20.sp, color = c.text),
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Checkbox) { autoSaveFromLens = !autoSaveFromLens }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        HoloCheckbox(
+                            checked = autoSaveFromLens,
+                            onCheckedChange = { autoSaveFromLens = it },
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        BasicText(
+                            text = stringResource(R.string.text_lens_auto_save),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.textStrong),
+                        )
+                    }
+                }
             }
         }
 
@@ -741,8 +790,24 @@ fun TextViewScreen(
                                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.textStrong),
                             )
                         }
-                        if (idx < langOptions.lastIndex) {
-                            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF343434)))
+                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF343434)))
+                    }
+                    // Opt-in online handwriting option right in READ IN…
+                    val activePage = pages.getOrNull(listState.firstVisibleItemIndex) ?: pages.firstOrNull()
+                    if (activePage != null) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    showReadInDialog = false
+                                    lensPageTarget = activePage
+                                }
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
+                        ) {
+                            BasicText(
+                                text = stringResource(R.string.text_lang_lens),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.accent),
+                            )
                         }
                     }
                 }
