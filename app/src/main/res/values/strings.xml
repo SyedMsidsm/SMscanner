@@ -421,4 +421,77 @@
     <string name="about_feedback_sub">Report a bug or suggest an idea on GitHub</string>
     <string name="about_close">CLOSE</string>
     <string name="about_open_link_failed">No browser found to open link</string>
+
+    <!-- Block 10: Backup & restore -->
+    <string name="settings_backup_title">Backup &amp; restore</string>
+    <string name="settings_backup_summary_never">Not backed up yet</string>
+    <string name="settings_backup_summary_last">Last backup %1$s</string>
+    <string name="backup_sec_back_up">BACK UP</string>
+    <string name="backup_sec_restore">RESTORE</string>
+    <string name="backup_now_title">Back up now</string>
+    <string name="backup_now_sub">Save one file on this phone, an SD card or Google Drive</string>
+    <string name="backup_auto_title">Automatic backup</string>
+    <string name="backup_auto_sub_off">Off</string>
+    <string name="backup_auto_sub_on">Every %1$s to %2$s</string>
+    <string name="backup_auto_sub_on_no_folder">Every %1$s · choose a folder</string>
+    <string name="backup_protect_title">Protect backups with a password</string>
+    <string name="backup_protect_sub">You\'ll need the password to restore</string>
+    <string name="backup_restore_title">Restore from a backup file</string>
+    <string name="backup_restore_sub">From this phone or Google Drive. Adds its documents; nothing here is deleted.</string>
+
+    <string name="backup_pw_title">Protect this backup</string>
+    <string name="backup_pw_label">Password (8+ characters)</string>
+    <string name="backup_pw_confirm">Type it again</string>
+    <string name="backup_pw_mismatch">Passwords don\'t match.</string>
+    <string name="backup_pw_note">You\'ll need this password to restore. SMscanner can\'t recover a forgotten password.</string>
+    <string name="backup_pw_action">BACK UP</string>
+    <string name="backup_progress_title">Backing up…</string>
+    <string name="backup_progress_pages">%1$d of %2$d pages</string>
+    <string name="backup_saved_title">Backup saved</string>
+    <string name="backup_saved_body">%1$d documents and %2$d pages (%3$s).</string>
+
+    <string name="restore_pw_title">This backup has a password</string>
+    <string name="restore_pw_label">Password</string>
+    <string name="restore_pw_wrong">That password didn\'t open this backup.</string>
+    <string name="restore_pw_open">OPEN</string>
+    <string name="restore_summary_title">Restore this backup?</string>
+    <string name="restore_summary_body">%1$d documents and %2$d pages, made on %3$s.</string>
+    <string name="restore_summary_old_app">From Abdul\'s Scanner</string>
+    <string name="restore_summary_skip">%1$d of them are already on this phone and will be skipped. Nothing on this phone is deleted or changed.</string>
+    <string name="restore_summary_none_skip">Nothing on this phone is deleted or changed.</string>
+    <string name="restore_action">RESTORE</string>
+    <string name="restore_progress_title">Restoring…</string>
+    <string name="restore_done_title">Restored</string>
+    <string name="restore_done_body_with_skip">Restored %1$d documents. %2$d were already on this phone.</string>
+    <string name="restore_done_body">Restored %1$d documents.</string>
+    <string name="backup_error_title">Couldn\'t complete backup</string>
+    <string name="restore_error_title">Couldn\'t open backup</string>
+
+    <!-- Automatic backup sub-screen -->
+    <string name="backup_auto_switch_sub">Makes a backup file once a week</string>
+    <string name="backup_auto_sec_where">WHERE</string>
+    <string name="backup_auto_folder">Folder</string>
+    <string name="backup_auto_folder_none">No folder chosen</string>
+    <string name="backup_auto_change">CHANGE</string>
+    <string name="backup_auto_drive_note">Google Drive folders usually can\'t be chosen here. Use Back up now to save a file to Drive.</string>
+    <string name="backup_auto_sec_when">WHEN</string>
+    <string name="backup_auto_day">Day</string>
+    <string name="backup_auto_time">Time</string>
+    <string name="backup_auto_keep">Keep</string>
+    <string name="backup_auto_keep_count">The last %1$d automatic backups. Older ones are deleted.</string>
+    <string name="backup_auto_keep_one">Only the newest automatic backup. Older ones are deleted.</string>
+    <string name="backup_auto_keep_all">Keep all automatic backups (never delete old ones).</string>
+    <string name="backup_auto_keep_opt_one">Last 1 backup</string>
+    <string name="backup_auto_keep_opt_many">Last %1$d backups</string>
+    <string name="backup_auto_keep_opt_all">Keep all</string>
+    <string name="backup_auto_keep_sub">The last 3 automatic backups. Older ones are deleted.</string>
+    <string name="backup_auto_rules_note">Runs only when something changed since the last backup, and not while the battery or storage is low.</string>
+    <string name="backup_auto_sec_status">STATUS</string>
+    <string name="backup_auto_last">Last backup</string>
+    <string name="backup_auto_run_now">Run automatic backup now</string>
+    <string name="backup_auto_run_now_sub">Saves a backup into the chosen folder right away</string>
+    <string name="backup_auto_run_started">Automatic backup started…</string>
+    <string name="backup_failed_notif_title">Automatic backup failed</string>
+    <string name="backup_failed_banner">Automatic backup failed. Choose the folder again.</string>
+    <string name="backup_failed_fix">FIX</string>
 </resources>

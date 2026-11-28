@@ -2,6 +2,17 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.10.0 (Block 10 — Backup and Restore)
+
+- Closed Block 10 after owner verification on Samsung Galaxy S24 Ultra and S15 security review (`docs/security/block-10.md`): one-file `.smbackup` Format v1 (`docs/backup-format.md`) backup & additive restore (`BackupManager`, `BackupArchive`, `BackupDtos`) with S1/S2 hardened validation and legacy Abdul's Scanner `.zip` import, optional AES-256-GCM password encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, authenticated header AAD), weekly **Automatic backup** (`AutoBackupWorker`, SAF folder picker, configurable Day, Time picker, Keep count `1/3/5/10/All`, failure notification + Home red banner with `FIX`), and Holo **Settings › Backup & restore** + **Automatic backup** screens (`BackupScreens.kt`).
+
+## 0.10.0-beta.1 (Block 10 — Backup and Restore)
+
+- Added one-file `.smbackup` backup and additive restore (`BackupManager`, `BackupArchive`, `BackupDtos`) supporting SMscanner Format v1 (`docs/backup-format.md`) and legacy Abdul's Scanner v1 `.zip` import with strict S1/S2 validation.
+- Added optional AES-256-GCM backup encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, authenticated header AAD) with password creation and unlock dialogs.
+- Added weekly **Automatic backup** (`AutoBackupWorker`, SAF folder picker, keep last 3 matching our pattern, skip when unchanged, battery/storage constraints, failure notification, and red Home banner with `FIX`).
+- Added **Settings › Backup & restore** and **Automatic backup** screens (`BackupScreens.kt`) plus security review (`docs/security/block-10.md`) and `Block10BackupSecurityTest`.
+
 ## 0.09.0 (Block 9 — Settings and Theme)
 
 - Closed Block 9 after owner verification on Samsung Galaxy S24 Ultra: full Holo **Settings** screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, and `AboutScreen`) opened from the Home gear icon, instant DataStore persistence with live row summaries, **Dark / Light / Same as phone** Holo theme across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (keeping Camera & Crop black and scanned pages white), and **About SMscanner** with AGPL-3.0 licence, Source code, Privacy policy, Open-source licences (`NOTICE`), and Send feedback links.
