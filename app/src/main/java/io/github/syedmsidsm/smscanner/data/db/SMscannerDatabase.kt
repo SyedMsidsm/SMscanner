@@ -127,21 +127,24 @@ interface DocumentDao {
     @Query(
         """
         SELECT d.* FROM documents d
-        INNER JOIN document_search ds ON ds.rowid = d.searchRowId
-        WHERE d.deletedAt IS NULL AND d.locked = 0 AND ds.name MATCH :ftsQuery
+        INNER JOIN document_search ON document_search.rowid = d.searchRowId
+        WHERE d.deletedAt IS NULL AND d.locked = 0 AND document_search MATCH :ftsQuery
         ORDER BY d.updatedAt DESC
         """,
     )
-    suspend fun searchLiveByNameFts(ftsQuery: String): List<DocumentEntity>
+    suspend fun searchLiveFts(ftsQuery: String): List<DocumentEntity>
 
     @Query(
         """
-        SELECT * FROM documents
-        WHERE deletedAt IS NULL AND locked = 0 AND name LIKE '%' || :query || '%' COLLATE NOCASE
-        ORDER BY updatedAt DESC
+        SELECT DISTINCT d.* FROM documents d
+        LEFT JOIN pages p ON p.documentId = d.id
+        WHERE d.deletedAt IS NULL AND d.locked = 0
+          AND (d.name LIKE '%' || :query || '%' COLLATE NOCASE
+               OR p.ocrText LIKE '%' || :query || '%' COLLATE NOCASE)
+        ORDER BY d.updatedAt DESC
         """,
     )
-    suspend fun searchLiveByNameLike(query: String): List<DocumentEntity>
+    suspend fun searchLiveLike(query: String): List<DocumentEntity>
 }
 
 @Dao
@@ -160,6 +163,12 @@ interface PageDao {
 
     @Query("UPDATE pages SET position = :position WHERE id = :pageId")
     suspend fun updatePosition(pageId: String, position: Int)
+
+    @Query("UPDATE pages SET ocrText = :text, ocrLangs = :langs, ocrStatus = :status, ocrWordsPath = :wordsPath WHERE id = :pageId")
+    suspend fun updateOcr(pageId: String, text: String?, langs: String?, status: String, wordsPath: String?)
+
+    @Query("UPDATE pages SET ocrStatus = :status WHERE documentId = :docId")
+    suspend fun updateAllOcrStatus(docId: String, status: String)
 
     @Query("DELETE FROM pages WHERE id IN (:pageIds)")
     suspend fun deleteByIds(pageIds: List<String>)

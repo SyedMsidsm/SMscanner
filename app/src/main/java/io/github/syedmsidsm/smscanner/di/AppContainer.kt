@@ -9,6 +9,7 @@ import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
 import io.github.syedmsidsm.smscanner.data.repo.AddPagesUseCase
 import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
+import io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
 import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.FlavorGoogleScanner
 import io.github.syedmsidsm.smscanner.domain.scan.GoogleScanner
@@ -31,5 +32,6 @@ class AppContainer(context: Context) {
         DocumentRepository(appContext, database, fileStore, mirrorStore, settingsRepository)
     }
     val edgeFinder: DocAlignerEdgeFinder by lazy { DocAlignerEdgeFinder(appContext) }
+    val ocrCoordinator: OcrCoordinator by lazy { OcrCoordinator(appContext) }
     val googleScanner: GoogleScanner by lazy { FlavorGoogleScanner() }
 }

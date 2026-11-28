@@ -145,7 +145,7 @@ fun HomeScreen(
     var activeFilter by remember { mutableStateOf<DocFilter>(DocFilter.All) }
     var isSearchMode by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
-    var searchResults by remember { mutableStateOf<List<DocumentEntity>>(emptyList()) }
+    var searchResults by remember { mutableStateOf<List<DocumentRepository.SearchHit>>(emptyList()) }
 
     var isSelectMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -157,11 +157,19 @@ fun HomeScreen(
     var tagDialogDocIds by remember { mutableStateOf<Set<String>?>(null) }
     var pendingTrashedIds by remember { mutableStateOf<Set<String>?>(null) }
 
-    // Cancel prior search query automatically whenever searchQuery changes (SPEC Block 7 step 5)
+    // Cancel prior search query automatically whenever searchQuery changes (SPEC Block 7 step 5 & Block 8 step 4)
     LaunchedEffect(isSearchMode, searchQuery, allDocs) {
         if (!isSearchMode) return@LaunchedEffect
         val q = searchQuery.trim()
-        searchResults = if (q.isEmpty()) allDocs else documentRepository.searchByName(q)
+        searchResults = if (q.isEmpty()) {
+            allDocs.map { DocumentRepository.SearchHit(it) }
+        } else {
+            documentRepository.searchDocuments(q)
+        }
+    }
+
+    val snippetByDocId = remember(isSearchMode, searchResults) {
+        if (!isSearchMode) emptyMap() else searchResults.associate { it.document.id to it.matchedSnippet }
     }
 
     // Auto-expire 5 s Undo bar for Move to recycle bin
@@ -182,7 +190,7 @@ fun HomeScreen(
 
     val visibleDocs = remember(isSearchMode, searchResults, allDocs, activeFilter, docTagMap, settings.sortOrder) {
         val base = if (isSearchMode) {
-            searchResults
+            searchResults.map { it.document }
         } else {
             when (val f = activeFilter) {
                 DocFilter.All -> allDocs
@@ -564,6 +572,16 @@ fun HomeScreen(
                                         maxLines = 1,
                                         style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = c.secondaryText),
                                     )
+                                    val snippet = snippetByDocId[doc.id]
+                                    if (isSearchMode && !snippet.isNullOrBlank()) {
+                                        Spacer(modifier = Modifier.height(3.dp))
+                                        BasicText(
+                                            text = snippet,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            style = scriptAwareTextStyle(snippet, 12.5f, c.accent),
+                                        )
+                                    }
                                     if (tagNames.isNotEmpty()) {
                                         Spacer(modifier = Modifier.height(5.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {

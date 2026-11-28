@@ -2,6 +2,18 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.08.0 (Block 8 — Reading Text and the Text View)
+
+- Closed Block 8 after owner verification on Samsung Galaxy S24 Ultra: background offline OCR (`ReadTextWorker` + `OcrCoordinator` with ML Kit Latin on GitHub English and Tesseract 5 `tessdata_fast` on F-Droid/Arabic/Urdu/Kannada/mixed pages), top-to-bottom block reading order & low-confidence noise filtering (`ReadingOrderFormatter`), full-resolution smart-contrast OCR, invisible searchable PDF text layer (`PdfBuilder`), normalized FTS4 + LIKE search across document names and page text with matched snippets on Home, Holo **Text view** (`TextViewScreen` with `VIEW PAGE`, opt-in **`LENS`** handwriting helper with auto-save on return, prominent **`EDIT`**, unsure-word amber underlines + Fix Word popup, Find bar with `‹ ›` auto-scroll, `READ IN…` language & Lens re-read, and `COPY ALL · SHARE · SAVE AS` `.txt`/`.docx`), plus reading-text status and **Name from this page** (`USE | ✕`) on both Review and Document screens.
+
+## 0.08.0-beta.1 (Block 8 — Reading Text and the Text View)
+
+- Added background offline OCR (`ReadTextWorker` + `OcrCoordinator` using D26 winners: ML Kit Latin on GitHub English and Tesseract 5 `tessdata_fast` for F-Droid/Arabic/Urdu/Kannada/mixed pages), resumable page-by-page with per-page word boxes saved in `ocr/{pageId}.json`.
+- Added an invisible searchable PDF text layer (`RenderingMode.NEITHER`) in `PdfBuilder` using bundled Unicode TTF fonts positioned word-by-word at each OCR box.
+- Ported `SearchNormalizer` (Arabic/Urdu letter variants, diacritics, Arabic-Indic/Persian digits) and upgraded Home search to search across both document names and page text with matched snippets (never returning locked/deleted documents).
+- Added the Holo **Text view** (`TextViewScreen`): green `PAGE` headers with `VIEW PAGE` & `EDIT`, automatic RTL/LTR + Noto font rendering, dotted amber underline on uncertain words with tap-to-fix popup (updates text, search index, and PDF), Find bar with match count + `‹ ›`, `READ IN ▾` language re-read, and `COPY ALL · SHARE · SAVE AS` (`.txt` UTF-8 or `.docx` via `DocxExporter` with page breaks and RTL `<w:bidi/>` paragraphs).
+- Added reading-text progress banner, **Name from this page** suggestion bar (`USE | ✕`), **More › Text**, and **Share › Text** on `DocumentScreen`.
+
 ## 0.07.0 (Block 7 — Home, Tags, Search by Name, Recycle Bin)
 
 - Closed Block 7 after owner verification on Samsung Galaxy S24 Ultra: full Holo **Home screen** (List & Grid views remembered, `ALL DOCS (n) ▾` filter with tags & live counts, Sort remembered, Select mode `TAGS · SHARE · DELETE`, `⋮` menu with Rename / Tags / Share PDF / Move to recycle bin + 5 s Undo bar, Arabic/Urdu/Kannada script rendering with bundled Noto fonts, FTS4 live Search by name, Empty state with Camera + Import from Gallery), **Manage tags**, **Recycle bin** + daily 30-day `TrashPurgeWorker`, plus scanner polish (improved book-cover edge detection, live-quad Auto Crop fallback, smooth `TextureView` + 120–160 ms exit transition, and background pre-warming of CameraX + shared DocAligner singleton for fast startup).

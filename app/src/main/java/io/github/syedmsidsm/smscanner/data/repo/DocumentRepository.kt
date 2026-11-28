@@ -12,7 +12,10 @@ import io.github.syedmsidsm.smscanner.data.files.FileStore
 import io.github.syedmsidsm.smscanner.data.files.MirrorStore
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
+import io.github.syedmsidsm.smscanner.domain.ocr.OcrWordStore
+import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
 import io.github.syedmsidsm.smscanner.domain.pdf.PdfBuilder
+import io.github.syedmsidsm.smscanner.domain.search.SearchNormalizer
 import io.github.syedmsidsm.smscanner.work.PdfRebuildWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -78,17 +81,87 @@ class DocumentRepository(
         }
     }
 
-    suspend fun searchByName(rawQuery: String): List<DocumentEntity> = withContext(Dispatchers.IO) {
+    data class SearchHit(
+        val document: DocumentEntity,
+        val matchedSnippet: String? = null,
+    )
+
+    suspend fun searchByName(rawQuery: String): List<DocumentEntity> =
+        searchDocuments(rawQuery).map { it.document }
+
+    /**
+     * Full-text search across document names and OCR page text (SPEC Block 8 step 4, S8: locked docs never returned).
+     */
+    suspend fun searchDocuments(rawQuery: String): List<SearchHit> = withContext(Dispatchers.IO) {
         val q = rawQuery.trim()
-        if (q.isEmpty()) return@withContext database.documentDao().getLiveDocuments()
-        val fts = buildFtsPrefixQuery(q)
-        val ftsMatches = if (fts != null) {
-            runCatching { database.documentDao().searchLiveByNameFts(fts) }.getOrDefault(emptyList())
+        if (q.isEmpty()) return@withContext database.documentDao().getLiveDocuments().map { SearchHit(it) }
+        val fts = SearchNormalizer.buildFtsQuery(q)
+        val ftsMatches = if (fts.isNotEmpty()) {
+            runCatching { database.documentDao().searchLiveFts(fts) }.getOrDefault(emptyList())
         } else {
             emptyList()
         }
-        val likeMatches = database.documentDao().searchLiveByNameLike(q)
-        (ftsMatches + likeMatches).distinctBy { it.id }
+        val likeMatches = database.documentDao().searchLiveLike(q)
+        val combined = (ftsMatches + likeMatches).distinctBy { it.id }
+        val normQ = SearchNormalizer.normalize(q)
+        combined.map { doc ->
+            val snippet = findMatchedSnippet(doc.id, normQ)
+            SearchHit(doc, snippet)
+        }
+    }
+
+    private suspend fun findMatchedSnippet(docId: String, normQuery: String): String? {
+        if (normQuery.isBlank()) return null
+        val pages = database.pageDao().getPages(docId)
+        for (p in pages) {
+            val raw = p.ocrText ?: continue
+            val norm = SearchNormalizer.normalize(raw)
+            val idx = norm.indexOf(normQuery)
+            if (idx >= 0) {
+                val start = (idx - 24).coerceAtLeast(0)
+                val end = (idx + normQuery.length + 36).coerceAtMost(raw.length)
+                val slice = raw.substring(start.coerceAtMost(raw.length), end).replace('\n', ' ').trim()
+                if (slice.isNotEmpty()) return if (start > 0) "…$slice…" else "$slice…"
+            }
+        }
+        return null
+    }
+
+    suspend fun rebuildSearchIndex(docId: String) = withContext(Dispatchers.IO) {
+        val doc = database.documentDao().getById(docId) ?: return@withContext
+        val pages = database.pageDao().getPages(docId)
+        val body = pages.mapNotNull { it.ocrText }.joinToString("\n")
+        database.documentDao().upsertSearchIndex(
+            searchRowId = doc.searchRowId,
+            name = SearchNormalizer.normalize(doc.name),
+            body = SearchNormalizer.normalize(body),
+        )
+    }
+
+    suspend fun updatePageOcrText(docId: String, pageId: String, newText: String) = withContext(Dispatchers.IO) {
+        val page = database.pageDao().getById(pageId) ?: return@withContext
+        database.pageDao().updateOcr(pageId, newText, page.ocrLangs, "DONE", page.ocrWordsPath)
+        rebuildSearchIndex(docId)
+        PdfRebuildWorker.enqueue(appContext, docId)
+    }
+
+    suspend fun fixOcrWord(docId: String, pageId: String, wordIndex: Int, newWordText: String) = withContext(Dispatchers.IO) {
+        val page = database.pageDao().getById(pageId) ?: return@withContext
+        val wordsPath = page.ocrWordsPath ?: return@withContext
+        val wordsFile = fileStore.resolve(wordsPath)
+        val data = OcrWordStore.load(wordsFile) ?: return@withContext
+        if (wordIndex !in data.words.indices) return@withContext
+
+        val updatedWords = data.words.mapIndexed { idx, w ->
+            if (idx == wordIndex) w.copy(text = newWordText.trim(), confidence = 1f, fixedByUser = true) else w
+        }.filter { it.text.isNotEmpty() }
+        OcrWordStore.save(wordsFile, data.copy(words = updatedWords))
+
+        val settings = settingsRepository.settings.first()
+        val formatted = ReadingOrderFormatter.formatWords(updatedWords, joinBrokenLines = settings.joinLines)
+        database.pageDao().updateOcr(pageId, formatted, page.ocrLangs, "DONE", wordsPath)
+        rebuildSearchIndex(docId)
+        PdfRebuildWorker.enqueue(appContext, docId)
     }
 
     suspend fun restoreFromRecycleBin(docIds: Set<String>) = withContext(Dispatchers.IO) {
@@ -143,8 +216,8 @@ class DocumentRepository(
         val doc = database.documentDao().getById(docId) ?: return@withContext
         database.withTransaction {
             database.documentDao().rename(docId, clean, now)
-            database.documentDao().upsertSearchIndex(doc.searchRowId, clean, "")
         }
+        rebuildSearchIndex(docId)
         val uri = doc.mirrorUri
         if (uri != null) {
             val updatedUri = mirrorStore.renameCopy(uri, clean)
@@ -342,10 +415,21 @@ class DocumentRepository(
         val settings = settingsRepository.settings.first()
         val pageSize = runCatching { PageSize.valueOf(doc.pageSize) }.getOrDefault(settings.pageSize)
 
+        val ocrList = if (settings.searchablePdf) {
+            allPages.map { p -> p.ocrWordsPath?.let { OcrWordStore.load(fileStore.resolve(it)) } }
+        } else {
+            emptyList()
+        }
+
         // Subset share (select mode) builds a temporary PDF in share cache without overwriting doc's main pdf.pdf
         if (selectedPageIds != null && selectedPageIds.size < allPages.size) {
             val chosen = allPages.filter { it.id in selectedPageIds }
             if (chosen.isEmpty()) return@withContext null
+            val chosenOcr = if (settings.searchablePdf) {
+                chosen.map { p -> p.ocrWordsPath?.let { OcrWordStore.load(fileStore.resolve(it)) } }
+            } else {
+                emptyList()
+            }
             val outFile = File(fileStore.shareCacheDir, "${io.github.syedmsidsm.smscanner.data.files.SafePaths.sanitizeFileName(doc.name)}.pdf")
             val ok = PdfBuilder.buildPdf(
                 pageFiles = chosen.map { fileStore.resolve(it.renderedPath) },
@@ -353,6 +437,8 @@ class DocumentRepository(
                 title = doc.name,
                 pageSize = pageSize,
                 fileSize = settings.fileSize,
+                appContext = appContext,
+                pageOcrList = chosenOcr,
             )
             return@withContext if (ok) outFile else null
         }
@@ -366,6 +452,8 @@ class DocumentRepository(
                 title = doc.name,
                 pageSize = pageSize,
                 fileSize = settings.fileSize,
+                appContext = appContext,
+                pageOcrList = ocrList,
             )
             if (!ok) return@withContext null
             database.documentDao().markPdfBuilt(docId, doc.updatedAt)

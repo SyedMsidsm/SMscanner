@@ -281,4 +281,50 @@
     <string name="bin_empty_dialog_body">Delete all %1$d documents forever? This cannot be undone.</string>
     <string name="bin_delete_selected_title">Delete forever?</string>
     <string name="bin_delete_selected_body">Delete %1$d documents forever? This cannot be undone.</string>
+
+    <!-- Block 8: Reading text, Text view, Name from page -->
+    <string name="doc_more_text">Text</string>
+    <string name="doc_share_text">Text</string>
+    <string name="doc_share_text_sub">.txt · just the words</string>
+    <string name="doc_reading_banner">Reading text · page %1$d of %2$d · Then the PDF becomes searchable.</string>
+    <string name="doc_name_from_page">Name from this page</string>
+    <string name="doc_name_use">USE</string>
+
+    <string name="text_view_title">Text</string>
+    <string name="text_page_header">PAGE %1$02d</string>
+    <string name="text_view_page_btn">VIEW PAGE</string>
+    <string name="text_edit_page_btn">EDIT</string>
+    <string name="text_unsure_summary_one">1 word to check — tap amber words to fix</string>
+    <string name="text_unsure_summary_many">%1$d words to check — tap amber words to fix</string>
+    <string name="text_reading_status">Reading page %1$d of %2$d…</string>
+    <string name="text_cancel_reading">CANCEL</string>
+    <string name="text_empty_page">No text detected on this page.</string>
+    <string name="text_copy_all">COPY ALL</string>
+    <string name="text_copied_toast">Copied to clipboard</string>
+    <string name="text_share">SHARE</string>
+    <string name="text_save_as">SAVE AS</string>
+    <string name="text_save_as_title">Save text as</string>
+    <string name="text_save_txt">Plain text (.txt)</string>
+    <string name="text_save_docx">Word document (.docx)</string>
+    <string name="text_saved_toast">File saved</string>
+    <string name="text_read_in">READ IN ▾</string>
+    <string name="text_read_in_title">Read text in</string>
+    <string name="text_lang_auto">Auto (Settings)</string>
+    <string name="text_lang_en">English</string>
+    <string name="text_lang_ar">العربية (Arabic)</string>
+    <string name="text_lang_ur">اردو (Urdu · Beta)</string>
+    <string name="text_lang_kn">ಕನ್ನಡ (Kannada)</string>
+    <string name="text_fix_word_title">Fix word</string>
+    <string name="text_fix_keep">KEEP</string>
+    <string name="text_find_hint">Find in text…</string>
+    <string name="text_edit_dialog_title">Edit page text</string>
+    <string name="doc_text_ready">Text ready · tap to view</string>
+    <string name="text_lens_btn">LENS</string>
+    <string name="text_lens_dialog_title">Read with Google Lens?</string>
+    <string name="text_lens_dialog_body">Opens this page in Google Lens (uses internet). Tap Copy text in Lens and come back to save it here.</string>
+    <string name="text_lens_auto_save">Auto-save copied text when returning</string>
+    <string name="text_lens_saved_toast">Saved text from Lens</string>
+    <string name="text_lens_open">Open Lens</string>
+    <string name="text_lens_chooser">Open with Lens</string>
+    <string name="text_lang_lens">Google Lens (online · handwriting)</string>
 </resources>

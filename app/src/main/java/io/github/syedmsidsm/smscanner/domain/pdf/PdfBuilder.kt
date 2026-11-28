@@ -1,14 +1,22 @@
 package io.github.syedmsidsm.smscanner.domain.pdf
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.font.PDFont
+import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode
+import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.data.settings.FileSizePreset
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
+import io.github.syedmsidsm.smscanner.domain.ocr.PageOcrData
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -66,6 +74,8 @@ object PdfBuilder {
         title: String,
         pageSize: PageSize,
         fileSize: FileSizePreset,
+        appContext: Context? = null,
+        pageOcrList: List<PageOcrData?> = emptyList(),
     ): Boolean = withContext(Dispatchers.IO) {
         if (pageFiles.isEmpty()) return@withContext false
         destPdf.parentFile?.mkdirs()
@@ -79,7 +89,24 @@ object PdfBuilder {
                 doc.documentInformation.title = title
                 doc.documentInformation.creator = "SMscanner"
 
-                for (imgFile in pageFiles) {
+                val hasAnyOcr = pageOcrList.any { it != null && it.words.isNotEmpty() }
+                val latinFont: PDFont? = if (hasAnyOcr && appContext != null) {
+                    loadBundledFont(doc, appContext, R.font.roboto_regular) ?: PDType1Font.HELVETICA
+                } else {
+                    null
+                }
+                val arabicFont: PDFont? = if (hasAnyOcr && appContext != null) {
+                    loadBundledFont(doc, appContext, R.font.noto_naskh_arabic_regular)
+                } else {
+                    null
+                }
+                val kannadaFont: PDFont? = if (hasAnyOcr && appContext != null) {
+                    loadBundledFont(doc, appContext, R.font.noto_sans_kannada_regular)
+                } else {
+                    null
+                }
+
+                for ((index, imgFile) in pageFiles.withIndex()) {
                     if (!imgFile.exists()) continue
                     val bmp = ImageOrientation.decodeThumbnail(imgFile, maxSidePx = spec.maxSidePx)
                         ?: BitmapFactory.decodeFile(imgFile.absolutePath)
@@ -96,8 +123,22 @@ object PdfBuilder {
                         val offsetX = (rect.width - drawW) * 0.5f
                         val offsetY = (rect.height - drawH) * 0.5f
 
+                        val ocrData = pageOcrList.getOrNull(index)
                         PDPageContentStream(doc, page).use { cs ->
                             cs.drawImage(pdImage, offsetX, offsetY, drawW, drawH)
+                            if (ocrData != null && ocrData.words.isNotEmpty() && latinFont != null) {
+                                drawInvisibleTextLayer(
+                                    cs = cs,
+                                    ocr = ocrData,
+                                    offsetX = offsetX,
+                                    offsetY = offsetY,
+                                    drawW = drawW,
+                                    drawH = drawH,
+                                    latinFont = latinFont,
+                                    arabicFont = arabicFont,
+                                    kannadaFont = kannadaFont,
+                                )
+                            }
                         }
                     } finally {
                         bmp.recycle()
@@ -116,5 +157,59 @@ object PdfBuilder {
                 if (tmp.exists()) tmp.delete()
             }
         }
+    }
+
+    /**
+     * Embeds an invisible (RenderingMode.NEITHER = PDF Tr 3) searchable text layer positioned at each OCR word box.
+     */
+    private fun drawInvisibleTextLayer(
+        cs: PDPageContentStream,
+        ocr: PageOcrData,
+        offsetX: Float,
+        offsetY: Float,
+        drawW: Float,
+        drawH: Float,
+        latinFont: PDFont,
+        arabicFont: PDFont?,
+        kannadaFont: PDFont?,
+    ) {
+        val imgW = ocr.imageWidth.coerceAtLeast(1).toFloat()
+        val imgH = ocr.imageHeight.coerceAtLeast(1).toFloat()
+        cs.setRenderingMode(RenderingMode.NEITHER)
+        for (w in ocr.words) {
+            val clean = w.text.replace(Regex("[\\r\\n\\t]"), " ").trim()
+            if (clean.isEmpty()) continue
+            val font = pickFontForWord(clean, latinFont, arabicFont, kannadaFont)
+            val boxH = ((w.bottom - w.top).coerceAtLeast(4) / imgH) * drawH
+            val fontSize = (boxH * 0.85f).coerceIn(4f, 72f)
+            val pdfX = offsetX + (w.left / imgW) * drawW
+            // PDF origin is bottom-left; image origin is top-left
+            val pdfY = offsetY + drawH - (w.bottom / imgH) * drawH
+            runCatching {
+                cs.beginText()
+                cs.setFont(font, fontSize)
+                cs.newLineAtOffset(pdfX, pdfY)
+                cs.showText("$clean ")
+                cs.endText()
+            }
+        }
+    }
+
+    @SuppressLint("ResourceType")
+    private fun loadBundledFont(doc: PDDocument, context: Context, fontRes: Int): PDFont? =
+        runCatching { context.resources.openRawResource(fontRes).use { PDType0Font.load(doc, it) } }.getOrNull()
+
+    private fun pickFontForWord(
+        word: String,
+        latinFont: PDFont,
+        arabicFont: PDFont?,
+        kannadaFont: PDFont?,
+    ): PDFont {
+        for (ch in word) {
+            val code = ch.code
+            if (code in 0x0C80..0x0CFF && kannadaFont != null) return kannadaFont
+            if ((code in 0x0600..0x06FF || code in 0x0750..0x077F) && arabicFont != null) return arabicFont
+        }
+        return latinFont
     }
 }

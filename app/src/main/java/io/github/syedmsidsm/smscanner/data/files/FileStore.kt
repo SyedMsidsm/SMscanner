@@ -41,6 +41,12 @@ class FileStore(
         return "docs/$docId/thumbs/$pageId.jpg"
     }
 
+    fun ocrWordsRelPath(docId: String, pageId: String): String {
+        SafePaths.requireUuidV4(docId)
+        SafePaths.requireUuidV4(pageId)
+        return "docs/$docId/ocr/$pageId.json"
+    }
+
     fun pdfFile(docId: String): File = SafePaths.child(docDir(docId), "pdf.pdf")
 
     fun resolve(relativePath: String): File {

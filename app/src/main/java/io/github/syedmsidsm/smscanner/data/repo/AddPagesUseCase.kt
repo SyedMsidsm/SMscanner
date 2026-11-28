@@ -180,7 +180,7 @@ class AddPagesUseCase(
                         marks = "[]",
                         ocrText = null,
                         ocrLangs = null,
-                        ocrStatus = "NONE",
+                        ocrStatus = if (settings.readText) "PENDING" else "NONE",
                         ocrWordsPath = null,
                         createdAt = sp.capturedAt,
                     ),

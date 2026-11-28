@@ -93,6 +93,8 @@ import io.github.syedmsidsm.smscanner.data.files.FileStore
 import io.github.syedmsidsm.smscanner.data.files.SafePaths
 import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
+import io.github.syedmsidsm.smscanner.domain.ocr.OcrWordStore
+import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
 import io.github.syedmsidsm.smscanner.domain.pdf.DocumentPrintAdapter
 import io.github.syedmsidsm.smscanner.domain.pdf.LongImageBuilder
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
@@ -126,6 +128,7 @@ fun DocumentScreen(
     onBack: () -> Unit,
     onAddPages: (docId: String) -> Unit,
     onEditDocument: (docId: String) -> Unit = {},
+    onOpenTextView: (docId: String) -> Unit = {},
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
 ) {
     val context = LocalContext.current
@@ -159,6 +162,31 @@ fun DocumentScreen(
     var pendingDeletedPages by remember { mutableStateOf<List<PageEntity>?>(null) }
     var isBuildingShare by remember { mutableStateOf(false) }
     var pdfSizeLabel by remember { mutableStateOf<String?>(null) }
+    var dismissedNameOffer by remember(docId) { mutableStateOf(false) }
+    var suggestedDocName by remember(docId) { mutableStateOf<String?>(null) }
+
+    // Compute "Name from this page" suggestion once page 1 OCR finishes (SPEC Block 8 step 10)
+    val firstPage = localPages.firstOrNull()
+    LaunchedEffect(firstPage?.ocrWordsPath, firstPage?.ocrText, doc?.name) {
+        val currentName = doc?.name.orEmpty()
+        if (dismissedNameOffer || !currentName.startsWith("New Doc", ignoreCase = true) || firstPage == null) {
+            suggestedDocName = null
+            return@LaunchedEffect
+        }
+        suggestedDocName = withContext(Dispatchers.IO) {
+            val fromBoxes = firstPage.ocrWordsPath?.let { path ->
+                val data = OcrWordStore.load(fileStore.resolve(path))
+                if (data != null) ReadingOrderFormatter.suggestNameFromPage(data.words, data.imageHeight) else null
+            }
+            fromBoxes?.takeIf { it.any { ch -> ch.isLetter() } }
+                ?: firstPage.ocrText
+                    ?.lineSequence()
+                    ?.map { it.trim() }
+                    ?.firstOrNull { line -> line.length >= 3 && line.any { ch -> ch.isLetter() } }
+                    ?.take(60)
+                    ?.trim()
+        }
+    }
 
     val thumbCache = remember { mutableStateMapOf<String, Bitmap>() }
     val gridState = rememberLazyGridState()
@@ -212,6 +240,7 @@ fun DocumentScreen(
 
     val savedPdfMsg = stringResource(R.string.doc_saved_pdf_to_phone)
     val savedGalleryMsg = stringResource(R.string.doc_saved_to_gallery)
+    val shareTitleText = stringResource(R.string.doc_share_title)
 
     // Save PDF to phone via Android's CreateDocument screen (no storage permission needed)
     val savePdfLauncher = rememberLauncherForActivityResult(
@@ -379,6 +408,121 @@ fun DocumentScreen(
                 }
                 // Holo green underline under select bar (05-document Selecting board)
                 Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(DocGreen))
+            }
+
+            // Reading-text progress banner while background OCR runs (05 Document Main board, SPEC Block 8 step 1)
+            val pendingOcrCount = localPages.count { it.ocrStatus == "PENDING" }
+            var sawOcrRunning by remember(docId) { mutableStateOf(false) }
+            var showTextReadyBanner by remember(docId) { mutableStateOf(false) }
+            LaunchedEffect(pendingOcrCount, localPages.size) {
+                if (pendingOcrCount > 0) {
+                    sawOcrRunning = true
+                    showTextReadyBanner = false
+                } else if (sawOcrRunning && localPages.any { !it.ocrText.isNullOrBlank() }) {
+                    showTextReadyBanner = true
+                    delay(3500)
+                    showTextReadyBanner = false
+                    sawOcrRunning = false
+                }
+            }
+            if (pendingOcrCount > 0 && localPages.isNotEmpty()) {
+                val doneCount = (localPages.size - pendingOcrCount).coerceAtLeast(0)
+                val currentReadingPage = (doneCount + 1).coerceAtMost(localPages.size)
+                val frac = (doneCount.toFloat() / localPages.size.toFloat()).coerceIn(0.08f, 1f)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF15241E)),
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.doc_reading_banner, currentReadingPage, localPages.size),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = Color(0xFFD5F5E8)),
+                    )
+                    Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(Color(0xFF233830))) {
+                        Box(modifier = Modifier.fillMaxWidth(frac).fillMaxHeight().background(DocGreen))
+                    }
+                }
+            } else if (showTextReadyBanner && !isSelectMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF15241E))
+                        .clickable(role = Role.Button) {
+                            showTextReadyBanner = false
+                            onOpenTextView(docId)
+                        }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.doc_text_ready),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = DocGreen),
+                    )
+                    BasicText(
+                        text = stringResource(R.string.doc_more_text).uppercase(Locale.ROOT),
+                        style = TextStyle(
+                            fontFamily = HoloFonts.Roboto,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = DocGreen,
+                        ),
+                    )
+                }
+            }
+
+            // "Name from this page" suggestion bar (SPEC Block 8 step 10)
+            val nameOffer = suggestedDocName
+            if (!isSelectMode && !dismissedNameOffer && nameOffer != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF182520))
+                        .border(1.dp, DocGreen.copy(alpha = 0.35f))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        BasicText(
+                            text = stringResource(R.string.doc_name_from_page),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.sp, color = DocGreen),
+                        )
+                        BasicText(
+                            text = nameOffer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color.White),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clickable(role = Role.Button) {
+                                dismissedNameOffer = true
+                                suggestedDocName = null
+                                scope.launch { documentRepository.renameDocument(docId, nameOffer) }
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.doc_name_use),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = DocGreen),
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clickable(role = Role.Button) {
+                                dismissedNameOffer = true
+                                suggestedDocName = null
+                            }
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                    ) {
+                        BasicText(
+                            text = "✕",
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, color = Color(0xFFAAAAAA)),
+                        )
+                    }
+                }
             }
 
             // 2-column page grid with drag-to-reorder + dashed "Tap to add new pages" tile
@@ -702,6 +846,11 @@ fun DocumentScreen(
                         .background(Color(0xFF222222))
                         .border(1.dp, Color(0xFF3E3E3E)),
                 ) {
+                    HoloPopupRow(stringResource(R.string.doc_more_text)) {
+                        showMoreMenu = false
+                        onOpenTextView(docId)
+                    }
+                    HoloPopupDivider()
                     HoloPopupRow(stringResource(R.string.doc_more_rename)) {
                         showMoreMenu = false
                         showRenameDialog = true
@@ -834,6 +983,28 @@ fun DocumentScreen(
                                     isBuildingShare = false
                                 }
                             }
+                        },
+                    )
+                    HoloPopupDivider()
+                    ShareOptionRow(
+                        title = stringResource(R.string.doc_share_text),
+                        subtitle = stringResource(R.string.doc_share_text_sub),
+                        enabled = !isBuildingShare,
+                        onClick = {
+                            val combinedText = activePagesForShare
+                                .mapNotNull { it.ocrText?.takeIf { t -> t.isNotBlank() } }
+                                .joinToString("\n\n")
+                            if (combinedText.isNotEmpty()) {
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_SUBJECT, doc?.name.orEmpty())
+                                    putExtra(Intent.EXTRA_TEXT, combinedText)
+                                }
+                                context.startActivity(Intent.createChooser(intent, shareTitleText))
+                            }
+                            showShareDialog = false
+                            isSelectMode = false
+                            selectedIds = emptySet()
                         },
                     )
                     HoloPopupDivider()

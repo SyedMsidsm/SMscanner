@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 7 — Home, tags, search by name, recycle bin (✅ done; waiting for owner to start Block 8)
-- **Current step:** Closed `v0.07.0`
-- **Last test version:** `v0.07.0` (Block 7)
+- **Current block:** Block 8 — Reading text and the Text view (✅ closed — waiting for the owner to say when to start Block 9)
+- **Current step:** Done — merged into `main` and tagged `v0.08.0`
+- **Last test version:** `v0.08.0` (Block 8)
 
 ## Owner's phone
 
@@ -32,7 +32,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
 | 6 | Saving and the Document screen | ✅ | 2026-11-28 | ok now everything works fine |
 | 7 | Home, tags, search by name, recycle bin | ✅ | 2026-11-28 | ok it works fine now |
-| 8 | Reading text and the Text view | ⬜ | | |
+| 8 | Reading text and the Text view | ✅ | 2026-11-29 | ok everything works fine |
 | 9 | Settings and theme | ⬜ | | |
 | 10 | Backup and restore | ⬜ | | |
 | 11 | App lock | ⬜ | | |
@@ -225,6 +225,21 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **51.09 MB**
 - `app-fdroid-release.apk`: **41.77 MB** (CLEAN)
 
+### Block 8 — Reading text and the Text view
+
+**Design checklist (Text view boards 1–7; 05 Document reading banner & Name from page; 06 Home search inside pages):**
+- [x] Background `ReadTextWorker` + `OcrCoordinator` (D26 winners: ML Kit Latin / Tesseract 5 `tessdata_fast`), resumable page-by-page, saves `ocr/{pageId}.json` + `pages.ocrText`
+- [x] `ReadingOrderFormatter` (LTR/RTL/mixed, broken-line join, `suggestNameFromPage`) + `OcrWordStore`
+- [x] Invisible searchable PDF text layer (`PdfBuilder`, `RenderingMode.NEITHER` + bundled TTF fonts)
+- [x] `SearchNormalizer` ported + Home full-text FTS4 search with matched snippets (locked docs excluded, S8)
+- [x] `TextViewScreen`: `PAGE` headers, `VIEW PAGE`, `EDIT`, script/direction fonts, amber dotted underline on unsure words + Fix Word popup, Find bar (`‹ ›`), `READ IN ▾`, `COPY ALL · SHARE · SAVE AS` (`.txt` / `.docx` via `DocxExporter`)
+- [x] `DocumentScreen`: reading-text progress banner, Name-from-page (`USE | ✕`), `More › Text`, `Share › Text`
+- [x] Unit tests (`Block8OcrSearchDocxTest`)
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.26 MB**
+- `app-fdroid-release.apk`: **41.93 MB** (CLEAN)
+
 ## Log
 
 | Date | What happened |
@@ -246,3 +261,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Closed Block 5 (`v0.05.0`). Ported all 7 filters (`Filters.kt` + `FiltersTest` + `RenderPipeline`), built OKEN/Holo `ReviewScreen` (smooth `HorizontalPager` slide, editable doc name, fast `✓ DONE` save, corner Bin + 5 s Undo bar, blurry warning, Arrange pages, `Apply to all pages`, live 7-filter strip, 24 dp bottom icons, non-destructive Retake), and stabilized the live camera green outline (main-thread dispatch, deadband, 1-frame outlier guard). Owner verified on Samsung Galaxy S24 Ultra ("now its working fine"). Merged `block-05-review-filters` into `main` and tagged `v0.05.0`. Waiting for owner to say when to start Block 6. |
 | 2026-11-28 | Closed Block 6 (`v0.06.0`). Built atomic `AddPagesUseCase` + Room DAOs + `FileStore` + `MirrorStore`, PdfBox-Android 2.0.27.0 `PdfBuilder` + `PdfRebuildWorker` (8 standard page sizes), `LongImageBuilder`, `DocumentPrintAdapter`, Holo `DocumentScreen` (drag-to-reorder, Select mode, Share sheet via read-only `FileProvider`, EDIT-back-to-Review, More menu, 5 s Undo), `PageViewerScreen`, switched default filter to Original, fixed OOM on uncropped shots + `CameraScreen` `rememberSaveable` session preservation + `discardAllSessions()`, and made Camera + saved documents live on Home. Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works fine"). Merged `block-06-saving-document` into `main` and tagged `v0.06.0`. Waiting for owner to say when to start Block 7. |
 | 2026-11-28 | Closed Block 7 (`v0.07.0`). Built full Holo `HomeScreen` (List/Grid remembered, `ALL DOCS (n) ▾` tag filter + counts, Sort remembered, Select mode, `⋮` menu + 5 s Undo, Arabic/Urdu/Kannada script rendering, FTS4 live search by name, Gallery import on Empty state), `ManageTagsScreen`, `RecycleBinScreen`, and daily 30-day `TrashPurgeWorker`. Also improved book-cover edge detection, live-quad Auto Crop fallback, smooth `TextureView` + 120–160 ms exit transition, and background CameraX + DocAligner singleton pre-warming. Owner verified on Samsung Galaxy S24 Ultra ("ok it works fine now"). Merged `block-07-home-tags-search-bin` into `main` and tagged `v0.07.0`. Waiting for owner to say when to start Block 8. |
+| 2026-11-29 | Closed Block 8 (`v0.08.0`). Built background offline OCR (`ReadTextWorker` + `OcrCoordinator` with ML Kit Latin / Tesseract 5 `tessdata_fast`), top-to-bottom block reading order & noise filtering (`ReadingOrderFormatter`), invisible searchable PDF text layer (`PdfBuilder`), normalized FTS4 + LIKE search across document names and page text with snippets on Home, Holo `TextViewScreen` (`VIEW PAGE`, opt-in `LENS` handwriting helper with clipboard auto-save on return, prominent `EDIT`, unsure-word underlines + Fix popup, Find with `‹ ›` auto-scroll, `READ IN…`, `COPY ALL · SHARE · SAVE AS` `.txt`/`.docx`), and reading-text status + Name-from-page (`USE | ✕`) on Review and Document screens. Owner verified on Samsung Galaxy S24 Ultra ("ok everything works fine"). Merged `block-08-ocr-text-view` into `main` and tagged `v0.08.0`. Waiting for owner to say when to start Block 9. |
