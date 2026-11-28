@@ -226,6 +226,9 @@ fun CameraScreen(
 
     // Persistent scan session
     val docAligner = remember(context) { DocAlignerEdgeFinder(context.applicationContext) }
+    LaunchedEffect(docAligner) {
+        withContext(Dispatchers.IO) { docAligner.warmUp() }
+    }
     val qualityAnalyzer = remember { OpenCvEdgeFinder() }
     var session by remember { mutableStateOf(initialSession) }
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -416,7 +419,7 @@ fun CameraScreen(
                 ResolutionSelector.Builder()
                     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                     .setResolutionStrategy(
-                        ResolutionStrategy(Size(960, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
+                        ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER),
                     )
                     .build(),
             )
@@ -426,7 +429,7 @@ fun CameraScreen(
                 analysis.setAnalyzer(analysisExecutor) { proxy ->
                     try {
                         val now = System.currentTimeMillis()
-                        if (now - lastAnalyzeMs >= 65L) {
+                        if (now - lastAnalyzeMs >= 50L) {
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
@@ -447,9 +450,8 @@ fun CameraScreen(
                                     liveFrameAspect = edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
                                 }
                                 val rawQuad = edgeRes.quad
-                                // Keep smoothedQuad across brief single-frame misses; only clear when guidance loses page
                                 val nextSmoothed = when {
-                                    rawQuad != null && smoothedQuad != null -> smoothQuad(smoothedQuad!!, rawQuad, alpha = 0.45f)
+                                    rawQuad != null && smoothedQuad != null -> smoothQuad(smoothedQuad!!, rawQuad, alpha = 0.55f)
                                     rawQuad != null -> rawQuad
                                     else -> smoothedQuad
                                 }
@@ -465,7 +467,7 @@ fun CameraScreen(
                                     confidence = edgeRes.confidence,
                                 )
                                 guidanceState = decision.state
-                                if (decision.state.quad == null) {
+                                if (rawQuad == null && decision.state.quad == null) {
                                     smoothedQuad = null
                                 } else {
                                     smoothedQuad = nextSmoothed

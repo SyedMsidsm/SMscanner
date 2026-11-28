@@ -30,6 +30,12 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
     private var net: Net? = null
     @Volatile
     private var loadFailed = false
+    private var reusableRgbaBytes = ByteArray(0)
+
+    /** Pre-loads the ONNX network off the main thread so the very first camera frame is instant. */
+    fun warmUp() {
+        ensureNet()
+    }
 
     private fun ensureNet(): Net? {
         net?.let { return it }
@@ -97,7 +103,11 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
         val oriented = Mat()
         try {
             val rowBytes = width * 4
-            val bytes = ByteArray(height * rowBytes)
+            val needed = height * rowBytes
+            if (reusableRgbaBytes.size != needed) {
+                reusableRgbaBytes = ByteArray(needed)
+            }
+            val bytes = reusableRgbaBytes
             val dup = rgbaBuffer.duplicate().apply { rewind() }
             if (rowStride == rowBytes) {
                 dup.get(bytes, 0, min(bytes.size, dup.remaining()))
@@ -188,18 +198,23 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
                 }
             }
 
-            // Order corners cleanly as TL, TR, BR, BL
+            val avgPeak = confSum / 4f
+            if (avgPeak < AVG_HEATMAP_THRESHOLD) {
+                return EdgeResult(null, avgPeak.coerceIn(0f, 1f), SystemClock.elapsedRealtime() - t0, origW, origH)
+            }
+
+            // Order corners cleanly clockwise starting from top-left (never duplicates corners on 45-degree tilt)
             val ordered = orderCorners(corners)
             val quad = Quad(ordered[0], ordered[1], ordered[2], ordered[3])
 
-            // Validate minimum area (8% of frame) and convexity
+            // Validate minimum area (8% of frame)
             val refArea = if (normalize) 1f else (origW.toFloat() * origH.toFloat())
             val areaFrac = quad.area() / refArea.coerceAtLeast(1f)
             if (areaFrac < 0.08f) {
                 return EdgeResult(null, 0f, SystemClock.elapsedRealtime() - t0, origW, origH)
             }
 
-            val confidence = (0.5f * (confSum / 4f) + 0.5f * minPeak).coerceIn(0f, 1f)
+            val confidence = (0.5f * avgPeak + 0.5f * minPeak).coerceIn(0f, 1f)
             return EdgeResult(
                 quad = quad,
                 confidence = confidence,
@@ -238,17 +253,18 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
     }
 
     private fun orderCorners(pts: List<QuadPoint>): List<QuadPoint> {
-        val tl = pts.minBy { it.x + it.y }
-        val br = pts.maxBy { it.x + it.y }
-        val tr = pts.minBy { it.y - it.x }
-        val bl = pts.maxBy { it.y - it.x }
-        return listOf(tl, tr, br, bl)
+        val cx = pts.map { it.x }.average()
+        val cy = pts.map { it.y }.average()
+        val clockwise = pts.sortedBy { kotlin.math.atan2(it.y - cy, it.x - cx) }
+        val tlIdx = clockwise.indices.minBy { clockwise[it].x + clockwise[it].y }
+        return List(4) { i -> clockwise[(tlIdx + i) % 4] }
     }
 
     companion object {
         private const val TAG = "DocAlignerEdgeFinder"
         private const val MODEL_FILE = "docaligner_lcnet100.onnx"
         private const val INPUT_SIZE = 256
-        private const val HEATMAP_THRESHOLD = 0.30f
+        private const val HEATMAP_THRESHOLD = 0.18f
+        private const val AVG_HEATMAP_THRESHOLD = 0.28f
     }
 }
