@@ -110,6 +110,24 @@ class ScanSessionStore(private val filesDir: File) {
         return updated
     }
 
+    /** Replaces [oldPageId] in-place with [newPage], deleting the old page's files only after saving. */
+    fun replacePage(session: ScanSession, oldPageId: String, newPage: ScanSessionPage): ScanSession {
+        val old = session.pages.firstOrNull { it.id == oldPageId }
+        val newPages = if (old != null) {
+            session.pages.map { if (it.id == oldPageId) newPage else it }
+        } else {
+            session.pages + newPage
+        }
+        val updated = session.copy(pages = newPages)
+        saveSession(updated)
+        if (old != null) {
+            pageFile(session.sessionId, old.fileName).delete()
+            old.croppedFileName?.let { pageFile(session.sessionId, it).delete() }
+            old.renderedFileName?.let { pageFile(session.sessionId, it).delete() }
+        }
+        return updated
+    }
+
     fun loadSession(sessionId: String): ScanSession? {
         if (!SafePaths.isValidUuidV4(sessionId)) return null
         val dir = SafePaths.child(sessionsRoot, sessionId)

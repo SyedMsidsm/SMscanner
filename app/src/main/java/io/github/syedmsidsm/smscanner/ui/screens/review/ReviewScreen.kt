@@ -9,8 +9,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +36,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,7 +54,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -109,20 +108,28 @@ fun ReviewScreen(
     settings: AppSettings,
     scanSessionStore: ScanSessionStore,
     onBackToCamera: () -> Unit,
+    onRetakePage: (pageId: String) -> Unit,
     onOpenCrop: (sessionId: String, pageId: String) -> Unit,
     onDoneSaved: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var session by remember { mutableStateOf<ScanSession?>(null) }
-    var currentIndex by remember { mutableIntStateOf(0) }
     var applyToAll by remember { mutableStateOf(false) }
     var isSavingDone by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showArrangeMode by remember { mutableStateOf(false) }
     var pendingUndo by remember { mutableStateOf<DeletedPageUndo?>(null) }
 
-    var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    val pages = session?.pages.orEmpty()
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pages.size.coerceAtLeast(1) })
+    val currentIndex = pagerState.currentPage.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
+    val currentPage = pages.getOrNull(currentIndex)
+
+    val previewCache = remember { mutableStateMapOf<String, Bitmap>() }
     var filterThumbs by remember { mutableStateOf<Map<PageFilter, Bitmap>>(emptyMap()) }
+
+    fun pageRenderKey(p: ScanSessionPage): String =
+        "${p.id}_${p.filter}_${p.rotationDeg}_${p.croppedFileName ?: p.fileName}"
 
     fun reloadSession() {
         scope.launch {
@@ -140,8 +147,8 @@ fun ReviewScreen(
             val count = loaded?.pages?.size ?: 0
             if (count == 0) {
                 onBackToCamera()
-            } else if (currentIndex >= count) {
-                currentIndex = count - 1
+            } else if (pagerState.currentPage >= count) {
+                pagerState.scrollToPage(count - 1)
             }
         }
     }
@@ -166,27 +173,33 @@ fun ReviewScreen(
         }
     }
 
-    val pages = session?.pages.orEmpty()
-    val currentPage = pages.getOrNull(currentIndex)
-
-    // Render live main preview whenever page, filter, rotation, or crop changes
+    // Pre-render current page and its immediate neighbors so HorizontalPager slides with zero blank frames
     LaunchedEffect(
-        currentPage?.id,
-        currentPage?.filter,
-        currentPage?.rotationDeg,
-        currentPage?.croppedFileName,
-        currentPage?.fileName,
+        pages.map { pageRenderKey(it) },
+        currentIndex,
     ) {
         val s = session ?: return@LaunchedEffect
-        val p = currentPage ?: return@LaunchedEffect
-        val srcName = p.croppedFileName ?: p.fileName
-        val srcFile = scanSessionStore.pageFile(s.sessionId, srcName)
-        previewBitmap = withContext(Dispatchers.Default) {
-            val base = ImageOrientation.decodeThumbnail(srcFile, maxSidePx = 1100) ?: return@withContext null
-            try {
-                RenderPipeline.applyFilterToBitmap(base, p.filter, p.rotationDeg)
-            } finally {
-                base.recycle()
+        val indicesToKeep = listOf(currentIndex, currentIndex - 1, currentIndex + 1)
+            .filter { it in pages.indices }
+        val keepKeys = indicesToKeep.map { pageRenderKey(pages[it]) }.toSet()
+        // Drop stale entries outside +/- 1 window
+        previewCache.keys.filterNot { it in keepKeys }.forEach { previewCache.remove(it) }
+        for (idx in indicesToKeep) {
+            val p = pages[idx]
+            val key = pageRenderKey(p)
+            if (previewCache.containsKey(key)) continue
+            val srcName = p.croppedFileName ?: p.fileName
+            val srcFile = scanSessionStore.pageFile(s.sessionId, srcName)
+            val bmp = withContext(Dispatchers.Default) {
+                val base = ImageOrientation.decodeThumbnail(srcFile, maxSidePx = 1100) ?: return@withContext null
+                try {
+                    RenderPipeline.applyFilterToBitmap(base, p.filter, p.rotationDeg)
+                } finally {
+                    base.recycle()
+                }
+            }
+            if (bmp != null) {
+                previewCache[key] = bmp
             }
         }
     }
@@ -247,11 +260,11 @@ fun ReviewScreen(
             scanSessionStore.removePage(s, p.id, deleteFiles = !withUndo)
         }
         if (updatedSession.pages.isEmpty()) {
-            previewBitmap = null
+            previewCache.clear()
             filterThumbs = emptyMap()
             if (exitIfEmpty) onBackToCamera()
-        } else if (currentIndex >= updatedSession.pages.size) {
-            currentIndex = updatedSession.pages.size - 1
+        } else if (pagerState.currentPage >= updatedSession.pages.size) {
+            scope.launch { pagerState.scrollToPage(updatedSession.pages.size - 1) }
         }
     }
 
@@ -271,7 +284,8 @@ fun ReviewScreen(
                 val s = session ?: return@ArrangePagesOverlay
                 val reordered = scanSessionStore.reorderPages(s, from, to)
                 session = reordered
-                currentIndex = to.coerceIn(0, (reordered.pages.size - 1).coerceAtLeast(0))
+                val target = to.coerceIn(0, (reordered.pages.size - 1).coerceAtLeast(0))
+                scope.launch { pagerState.scrollToPage(target) }
             },
             onDone = { showArrangeMode = false },
         )
@@ -358,6 +372,7 @@ fun ReviewScreen(
                                     var updated = s
                                     for (p in s.pages) {
                                         val origFile = scanSessionStore.pageFile(s.sessionId, p.fileName)
+                                        val croppedFile = p.croppedFileName?.let { scanSessionStore.pageFile(s.sessionId, it) }
                                         val renderFile = scanSessionStore.renderedPageFile(s.sessionId, p.id)
                                         val quad = CropGeometry.fromNormalizedList(p.corners)
                                         val ok = RenderPipeline.renderToFile(
@@ -366,6 +381,7 @@ fun ReviewScreen(
                                             rotationDeg = p.rotationDeg,
                                             filter = p.filter,
                                             destFile = renderFile,
+                                            croppedFile = croppedFile,
                                         )
                                         if (ok) {
                                             updated = withContext(Dispatchers.IO) {
@@ -386,24 +402,26 @@ fun ReviewScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
+                    if (!isSavingDone) {
+                        BasicText(
+                            text = "✓",
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = ReviewGreen,
+                            ),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                    }
                     BasicText(
-                        text = "✓",
-                        style = TextStyle(
-                            fontFamily = HoloFonts.Roboto,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = if (isSavingDone) Color(0xFF7A7A7A) else ReviewGreen,
-                        ),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    BasicText(
-                        text = stringResource(R.string.review_done),
+                        text = stringResource(if (isSavingDone) R.string.review_saving else R.string.review_done),
                         style = TextStyle(
                             fontFamily = HoloFonts.Roboto,
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             letterSpacing = 0.84.sp,
-                            color = if (isSavingDone) Color(0xFF7A7A7A) else Color.White,
+                            color = if (isSavingDone) ReviewGreen else Color.White,
                         ),
                     )
                 }
@@ -440,8 +458,7 @@ fun ReviewScreen(
                             BasicText(
                                 text = stringResource(R.string.review_retake),
                                 modifier = Modifier.clickable(role = Role.Button) {
-                                    deleteCurrentPage(withUndo = false)
-                                    onBackToCamera()
+                                    onRetakePage(currentPage.id)
                                 },
                                 style = TextStyle(
                                     fontFamily = HoloFonts.Roboto,
@@ -469,8 +486,7 @@ fun ReviewScreen(
                     }
                 }
 
-                // Page preview with corner Bin button (outside swipe gesture so taps always register)
-                var dragAccum by remember { mutableFloatStateOf(0f) }
+                // Smooth sliding HorizontalPager with corner Bin button outside pager gestures
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -478,40 +494,37 @@ fun ReviewScreen(
                         .padding(horizontal = 24.dp, vertical = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    val bmp = previewBitmap
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .pointerInput(pages.size, currentIndex) {
-                                detectHorizontalDragGestures(
-                                    onDragStart = { dragAccum = 0f },
-                                    onHorizontalDrag = { _, dx -> dragAccum += dx },
-                                    onDragEnd = {
-                                        if (dragAccum < -60f && currentIndex < pages.lastIndex) {
-                                            currentIndex++
-                                        } else if (dragAccum > 60f && currentIndex > 0) {
-                                            currentIndex--
-                                        }
-                                    },
-                                )
+                    if (pages.isNotEmpty()) {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize(),
+                            pageSpacing = 16.dp,
+                            beyondViewportPageCount = 1,
+                        ) { pageIdx ->
+                            val page = pages.getOrNull(pageIdx)
+                            val bmp = page?.let { previewCache[pageRenderKey(it)] }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .combinedClickable(
+                                        onClick = {},
+                                        onLongClick = { if (pages.size > 1) showArrangeMode = true },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (bmp != null) {
+                                    Image(
+                                        bitmap = bmp.asImageBitmap(),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
                             }
-                            .combinedClickable(
-                                onClick = {},
-                                onLongClick = { if (pages.size > 1) showArrangeMode = true },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (bmp != null) {
-                            Image(
-                                bitmap = bmp.asImageBitmap(),
-                                contentDescription = null,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier.fillMaxSize(),
-                            )
                         }
                     }
 
-                    // Corner Bin button (top-left of page area, 40 dp hit target outside swipe handler)
+                    // Corner Bin button (top-left of page area, 40 dp hit target outside pager)
                     if (currentPage != null) {
                         val delCd = stringResource(R.string.review_cd_delete_page)
                         Box(
@@ -543,7 +556,9 @@ fun ReviewScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .semantics { contentDescription = prevCd }
-                            .clickable(enabled = currentIndex > 0, role = Role.Button) { currentIndex-- },
+                            .clickable(enabled = currentIndex > 0, role = Role.Button) {
+                                scope.launch { pagerState.animateScrollToPage((currentIndex - 1).coerceAtLeast(0)) }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
@@ -570,7 +585,9 @@ fun ReviewScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .semantics { contentDescription = nextCd }
-                            .clickable(enabled = currentIndex < pages.lastIndex, role = Role.Button) { currentIndex++ },
+                            .clickable(enabled = currentIndex < pages.lastIndex, role = Role.Button) {
+                                scope.launch { pagerState.animateScrollToPage((currentIndex + 1).coerceAtMost(pages.lastIndex)) }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
@@ -725,8 +742,8 @@ fun ReviewScreen(
                     label = stringResource(R.string.review_retake),
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        deleteCurrentPage(withUndo = false, exitIfEmpty = false)
-                        onBackToCamera()
+                        val p = currentPage ?: return@ReviewBottomAction
+                        onRetakePage(p.id)
                     },
                     icon = { RetakeIcon() },
                 )
@@ -768,7 +785,8 @@ fun ReviewScreen(
                                 scanSessionStore.insertPageAt(s, undo.page, undo.index)
                             }
                             session = restored
-                            currentIndex = undo.index.coerceIn(0, (restored.pages.size - 1).coerceAtLeast(0))
+                            val target = undo.index.coerceIn(0, (restored.pages.size - 1).coerceAtLeast(0))
+                            pagerState.scrollToPage(target)
                         }
                     }
                     pendingUndo = null
@@ -904,21 +922,22 @@ private fun RotateLeftIcon() {
     Canvas(modifier = Modifier.size(24.dp)) {
         val w = size.width
         val h = size.height
-        val sw = 1.8.dp.toPx()
+        val sw = 1.9.dp.toPx()
+        // 270-degree circular arc from 12 o'clock clockwise around to 9 o'clock
         drawArc(
             color = Color.White,
-            startAngle = -60f,
-            sweepAngle = 260f,
+            startAngle = -90f,
+            sweepAngle = 270f,
             useCenter = false,
-            topLeft = Offset(w * 0.16f, h * 0.18f),
-            size = ComposeSize(w * 0.68f, h * 0.68f),
+            topLeft = Offset(w * 0.20f, h * 0.26f),
+            size = ComposeSize(w * 0.60f, h * 0.60f),
             style = Stroke(sw, cap = StrokeCap.Round),
         )
-        // Arrowhead pointing counter-clockwise at top-left
+        // Left-pointing chevron arrowhead anchored cleanly at 12 o'clock
         val arrow = Path().apply {
-            moveTo(w * 0.28f, h * 0.12f)
-            lineTo(w * 0.18f, h * 0.32f)
-            lineTo(w * 0.40f, h * 0.30f)
+            moveTo(w * 0.56f, h * 0.13f)
+            lineTo(w * 0.41f, h * 0.26f)
+            lineTo(w * 0.56f, h * 0.39f)
         }
         drawPath(arrow, color = Color.White, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }

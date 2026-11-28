@@ -161,6 +161,7 @@
 
     <!-- Block 5 Review & filters (04 Review boards 1–6) -->
     <string name="review_done">DONE</string>
+    <string name="review_saving">SAVING…</string>
     <string name="review_apply_all">Apply to all pages</string>
     <string name="review_retake">RETAKE</string>
     <string name="review_add">ADD</string>

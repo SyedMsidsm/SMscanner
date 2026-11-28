@@ -156,6 +156,9 @@ fun CameraScreen(
     onClose: () -> Unit,
     onOpenSessionPhotos: (String) -> Unit,
     onOpenCrop: (sessionId: String, pageId: String) -> Unit = { _, _ -> },
+    retakePageId: String? = null,
+    onRetakeDone: (sessionId: String) -> Unit = {},
+    onCancelRetake: (sessionId: String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -555,25 +558,29 @@ fun CameraScreen(
                                         }
                                     }
                                 }
+                                val newPage = ScanSessionPage(
+                                    id = pageId,
+                                    fileName = destFile.name,
+                                    capturedAt = System.currentTimeMillis(),
+                                    blurry = blurryNow,
+                                    corners = normCorners,
+                                    edgeConfidence = conf,
+                                    unsure = unsure,
+                                    croppedFileName = croppedName,
+                                    filter = settings.startFilter,
+                                )
                                 val updated = withContext(Dispatchers.IO) {
-                                    scanSessionStore.addPage(
-                                        current,
-                                        ScanSessionPage(
-                                            id = pageId,
-                                            fileName = destFile.name,
-                                            capturedAt = System.currentTimeMillis(),
-                                            blurry = blurryNow,
-                                            corners = normCorners,
-                                            edgeConfidence = conf,
-                                            unsure = unsure,
-                                            croppedFileName = croppedName,
-                                            filter = settings.startFilter,
-                                        ),
-                                    )
+                                    if (retakePageId != null) {
+                                        scanSessionStore.replacePage(current, retakePageId, newPage)
+                                    } else {
+                                        scanSessionStore.addPage(current, newPage)
+                                    }
                                 }
                                 session = updated
                                 if (shouldOpenCrop) {
                                     onOpenCrop(updated.sessionId, pageId)
+                                } else if (retakePageId != null) {
+                                    onRetakeDone(updated.sessionId)
                                 }
                             } finally {
                                 isCapturing = false
@@ -605,7 +612,12 @@ fun CameraScreen(
     }
 
     fun requestExit() {
-        val count = session?.pages?.size ?: 0
+        val activeSession = session
+        if (retakePageId != null && activeSession != null) {
+            onCancelRetake(activeSession.sessionId)
+            return
+        }
+        val count = activeSession?.pages?.size ?: 0
         if (count > 0) {
             showDiscardDialog = true
         } else {

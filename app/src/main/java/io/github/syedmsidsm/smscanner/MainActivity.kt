@@ -109,6 +109,7 @@ class MainActivity : FragmentActivity() {
                 isOnCameraScreen = currentRoute == ROUTE_CAMERA
 
                 var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
+                var pendingRetakePageId by remember { mutableStateOf<String?>(null) }
                 val startDestination = if (state.settings.firstRunDone) ROUTE_HOME else ROUTE_OPENING
 
                 val googleScannerLauncher = rememberLauncherForActivityResult(
@@ -220,16 +221,27 @@ class MainActivity : FragmentActivity() {
                             scanSessionStore = container.scanSessionStore,
                             initialSession = pendingResumeSession,
                             volumeShutterTrigger = volumeShutterSeq.intValue,
+                            retakePageId = pendingRetakePageId,
                             onClose = {
                                 pendingResumeSession = null
+                                pendingRetakePageId = null
                                 viewModel.refreshUnfinishedSession()
                                 navController.popBackStack()
                             },
                             onOpenSessionPhotos = { sid ->
+                                pendingRetakePageId = null
                                 navController.navigate("review/$sid")
                             },
                             onOpenCrop = { sid, pid ->
                                 navController.navigate("crop/$sid/$pid")
+                            },
+                            onRetakeDone = { sid ->
+                                pendingRetakePageId = null
+                                navController.navigate("review/$sid")
+                            },
+                            onCancelRetake = { sid ->
+                                pendingRetakePageId = null
+                                navController.navigate("review/$sid")
                             },
                         )
                     }
@@ -243,7 +255,9 @@ class MainActivity : FragmentActivity() {
                             scanSessionStore = container.scanSessionStore,
                             onRetakeOrDiscard = { navController.popBackStack() },
                             onContinue = { openReview ->
-                                if (openReview) {
+                                val wasRetake = pendingRetakePageId != null
+                                pendingRetakePageId = null
+                                if (openReview || wasRetake) {
                                     navController.navigate("review/$sid") {
                                         popUpTo(ROUTE_CROP) { inclusive = true }
                                     }
@@ -255,26 +269,35 @@ class MainActivity : FragmentActivity() {
                     }
                     composable(ROUTE_REVIEW) { entry ->
                         val sid = entry.arguments?.getString("sessionId").orEmpty()
+                        fun openCameraForSession() {
+                            if (!navController.popBackStack(ROUTE_CAMERA, inclusive = false)) {
+                                scope.launch {
+                                    pendingResumeSession = withContext(Dispatchers.IO) {
+                                        container.scanSessionStore.loadSession(sid)
+                                    }
+                                    navController.navigate(ROUTE_CAMERA) {
+                                        popUpTo(ROUTE_HOME) { inclusive = false }
+                                    }
+                                }
+                            }
+                        }
                         ReviewScreen(
                             sessionId = sid,
                             settings = state.settings,
                             scanSessionStore = container.scanSessionStore,
                             onBackToCamera = {
-                                if (!navController.popBackStack(ROUTE_CAMERA, inclusive = false)) {
-                                    scope.launch {
-                                        pendingResumeSession = withContext(Dispatchers.IO) {
-                                            container.scanSessionStore.loadSession(sid)
-                                        }
-                                        navController.navigate(ROUTE_CAMERA) {
-                                            popUpTo(ROUTE_HOME) { inclusive = false }
-                                        }
-                                    }
-                                }
+                                pendingRetakePageId = null
+                                openCameraForSession()
+                            },
+                            onRetakePage = { pageId ->
+                                pendingRetakePageId = pageId
+                                openCameraForSession()
                             },
                             onOpenCrop = { cropSid, pid ->
                                 navController.navigate("crop/$cropSid/$pid")
                             },
                             onDoneSaved = {
+                                pendingRetakePageId = null
                                 if (BuildConfig.DEBUG) {
                                     navController.navigate(ROUTE_SESSION_PHOTOS)
                                 } else {

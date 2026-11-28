@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
+import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.domain.scan.PerspectiveWarper
 import io.github.syedmsidsm.smscanner.domain.scan.Quad
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +89,8 @@ object RenderPipeline {
 
     /**
      * Full-resolution render to JPEG file (atomic temp + rename), keeping origFile untouched.
+     * Reuses [croppedFile] when already warped and caps long side to [maxSidePx] (2400 px = ~300 DPI A4)
+     * so multi-page Done saves stay fast and OOM-safe on 12-50 MP phone cameras.
      */
     suspend fun renderToFile(
         origFile: File,
@@ -95,23 +98,36 @@ object RenderPipeline {
         rotationDeg: Int,
         filter: PageFilter,
         destFile: File,
+        croppedFile: File? = null,
+        maxSidePx: Int = 2400,
         brightness: Int = 0,
         contrast: Int = 0,
     ): Boolean = withContext(Dispatchers.IO) {
         val tempCropped = File(destFile.parentFile, "${destFile.name}.crop.tmp")
         try {
-            val sourceForFilter = if (cropQuad != null && !CropGeometry.isFullPhoto(cropQuad) && !CropGeometry.isCrossedOrInvalid(cropQuad)) {
-                val ok = PerspectiveWarper.warpToFile(origFile, tempCropped, cropQuad)
-                if (ok) tempCropped else origFile
-            } else {
-                origFile
+            val sourceForFilter = when {
+                croppedFile != null && croppedFile.exists() -> croppedFile
+                cropQuad != null && !CropGeometry.isFullPhoto(cropQuad) && !CropGeometry.isCrossedOrInvalid(cropQuad) -> {
+                    val ok = PerspectiveWarper.warpToFile(origFile, tempCropped, cropQuad)
+                    if (ok) tempCropped else origFile
+                }
+                else -> origFile
             }
 
-            val srcBmp = BitmapFactory.decodeFile(sourceForFilter.absolutePath) ?: return@withContext false
+            val srcBmp = ImageOrientation.decodeThumbnail(sourceForFilter, maxSidePx = maxSidePx)
+                ?: BitmapFactory.decodeFile(sourceForFilter.absolutePath)
+                ?: return@withContext false
             val rendered = try {
-                applyFilterToBitmap(srcBmp, filter, rotationDeg, brightness, contrast)
+                val normRot = ((rotationDeg % 360) + 360) % 360
+                if (filter == PageFilter.ORIGINAL && normRot == 0 && brightness == 0 && contrast == 0) {
+                    srcBmp
+                } else {
+                    applyFilterToBitmap(srcBmp, filter, normRot, brightness, contrast)
+                }
             } finally {
-                srcBmp.recycle()
+                if (filter != PageFilter.ORIGINAL || ((rotationDeg % 360) + 360) % 360 != 0 || brightness != 0 || contrast != 0) {
+                    srcBmp.recycle()
+                }
             }
 
             val tmp = File(destFile.parentFile, "${destFile.name}.tmp")
