@@ -128,6 +128,7 @@ fun HomeScreen(
     onOpenManageTags: () -> Unit,
     onOpenRecycleBin: () -> Unit,
     onOpenSettings: () -> Unit = {},
+    onFixAutoBackup: () -> Unit = {},
 ) {
     val c = HoloTheme.colors
     val context = LocalContext.current
@@ -405,6 +406,29 @@ fun HomeScreen(
                         }
                     }
                     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
+                }
+            }
+
+            // Automatic backup failed red banner (07 Board 24, SPEC Block 10 step 7)
+            if (settings.autoBackupFailed && !isSelectMode && !isSearchMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(c.error.copy(alpha = 0.16f))
+                        .clickable(role = Role.Button, onClick = onFixAutoBackup)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.backup_failed_banner),
+                        modifier = Modifier.weight(1f),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.textStrong),
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    BasicText(
+                        text = stringResource(R.string.backup_failed_fix),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = c.error),
+                    )
                 }
             }
 

@@ -48,7 +48,13 @@ data class AppSettings(
     val shareAs: ShareAs = ShareAs.ASK,
     // Backup & restore
     val autoBackup: Boolean = false,
+    val autoBackupDay: Int = 7, // 1=Mon .. 7=Sun
+    val autoBackupFolderUri: String? = null,
+    val autoBackupFolderLabel: String? = null,
     val protectBackups: Boolean = false,
+    val lastBackupAt: Long = 0L,
+    val lastBackupSizeBytes: Long = 0L,
+    val autoBackupFailed: Boolean = false,
     val driveCopy: Boolean = false,
     val driveWifiOnly: Boolean = true,
     val driveKeepLast: Int = 3,

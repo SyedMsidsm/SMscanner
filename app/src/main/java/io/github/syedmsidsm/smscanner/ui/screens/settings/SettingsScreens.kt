@@ -110,6 +110,7 @@ fun SettingsHomeScreen(
     onOpenCamera: () -> Unit,
     onOpenReading: () -> Unit,
     onOpenDocuments: () -> Unit,
+    onOpenBackup: () -> Unit = {},
     onOpenAbout: () -> Unit,
 ) {
     val c = HoloTheme.colors
@@ -161,6 +162,19 @@ fun SettingsHomeScreen(
                 summary = docsSummary,
                 icon = { PageRowIcon(c.textStrong) },
                 onClick = onOpenDocuments,
+            )
+            PrefDivider()
+            val backupSummary = if (settings.lastBackupAt > 0L) {
+                val dateFmt = remember { java.text.SimpleDateFormat("dd MMM yyyy", Locale.US) }
+                stringResource(R.string.settings_backup_summary_last, dateFmt.format(java.util.Date(settings.lastBackupAt)))
+            } else {
+                stringResource(R.string.settings_backup_summary_never)
+            }
+            PrefNavRow(
+                title = stringResource(R.string.settings_backup_title),
+                summary = backupSummary,
+                icon = { BackupBoxRowIcon(c.textStrong) },
+                onClick = onOpenBackup,
             )
             PrefDivider()
 
@@ -1122,5 +1136,15 @@ private fun InfoRowIcon(tint: Color) {
         drawCircle(tint, w * 0.42f, Offset(w * 0.5f, h * 0.5f), style = Stroke(sw))
         drawCircle(tint, 1.4.dp.toPx(), Offset(w * 0.5f, h * 0.31f))
         drawLine(tint, Offset(w * 0.5f, h * 0.46f), Offset(w * 0.5f, h * 0.70f), sw, StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun BackupBoxRowIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.9.dp.toPx()
+        drawRoundRect(tint, Offset(w * 0.12f, h * 0.18f), Size(w * 0.76f, h * 0.20f), CornerRadius(2.dp.toPx()), style = Stroke(sw))
+        drawRoundRect(tint, Offset(w * 0.18f, h * 0.38f), Size(w * 0.64f, h * 0.46f), CornerRadius(2.dp.toPx()), style = Stroke(sw))
+        drawLine(tint, Offset(w * 0.38f, h * 0.56f), Offset(w * 0.62f, h * 0.56f), sw, StrokeCap.Round)
     }
 }

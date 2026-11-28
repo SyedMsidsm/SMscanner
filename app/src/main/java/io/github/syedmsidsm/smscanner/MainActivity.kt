@@ -64,6 +64,8 @@ import io.github.syedmsidsm.smscanner.ui.screens.home.RecycleBinScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
 import io.github.syedmsidsm.smscanner.ui.screens.opening.OpeningScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.AboutScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.AutoBackupScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.BackupSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.CameraSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.DocumentsSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.ReadingSettingsScreen
@@ -293,6 +295,9 @@ class MainActivity : FragmentActivity() {
                             onOpenSettings = {
                                 navController.navigate(ROUTE_SETTINGS)
                             },
+                            onFixAutoBackup = {
+                                navController.navigate(ROUTE_SETTINGS_AUTO_BACKUP)
+                            },
                         )
                     }
                     composable(ROUTE_SETTINGS) {
@@ -303,7 +308,24 @@ class MainActivity : FragmentActivity() {
                             onOpenCamera = { navController.navigate(ROUTE_SETTINGS_CAMERA) },
                             onOpenReading = { navController.navigate(ROUTE_SETTINGS_READING) },
                             onOpenDocuments = { navController.navigate(ROUTE_SETTINGS_DOCUMENTS) },
+                            onOpenBackup = { navController.navigate(ROUTE_SETTINGS_BACKUP) },
                             onOpenAbout = { navController.navigate(ROUTE_ABOUT) },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_BACKUP) {
+                        BackupSettingsScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            backupManager = container.backupManager,
+                            onBack = { navController.popBackStack() },
+                            onOpenAutoBackup = { navController.navigate(ROUTE_SETTINGS_AUTO_BACKUP) },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_AUTO_BACKUP) {
+                        AutoBackupScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(ROUTE_SETTINGS_CAMERA) {
@@ -632,6 +654,8 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_SETTINGS_CAMERA = "settings/camera"
         private const val ROUTE_SETTINGS_READING = "settings/reading"
         private const val ROUTE_SETTINGS_DOCUMENTS = "settings/documents"
+        private const val ROUTE_SETTINGS_BACKUP = "settings/backup"
+        private const val ROUTE_SETTINGS_AUTO_BACKUP = "settings/backup/auto"
         private const val ROUTE_ABOUT = "settings/about"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -47,7 +48,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             searchablePdf = prefs[Keys.SEARCHABLE_PDF] ?: defaults.searchablePdf,
             shareAs = enumOrDefault(prefs[Keys.SHARE_AS], defaults.shareAs),
             autoBackup = prefs[Keys.AUTO_BACKUP] ?: defaults.autoBackup,
+            autoBackupDay = prefs[Keys.AUTO_BACKUP_DAY] ?: defaults.autoBackupDay,
+            autoBackupFolderUri = prefs[Keys.AUTO_BACKUP_FOLDER_URI],
+            autoBackupFolderLabel = prefs[Keys.AUTO_BACKUP_FOLDER_LABEL],
             protectBackups = prefs[Keys.PROTECT_BACKUPS] ?: defaults.protectBackups,
+            lastBackupAt = prefs[Keys.LAST_BACKUP_AT] ?: 0L,
+            lastBackupSizeBytes = prefs[Keys.LAST_BACKUP_SIZE] ?: 0L,
+            autoBackupFailed = prefs[Keys.AUTO_BACKUP_FAILED] ?: false,
             driveCopy = prefs[Keys.DRIVE_COPY] ?: defaults.driveCopy,
             driveWifiOnly = prefs[Keys.DRIVE_WIFI_ONLY] ?: defaults.driveWifiOnly,
             driveKeepLast = prefs[Keys.DRIVE_KEEP_LAST] ?: defaults.driveKeepLast,
@@ -158,6 +165,38 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.THEME] = theme.name }
     }
 
+    suspend fun setProtectBackups(enabled: Boolean) {
+        dataStore.edit { it[Keys.PROTECT_BACKUPS] = enabled }
+    }
+
+    suspend fun setAutoBackup(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_BACKUP] = enabled }
+    }
+
+    suspend fun setAutoBackupDay(dayOfWeek: Int) {
+        dataStore.edit { it[Keys.AUTO_BACKUP_DAY] = dayOfWeek.coerceIn(1, 7) }
+    }
+
+    suspend fun setAutoBackupFolder(uri: String?, label: String?) {
+        dataStore.edit { prefs ->
+            if (uri == null) prefs.remove(Keys.AUTO_BACKUP_FOLDER_URI) else prefs[Keys.AUTO_BACKUP_FOLDER_URI] = uri
+            if (label == null) prefs.remove(Keys.AUTO_BACKUP_FOLDER_LABEL) else prefs[Keys.AUTO_BACKUP_FOLDER_LABEL] = label
+            prefs[Keys.AUTO_BACKUP_FAILED] = false
+        }
+    }
+
+    suspend fun recordBackupSuccess(atMs: Long, sizeBytes: Long) {
+        dataStore.edit { prefs ->
+            prefs[Keys.LAST_BACKUP_AT] = atMs
+            prefs[Keys.LAST_BACKUP_SIZE] = sizeBytes
+            prefs[Keys.AUTO_BACKUP_FAILED] = false
+        }
+    }
+
+    suspend fun setAutoBackupFailed(failed: Boolean) {
+        dataStore.edit { it[Keys.AUTO_BACKUP_FAILED] = failed }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 
@@ -181,7 +220,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val SEARCHABLE_PDF = booleanPreferencesKey("searchablePdf")
         val SHARE_AS = stringPreferencesKey("shareAs")
         val AUTO_BACKUP = booleanPreferencesKey("autoBackup")
+        val AUTO_BACKUP_DAY = intPreferencesKey("autoBackupDay")
+        val AUTO_BACKUP_FOLDER_URI = stringPreferencesKey("autoBackupFolderUri")
+        val AUTO_BACKUP_FOLDER_LABEL = stringPreferencesKey("autoBackupFolderLabel")
         val PROTECT_BACKUPS = booleanPreferencesKey("protectBackups")
+        val LAST_BACKUP_AT = longPreferencesKey("lastBackupAt")
+        val LAST_BACKUP_SIZE = longPreferencesKey("lastBackupSize")
+        val AUTO_BACKUP_FAILED = booleanPreferencesKey("autoBackupFailed")
         val DRIVE_COPY = booleanPreferencesKey("driveCopy")
         val DRIVE_WIFI_ONLY = booleanPreferencesKey("driveWifiOnly")
         val DRIVE_KEEP_LAST = intPreferencesKey("driveKeepLast")

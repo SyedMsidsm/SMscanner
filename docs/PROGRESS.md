@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 9 — Settings and theme (✅ closed — waiting for the owner to say when to start Block 10)
-- **Current step:** Done — merged into `main` and tagged `v0.09.0`
-- **Last test version:** `v0.09.0` (Block 9)
+- **Current block:** Block 10 — Backup and restore (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.10.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.10.0-beta.1` (Block 10)
 
 ## Owner's phone
 
@@ -34,7 +34,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 7 | Home, tags, search by name, recycle bin | ✅ | 2026-11-28 | ok it works fine now |
 | 8 | Reading text and the Text view | ✅ | 2026-11-29 | ok everything works fine |
 | 9 | Settings and theme | ✅ | 2026-11-29 | 1)yes looks good 2)yes 3)yes 4)works 5)works 6)works 7)github opened |
-| 10 | Backup and restore | ⬜ | | |
+| 10 | Backup and restore | 🧪 | | |
 | 11 | App lock | ⬜ | | |
 | 12 | New-version notice and in-app update | ⬜ | | |
 | 13 | Screenshot card | ⬜ | | |
@@ -255,6 +255,23 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.31 MB**
 - `app-fdroid-release.apk`: **41.99 MB** (CLEAN)
+
+### Block 10 — Backup and restore
+
+**Design & security checklist (Settings board 7; 07 Everyday boards 17–24; SPEC S1, S2, S9, S15):**
+- [x] `docs/backup-format.md` written (format v1 `smscanner-backup`, AES-256-GCM envelope, old `abdulsscanner-backup` v1 mapping)
+- [x] `BackupCrypto` (AES-256-GCM, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, random 16-byte salt + 12-byte nonce, authenticated header AAD, wrong password / 1-byte tamper refused)
+- [x] `BackupArchive` writer (temp zip, STORED images, DEFLATED JSON, reopen + verify manifest & entry count)
+- [x] `BackupArchive` reader (S1 UUIDv4 IDs & `SafePaths`, S2 known entry names only, ≤ 100,000 entries, ≤ 50 MB JSON, ≤ 200 MB image, total ≤ free − 200 MB)
+- [x] `BackupManager` additive restore (skip existing doc IDs, merge tags by name, temp-then-rename files, single DB transaction, rebuild PDFs & thumbnails in background)
+- [x] Old Abdul's Scanner (`abdulsscanner-backup` v1) restore with field mapping (`ENHANCED` → `MAGIC_COLOR`, etc.) and identical S1/S2 checks
+- [x] `AutoBackupWorker` (weekly SAF folder, keep last 3 matching our name pattern, skip when unchanged, low-battery/storage constraints, failure notification + Home red banner with `FIX`)
+- [x] Settings › Backup & restore screen + Automatic backup screen + all 07 dialogs (Password 8+ chars + match + eye, Progress + Cancel, Saved, Restore Summary + "From Abdul's Scanner", Wrong password, Restored)
+- [x] Security review `docs/security/block-10.md` + `Block10BackupSecurityTest` passing
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.39 MB**
+- `app-fdroid-release.apk`: **42.07 MB** (CLEAN)
 
 ## Log
 

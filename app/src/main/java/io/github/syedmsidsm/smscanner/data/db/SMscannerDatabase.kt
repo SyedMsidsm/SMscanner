@@ -177,6 +177,42 @@ interface PageDao {
     suspend fun deleteAllForDocument(docId: String)
 }
 
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM documents")
+    suspend fun getAllDocuments(): List<DocumentEntity>
+
+    @Query("SELECT * FROM pages ORDER BY documentId ASC, position ASC")
+    suspend fun getAllPages(): List<PageEntity>
+
+    @Query("SELECT * FROM tags")
+    suspend fun getAllTags(): List<TagEntity>
+
+    @Query("SELECT * FROM document_tags")
+    suspend fun getAllDocumentTags(): List<DocumentTagCrossRef>
+
+    @Query("SELECT * FROM qr_history")
+    suspend fun getAllQrHistory(): List<QrHistoryEntity>
+
+    @Query("SELECT * FROM signatures")
+    suspend fun getAllSignatures(): List<SignatureEntity>
+
+    @Query("SELECT * FROM workflows")
+    suspend fun getAllWorkflows(): List<WorkflowEntity>
+
+    @Query("SELECT COALESCE(MAX(updatedAt), 0) FROM documents")
+    suspend fun getMaxDocumentUpdatedAt(): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertQrHistory(items: List<QrHistoryEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSignatures(items: List<SignatureEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertWorkflows(items: List<WorkflowEntity>)
+}
+
 @Database(
     entities = [
         DocumentEntity::class,
@@ -195,6 +231,7 @@ abstract class SMscannerDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun documentDao(): DocumentDao
     abstract fun pageDao(): PageDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         private val STARTER_TAGS = listOf(
