@@ -19,7 +19,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,9 +68,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -127,6 +128,7 @@ fun DocumentScreen(
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
     val doc by documentRepository.observeDocument(docId).collectAsState(initial = null)
@@ -400,6 +402,7 @@ fun DocumentScreen(
                                         offset.y >= item.offset.y && offset.y <= item.offset.y + item.size.height
                                 }
                                 if (hit != null) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     draggingPageId = localPages[hit.index].id
                                     dragOffsetX = 0f
                                     dragOffsetY = 0f
@@ -478,18 +481,12 @@ fun DocumentScreen(
                                 color = if (isDragging || isSelected) DocGreen else Color(0xFF2D2D2D),
                                 shape = RoundedCornerShape(3.dp),
                             )
-                            .combinedClickable(
+                            .clickable(
                                 onClick = {
                                     if (isSelectMode) {
                                         selectedIds = if (isSelected) selectedIds - page.id else selectedIds + page.id
                                     } else {
                                         onOpenPageViewer(docId, idx)
-                                    }
-                                },
-                                onLongClick = {
-                                    if (!isSelectMode) {
-                                        isSelectMode = true
-                                        selectedIds = setOf(page.id)
                                     }
                                 },
                             ),
@@ -822,6 +819,9 @@ fun DocumentScreen(
                                     showShareDialog = false
                                     isSelectMode = false
                                     selectedIds = emptySet()
+                                } catch (e: Exception) {
+                                    if (e is kotlinx.coroutines.CancellationException) throw e
+                                    Toast.makeText(context, e.message ?: "Could not share PDF", Toast.LENGTH_SHORT).show()
                                 } finally {
                                     isBuildingShare = false
                                 }

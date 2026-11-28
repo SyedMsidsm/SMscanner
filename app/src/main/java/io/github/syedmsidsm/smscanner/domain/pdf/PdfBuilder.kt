@@ -11,14 +11,20 @@ import io.github.syedmsidsm.smscanner.data.settings.FileSizePreset
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Builds a multi-page PDF from rendered page JPEGs using PdfBox-Android (SPEC Block 6 step 2).
  * Supports A4 / Letter / Auto page sizes and Small / Balanced / Best file-size presets.
  */
 object PdfBuilder {
+
+    private val fileLocks = ConcurrentHashMap<String, Mutex>()
 
     data class QualitySpec(
         val maxSidePx: Int,
@@ -62,49 +68,52 @@ object PdfBuilder {
     ): Boolean = withContext(Dispatchers.IO) {
         if (pageFiles.isEmpty()) return@withContext false
         destPdf.parentFile?.mkdirs()
-        val tmp = File(destPdf.parentFile, "${destPdf.name}.tmp")
-        val spec = specFor(fileSize)
+        val mutex = fileLocks.computeIfAbsent(destPdf.canonicalPath) { Mutex() }
+        mutex.withLock {
+            val tmp = File(destPdf.parentFile, "${destPdf.name}.${UUID.randomUUID()}.tmp")
+            val spec = specFor(fileSize)
 
-        val doc = PDDocument()
-        try {
-            doc.documentInformation.title = title
-            doc.documentInformation.creator = "SMscanner"
+            val doc = PDDocument()
+            try {
+                doc.documentInformation.title = title
+                doc.documentInformation.creator = "SMscanner"
 
-            for (imgFile in pageFiles) {
-                if (!imgFile.exists()) continue
-                val bmp = ImageOrientation.decodeThumbnail(imgFile, maxSidePx = spec.maxSidePx)
-                    ?: BitmapFactory.decodeFile(imgFile.absolutePath)
-                    ?: continue
-                try {
-                    val rect = pageRectFor(pageSize, bmp.width, bmp.height)
-                    val page = PDPage(rect)
-                    doc.addPage(page)
+                for (imgFile in pageFiles) {
+                    if (!imgFile.exists()) continue
+                    val bmp = ImageOrientation.decodeThumbnail(imgFile, maxSidePx = spec.maxSidePx)
+                        ?: BitmapFactory.decodeFile(imgFile.absolutePath)
+                        ?: continue
+                    try {
+                        val rect = pageRectFor(pageSize, bmp.width, bmp.height)
+                        val page = PDPage(rect)
+                        doc.addPage(page)
 
-                    val pdImage = JPEGFactory.createFromImage(doc, bmp, spec.jpegQuality)
-                    val scale = minOf(rect.width / bmp.width.toFloat(), rect.height / bmp.height.toFloat())
-                    val drawW = bmp.width * scale
-                    val drawH = bmp.height * scale
-                    val offsetX = (rect.width - drawW) * 0.5f
-                    val offsetY = (rect.height - drawH) * 0.5f
+                        val pdImage = JPEGFactory.createFromImage(doc, bmp, spec.jpegQuality)
+                        val scale = minOf(rect.width / bmp.width.toFloat(), rect.height / bmp.height.toFloat())
+                        val drawW = bmp.width * scale
+                        val drawH = bmp.height * scale
+                        val offsetX = (rect.width - drawW) * 0.5f
+                        val offsetY = (rect.height - drawH) * 0.5f
 
-                    PDPageContentStream(doc, page).use { cs ->
-                        cs.drawImage(pdImage, offsetX, offsetY, drawW, drawH)
+                        PDPageContentStream(doc, page).use { cs ->
+                            cs.drawImage(pdImage, offsetX, offsetY, drawW, drawH)
+                        }
+                    } finally {
+                        bmp.recycle()
                     }
-                } finally {
-                    bmp.recycle()
                 }
-            }
 
-            if (doc.numberOfPages == 0) return@withContext false
-            doc.save(tmp)
-            if (!tmp.renameTo(destPdf)) {
-                tmp.copyTo(destPdf, overwrite = true)
-                tmp.delete()
+                if (doc.numberOfPages == 0) return@withLock false
+                doc.save(tmp)
+                if (!tmp.renameTo(destPdf)) {
+                    tmp.copyTo(destPdf, overwrite = true)
+                    tmp.delete()
+                }
+                true
+            } finally {
+                doc.close()
+                if (tmp.exists()) tmp.delete()
             }
-            true
-        } finally {
-            doc.close()
-            if (tmp.exists()) tmp.delete()
         }
     }
 }
