@@ -313,7 +313,7 @@ fun RecycleBinScreen(
                                 }
                             }
                         }
-                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF222222)))
+                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
                     }
                 }
             }

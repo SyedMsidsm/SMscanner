@@ -131,6 +131,7 @@ fun DocumentScreen(
     onOpenTextView: (docId: String) -> Unit = {},
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
 ) {
+    val c = HoloTheme.colors
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -288,7 +289,7 @@ fun DocumentScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(DocBg)
+            .background(c.page)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
@@ -299,7 +300,7 @@ fun DocumentScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
-                        .background(DocActionBarBg)
+                        .background(c.actionBar)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -311,7 +312,7 @@ fun DocumentScreen(
                             .clickable(role = Role.Button, onClick = onBack),
                         contentAlignment = Alignment.Center,
                     ) {
-                        BackArrowIcon()
+                        BackArrowIcon(tint = c.textStrong)
                     }
                     BasicText(
                         text = doc?.name.orEmpty(),
@@ -324,7 +325,7 @@ fun DocumentScreen(
                             fontFamily = HoloFonts.Roboto,
                             fontWeight = FontWeight.Light,
                             fontSize = 20.sp,
-                            color = Color.White,
+                            color = c.textStrong,
                         ),
                     )
                     val renameCd = stringResource(R.string.doc_cd_rename)
@@ -335,7 +336,7 @@ fun DocumentScreen(
                             .clickable(role = Role.Button) { showRenameDialog = true },
                         contentAlignment = Alignment.Center,
                     ) {
-                        PencilIcon()
+                        PencilIcon(tint = c.textStrong)
                     }
                     val selectCd = stringResource(R.string.doc_cd_select)
                     Box(
@@ -348,16 +349,16 @@ fun DocumentScreen(
                             },
                         contentAlignment = Alignment.Center,
                     ) {
-                        SelectPagesIcon()
+                        SelectPagesIcon(tint = c.textStrong)
                     }
                 }
-                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF2A2A2A)))
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
             } else {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
-                        .background(DocActionBarBg)
+                        .background(c.actionBar)
                         .padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -717,41 +718,41 @@ fun DocumentScreen(
                 }
             }
 
-            // Bottom action bar (64 dp Holo #1C1C1C)
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF2A2A2A)))
+            // Bottom action bar (64 dp Holo)
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
             if (!isSelectMode) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(64.dp)
-                        .background(DocActionBarBg),
+                        .background(c.actionBar),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DocBottomAction(
                         label = stringResource(R.string.doc_add),
                         modifier = Modifier.weight(1f),
                         onClick = { onAddPages(docId) },
-                        icon = { AddPlusIcon(tint = Color.White) },
+                        icon = { AddPlusIcon(tint = c.textStrong) },
                     )
                     DocBottomAction(
                         label = stringResource(R.string.doc_share),
                         modifier = Modifier.weight(1f),
                         enabled = localPages.isNotEmpty(),
                         onClick = { showShareDialog = true },
-                        icon = { ShareIcon() },
+                        icon = { ShareIcon(tint = c.textStrong) },
                     )
                     DocBottomAction(
                         label = stringResource(R.string.doc_edit),
                         modifier = Modifier.weight(1f),
                         enabled = localPages.isNotEmpty(),
                         onClick = { onEditDocument(docId) },
-                        icon = { PencilIcon() },
+                        icon = { PencilIcon(tint = c.textStrong) },
                     )
                     DocBottomAction(
                         label = stringResource(R.string.doc_more),
                         modifier = Modifier.weight(1f),
                         onClick = { showMoreMenu = true },
-                        icon = { MoreDotsIcon() },
+                        icon = { MoreDotsIcon(tint = c.textStrong) },
                     )
                 }
             } else {
@@ -760,7 +761,7 @@ fun DocumentScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(64.dp)
-                        .background(DocActionBarBg),
+                        .background(c.actionBar),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DocBottomAction(
@@ -843,8 +844,8 @@ fun DocumentScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 8.dp, bottom = 70.dp)
                         .width(220.dp)
-                        .background(Color(0xFF222222))
-                        .border(1.dp, Color(0xFF3E3E3E)),
+                        .background(c.actionBar)
+                        .border(1.dp, c.dialogBorder),
                 ) {
                     HoloPopupRow(stringResource(R.string.doc_more_text)) {
                         showMoreMenu = false
@@ -903,8 +904,8 @@ fun DocumentScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 8.dp, bottom = 70.dp)
                         .width(230.dp)
-                        .background(Color(0xFF222222))
-                        .border(1.dp, Color(0xFF3E3E3E)),
+                        .background(c.actionBar)
+                        .border(1.dp, c.dialogBorder),
                 ) {
                     HoloPopupRow(stringResource(R.string.doc_copy)) {
                         showSelectMoreMenu = false
@@ -1220,6 +1221,7 @@ private fun DocBottomAction(
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
+    val c = HoloTheme.colors
     Column(
         modifier = modifier
             .fillMaxHeight()
@@ -1237,7 +1239,7 @@ private fun DocBottomAction(
                 fontWeight = FontWeight.Medium,
                 fontSize = 10.5.sp,
                 letterSpacing = 0.6.sp,
-                color = if (enabled) Color.White else Color(0xFF666666),
+                color = if (enabled) c.textStrong else c.secondaryText.copy(alpha = 0.45f),
             ),
         )
     }
@@ -1250,6 +1252,7 @@ private fun ShareOptionRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val c = HoloTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1261,7 +1264,7 @@ private fun ShareOptionRow(
             style = TextStyle(
                 fontFamily = HoloFonts.Roboto,
                 fontSize = 16.sp,
-                color = if (enabled) Color.White else Color(0xFF7A7A7A),
+                color = if (enabled) c.textStrong else c.secondaryText.copy(alpha = 0.5f),
             ),
         )
         Spacer(modifier = Modifier.height(2.dp))
@@ -1270,7 +1273,7 @@ private fun ShareOptionRow(
             style = TextStyle(
                 fontFamily = HoloFonts.Roboto,
                 fontSize = 12.5.sp,
-                color = Color(0xFFA0A0A0),
+                color = c.secondaryText,
             ),
         )
     }
@@ -1279,7 +1282,7 @@ private fun ShareOptionRow(
 @Composable
 private fun HoloPopupRow(
     text: String,
-    color: Color = Color.White,
+    color: Color = HoloTheme.colors.textStrong,
     onClick: () -> Unit,
 ) {
     Box(
@@ -1299,7 +1302,7 @@ private fun HoloPopupRow(
 
 @Composable
 private fun HoloPopupDivider() {
-    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF343434)))
+    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(HoloTheme.colors.divider))
 }
 
 private fun launchShareSingle(context: Context, file: File, mimeType: String) {
@@ -1367,21 +1370,21 @@ private fun formatBytes(bytes: Long): String {
 }
 
 @Composable
-private fun BackArrowIcon() {
+private fun BackArrowIcon(tint: Color = HoloTheme.colors.textStrong) {
     Canvas(modifier = Modifier.size(22.dp)) {
         val w = size.width; val h = size.height; val sw = 2.dp.toPx()
-        drawLine(Color.White, Offset(w * 0.85f, h * 0.50f), Offset(w * 0.18f, h * 0.50f), sw, StrokeCap.Round)
+        drawLine(tint, Offset(w * 0.85f, h * 0.50f), Offset(w * 0.18f, h * 0.50f), sw, StrokeCap.Round)
         val p = Path().apply {
             moveTo(w * 0.45f, h * 0.22f)
             lineTo(w * 0.18f, h * 0.50f)
             lineTo(w * 0.45f, h * 0.78f)
         }
-        drawPath(p, Color.White, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
 @Composable
-private fun PencilIcon() {
+private fun PencilIcon(tint: Color = HoloTheme.colors.textStrong) {
     Canvas(modifier = Modifier.size(21.dp)) {
         val w = size.width; val h = size.height; val sw = 1.7.dp.toPx()
         val p = Path().apply {
@@ -1392,13 +1395,13 @@ private fun PencilIcon() {
             lineTo(w * 0.36f, h * 0.80f)
             close()
         }
-        drawPath(p, Color.White, style = Stroke(sw, join = StrokeJoin.Round))
-        drawLine(Color.White, Offset(w * 0.16f, h * 0.94f), Offset(w * 0.84f, h * 0.94f), sw, StrokeCap.Round)
+        drawPath(p, tint, style = Stroke(sw, join = StrokeJoin.Round))
+        drawLine(tint, Offset(w * 0.16f, h * 0.94f), Offset(w * 0.84f, h * 0.94f), sw, StrokeCap.Round)
     }
 }
 
 @Composable
-private fun SelectPagesIcon() {
+private fun SelectPagesIcon(tint: Color = HoloTheme.colors.textStrong) {
     Canvas(modifier = Modifier.size(22.dp)) {
         val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
         val box = Path().apply {
@@ -1408,13 +1411,13 @@ private fun SelectPagesIcon() {
             lineTo(w * 0.16f, h * 0.84f)
             lineTo(w * 0.46f, h * 0.84f)
         }
-        drawPath(box, Color.White, style = Stroke(sw, join = StrokeJoin.Round, cap = StrokeCap.Round))
+        drawPath(box, tint, style = Stroke(sw, join = StrokeJoin.Round, cap = StrokeCap.Round))
         val tick = Path().apply {
             moveTo(w * 0.54f, h * 0.70f)
             lineTo(w * 0.66f, h * 0.82f)
             lineTo(w * 0.88f, h * 0.58f)
         }
-        drawPath(tick, Color.White, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(tick, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

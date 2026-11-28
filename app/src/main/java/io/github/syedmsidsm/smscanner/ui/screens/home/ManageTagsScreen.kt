@@ -155,7 +155,7 @@ fun ManageTagsScreen(
                             )
                         }
                     }
-                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF222222)))
+                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
                 }
             }
 
@@ -195,8 +195,8 @@ fun ManageTagsScreen(
                 Column(
                     modifier = Modifier
                         .width(220.dp)
-                        .background(Color(0xFF222222))
-                        .border(1.dp, Color(0xFF3E3E3E)),
+                        .background(c.actionBar)
+                        .border(1.dp, c.dialogBorder),
                 ) {
                     Box(
                         modifier = Modifier

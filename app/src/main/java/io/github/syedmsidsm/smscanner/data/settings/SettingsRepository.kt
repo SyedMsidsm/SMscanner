@@ -109,6 +109,55 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.HOME_VIEW] = mode.name }
     }
 
+    suspend fun setVolumeKeysShoot(enabled: Boolean) {
+        dataStore.edit { it[Keys.VOLUME_KEYS_SHOOT] = enabled }
+    }
+
+    suspend fun setReadText(enabled: Boolean) {
+        dataStore.edit { it[Keys.READ_TEXT] = enabled }
+    }
+
+    suspend fun setOcrLanguages(languages: Set<OcrLanguage>) {
+        if (languages.isEmpty()) return
+        dataStore.edit { it[Keys.OCR_LANGUAGES] = languages.map { lang -> lang.code }.toSet() }
+    }
+
+    suspend fun setMarkUnsure(enabled: Boolean) {
+        dataStore.edit { it[Keys.MARK_UNSURE] = enabled }
+    }
+
+    suspend fun setJoinLines(enabled: Boolean) {
+        dataStore.edit { it[Keys.JOIN_LINES] = enabled }
+    }
+
+    suspend fun setNamePattern(pattern: String) {
+        dataStore.edit { it[Keys.NAME_PATTERN] = pattern.trim().ifBlank { "New Doc dd-MM-yyyy HH.mm" } }
+    }
+
+    suspend fun setMirrorPdf(enabled: Boolean) {
+        dataStore.edit { it[Keys.MIRROR_PDF] = enabled }
+    }
+
+    suspend fun setPageSize(size: PageSize) {
+        dataStore.edit { it[Keys.PAGE_SIZE] = size.name }
+    }
+
+    suspend fun setFileSize(preset: FileSizePreset) {
+        dataStore.edit { it[Keys.FILE_SIZE] = preset.name }
+    }
+
+    suspend fun setSearchablePdf(enabled: Boolean) {
+        dataStore.edit { it[Keys.SEARCHABLE_PDF] = enabled }
+    }
+
+    suspend fun setShareAs(shareAs: ShareAs) {
+        dataStore.edit { it[Keys.SHARE_AS] = shareAs.name }
+    }
+
+    suspend fun setTheme(theme: AppTheme) {
+        dataStore.edit { it[Keys.THEME] = theme.name }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 

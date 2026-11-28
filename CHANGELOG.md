@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.09.0 (Block 9 — Settings and Theme)
+
+- Closed Block 9 after owner verification on Samsung Galaxy S24 Ultra: full Holo **Settings** screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, and `AboutScreen`) opened from the Home gear icon, instant DataStore persistence with live row summaries, **Dark / Light / Same as phone** Holo theme across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (keeping Camera & Crop black and scanned pages white), and **About SMscanner** with AGPL-3.0 licence, Source code, Privacy policy, Open-source licences (`NOTICE`), and Send feedback links.
+
+## 0.09.0-beta.1 (Block 9 — Settings and Theme)
+
+- Added the Holo **Settings** screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, and `AboutScreen`) opened from the gear icon at the top-left of Home, with instant DataStore persistence and live current-value summaries under every row.
+- Added the **Theme** picker (**Dark**, **Light**, **Same as phone**) applying Holo Light and Dark tokens live across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (while keeping Camera & Crop black and scanned pages white) and matching Android status/navigation bar icon contrast.
+- Added **About SMscanner** with version, AGPL-3.0 licence, Source code, Privacy policy, Open-source licences (`NOTICE`), and Send feedback links.
+
 ## 0.08.0 (Block 8 — Reading Text and the Text View)
 
 - Closed Block 8 after owner verification on Samsung Galaxy S24 Ultra: background offline OCR (`ReadTextWorker` + `OcrCoordinator` with ML Kit Latin on GitHub English and Tesseract 5 `tessdata_fast` on F-Droid/Arabic/Urdu/Kannada/mixed pages), top-to-bottom block reading order & low-confidence noise filtering (`ReadingOrderFormatter`), full-resolution smart-contrast OCR, invisible searchable PDF text layer (`PdfBuilder`), normalized FTS4 + LIKE search across document names and page text with matched snippets on Home, Holo **Text view** (`TextViewScreen` with `VIEW PAGE`, opt-in **`LENS`** handwriting helper with auto-save on return, prominent **`EDIT`**, unsure-word amber underlines + Fix Word popup, Find bar with `‹ ›` auto-scroll, `READ IN…` language & Lens re-read, and `COPY ALL · SHARE · SAVE AS` `.txt`/`.docx`), plus reading-text status and **Name from this page** (`USE | ✕`) on both Review and Document screens.

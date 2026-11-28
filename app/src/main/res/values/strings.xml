@@ -327,4 +327,98 @@
     <string name="text_lens_open">Open Lens</string>
     <string name="text_lens_chooser">Open with Lens</string>
     <string name="text_lang_lens">Google Lens (online · handwriting)</string>
+
+    <!-- Block 9: Settings, Theme & About -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_sec_scanning">SCANNING</string>
+    <string name="settings_sec_documents">DOCUMENTS</string>
+    <string name="settings_sec_app">APP</string>
+    <string name="settings_camera_title">Camera &amp; scanning</string>
+    <string name="settings_camera_summary">Auto shutter %1$s · crop screen %2$s</string>
+    <string name="settings_on_word">on</string>
+    <string name="settings_off_word">off</string>
+    <string name="settings_reading_title">Text recognition</string>
+    <string name="settings_reading_summary_on">%1$s · works offline</string>
+    <string name="settings_reading_summary_off">Off</string>
+    <string name="settings_documents_title">Names &amp; PDF</string>
+    <string name="settings_documents_summary">%1$s · %2$s</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_dark_sub">Black background, as in these designs</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_light_sub">Light grey background with dark text</string>
+    <string name="settings_theme_system">Same as phone</string>
+    <string name="settings_theme_system_sub">Follows your phone\'s dark theme setting</string>
+    <string name="settings_theme_note">The camera and crop screens stay black, and your pages stay white, in every theme.</string>
+    <string name="settings_about_title">About SMscanner</string>
+    <string name="settings_about_summary">Version %1$s · open source (AGPL-3.0)</string>
+
+    <!-- Camera & scanning sub-screen -->
+    <string name="settings_sec_taking_photos">TAKING PHOTOS</string>
+    <string name="settings_sec_after_photo">AFTER EACH PHOTO</string>
+    <string name="settings_auto_shutter">Auto shutter</string>
+    <string name="settings_auto_shutter_sub">Takes the photo when the page is steady and sharp</string>
+    <string name="settings_shutter_sound">Shutter sound</string>
+    <string name="settings_shutter_sound_sub">A click when each photo is taken</string>
+    <string name="settings_volume_keys">Volume keys take a photo</string>
+    <string name="settings_volume_keys_sub">Press volume up or down instead of the button</string>
+    <string name="settings_scanner">Scanner</string>
+    <string name="settings_scanner_sm">SMscanner camera</string>
+    <string name="settings_scanner_google">Google\'s scanner</string>
+    <string name="settings_crop_screen">Show the crop screen</string>
+    <string name="settings_crop_unsure">Only when unsure</string>
+    <string name="settings_crop_unsure_sub">When the page edges are hard to find</string>
+    <string name="settings_crop_every">After every photo</string>
+    <string name="settings_crop_every_sub">Check the edges of every page yourself</string>
+    <string name="settings_crop_never">Never</string>
+    <string name="settings_crop_never_sub">Always use the edges found automatically</string>
+    <string name="settings_auto_crop">Auto crop images</string>
+    <string name="settings_auto_crop_sub">Crops each photo to the page edges found. Off keeps the whole photo.</string>
+    <string name="settings_start_filter">Starting filter</string>
+
+    <!-- Text recognition sub-screen -->
+    <string name="settings_read_text">Read text after scanning</string>
+    <string name="settings_read_text_sub">Makes scans searchable and lets you copy the text</string>
+    <string name="settings_sec_languages">LANGUAGES ON YOUR PAGES</string>
+    <string name="settings_languages_note">All four work offline. Tick only the ones you scan: fewer languages read faster and make fewer mistakes.</string>
+    <string name="settings_sec_text">TEXT</string>
+    <string name="settings_mark_unsure">Mark words to check</string>
+    <string name="settings_mark_unsure_sub">Dotted underline on words the reader isn\'t sure about</string>
+    <string name="settings_join_lines">Join broken lines when copying</string>
+    <string name="settings_join_lines_sub">Paragraphs don\'t break at the end of every printed line</string>
+
+    <!-- Names & PDF sub-screen -->
+    <string name="settings_sec_new_docs">NEW DOCUMENTS</string>
+    <string name="settings_doc_name">Name</string>
+    <string name="settings_doc_name_hint">Tokens: yyyy MM dd HH mm</string>
+    <string name="settings_doc_name_preview">Preview: %1$s</string>
+    <string name="settings_mirror_pdf">Also save the PDF to the phone</string>
+    <string name="settings_mirror_pdf_sub">A copy goes to Documents/SMscanner</string>
+    <string name="settings_sec_pdf">PDF</string>
+    <string name="settings_page_size">Page size</string>
+    <string name="settings_file_size">File size</string>
+    <string name="settings_file_small">Small</string>
+    <string name="settings_file_balanced">Balanced · about 300 KB a page</string>
+    <string name="settings_file_best">Best</string>
+    <string name="settings_searchable_pdf">Searchable text</string>
+    <string name="settings_searchable_pdf_sub">Puts the read text under each page, so the PDF can be searched and copied</string>
+    <string name="settings_sec_sharing">SHARING</string>
+    <string name="settings_share_as">Share as</string>
+    <string name="settings_share_ask">Ask every time</string>
+    <string name="settings_share_pdf">PDF</string>
+    <string name="settings_share_pictures">Pictures</string>
+
+    <!-- About SMscanner -->
+    <string name="about_licence_title">Licence</string>
+    <string name="about_licence_sub">GNU Affero General Public License v3.0 (AGPL-3.0)</string>
+    <string name="about_source_title">Source code</string>
+    <string name="about_source_sub">github.com/SyedMsidsm/SMscanner</string>
+    <string name="about_privacy_title">Privacy policy</string>
+    <string name="about_privacy_sub">Everything stays on your phone by default</string>
+    <string name="about_oss_title">Open-source licences</string>
+    <string name="about_oss_sub">Third-party libraries and bundled fonts</string>
+    <string name="about_feedback_title">Send feedback</string>
+    <string name="about_feedback_sub">Report a bug or suggest an idea on GitHub</string>
+    <string name="about_close">CLOSE</string>
+    <string name="about_open_link_failed">No browser found to open link</string>
 </resources>

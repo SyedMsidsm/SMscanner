@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,12 +28,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -60,6 +63,11 @@ import io.github.syedmsidsm.smscanner.ui.screens.home.ManageTagsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.home.RecycleBinScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
 import io.github.syedmsidsm.smscanner.ui.screens.opening.OpeningScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.AboutScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.CameraSettingsScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.DocumentsSettingsScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.ReadingSettingsScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.SettingsHomeScreen
 import io.github.syedmsidsm.smscanner.ui.screens.text.TextViewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +123,15 @@ class MainActivity : FragmentActivity() {
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
                 isOnCameraScreen = currentRoute == ROUTE_CAMERA
+
+                // Keep system bar icon contrast matched to active Holo theme (camera/crop stay dark)
+                val isDarkUi = HoloTheme.colors.isDark || currentRoute == ROUTE_CAMERA || currentRoute?.startsWith("crop/") == true
+                val hostView = LocalView.current
+                LaunchedEffect(isDarkUi) {
+                    val controller = WindowCompat.getInsetsController(window, hostView)
+                    controller.isAppearanceLightStatusBars = !isDarkUi
+                    controller.isAppearanceLightNavigationBars = !isDarkUi
+                }
 
                 var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
                 var pendingRetakePageId by remember { mutableStateOf<String?>(null) }
@@ -273,6 +290,47 @@ class MainActivity : FragmentActivity() {
                             onOpenRecycleBin = {
                                 navController.navigate(ROUTE_RECYCLE_BIN)
                             },
+                            onOpenSettings = {
+                                navController.navigate(ROUTE_SETTINGS)
+                            },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS) {
+                        SettingsHomeScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            onBack = { navController.popBackStack() },
+                            onOpenCamera = { navController.navigate(ROUTE_SETTINGS_CAMERA) },
+                            onOpenReading = { navController.navigate(ROUTE_SETTINGS_READING) },
+                            onOpenDocuments = { navController.navigate(ROUTE_SETTINGS_DOCUMENTS) },
+                            onOpenAbout = { navController.navigate(ROUTE_ABOUT) },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_CAMERA) {
+                        CameraSettingsScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            googleScannerAvailable = container.googleScanner.isAvailable,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_READING) {
+                        ReadingSettingsScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_DOCUMENTS) {
+                        DocumentsSettingsScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(ROUTE_ABOUT) {
+                        AboutScreen(
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(ROUTE_MANAGE_TAGS) {
@@ -570,6 +628,11 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_PAGE_VIEWER = "page_viewer/{docId}/{pageIndex}"
         private const val ROUTE_MANAGE_TAGS = "manage_tags"
         private const val ROUTE_RECYCLE_BIN = "recycle_bin"
+        private const val ROUTE_SETTINGS = "settings"
+        private const val ROUTE_SETTINGS_CAMERA = "settings/camera"
+        private const val ROUTE_SETTINGS_READING = "settings/reading"
+        private const val ROUTE_SETTINGS_DOCUMENTS = "settings/documents"
+        private const val ROUTE_ABOUT = "settings/about"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"
         private const val ROUTE_BENCHMARK = "benchmark"
