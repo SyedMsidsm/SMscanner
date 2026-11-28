@@ -14,6 +14,7 @@ import io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
 import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.FlavorGoogleScanner
 import io.github.syedmsidsm.smscanner.domain.scan.GoogleScanner
+import io.github.syedmsidsm.smscanner.domain.security.AppLockStore
 import io.github.syedmsidsm.smscanner.domain.security.CrashReportStore
 
 /**
@@ -25,6 +26,7 @@ class AppContainer(context: Context) {
     val database: SMscannerDatabase by lazy { SMscannerDatabase.build(appContext) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
     val crashReportStore: CrashReportStore by lazy { CrashReportStore(appContext.filesDir) }
+    val appLockStore: AppLockStore by lazy { AppLockStore(appContext) }
     val scanSessionStore: ScanSessionStore by lazy { ScanSessionStore(appContext.filesDir) }
     val fileStore: FileStore by lazy { FileStore(appContext.filesDir, appContext.cacheDir) }
     val mirrorStore: MirrorStore by lazy { MirrorStore(MediaStoreMirrorBackend(appContext)) }

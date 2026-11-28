@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 10 — Backup and restore (✅ closed — waiting for the owner to say when to start Block 11)
-- **Current step:** Done — merged into `main` and tagged `v0.10.0`
-- **Last test version:** `v0.10.0` (Block 10)
+- **Current block:** Block 11 — App lock (✅ closed — waiting for the owner to say when to start Block 12)
+- **Current step:** Done — merged into `main` and tagged `v0.11.0`
+- **Last test version:** `v0.11.0` (Block 11)
 
 ## Owner's phone
 
@@ -35,7 +35,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 8 | Reading text and the Text view | ✅ | 2026-11-29 | ok everything works fine |
 | 9 | Settings and theme | ✅ | 2026-11-29 | 1)yes looks good 2)yes 3)yes 4)works 5)works 6)works 7)github opened |
 | 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
-| 11 | App lock | ⬜ | | |
+| 11 | App lock | ✅ | 2026-11-29 | works |
 | 12 | New-version notice and in-app update | ⬜ | | |
 | 13 | Screenshot card | ⬜ | | |
 | 14 | F-Droid version | ⬜ | | |
@@ -273,6 +273,23 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **51.39 MB**
 - `app-fdroid-release.apk`: **42.07 MB** (CLEAN)
 
+### Block 11 — App lock
+
+**Design & security checklist (Settings board 6; 07 Everyday boards 25–30; SPEC S8):**
+- [x] `AppLockCrypto`: easy-PIN check (4–8 digits repeated or straight run up/down), PBKDF2-HMAC-SHA256 (≥ 120,000 iterations tuned ~300 ms, 16-byte random salt, constant-time compare), 12-char recovery code (`XXXX-XXXX-XXXX`), exponential lockout after 5 wrong tries (30 s doubling to 1 hour)
+- [x] `AppLockStore`: private DataStore saving PIN hash, salt, iterations, recovery hash, failed attempts, and `lockoutUntilMs` (survives app restart; never backed up)
+- [x] `BiometricHelper`: Android `BiometricPrompt` (`BIOMETRIC_STRONG`), cancels cleanly back to PIN
+- [x] Screens: `AppLockSettingsScreen` (Board 6), `SetPinScreen` + easy-PIN warning (`USE IT | CHANGE`) + mismatch reset, `RecoveryCodeScreen` (`I've written it down`), `LockScreen` + countdown + `FORGOT PIN?`
+- [x] `FLAG_SECURE` on `MainActivity` when `lockOn && hideInRecents`
+- [x] App-start lock & `relockAfter` (Immediately / 1 min / 5 min) background timer
+- [x] Per-document Lock/Unlock in Home `⋮` menu, locked placeholder thumbnail, PIN gate on open/share, mirror copy removed, excluded from search
+- [x] About SMscanner honest note: "The lock hides documents inside SMscanner. It does not encrypt the files."
+- [x] Unit tests (`Block11AppLockTest`) passing
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.44 MB**
+- `app-fdroid-release.apk`: **42.12 MB** (CLEAN)
+
 ## Log
 
 | Date | What happened |
@@ -297,3 +314,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 8 (`v0.08.0`). Built background offline OCR (`ReadTextWorker` + `OcrCoordinator` with ML Kit Latin / Tesseract 5 `tessdata_fast`), top-to-bottom block reading order & noise filtering (`ReadingOrderFormatter`), invisible searchable PDF text layer (`PdfBuilder`), normalized FTS4 + LIKE search across document names and page text with snippets on Home, Holo `TextViewScreen` (`VIEW PAGE`, opt-in `LENS` handwriting helper with clipboard auto-save on return, prominent `EDIT`, unsure-word underlines + Fix popup, Find with `‹ ›` auto-scroll, `READ IN…`, `COPY ALL · SHARE · SAVE AS` `.txt`/`.docx`), and reading-text status + Name-from-page (`USE | ✕`) on Review and Document screens. Owner verified on Samsung Galaxy S24 Ultra ("ok everything works fine"). Merged `block-08-ocr-text-view` into `main` and tagged `v0.08.0`. Waiting for owner to say when to start Block 9. |
 | 2026-11-29 | Closed Block 9 (`v0.09.0`). Built Holo Settings screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, `AboutScreen`) opened from the Home top-left gear icon, wired all DataStore setters + unit tests (`Block9SettingsThemeTest`), and applied Dark / Light / Same as phone Holo themes live across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (Camera & Crop stay black; scanned pages stay white). All tests, release lint, and R8 release builds passed (51.31 MB GitHub / 41.99 MB F-Droid CLEAN). Owner verified all 7 items on Samsung Galaxy S24 Ultra. Merged `block-09-settings-theme` into `main` and tagged `v0.09.0`. Waiting for owner to say when to start Block 10. |
 | 2026-11-29 | Closed Block 10 (`v0.10.0`). Built `.smbackup` Format v1 (`docs/backup-format.md`), AES-256-GCM streaming encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, AAD header), S1/S2 hardened `BackupArchive` + legacy Abdul's Scanner import, additive `BackupManager`, weekly `AutoBackupWorker` with configurable Day, Time picker, Keep count (`1/3/5/10/All`), failure notification + Home red banner, Holo `BackupScreens`, `Block10BackupSecurityTest`, and S15 security review (`docs/security/block-10.md`). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works"). Merged `block-10-backup-restore` into `main` and tagged `v0.10.0`. Waiting for owner to say when to start Block 11. |
+| 2026-11-29 | Closed Block 11 (`v0.11.0`). Built App lock (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`, `Block11AppLockTest`): 4–8 digit PIN with S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 (≥ 120,000 iterations tuned ~300 ms), 12-char recovery code, persistent exponential lock-out (30 s doubling up to 1 h), `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, `Lock again after`, `FLAG_SECURE`, per-document Lock/Unlock with top-right black lock badge on Home (List + Grid), search exclusion, mirror removal, and honest About note. Owner verified on Samsung Galaxy S24 Ultra ("works"). Merged `block-11-app-lock` into `main` and tagged `v0.11.0`. Waiting for owner to say when to start Block 12. |

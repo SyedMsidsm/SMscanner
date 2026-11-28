@@ -211,6 +211,22 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.AUTO_BACKUP_FAILED] = failed }
     }
 
+    suspend fun setLockOn(enabled: Boolean) {
+        dataStore.edit { it[Keys.LOCK_ON] = enabled }
+    }
+
+    suspend fun setFingerprint(enabled: Boolean) {
+        dataStore.edit { it[Keys.FINGERPRINT] = enabled }
+    }
+
+    suspend fun setRelockAfter(after: RelockAfter) {
+        dataStore.edit { it[Keys.RELOCK_AFTER] = after.name }
+    }
+
+    suspend fun setHideInRecents(enabled: Boolean) {
+        dataStore.edit { it[Keys.HIDE_IN_RECENTS] = enabled }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 

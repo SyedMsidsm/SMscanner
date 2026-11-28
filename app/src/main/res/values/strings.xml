@@ -494,4 +494,63 @@
     <string name="backup_failed_notif_title">Automatic backup failed</string>
     <string name="backup_failed_banner">Automatic backup failed. Choose the folder again.</string>
     <string name="backup_failed_fix">FIX</string>
+
+    <!-- Block 11: App lock -->
+    <string name="settings_sec_privacy">PRIVACY</string>
+    <string name="settings_applock_title">App lock</string>
+    <string name="settings_applock_summary_off">Off</string>
+    <string name="settings_applock_summary_pin">On · PIN</string>
+    <string name="settings_applock_summary_both">On · PIN and fingerprint</string>
+    <string name="applock_switch_title">Lock SMscanner</string>
+    <string name="applock_switch_sub">Asks for your PIN each time the app opens</string>
+    <string name="applock_sec_unlocking">UNLOCKING</string>
+    <string name="applock_change_pin">Change PIN</string>
+    <string name="applock_change_pin_sub">4 to 8 digits</string>
+    <string name="applock_fingerprint">Unlock with fingerprint</string>
+    <string name="applock_fingerprint_sub">Uses the fingerprint saved on this phone</string>
+    <string name="applock_relock_title">Lock again after</string>
+    <string name="applock_relock_immediately">Immediately</string>
+    <string name="applock_relock_1min">1 minute away from the app</string>
+    <string name="applock_relock_5min">5 minutes away from the app</string>
+    <string name="applock_sec_forgot">IF YOU FORGET YOUR PIN</string>
+    <string name="applock_recovery_row">Recovery code</string>
+    <string name="applock_recovery_row_sub">Shown once when you set your PIN. Tap to create a new code after confirming your fingerprint.</string>
+    <string name="applock_hide_recents">Hide in recent apps</string>
+    <string name="applock_hide_recents_sub">Blanks SMscanner\'s preview and blocks screenshots of it</string>
+
+    <string name="lock_enter_pin">Enter your PIN</string>
+    <string name="lock_unlock_doc">Unlock %1$s</string>
+    <string name="lock_wrong_pin">Wrong PIN. Try again.</string>
+    <string name="lock_too_many">Too many wrong tries</string>
+    <string name="lock_try_again_in">Try again in %1$s</string>
+    <string name="lock_forgot_pin">FORGOT PIN?</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_biometric_title">Unlock SMscanner</string>
+
+    <string name="setpin_title">Set a PIN</string>
+    <string name="setpin_change_title">Change PIN</string>
+    <string name="setpin_choose">Choose a PIN</string>
+    <string name="setpin_confirm">Enter your PIN again</string>
+    <string name="setpin_digits_hint">4 to 8 digits</string>
+    <string name="setpin_mismatch">PINs didn\'t match. Try again.</string>
+    <string name="setpin_next">NEXT</string>
+    <string name="setpin_easy_title">Easy PIN</string>
+    <string name="setpin_easy_body">That PIN is easy to guess. Use it anyway?</string>
+    <string name="setpin_easy_change">CHANGE</string>
+    <string name="setpin_easy_use">USE IT</string>
+
+    <string name="recovery_title">Your recovery code</string>
+    <string name="recovery_intro">If you ever forget your PIN, this code is the only way back in.</string>
+    <string name="recovery_note">Write it down and keep it somewhere safe, away from this phone. It won\'t be shown again unless you confirm with your fingerprint in Settings › App lock.</string>
+    <string name="recovery_written">I\'ve written it down</string>
+    <string name="recovery_done">DONE</string>
+
+    <string name="forgot_title">Forgot PIN</string>
+    <string name="forgot_hint">Enter your 12-character recovery code</string>
+    <string name="forgot_wrong">That recovery code didn\'t match.</string>
+    <string name="forgot_action">CONTINUE</string>
+
+    <string name="doc_menu_lock">Lock</string>
+    <string name="doc_menu_unlock">Unlock</string>
+    <string name="about_lock_note">The lock hides documents inside SMscanner. It does not encrypt the files.</string>
 </resources>

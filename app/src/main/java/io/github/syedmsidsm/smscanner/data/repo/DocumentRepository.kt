@@ -94,7 +94,7 @@ class DocumentRepository(
      */
     suspend fun searchDocuments(rawQuery: String): List<SearchHit> = withContext(Dispatchers.IO) {
         val q = rawQuery.trim()
-        if (q.isEmpty()) return@withContext database.documentDao().getLiveDocuments().map { SearchHit(it) }
+        if (q.isEmpty()) return@withContext database.documentDao().getLiveDocuments().filter { it.locked == 0 }.map { SearchHit(it) }
         val fts = SearchNormalizer.buildFtsQuery(q)
         val ftsMatches = if (fts.isNotEmpty()) {
             runCatching { database.documentDao().searchLiveFts(fts) }.getOrDefault(emptyList())
@@ -125,6 +125,16 @@ class DocumentRepository(
             }
         }
         return null
+    }
+
+    suspend fun setDocumentLocked(docId: String, locked: Boolean) = withContext(Dispatchers.IO) {
+        val doc = database.documentDao().getById(docId) ?: return@withContext
+        database.documentDao().setLocked(docId, if (locked) 1 else 0, System.currentTimeMillis())
+        if (locked && !doc.mirrorUri.isNullOrBlank()) {
+            // S8: locked documents never have a Documents-folder copy
+            runCatching { mirrorStore.removeCopy(doc.mirrorUri) }
+            database.documentDao().updateMirrorUri(docId, null)
+        }
     }
 
     suspend fun rebuildSearchIndex(docId: String) = withContext(Dispatchers.IO) {

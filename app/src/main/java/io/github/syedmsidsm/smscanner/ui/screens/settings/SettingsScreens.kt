@@ -111,6 +111,7 @@ fun SettingsHomeScreen(
     onOpenReading: () -> Unit,
     onOpenDocuments: () -> Unit,
     onOpenBackup: () -> Unit = {},
+    onOpenAppLock: () -> Unit = {},
     onOpenAbout: () -> Unit,
 ) {
     val c = HoloTheme.colors
@@ -175,6 +176,20 @@ fun SettingsHomeScreen(
                 summary = backupSummary,
                 icon = { BackupBoxRowIcon(c.textStrong) },
                 onClick = onOpenBackup,
+            )
+            PrefDivider()
+
+            HoloSectionHeader(title = stringResource(R.string.settings_sec_privacy))
+            val lockSummary = when {
+                !settings.lockOn -> stringResource(R.string.settings_applock_summary_off)
+                settings.fingerprint -> stringResource(R.string.settings_applock_summary_both)
+                else -> stringResource(R.string.settings_applock_summary_pin)
+            }
+            PrefNavRow(
+                title = stringResource(R.string.settings_applock_title),
+                summary = lockSummary,
+                icon = { PadlockRowIcon(c.textStrong) },
+                onClick = onOpenAppLock,
             )
             PrefDivider()
 
@@ -792,6 +807,11 @@ fun AboutScreen(
                 onClick = { openExternalUrl(context, ISSUES_URL, linkFailMsg) },
             )
             PrefDivider()
+            BasicText(
+                text = stringResource(R.string.about_lock_note),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, lineHeight = 18.sp, color = c.secondaryText),
+            )
         }
     }
 
@@ -1146,5 +1166,14 @@ private fun BackupBoxRowIcon(tint: Color) {
         drawRoundRect(tint, Offset(w * 0.12f, h * 0.18f), Size(w * 0.76f, h * 0.20f), CornerRadius(2.dp.toPx()), style = Stroke(sw))
         drawRoundRect(tint, Offset(w * 0.18f, h * 0.38f), Size(w * 0.64f, h * 0.46f), CornerRadius(2.dp.toPx()), style = Stroke(sw))
         drawLine(tint, Offset(w * 0.38f, h * 0.56f), Offset(w * 0.62f, h * 0.56f), sw, StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun PadlockRowIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.9.dp.toPx()
+        drawArc(tint, 180f, 180f, false, Offset(w * 0.28f, h * 0.12f), Size(w * 0.44f, h * 0.42f), style = Stroke(sw, cap = StrokeCap.Round))
+        drawRoundRect(tint, Offset(w * 0.18f, h * 0.40f), Size(w * 0.64f, h * 0.46f), CornerRadius(2.5.dp.toPx()), style = Stroke(sw))
     }
 }

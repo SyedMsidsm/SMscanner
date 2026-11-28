@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
@@ -42,9 +43,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.syedmsidsm.smscanner.data.db.DocumentEntity
 import io.github.syedmsidsm.smscanner.data.files.ScanSession
 import io.github.syedmsidsm.smscanner.data.files.ScanSessionPage
+import io.github.syedmsidsm.smscanner.data.settings.RelockAfter
 import io.github.syedmsidsm.smscanner.data.settings.ScannerChoice
+import io.github.syedmsidsm.smscanner.domain.security.AppLockState
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.ui.MainViewModel
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
@@ -61,6 +65,10 @@ import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeScreen
 import io.github.syedmsidsm.smscanner.ui.screens.home.ManageTagsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.home.RecycleBinScreen
+import io.github.syedmsidsm.smscanner.ui.screens.lock.AppLockSettingsScreen
+import io.github.syedmsidsm.smscanner.ui.screens.lock.LockScreenOverlay
+import io.github.syedmsidsm.smscanner.ui.screens.lock.RecoveryCodeScreen
+import io.github.syedmsidsm.smscanner.ui.screens.lock.SetPinScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
 import io.github.syedmsidsm.smscanner.ui.screens.opening.OpeningScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.AboutScreen
@@ -84,6 +92,29 @@ class MainActivity : FragmentActivity() {
 
     private var isOnCameraScreen = false
     private val volumeShutterSeq = mutableIntStateOf(0)
+    private var lastBackgroundAtMs = 0L
+    private val appLockRequired = mutableStateOf(true)
+
+    override fun onStop() {
+        super.onStop()
+        lastBackgroundAtMs = System.currentTimeMillis()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val settings = viewModel.uiState.value.settings
+        if (settings.lockOn && lastBackgroundAtMs > 0L) {
+            val elapsed = System.currentTimeMillis() - lastBackgroundAtMs
+            val threshold = when (settings.relockAfter) {
+                RelockAfter.IMMEDIATELY -> 0L
+                RelockAfter.ONE_MINUTE -> 60_000L
+                RelockAfter.FIVE_MINUTES -> 300_000L
+            }
+            if (elapsed >= threshold) {
+                appLockRequired.value = true
+            }
+        }
+    }
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -134,6 +165,22 @@ class MainActivity : FragmentActivity() {
                     controller.isAppearanceLightStatusBars = !isDarkUi
                     controller.isAppearanceLightNavigationBars = !isDarkUi
                 }
+
+                // S8: FLAG_SECURE blanks recent-apps preview and blocks screenshots when Hide in recent apps is on
+                val secureFlag = state.settings.lockOn && state.settings.hideInRecents
+                LaunchedEffect(secureFlag) {
+                    if (secureFlag) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                }
+
+                val lockState by container.appLockStore.state.collectAsStateWithLifecycle(initialValue = AppLockState())
+                var pendingLockedDoc by remember { mutableStateOf<DocumentEntity?>(null) }
+                var pendingUnlockAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+                var pendingRecoveryCode by remember { mutableStateOf<String?>(null) }
+                var setPinIsChanging by remember { mutableStateOf(false) }
 
                 var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
                 var pendingRetakePageId by remember { mutableStateOf<String?>(null) }
@@ -298,6 +345,29 @@ class MainActivity : FragmentActivity() {
                             onFixAutoBackup = {
                                 navController.navigate(ROUTE_SETTINGS_AUTO_BACKUP)
                             },
+                            onToggleDocumentLock = { targetDoc ->
+                                if (!lockState.hasPin) {
+                                    setPinIsChanging = false
+                                    navController.navigate(ROUTE_SET_PIN)
+                                } else if (targetDoc.locked == 0) {
+                                    scope.launch { container.documentRepository.setDocumentLocked(targetDoc.id, true) }
+                                } else {
+                                    pendingLockedDoc = targetDoc
+                                    pendingUnlockAction = {
+                                        scope.launch { container.documentRepository.setDocumentLocked(targetDoc.id, false) }
+                                    }
+                                }
+                            },
+                            onOpenLockedDocument = { targetDoc ->
+                                if (!lockState.hasPin) {
+                                    navController.navigate("document/${targetDoc.id}")
+                                } else {
+                                    pendingLockedDoc = targetDoc
+                                    pendingUnlockAction = {
+                                        navController.navigate("document/${targetDoc.id}")
+                                    }
+                                }
+                            },
                         )
                     }
                     composable(ROUTE_SETTINGS) {
@@ -309,7 +379,53 @@ class MainActivity : FragmentActivity() {
                             onOpenReading = { navController.navigate(ROUTE_SETTINGS_READING) },
                             onOpenDocuments = { navController.navigate(ROUTE_SETTINGS_DOCUMENTS) },
                             onOpenBackup = { navController.navigate(ROUTE_SETTINGS_BACKUP) },
+                            onOpenAppLock = { navController.navigate(ROUTE_SETTINGS_APPLOCK) },
                             onOpenAbout = { navController.navigate(ROUTE_ABOUT) },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_APPLOCK) {
+                        AppLockSettingsScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            appLockStore = container.appLockStore,
+                            onBack = { navController.popBackStack() },
+                            onOpenSetPin = { changing ->
+                                setPinIsChanging = changing
+                                navController.navigate(ROUTE_SET_PIN)
+                            },
+                            onShowRecoveryCode = { code ->
+                                pendingRecoveryCode = code
+                                navController.navigate(ROUTE_RECOVERY_CODE)
+                            },
+                        )
+                    }
+                    composable(ROUTE_SET_PIN) {
+                        SetPinScreen(
+                            isChanging = setPinIsChanging,
+                            appLockStore = container.appLockStore,
+                            settingsRepository = container.settingsRepository,
+                            onBack = { navController.popBackStack() },
+                            onPinSaved = { code ->
+                                appLockRequired.value = false
+                                if (code != null) {
+                                    pendingRecoveryCode = code
+                                    navController.navigate(ROUTE_RECOVERY_CODE) {
+                                        popUpTo(ROUTE_SET_PIN) { inclusive = true }
+                                    }
+                                } else {
+                                    navController.popBackStack()
+                                }
+                            },
+                        )
+                    }
+                    composable(ROUTE_RECOVERY_CODE) {
+                        val code = pendingRecoveryCode.orEmpty()
+                        RecoveryCodeScreen(
+                            code = code,
+                            onDone = {
+                                pendingRecoveryCode = null
+                                navController.popBackStack()
+                            },
                         )
                     }
                     composable(ROUTE_SETTINGS_BACKUP) {
@@ -610,6 +726,46 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                 }
+                val docToUnlock = pendingLockedDoc
+                val showAppLockGate = state.settings.lockOn && lockState.hasPin && appLockRequired.value &&
+                    currentRoute != ROUTE_OPENING && currentRoute != ROUTE_WELCOME &&
+                    currentRoute != ROUTE_SET_PIN && currentRoute != ROUTE_RECOVERY_CODE
+
+                if (showAppLockGate) {
+                    LockScreenOverlay(
+                        subtitle = null,
+                        allowFingerprint = state.settings.fingerprint,
+                        appLockStore = container.appLockStore,
+                        onUnlocked = { appLockRequired.value = false },
+                        onForgotPinVerified = {
+                            appLockRequired.value = false
+                            setPinIsChanging = true
+                            navController.navigate(ROUTE_SET_PIN)
+                        },
+                    )
+                } else if (docToUnlock != null) {
+                    LockScreenOverlay(
+                        subtitle = stringResource(R.string.lock_unlock_doc, docToUnlock.name),
+                        allowFingerprint = state.settings.fingerprint,
+                        appLockStore = container.appLockStore,
+                        onUnlocked = {
+                            val act = pendingUnlockAction
+                            pendingLockedDoc = null
+                            pendingUnlockAction = null
+                            act?.invoke()
+                        },
+                        onForgotPinVerified = {
+                            pendingLockedDoc = null
+                            pendingUnlockAction = null
+                            setPinIsChanging = true
+                            navController.navigate(ROUTE_SET_PIN)
+                        },
+                        onCancelDocUnlock = {
+                            pendingLockedDoc = null
+                            pendingUnlockAction = null
+                        },
+                    )
+                }
             }
         }
     }
@@ -656,6 +812,9 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_SETTINGS_DOCUMENTS = "settings/documents"
         private const val ROUTE_SETTINGS_BACKUP = "settings/backup"
         private const val ROUTE_SETTINGS_AUTO_BACKUP = "settings/backup/auto"
+        private const val ROUTE_SETTINGS_APPLOCK = "settings/applock"
+        private const val ROUTE_SET_PIN = "lock/set_pin"
+        private const val ROUTE_RECOVERY_CODE = "lock/recovery_code"
         private const val ROUTE_ABOUT = "settings/about"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"

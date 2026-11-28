@@ -129,6 +129,8 @@ fun HomeScreen(
     onOpenRecycleBin: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onFixAutoBackup: () -> Unit = {},
+    onToggleDocumentLock: (DocumentEntity) -> Unit = {},
+    onOpenLockedDocument: (DocumentEntity) -> Unit = {},
 ) {
     val c = HoloTheme.colors
     val context = LocalContext.current
@@ -557,6 +559,8 @@ fun HomeScreen(
                                         onClick = {
                                             if (isSelectMode) {
                                                 selectedIds = if (isSel) selectedIds - doc.id else selectedIds + doc.id
+                                            } else if (doc.locked != 0) {
+                                                onOpenLockedDocument(doc)
                                             } else {
                                                 onOpenDocument(doc.id)
                                             }
@@ -582,8 +586,9 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(width = 48.dp, height = 64.dp)
                                         .clip(RoundedCornerShape(2.dp))
-                                        .background(Color(0xFF222222))
-                                        .border(1.dp, Color(0xFF333333), RoundedCornerShape(2.dp)),
+                                        .background(c.card)
+                                        .border(1.dp, c.cardBorder, RoundedCornerShape(2.dp)),
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     if (coverBmp != null) {
                                         Image(
@@ -592,6 +597,19 @@ fun HomeScreen(
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize(),
                                         )
+                                    }
+                                    if (doc.locked != 0) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(3.dp)
+                                                .size(16.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.Black),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            LockedPadlockIcon(tint = Color.White, size = 10.dp)
+                                        }
                                     }
                                 }
                                 Spacer(modifier = Modifier.width(13.dp))
@@ -682,6 +700,8 @@ fun HomeScreen(
                                         onClick = {
                                             if (isSelectMode) {
                                                 selectedIds = if (isSel) selectedIds - doc.id else selectedIds + doc.id
+                                            } else if (doc.locked != 0) {
+                                                onOpenLockedDocument(doc)
                                             } else {
                                                 onOpenDocument(doc.id)
                                             }
@@ -696,7 +716,8 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(0.85f)
-                                        .background(Color(0xFF242424)),
+                                        .background(c.card),
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     if (coverBmp != null) {
                                         Image(
@@ -705,6 +726,19 @@ fun HomeScreen(
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize(),
                                         )
+                                    }
+                                    if (doc.locked != 0 && !isSelectMode) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(6.dp)
+                                                .size(24.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.Black),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            LockedPadlockIcon(tint = Color.White, size = 14.dp)
+                                        }
                                     }
                                     if (isSelectMode) {
                                         Box(modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
@@ -984,13 +1018,25 @@ fun HomeScreen(
                     PopupSep()
                     FilterPopupRow(stringResource(R.string.home_menu_share), false) {
                         rowMenuDoc = null
-                        scope.launch {
-                            val pdf = documentRepository.ensurePdfUpToDate(menuDoc.id) ?: return@launch
-                            val shareFile = withContext(Dispatchers.IO) {
-                                fileStore.copyToShareCache(pdf, "${menuDoc.name}.pdf")
+                        if (menuDoc.locked != 0) {
+                            onOpenLockedDocument(menuDoc)
+                        } else {
+                            scope.launch {
+                                val pdf = documentRepository.ensurePdfUpToDate(menuDoc.id) ?: return@launch
+                                val shareFile = withContext(Dispatchers.IO) {
+                                    fileStore.copyToShareCache(pdf, "${menuDoc.name}.pdf")
+                                }
+                                shareHomePdfSingle(context, shareFile)
                             }
-                            shareHomePdfSingle(context, shareFile)
                         }
+                    }
+                    PopupSep()
+                    FilterPopupRow(
+                        label = stringResource(if (menuDoc.locked != 0) R.string.doc_menu_unlock else R.string.doc_menu_lock),
+                        selected = false,
+                    ) {
+                        rowMenuDoc = null
+                        onToggleDocumentLock(menuDoc)
                     }
                     PopupSep()
                     FilterPopupRow(
@@ -1406,5 +1452,14 @@ private fun SettingsGearIcon(tint: Color) {
         }
         drawCircle(tint, innerR, Offset(cx, cy), style = Stroke(2.2.dp.toPx()))
         drawCircle(tint, holeR * 0.55f, Offset(cx, cy), style = Stroke(1.6.dp.toPx()))
+    }
+}
+
+@Composable
+private fun LockedPadlockIcon(tint: Color, size: androidx.compose.ui.unit.Dp) {
+    Canvas(modifier = Modifier.size(size)) {
+        val w = this.size.width; val h = this.size.height; val sw = (w * 0.11f).coerceAtLeast(1.3.dp.toPx())
+        drawArc(tint, 180f, 180f, false, Offset(w * 0.28f, h * 0.10f), Size(w * 0.44f, h * 0.44f), style = Stroke(sw, cap = StrokeCap.Round))
+        drawRoundRect(tint, Offset(w * 0.18f, h * 0.42f), Size(w * 0.64f, h * 0.48f), androidx.compose.ui.geometry.CornerRadius(w * 0.10f))
     }
 }
