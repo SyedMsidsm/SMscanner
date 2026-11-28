@@ -13,6 +13,8 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.MediaActionSound
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Size
 import android.view.MotionEvent
@@ -359,6 +361,7 @@ fun CameraScreen(
     }
 
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     DisposableEffect(Unit) {
         onDispose { analysisExecutor.shutdown() }
     }
@@ -431,6 +434,7 @@ fun CameraScreen(
         var lastAnalyzeMs = 0L
         var guidanceState = GuidanceState()
         var smoothedQuad: Quad? = null
+        var pendingJumpQuad: Quad? = null
         val imageAnalysis = ImageAnalysis.Builder()
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
             .setResolutionSelector(
@@ -464,14 +468,48 @@ fun CameraScreen(
                                     rowStride = plane.rowStride,
                                     rotationDegrees = proxy.imageInfo.rotationDegrees,
                                 )
-                                if (edgeRes.frameWidth > 0 && edgeRes.frameHeight > 0) {
-                                    liveFrameAspect = edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
+                                val frameAspectUpdate = if (edgeRes.frameWidth > 0 && edgeRes.frameHeight > 0) {
+                                    edgeRes.frameWidth.toFloat() / edgeRes.frameHeight.toFloat()
+                                } else {
+                                    null
                                 }
                                 val rawQuad = edgeRes.quad
                                 val nextSmoothed = when {
-                                    rawQuad != null && smoothedQuad != null -> smoothQuad(smoothedQuad!!, rawQuad, alpha = 0.55f)
-                                    rawQuad != null -> rawQuad
-                                    else -> smoothedQuad
+                                    rawQuad != null && smoothedQuad != null -> {
+                                        val prev = smoothedQuad!!
+                                        val maxDelta = maxQuadDelta(prev, rawQuad)
+                                        when {
+                                            // Deadband: ignore tiny sub-percent noise so outline stays rock-steady
+                                            maxDelta < 0.008f -> {
+                                                pendingJumpQuad = null
+                                                prev
+                                            }
+                                            // Reject 1-frame outlier glitches: require 2 consecutive agreeing frames
+                                            maxDelta > 0.14f -> {
+                                                val cand = pendingJumpQuad
+                                                if (cand != null && maxQuadDelta(cand, rawQuad) < 0.08f) {
+                                                    pendingJumpQuad = null
+                                                    smoothQuad(prev, rawQuad, alpha = 0.40f)
+                                                } else {
+                                                    pendingJumpQuad = rawQuad
+                                                    prev
+                                                }
+                                            }
+                                            else -> {
+                                                pendingJumpQuad = null
+                                                val alpha = if (maxDelta > 0.04f) 0.36f else 0.22f
+                                                smoothQuad(prev, rawQuad, alpha = alpha)
+                                            }
+                                        }
+                                    }
+                                    rawQuad != null -> {
+                                        pendingJumpQuad = null
+                                        rawQuad
+                                    }
+                                    else -> {
+                                        pendingJumpQuad = null
+                                        smoothedQuad
+                                    }
                                 }
                                 val scaledForGuidance = rawQuad?.let { scaleQuad(it, 1000f, 1000f) }
                                 val decision = CaptureGuidance.update(
@@ -487,15 +525,22 @@ fun CameraScreen(
                                 guidanceState = decision.state
                                 if (rawQuad == null && decision.state.quad == null) {
                                     smoothedQuad = null
+                                    pendingJumpQuad = null
                                 } else {
                                     smoothedQuad = nextSmoothed
                                 }
-                                lastFrameBlurry = quality.sharpness < CaptureGuidance.BLUR_SHARPNESS_THRESHOLD
-                                liveQuad = smoothedQuad
-                                guidanceHint = decision.state.hint
-                                steadyProgress = decision.steadyProgress
-                                if (decision.shouldCapture) {
-                                    autoCaptureSeq++
+                                val uiQuad = smoothedQuad
+                                val uiBlurry = quality.sharpness < CaptureGuidance.BLUR_SHARPNESS_THRESHOLD
+                                val uiHint = decision.state.hint
+                                val uiSteady = decision.steadyProgress
+                                val uiCapture = decision.shouldCapture
+                                mainHandler.post {
+                                    if (frameAspectUpdate != null) liveFrameAspect = frameAspectUpdate
+                                    lastFrameBlurry = uiBlurry
+                                    liveQuad = uiQuad
+                                    guidanceHint = uiHint
+                                    steadyProgress = uiSteady
+                                    if (uiCapture) autoCaptureSeq++
                                 }
                             }
                         }
@@ -761,7 +806,7 @@ fun CameraScreen(
 
                     // Live 120 Hz interpolated green page outline with FILL_CENTER aspect-ratio mapping (SPEC Block 3 step 5)
                     liveQuad?.let { q ->
-                        val animSpec = tween<Offset>(durationMillis = 70)
+                        val animSpec = tween<Offset>(durationMillis = 90)
                         val animTl by animateOffsetAsState(Offset(q.tl.x, q.tl.y), animationSpec = animSpec, label = "tl")
                         val animTr by animateOffsetAsState(Offset(q.tr.x, q.tr.y), animationSpec = animSpec, label = "tr")
                         val animBr by animateOffsetAsState(Offset(q.br.x, q.br.y), animationSpec = animSpec, label = "br")
@@ -1667,6 +1712,11 @@ private fun smoothQuad(prev: Quad, next: Quad, alpha: Float): Quad {
         br = QuadPoint(lerp(prev.br.x, next.br.x), lerp(prev.br.y, next.br.y)),
         bl = QuadPoint(lerp(prev.bl.x, next.bl.x), lerp(prev.bl.y, next.bl.y)),
     )
+}
+
+private fun maxQuadDelta(a: Quad, b: Quad): Float {
+    fun dist(p1: QuadPoint, p2: QuadPoint) = kotlin.math.hypot((p1.x - p2.x).toDouble(), (p1.y - p2.y).toDouble()).toFloat()
+    return maxOf(dist(a.tl, b.tl), dist(a.tr, b.tr), dist(a.br, b.br), dist(a.bl, b.bl))
 }
 
 private fun scaleQuad(q: Quad, w: Float, h: Float): Quad = Quad(
