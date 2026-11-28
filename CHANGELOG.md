@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.04.0 (Block 4 — Crop Screen)
+
+- Closed Block 4 after owner verification on Samsung Galaxy S24 Ultra: full-screen OKEN/Holo Crop screen with 8 smooth 120 Hz handles (corners + parallel-moving edges), `systemGestureExclusion()` side clearance, 2.6× magnifier away from your finger, snap-on-release, live red crossing guard, Auto Crop / Retake / Continue, Back Discard dialog, OpenCV perspective straightening keeping untouched originals, and all 3 `Crop screen after a photo` modes.
+
 ## 0.04.0-beta.1 (Block 4 — Crop Screen)
 
 - Added the full-screen OKEN/Holo **Crop screen** (`CropScreen`) with 8 draggable handles (4 corners + 4 parallel-moving edge middles), 2.6× circular magnifier with crosshair positioned away from your finger, and edge snapping.
