@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.09.0 (Block 9 — Settings and Theme)
+
+- Closed Block 9 after owner verification on Samsung Galaxy S24 Ultra: full Holo **Settings** screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, and `AboutScreen`) opened from the Home gear icon, instant DataStore persistence with live row summaries, **Dark / Light / Same as phone** Holo theme across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (keeping Camera & Crop black and scanned pages white), and **About SMscanner** with AGPL-3.0 licence, Source code, Privacy policy, Open-source licences (`NOTICE`), and Send feedback links.
+
 ## 0.09.0-beta.1 (Block 9 — Settings and Theme)
 
 - Added the Holo **Settings** screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, and `AboutScreen`) opened from the gear icon at the top-left of Home, with instant DataStore persistence and live current-value summaries under every row.
