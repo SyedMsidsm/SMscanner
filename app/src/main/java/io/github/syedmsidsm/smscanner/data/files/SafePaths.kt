@@ -35,4 +35,14 @@ object SafePaths {
         }
         return resolved
     }
+
+    /** Strips path traversal and illegal filesystem characters for safe export/share file names. */
+    fun sanitizeFileName(raw: String): String {
+        val cleaned = raw
+            .replace("..", "_")
+            .replace(Regex("[/\\\\:*?\"<>|\\p{Cntrl}]"), "_")
+            .trim()
+            .trim('.')
+        return cleaned.ifBlank { "document" }.take(120)
+    }
 }

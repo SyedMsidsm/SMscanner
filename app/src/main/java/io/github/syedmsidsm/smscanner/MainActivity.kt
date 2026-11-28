@@ -48,6 +48,8 @@ import io.github.syedmsidsm.smscanner.ui.screens.benchmark.BenchmarkScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.SessionPhotosScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crop.CropScreen
+import io.github.syedmsidsm.smscanner.ui.screens.document.DocumentScreen
+import io.github.syedmsidsm.smscanner.ui.screens.document.PageViewerScreen
 import io.github.syedmsidsm.smscanner.ui.screens.review.ReviewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
@@ -110,6 +112,9 @@ class MainActivity : FragmentActivity() {
 
                 var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
                 var pendingRetakePageId by remember { mutableStateOf<String?>(null) }
+                var pendingTargetDocId by remember { mutableStateOf<String?>(null) }
+                val liveDocuments by container.documentRepository.observeLiveDocuments()
+                    .collectAsStateWithLifecycle(initialValue = emptyList())
                 val startDestination = if (state.settings.firstRunDone) ROUTE_HOME else ROUTE_OPENING
 
                 val googleScannerLauncher = rememberLauncherForActivityResult(
@@ -188,29 +193,32 @@ class MainActivity : FragmentActivity() {
                     }
                     composable(ROUTE_HOME) {
                         HomeEmptyScreen(
+                            documents = liveDocuments,
+                            fileStore = container.fileStore,
                             onOpenDebugLookBook = {
                                 if (BuildConfig.DEBUG) {
                                     navController.navigate(ROUTE_LOOKBOOK)
                                 }
                             },
                             onOpenCamera = {
-                                if (BuildConfig.DEBUG) {
-                                    pendingResumeSession = null
-                                    if (state.settings.scanner == ScannerChoice.GOOGLE && container.googleScanner.isAvailable) {
-                                        container.googleScanner.buildStartIntentSender(
-                                            activity = this@MainActivity,
-                                            onReady = { sender ->
-                                                googleScannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
-                                            },
-                                            onError = {
-                                                // Fallback to SMscanner's own offline camera if Play Services unavailable
-                                                navController.navigate(ROUTE_CAMERA)
-                                            },
-                                        )
-                                    } else {
-                                        navController.navigate(ROUTE_CAMERA)
-                                    }
+                                pendingResumeSession = null
+                                pendingTargetDocId = null
+                                if (state.settings.scanner == ScannerChoice.GOOGLE && container.googleScanner.isAvailable) {
+                                    container.googleScanner.buildStartIntentSender(
+                                        activity = this@MainActivity,
+                                        onReady = { sender ->
+                                            googleScannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
+                                        },
+                                        onError = {
+                                            navController.navigate(ROUTE_CAMERA)
+                                        },
+                                    )
+                                } else {
+                                    navController.navigate(ROUTE_CAMERA)
                                 }
+                            },
+                            onOpenDocument = { docId ->
+                                navController.navigate("document/$docId")
                             },
                         )
                     }
@@ -285,6 +293,8 @@ class MainActivity : FragmentActivity() {
                             sessionId = sid,
                             settings = state.settings,
                             scanSessionStore = container.scanSessionStore,
+                            addPagesUseCase = container.addPagesUseCase,
+                            targetDocumentId = pendingTargetDocId,
                             onBackToCamera = {
                                 pendingRetakePageId = null
                                 openCameraForSession()
@@ -296,14 +306,44 @@ class MainActivity : FragmentActivity() {
                             onOpenCrop = { cropSid, pid ->
                                 navController.navigate("crop/$cropSid/$pid")
                             },
-                            onDoneSaved = {
+                            onDoneSaved = { savedDocId ->
                                 pendingRetakePageId = null
-                                if (BuildConfig.DEBUG) {
-                                    navController.navigate(ROUTE_SESSION_PHOTOS)
-                                } else {
-                                    navController.popBackStack(ROUTE_HOME, inclusive = false)
+                                pendingResumeSession = null
+                                pendingTargetDocId = null
+                                viewModel.refreshUnfinishedSession()
+                                navController.navigate("document/$savedDocId") {
+                                    popUpTo(ROUTE_HOME) { inclusive = false }
                                 }
                             },
+                        )
+                    }
+                    composable(ROUTE_DOCUMENT) { entry ->
+                        val docId = entry.arguments?.getString("docId").orEmpty()
+                        DocumentScreen(
+                            docId = docId,
+                            documentRepository = container.documentRepository,
+                            fileStore = container.fileStore,
+                            onBack = { navController.popBackStack(ROUTE_HOME, inclusive = false) },
+                            onAddPages = { targetId ->
+                                pendingResumeSession = null
+                                pendingRetakePageId = null
+                                pendingTargetDocId = targetId
+                                navController.navigate(ROUTE_CAMERA)
+                            },
+                            onOpenPageViewer = { targetId, pageIndex ->
+                                navController.navigate("page_viewer/$targetId/$pageIndex")
+                            },
+                        )
+                    }
+                    composable(ROUTE_PAGE_VIEWER) { entry ->
+                        val docId = entry.arguments?.getString("docId").orEmpty()
+                        val pageIdx = entry.arguments?.getString("pageIndex")?.toIntOrNull() ?: 0
+                        PageViewerScreen(
+                            docId = docId,
+                            initialPageIndex = pageIdx,
+                            documentRepository = container.documentRepository,
+                            fileStore = container.fileStore,
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     if (BuildConfig.DEBUG) {
@@ -409,6 +449,8 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_CAMERA = "camera"
         private const val ROUTE_CROP = "crop/{sessionId}/{pageId}"
         private const val ROUTE_REVIEW = "review/{sessionId}"
+        private const val ROUTE_DOCUMENT = "document/{docId}"
+        private const val ROUTE_PAGE_VIEWER = "page_viewer/{docId}/{pageIndex}"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"
         private const val ROUTE_BENCHMARK = "benchmark"

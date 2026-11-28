@@ -71,11 +71,14 @@ import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.data.files.ScanSession
 import io.github.syedmsidsm.smscanner.data.files.ScanSessionPage
 import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
+import io.github.syedmsidsm.smscanner.data.repo.AddPagesUseCase
 import io.github.syedmsidsm.smscanner.data.settings.AppSettings
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline
 import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
+import io.github.syedmsidsm.smscanner.work.PdfRebuildWorker
+import androidx.compose.ui.platform.LocalContext
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -107,11 +110,14 @@ fun ReviewScreen(
     sessionId: String,
     settings: AppSettings,
     scanSessionStore: ScanSessionStore,
+    addPagesUseCase: AddPagesUseCase,
+    targetDocumentId: String? = null,
     onBackToCamera: () -> Unit,
     onRetakePage: (pageId: String) -> Unit,
     onOpenCrop: (sessionId: String, pageId: String) -> Unit,
-    onDoneSaved: () -> Unit,
+    onDoneSaved: (docId: String) -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var session by remember { mutableStateOf<ScanSession?>(null) }
     var applyToAll by remember { mutableStateOf(false) }
@@ -393,7 +399,13 @@ fun ReviewScreen(
                                         }
                                     }
                                     session = updated
-                                    onDoneSaved()
+                                    val savedDocId = addPagesUseCase.saveSession(
+                                        session = updated,
+                                        settings = settings,
+                                        targetDocumentId = targetDocumentId,
+                                    )
+                                    PdfRebuildWorker.enqueue(context, savedDocId)
+                                    onDoneSaved(savedDocId)
                                 } finally {
                                     isSavingDone = false
                                 }

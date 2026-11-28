@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 5 — Review and filters (✅ done; waiting for owner to start Block 6)
-- **Current step:** Closed `v0.05.0`
-- **Last test version:** `v0.05.0` (Block 5)
+- **Current block:** Block 6 — Saving and the Document screen (🧪 waiting for the owner's test)
+- **Current step:** Step 9 — Owner testing `v0.06.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.06.0-beta.1` (Block 6)
 
 ## Owner's phone
 
@@ -30,7 +30,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 3 | Finding page edges and auto shutter | ✅ | 2026-11-28 | ok lets start block 4 |
 | 4 | Crop screen | ✅ | 2026-11-28 | now it works fine |
 | 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
-| 6 | Saving and the Document screen | ⬜ | | |
+| 6 | Saving and the Document screen | 🧪 | | |
 | 7 | Home, tags, search by name, recycle bin | ⬜ | | |
 | 8 | Reading text and the Text view | ⬜ | | |
 | 9 | Settings and theme | ⬜ | | |
@@ -192,6 +192,22 @@ Each block adds its own section here when it starts: the checklist of elements f
 - [x] `Apply to all pages` Holo checkbox + 70 dp live 7-filter thumbnail strip in OKEN order (`Magic Color` default, `No shadow` Beta tag, chosen filter in green)
 - [x] Bottom 4-action bar: `RETAKE · ADD · LEFT · CROP` (Crop re-opens untouched original so crop can be expanded)
 - [x] `✓ DONE` renders all pages at full resolution with crop + rotation + filter into `ScanSessionStore`
+
+### Block 6 — Saving and the Document screen
+
+**Design checklist (05 Document boards 1–6; 07 Everyday boards 9–10):**
+- [x] Atomic saving (`AddPagesUseCase` + `DocumentDao`/`PageDao` + `FileStore` + `SafePaths`) + `MirrorStore` (`Block6StorageAndPdfTest`)
+- [x] PdfBox-Android 2.0.27.0 (`PdfBuilder` + `PdfRebuildWorker`): A4 / Letter / Auto, Small / Balanced / Best, PDF title = document name
+- [x] Holo `DocumentScreen`: title + Pencil rename + Select button, 2-column grid with `01`–`03` badges, dashed "Tap to add new pages" tile, bottom bar `ADD · SHARE · MORE`
+- [x] Long-press & drag page reordering persisted to Room; Select mode (`SHARE · SAVE · MOVE · DELETE · MORE (Copy)`) with 5 s `HoloUndoBar` (deleting all pages moves document to recycle bin)
+- [x] Share Holo dialog: PDF (waits with "Updating PDF…" + measured size), Pictures (JPEGs), Long image (stacked tall JPEG) via read-only `FileProvider` (`cacheDir/share/`)
+- [x] More menu in exact SPEC order (unbuilt blocks hidden): Rename, Save PDF to phone, Print (`DocumentPrintAdapter`), Page size (`A4 / Letter / Auto`), Move to recycle bin
+- [x] Full-screen zoomable, swipeable `PageViewerScreen`
+- [x] Camera button live in both debug and release builds; saved documents listed on Home
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.02 MB**
+- `app-fdroid-release.apk`: **41.70 MB** (CLEAN)
 
 ## Log
 
