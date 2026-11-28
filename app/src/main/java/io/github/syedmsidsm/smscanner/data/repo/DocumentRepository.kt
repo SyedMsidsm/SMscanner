@@ -101,7 +101,7 @@ class DocumentRepository(
         } else {
             emptyList()
         }
-        val likeMatches = database.documentDao().searchLiveByNameLike(q)
+        val likeMatches = database.documentDao().searchLiveLike(q)
         val combined = (ftsMatches + likeMatches).distinctBy { it.id }
         val normQ = SearchNormalizer.normalize(q)
         combined.map { doc ->

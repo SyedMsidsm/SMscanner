@@ -127,7 +127,7 @@ interface DocumentDao {
     @Query(
         """
         SELECT d.* FROM documents d
-        INNER JOIN document_search ds ON ds.rowid = d.searchRowId
+        INNER JOIN document_search ON document_search.rowid = d.searchRowId
         WHERE d.deletedAt IS NULL AND d.locked = 0 AND document_search MATCH :ftsQuery
         ORDER BY d.updatedAt DESC
         """,
@@ -136,12 +136,15 @@ interface DocumentDao {
 
     @Query(
         """
-        SELECT * FROM documents
-        WHERE deletedAt IS NULL AND locked = 0 AND name LIKE '%' || :query || '%' COLLATE NOCASE
-        ORDER BY updatedAt DESC
+        SELECT DISTINCT d.* FROM documents d
+        LEFT JOIN pages p ON p.documentId = d.id
+        WHERE d.deletedAt IS NULL AND d.locked = 0
+          AND (d.name LIKE '%' || :query || '%' COLLATE NOCASE
+               OR p.ocrText LIKE '%' || :query || '%' COLLATE NOCASE)
+        ORDER BY d.updatedAt DESC
         """,
     )
-    suspend fun searchLiveByNameLike(query: String): List<DocumentEntity>
+    suspend fun searchLiveLike(query: String): List<DocumentEntity>
 }
 
 @Dao

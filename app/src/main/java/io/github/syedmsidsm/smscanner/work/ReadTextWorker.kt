@@ -89,10 +89,14 @@ class ReadTextWorker(
                     container.fileStore.resolve(wordsRel),
                     PageOcrData(imageWidth = bmp.width, imageHeight = bmp.height, words = storedWords),
                 )
-                val formatted = if (storedWords.isNotEmpty()) {
-                    ReadingOrderFormatter.formatWords(storedWords, joinBrokenLines = settings.joinLines)
-                } else {
-                    res.text.trim()
+                // Preserve ML Kit's layout-aware text (handles rotated/multi-column pages cleanly);
+                // fall back to ReadingOrderFormatter when raw text is blank.
+                val formatted = res.text.trim().ifBlank {
+                    if (storedWords.isNotEmpty()) {
+                        ReadingOrderFormatter.formatWords(storedWords, joinBrokenLines = settings.joinLines)
+                    } else {
+                        ""
+                    }
                 }
                 pageDao.updateOcr(page.id, formatted, langSpec, "DONE", wordsRel)
             } catch (e: Exception) {

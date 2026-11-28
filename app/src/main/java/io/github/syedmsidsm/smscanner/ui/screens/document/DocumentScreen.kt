@@ -166,16 +166,25 @@ fun DocumentScreen(
     var suggestedDocName by remember(docId) { mutableStateOf<String?>(null) }
 
     // Compute "Name from this page" suggestion once page 1 OCR finishes (SPEC Block 8 step 10)
-    val firstPageOcrPath = localPages.firstOrNull()?.ocrWordsPath
-    LaunchedEffect(firstPageOcrPath, doc?.name) {
+    val firstPage = localPages.firstOrNull()
+    LaunchedEffect(firstPage?.ocrWordsPath, firstPage?.ocrText, doc?.name) {
         val currentName = doc?.name.orEmpty()
-        if (dismissedNameOffer || !currentName.startsWith("New Doc", ignoreCase = true) || firstPageOcrPath == null) {
+        if (dismissedNameOffer || !currentName.startsWith("New Doc", ignoreCase = true) || firstPage == null) {
             suggestedDocName = null
             return@LaunchedEffect
         }
         suggestedDocName = withContext(Dispatchers.IO) {
-            val data = OcrWordStore.load(fileStore.resolve(firstPageOcrPath)) ?: return@withContext null
-            ReadingOrderFormatter.suggestNameFromPage(data.words, data.imageHeight)
+            val fromBoxes = firstPage.ocrWordsPath?.let { path ->
+                val data = OcrWordStore.load(fileStore.resolve(path))
+                if (data != null) ReadingOrderFormatter.suggestNameFromPage(data.words, data.imageHeight) else null
+            }
+            fromBoxes?.takeIf { it.any { ch -> ch.isLetter() } }
+                ?: firstPage.ocrText
+                    ?.lineSequence()
+                    ?.map { it.trim() }
+                    ?.firstOrNull { line -> line.length >= 3 && line.any { ch -> ch.isLetter() } }
+                    ?.take(60)
+                    ?.trim()
         }
     }
 

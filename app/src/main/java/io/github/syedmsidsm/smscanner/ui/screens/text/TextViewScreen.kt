@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -117,6 +118,7 @@ fun TextViewScreen(
     val doc by documentRepository.observeDocument(docId).collectAsState(initial = null)
     val pages by documentRepository.observePages(docId).collectAsState(initial = emptyList())
     val wordDataByPage = remember { mutableStateMapOf<String, PageOcrData>() }
+    val listState = rememberLazyListState()
 
     // Load per-page word boxes whenever pages update
     LaunchedEffect(pages) {
@@ -195,21 +197,31 @@ fun TextViewScreen(
     }
 
     val normFind = remember(findQuery) { SearchNormalizer.normalize(findQuery.trim()) }
-    val totalMatches = remember(pages, wordDataByPage.toMap(), normFind) {
-        if (normFind.isEmpty()) 0 else pages.sumOf { p ->
-            val words = wordDataByPage[p.id]?.words
-            if (!words.isNullOrEmpty()) {
-                words.count { SearchNormalizer.normalize(it.text).contains(normFind) }
-            } else {
-                val normText = SearchNormalizer.normalize(p.ocrText.orEmpty())
-                var cnt = 0; var pos = 0
-                while (true) {
-                    val idx = normText.indexOf(normFind, pos)
-                    if (idx < 0) break
-                    cnt++; pos = idx + normFind.length
+    // Track (pageIndex, matchOrdinal) for every match so ‹ › scrolls straight to the active match
+    val matchPageIndices = remember(pages, normFind) {
+        if (normFind.isEmpty()) {
+            emptyList()
+        } else {
+            buildList {
+                pages.forEachIndexed { pageIdx, p ->
+                    val normText = SearchNormalizer.normalize(p.ocrText.orEmpty())
+                    var pos = 0
+                    while (true) {
+                        val idx = normText.indexOf(normFind, pos)
+                        if (idx < 0) break
+                        add(pageIdx)
+                        pos = idx + normFind.length
+                    }
                 }
-                cnt
             }
+        }
+    }
+    val totalMatches = matchPageIndices.size
+
+    LaunchedEffect(activeMatchIdx, matchPageIndices) {
+        if (matchPageIndices.isNotEmpty()) {
+            val pageIdx = matchPageIndices[activeMatchIdx % matchPageIndices.size]
+            listState.animateScrollToItem(pageIdx)
         }
     }
 
@@ -373,8 +385,9 @@ fun TextViewScreen(
                 }
             }
 
-            // Pages text body
+            // Pages text body (preserves exact line breaks & paragraphs + amber underlines on unsure words)
             LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -386,10 +399,25 @@ fun TextViewScreen(
                     val font = pickScriptFont(pageText)
                     val lineHeightSp = if (font == HoloFonts.NotoUrdu) 34.sp else 24.sp
 
+                    // Map lowercased/normalized token -> (wordIndex, StoredOcrWord) for unsure-word underline & Fix popup
+                    val unsureMap = remember(wordData, settings.markUnsure) {
+                        if (!settings.markUnsure || wordData == null) {
+                            emptyMap()
+                        } else {
+                            wordData.words.mapIndexedNotNull { wIdx, w ->
+                                if (!w.fixedByUser && w.confidence < ReadingOrderFormatter.UNSURE_CONFIDENCE_THRESHOLD) {
+                                    w.text.trim() to (wIdx to w)
+                                } else {
+                                    null
+                                }
+                            }.toMap()
+                        }
+                    }
+
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        // Green PAGE header + VIEW PAGE + EDIT buttons
+                        // Green PAGE header + VIEW PAGE + prominent EDIT pill button
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             BasicText(
@@ -398,31 +426,40 @@ fun TextViewScreen(
                                 style = TextStyle(
                                     fontFamily = HoloFonts.Roboto,
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 12.5.sp,
+                                    fontSize = 13.sp,
                                     letterSpacing = 0.8.sp,
                                     color = c.accent,
                                 ),
                             )
-                            BasicText(
-                                text = stringResource(R.string.text_view_page_btn),
+                            Box(
                                 modifier = Modifier
+                                    .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
                                     .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = c.secondaryText),
-                            )
-                            BasicText(
-                                text = stringResource(R.string.text_edit_page_btn),
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.text_view_page_btn),
+                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = c.text),
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
                                 modifier = Modifier
+                                    .background(c.accent.copy(alpha = 0.16f), RoundedCornerShape(3.dp))
+                                    .border(1.dp, c.accent, RoundedCornerShape(3.dp))
                                     .clickable(role = Role.Button) { editPageTarget = page }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = c.accent),
-                            )
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.text_edit_page_btn),
+                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = c.accent),
+                                )
+                            }
                         }
                         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.accent.copy(alpha = 0.45f)))
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        val words = wordData?.words
-                        if (pageText.isBlank() && words.isNullOrEmpty()) {
+                        if (pageText.isBlank()) {
                             BasicText(
                                 text = if (page.ocrStatus == "PENDING") {
                                     stringResource(R.string.text_reading_status, idx + 1, pages.size)
@@ -431,72 +468,76 @@ fun TextViewScreen(
                                 },
                                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = c.secondaryText),
                             )
-                        } else if (!words.isNullOrEmpty()) {
+                        } else {
+                            val lines = remember(pageText) { pageText.replace("\r\n", "\n").split('\n') }
                             CompositionLocalProvider(
                                 LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                             ) {
-                                FlowRow(
+                                Column(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    words.forEachIndexed { wordIdx, w ->
-                                        val isUnsure = settings.markUnsure && !w.fixedByUser &&
-                                            w.confidence < ReadingOrderFormatter.UNSURE_CONFIDENCE_THRESHOLD
-                                        val isMatch = normFind.isNotEmpty() &&
-                                            SearchNormalizer.normalize(w.text).contains(normFind)
-                                        BasicText(
-                                            text = w.text,
-                                            modifier = Modifier
-                                                .then(
-                                                    if (isMatch) {
-                                                        Modifier.background(c.accent.copy(alpha = 0.35f), RoundedCornerShape(2.dp))
-                                                    } else {
-                                                        Modifier
-                                                    },
-                                                )
-                                                .then(
-                                                    if (isUnsure) {
-                                                        Modifier.drawBehind {
-                                                            drawLine(
-                                                                color = TextAmber,
-                                                                start = Offset(0f, size.height),
-                                                                end = Offset(size.width, size.height),
-                                                                strokeWidth = 2.dp.toPx(),
-                                                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)),
-                                                            )
+                                    for (line in lines) {
+                                        if (line.isBlank()) {
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            continue
+                                        }
+                                        val tokens = line.split(' ').filter { it.isNotEmpty() }
+                                        FlowRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            for (tok in tokens) {
+                                                val unsureEntry = unsureMap[tok]
+                                                val isMatch = normFind.isNotEmpty() &&
+                                                    SearchNormalizer.normalize(tok).contains(normFind)
+                                                BasicText(
+                                                    text = tok,
+                                                    modifier = Modifier
+                                                        .then(
+                                                            if (isMatch) {
+                                                                Modifier.background(c.accent.copy(alpha = 0.42f), RoundedCornerShape(2.dp))
+                                                            } else {
+                                                                Modifier
+                                                            },
+                                                        )
+                                                        .then(
+                                                            if (unsureEntry != null) {
+                                                                Modifier.drawBehind {
+                                                                    drawLine(
+                                                                        color = TextAmber,
+                                                                        start = Offset(0f, size.height),
+                                                                        end = Offset(size.width, size.height),
+                                                                        strokeWidth = 2.dp.toPx(),
+                                                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)),
+                                                                    )
+                                                                }
+                                                            } else {
+                                                                Modifier
+                                                            },
+                                                        )
+                                                        .clickable {
+                                                            if (unsureEntry != null) {
+                                                                fixTarget = FixWordTarget(page.id, unsureEntry.first, unsureEntry.second)
+                                                            } else {
+                                                                editPageTarget = page
+                                                            }
                                                         }
-                                                    } else {
-                                                        Modifier
-                                                    },
+                                                        .padding(horizontal = 1.dp, vertical = 1.dp),
+                                                    style = TextStyle(
+                                                        fontFamily = font,
+                                                        fontSize = 16.sp,
+                                                        lineHeight = lineHeightSp,
+                                                        color = c.textStrong,
+                                                        textDirection = if (isRtl) TextDirection.Rtl else TextDirection.Content,
+                                                    ),
                                                 )
-                                                .clickable { fixTarget = FixWordTarget(page.id, wordIdx, w) }
-                                                .padding(horizontal = 1.dp, vertical = 1.dp),
-                                            style = TextStyle(
-                                                fontFamily = font,
-                                                fontSize = 16.sp,
-                                                lineHeight = lineHeightSp,
-                                                color = c.textStrong,
-                                                textDirection = if (isRtl) TextDirection.Rtl else TextDirection.Content,
-                                            ),
-                                        )
+                                            }
+                                        }
                                     }
                                 }
                             }
-                        } else {
-                            BasicText(
-                                text = pageText,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { editPageTarget = page },
-                                style = TextStyle(
-                                    fontFamily = font,
-                                    fontSize = 16.sp,
-                                    lineHeight = lineHeightSp,
-                                    color = c.textStrong,
-                                    textDirection = if (isRtl) TextDirection.Rtl else TextDirection.Content,
-                                ),
-                            )
                         }
                     }
                 }
