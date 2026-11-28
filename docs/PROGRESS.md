@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 10 — Backup and restore (🧪 waiting for the owner's test)
-- **Current step:** Ready to test `v0.10.0-beta.1` on Samsung Galaxy S24 Ultra
-- **Last test version:** `v0.10.0-beta.1` (Block 10)
+- **Current block:** Block 10 — Backup and restore (✅ closed — waiting for the owner to say when to start Block 11)
+- **Current step:** Done — merged into `main` and tagged `v0.10.0`
+- **Last test version:** `v0.10.0` (Block 10)
 
 ## Owner's phone
 
@@ -34,7 +34,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 7 | Home, tags, search by name, recycle bin | ✅ | 2026-11-28 | ok it works fine now |
 | 8 | Reading text and the Text view | ✅ | 2026-11-29 | ok everything works fine |
 | 9 | Settings and theme | ✅ | 2026-11-29 | 1)yes looks good 2)yes 3)yes 4)works 5)works 6)works 7)github opened |
-| 10 | Backup and restore | 🧪 | | |
+| 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
 | 11 | App lock | ⬜ | | |
 | 12 | New-version notice and in-app update | ⬜ | | |
 | 13 | Screenshot card | ⬜ | | |
@@ -296,3 +296,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Closed Block 7 (`v0.07.0`). Built full Holo `HomeScreen` (List/Grid remembered, `ALL DOCS (n) ▾` tag filter + counts, Sort remembered, Select mode, `⋮` menu + 5 s Undo, Arabic/Urdu/Kannada script rendering, FTS4 live search by name, Gallery import on Empty state), `ManageTagsScreen`, `RecycleBinScreen`, and daily 30-day `TrashPurgeWorker`. Also improved book-cover edge detection, live-quad Auto Crop fallback, smooth `TextureView` + 120–160 ms exit transition, and background CameraX + DocAligner singleton pre-warming. Owner verified on Samsung Galaxy S24 Ultra ("ok it works fine now"). Merged `block-07-home-tags-search-bin` into `main` and tagged `v0.07.0`. Waiting for owner to say when to start Block 8. |
 | 2026-11-29 | Closed Block 8 (`v0.08.0`). Built background offline OCR (`ReadTextWorker` + `OcrCoordinator` with ML Kit Latin / Tesseract 5 `tessdata_fast`), top-to-bottom block reading order & noise filtering (`ReadingOrderFormatter`), invisible searchable PDF text layer (`PdfBuilder`), normalized FTS4 + LIKE search across document names and page text with snippets on Home, Holo `TextViewScreen` (`VIEW PAGE`, opt-in `LENS` handwriting helper with clipboard auto-save on return, prominent `EDIT`, unsure-word underlines + Fix popup, Find with `‹ ›` auto-scroll, `READ IN…`, `COPY ALL · SHARE · SAVE AS` `.txt`/`.docx`), and reading-text status + Name-from-page (`USE | ✕`) on Review and Document screens. Owner verified on Samsung Galaxy S24 Ultra ("ok everything works fine"). Merged `block-08-ocr-text-view` into `main` and tagged `v0.08.0`. Waiting for owner to say when to start Block 9. |
 | 2026-11-29 | Closed Block 9 (`v0.09.0`). Built Holo Settings screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, `AboutScreen`) opened from the Home top-left gear icon, wired all DataStore setters + unit tests (`Block9SettingsThemeTest`), and applied Dark / Light / Same as phone Holo themes live across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (Camera & Crop stay black; scanned pages stay white). All tests, release lint, and R8 release builds passed (51.31 MB GitHub / 41.99 MB F-Droid CLEAN). Owner verified all 7 items on Samsung Galaxy S24 Ultra. Merged `block-09-settings-theme` into `main` and tagged `v0.09.0`. Waiting for owner to say when to start Block 10. |
+| 2026-11-29 | Closed Block 10 (`v0.10.0`). Built `.smbackup` Format v1 (`docs/backup-format.md`), AES-256-GCM streaming encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, AAD header), S1/S2 hardened `BackupArchive` + legacy Abdul's Scanner import, additive `BackupManager`, weekly `AutoBackupWorker` with configurable Day, Time picker, Keep count (`1/3/5/10/All`), failure notification + Home red banner, Holo `BackupScreens`, `Block10BackupSecurityTest`, and S15 security review (`docs/security/block-10.md`). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works"). Merged `block-10-backup-restore` into `main` and tagged `v0.10.0`. Waiting for owner to say when to start Block 11. |
