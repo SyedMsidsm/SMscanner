@@ -476,7 +476,14 @@
     <string name="backup_auto_drive_note">Google Drive folders usually can\'t be chosen here. Use Back up now to save a file to Drive.</string>
     <string name="backup_auto_sec_when">WHEN</string>
     <string name="backup_auto_day">Day</string>
+    <string name="backup_auto_time">Time</string>
     <string name="backup_auto_keep">Keep</string>
+    <string name="backup_auto_keep_count">The last %1$d automatic backups. Older ones are deleted.</string>
+    <string name="backup_auto_keep_one">Only the newest automatic backup. Older ones are deleted.</string>
+    <string name="backup_auto_keep_all">Keep all automatic backups (never delete old ones).</string>
+    <string name="backup_auto_keep_opt_one">Last 1 backup</string>
+    <string name="backup_auto_keep_opt_many">Last %1$d backups</string>
+    <string name="backup_auto_keep_opt_all">Keep all</string>
     <string name="backup_auto_keep_sub">The last 3 automatic backups. Older ones are deleted.</string>
     <string name="backup_auto_rules_note">Runs only when something changed since the last backup, and not while the battery or storage is low.</string>
     <string name="backup_auto_sec_status">STATUS</string>

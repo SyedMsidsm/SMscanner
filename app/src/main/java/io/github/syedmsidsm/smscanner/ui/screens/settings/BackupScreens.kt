@@ -575,6 +575,8 @@ fun AutoBackupScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showDayDialog by remember { mutableStateOf(false) }
+    var showTimeDialog by remember { mutableStateOf(false) }
+    var showKeepDialog by remember { mutableStateOf(false) }
     val startedToast = stringResource(R.string.backup_auto_run_started)
 
     val notifLauncher = rememberLauncherForActivityResult(
@@ -593,7 +595,7 @@ fun AutoBackupScreen(
         scope.launch {
             settingsRepository.setAutoBackupFolder(uri.toString(), label)
             if (settings.autoBackup) {
-                AutoBackupWorker.schedule(context, true)
+                AutoBackupWorker.schedule(context, true, settings.autoBackupDay, settings.autoBackupHour, settings.autoBackupMinute)
             }
         }
     }
@@ -608,7 +610,7 @@ fun AutoBackupScreen(
         }
         scope.launch {
             settingsRepository.setAutoBackup(enabled)
-            AutoBackupWorker.schedule(context, enabled)
+            AutoBackupWorker.schedule(context, enabled, settings.autoBackupDay, settings.autoBackupHour, settings.autoBackupMinute)
             if (enabled && settings.autoBackupFolderUri.isNullOrBlank()) {
                 folderPicker.launch(null)
             }
@@ -691,17 +693,22 @@ fun AutoBackupScreen(
                 onClick = { showDayDialog = true },
             )
             BackupDivider()
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-                BasicText(
-                    text = stringResource(R.string.backup_auto_keep),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
-                )
-                Spacer(modifier = Modifier.height(3.dp))
-                BasicText(
-                    text = stringResource(R.string.backup_auto_keep_sub),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
-                )
+            BackupPrefRow(
+                title = stringResource(R.string.backup_auto_time),
+                summary = formatBackupTime(settings.autoBackupHour, settings.autoBackupMinute),
+                onClick = { showTimeDialog = true },
+            )
+            BackupDivider()
+            val keepSummary = when (settings.autoBackupKeep) {
+                0 -> stringResource(R.string.backup_auto_keep_all)
+                1 -> stringResource(R.string.backup_auto_keep_one)
+                else -> stringResource(R.string.backup_auto_keep_count, settings.autoBackupKeep)
             }
+            BackupPrefRow(
+                title = stringResource(R.string.backup_auto_keep),
+                summary = keepSummary,
+                onClick = { showKeepDialog = true },
+            )
             BackupDivider()
             BasicText(
                 text = stringResource(R.string.backup_auto_rules_note),
@@ -750,7 +757,12 @@ fun AutoBackupScreen(
                             .fillMaxWidth()
                             .clickable(role = Role.RadioButton) {
                                 showDayDialog = false
-                                scope.launch { settingsRepository.setAutoBackupDay(day) }
+                                scope.launch {
+                                    settingsRepository.setAutoBackupDay(day)
+                                    if (settings.autoBackup) {
+                                        AutoBackupWorker.schedule(context, true, day, settings.autoBackupHour, settings.autoBackupMinute)
+                                    }
+                                }
                             }
                             .padding(horizontal = 18.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -764,11 +776,146 @@ fun AutoBackupScreen(
                             selected = settings.autoBackupDay == day,
                             onClick = {
                                 showDayDialog = false
-                                scope.launch { settingsRepository.setAutoBackupDay(day) }
+                                scope.launch {
+                                    settingsRepository.setAutoBackupDay(day)
+                                    if (settings.autoBackup) {
+                                        AutoBackupWorker.schedule(context, true, day, settings.autoBackupHour, settings.autoBackupMinute)
+                                    }
+                                }
                             },
                         )
                     }
                     if (day < 7) BackupDivider()
+                }
+            }
+        }
+    }
+
+    if (showTimeDialog) {
+        var hour24 by remember(settings.autoBackupHour) { mutableIntStateOf(settings.autoBackupHour) }
+        var minute by remember(settings.autoBackupMinute) { mutableIntStateOf(settings.autoBackupMinute) }
+        val isPm = hour24 >= 12
+        val hour12 = when (val h = hour24 % 12) { 0 -> 12; else -> h }
+
+        HoloDialog(
+            title = stringResource(R.string.backup_auto_time),
+            onDismissRequest = { showTimeDialog = false },
+            negativeText = stringResource(R.string.dialog_cancel),
+            onNegative = { showTimeDialog = false },
+            positiveText = stringResource(R.string.review_save_btn),
+            onPositive = {
+                showTimeDialog = false
+                scope.launch {
+                    settingsRepository.setAutoBackupTime(hour24, minute)
+                    if (settings.autoBackup) {
+                        AutoBackupWorker.schedule(context, true, settings.autoBackupDay, hour24, minute)
+                    }
+                }
+            },
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+            ) {
+                // Hour stepper
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BasicText(
+                        text = "+",
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { hour24 = (hour24 + 1) % 24 }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = c.accent),
+                    )
+                    BasicText(
+                        text = String.format(Locale.US, "%02d", hour12),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 26.sp, color = c.textStrong),
+                    )
+                    BasicText(
+                        text = "−",
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { hour24 = (hour24 + 23) % 24 }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = c.accent),
+                    )
+                }
+                BasicText(":", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 26.sp, color = c.textStrong))
+                // Minute stepper (15-min steps)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    BasicText(
+                        text = "+",
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { minute = (minute + 15) % 60 }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = c.accent),
+                    )
+                    BasicText(
+                        text = String.format(Locale.US, "%02d", minute),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 26.sp, color = c.textStrong),
+                    )
+                    BasicText(
+                        text = "−",
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { minute = (minute + 45) % 60 }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = c.accent),
+                    )
+                }
+                // AM / PM toggle
+                Box(
+                    modifier = Modifier
+                        .background(c.accent.copy(alpha = 0.16f), RoundedCornerShape(4.dp))
+                        .clickable(role = Role.Button) { hour24 = (hour24 + 12) % 24 }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    BasicText(
+                        text = if (isPm) "PM" else "AM",
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.accent),
+                    )
+                }
+            }
+        }
+    }
+
+    if (showKeepDialog) {
+        val options = listOf(1, 3, 5, 10, 0)
+        HoloDialog(
+            title = stringResource(R.string.backup_auto_keep),
+            onDismissRequest = { showKeepDialog = false },
+            negativeText = stringResource(R.string.dialog_cancel),
+            onNegative = { showKeepDialog = false },
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                options.forEachIndexed { idx, count ->
+                    val label = when (count) {
+                        0 -> stringResource(R.string.backup_auto_keep_opt_all)
+                        1 -> stringResource(R.string.backup_auto_keep_opt_one)
+                        else -> stringResource(R.string.backup_auto_keep_opt_many, count)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.RadioButton) {
+                                showKeepDialog = false
+                                scope.launch { settingsRepository.setAutoBackupKeep(count) }
+                            }
+                            .padding(horizontal = 18.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BasicText(
+                            text = label,
+                            modifier = Modifier.weight(1f),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 16.sp, color = c.textStrong),
+                        )
+                        HoloRadio(
+                            selected = settings.autoBackupKeep == count,
+                            onClick = {
+                                showKeepDialog = false
+                                scope.launch { settingsRepository.setAutoBackupKeep(count) }
+                            },
+                        )
+                    }
+                    if (idx < options.lastIndex) BackupDivider()
                 }
             }
         }
@@ -833,6 +980,12 @@ private fun dayOfWeekName(day: Int): String = when (day) {
     5 -> "Friday"
     6 -> "Saturday"
     else -> "Sunday"
+}
+
+private fun formatBackupTime(hour24: Int, minute: Int): String {
+    val isPm = hour24 >= 12
+    val h12 = when (val h = hour24 % 12) { 0 -> 12; else -> h }
+    return String.format(Locale.US, "%02d:%02d %s", h12, minute.coerceIn(0, 59), if (isPm) "PM" else "AM")
 }
 
 private fun formatBackupSize(bytes: Long): String {

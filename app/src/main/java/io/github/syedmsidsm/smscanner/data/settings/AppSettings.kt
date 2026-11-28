@@ -49,6 +49,9 @@ data class AppSettings(
     // Backup & restore
     val autoBackup: Boolean = false,
     val autoBackupDay: Int = 7, // 1=Mon .. 7=Sun
+    val autoBackupHour: Int = 3, // 0..23 (default 03:00 AM)
+    val autoBackupMinute: Int = 0, // 0..59
+    val autoBackupKeep: Int = 3, // 1, 3, 5, 10, or 0 = keep all
     val autoBackupFolderUri: String? = null,
     val autoBackupFolderLabel: String? = null,
     val protectBackups: Boolean = false,

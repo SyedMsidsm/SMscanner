@@ -49,6 +49,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             shareAs = enumOrDefault(prefs[Keys.SHARE_AS], defaults.shareAs),
             autoBackup = prefs[Keys.AUTO_BACKUP] ?: defaults.autoBackup,
             autoBackupDay = prefs[Keys.AUTO_BACKUP_DAY] ?: defaults.autoBackupDay,
+            autoBackupHour = prefs[Keys.AUTO_BACKUP_HOUR] ?: defaults.autoBackupHour,
+            autoBackupMinute = prefs[Keys.AUTO_BACKUP_MINUTE] ?: defaults.autoBackupMinute,
+            autoBackupKeep = prefs[Keys.AUTO_BACKUP_KEEP] ?: defaults.autoBackupKeep,
             autoBackupFolderUri = prefs[Keys.AUTO_BACKUP_FOLDER_URI],
             autoBackupFolderLabel = prefs[Keys.AUTO_BACKUP_FOLDER_LABEL],
             protectBackups = prefs[Keys.PROTECT_BACKUPS] ?: defaults.protectBackups,
@@ -177,6 +180,17 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.AUTO_BACKUP_DAY] = dayOfWeek.coerceIn(1, 7) }
     }
 
+    suspend fun setAutoBackupTime(hour: Int, minute: Int) {
+        dataStore.edit {
+            it[Keys.AUTO_BACKUP_HOUR] = hour.coerceIn(0, 23)
+            it[Keys.AUTO_BACKUP_MINUTE] = minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun setAutoBackupKeep(keepCount: Int) {
+        dataStore.edit { it[Keys.AUTO_BACKUP_KEEP] = keepCount.coerceAtLeast(0) }
+    }
+
     suspend fun setAutoBackupFolder(uri: String?, label: String?) {
         dataStore.edit { prefs ->
             if (uri == null) prefs.remove(Keys.AUTO_BACKUP_FOLDER_URI) else prefs[Keys.AUTO_BACKUP_FOLDER_URI] = uri
@@ -221,6 +235,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val SHARE_AS = stringPreferencesKey("shareAs")
         val AUTO_BACKUP = booleanPreferencesKey("autoBackup")
         val AUTO_BACKUP_DAY = intPreferencesKey("autoBackupDay")
+        val AUTO_BACKUP_HOUR = intPreferencesKey("autoBackupHour")
+        val AUTO_BACKUP_MINUTE = intPreferencesKey("autoBackupMinute")
+        val AUTO_BACKUP_KEEP = intPreferencesKey("autoBackupKeep")
         val AUTO_BACKUP_FOLDER_URI = stringPreferencesKey("autoBackupFolderUri")
         val AUTO_BACKUP_FOLDER_LABEL = stringPreferencesKey("autoBackupFolderLabel")
         val PROTECT_BACKUPS = booleanPreferencesKey("protectBackups")

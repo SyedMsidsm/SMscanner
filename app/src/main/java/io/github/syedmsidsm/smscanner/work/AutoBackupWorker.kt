@@ -68,7 +68,9 @@ class AutoBackupWorker(
             ) ?: throw IllegalStateException("Could not create backup file in chosen folder")
 
             container.backupManager.writeBackupToUri(childUri, password = null)
-            pruneOldAutomaticBackups(treeUri, treeDocId, keep = 3)
+            if (settings.autoBackupKeep > 0) {
+                pruneOldAutomaticBackups(treeUri, treeDocId, keep = settings.autoBackupKeep)
+            }
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -147,20 +149,44 @@ class AutoBackupWorker(
         private const val NOTIF_ID = 1001
         val AUTO_BACKUP_NAME_REGEX = Regex("^SMscanner-backup-\\d{4}-\\d{2}-\\d{2}-\\d{4}\\.smbackup$")
 
-        fun schedule(context: Context, enabled: Boolean) {
+        fun schedule(
+            context: Context,
+            enabled: Boolean,
+            dayOfWeek: Int = 7,
+            hour: Int = 3,
+            minute: Int = 0,
+        ) {
             val wm = WorkManager.getInstance(context.applicationContext)
             if (!enabled) {
                 wm.cancelUniqueWork(UNIQUE_PERIODIC)
                 return
             }
+            val delayMs = computeInitialDelayMs(dayOfWeek, hour, minute)
             val constraints = Constraints.Builder()
                 .setRequiresStorageNotLow(true)
                 .setRequiresBatteryNotLow(true)
                 .build()
             val req = PeriodicWorkRequestBuilder<AutoBackupWorker>(7, TimeUnit.DAYS)
+                .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
                 .setConstraints(constraints)
                 .build()
             wm.enqueueUniquePeriodicWork(UNIQUE_PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, req)
+        }
+
+        fun computeInitialDelayMs(dayOfWeek: Int, hour: Int, minute: Int, nowMs: Long = System.currentTimeMillis()): Long {
+            val cal = java.util.Calendar.getInstance().apply { timeInMillis = nowMs }
+            // Convert ISO day (1=Mon..7=Sun) to Calendar day (Calendar.SUNDAY=1 .. SATURDAY=7)
+            val targetCalDay = if (dayOfWeek == 7) java.util.Calendar.SUNDAY else dayOfWeek + 1
+            cal.set(java.util.Calendar.HOUR_OF_DAY, hour.coerceIn(0, 23))
+            cal.set(java.util.Calendar.MINUTE, minute.coerceIn(0, 59))
+            cal.set(java.util.Calendar.SECOND, 0)
+            cal.set(java.util.Calendar.MILLISECOND, 0)
+            var daysAhead = (targetCalDay - cal.get(java.util.Calendar.DAY_OF_WEEK) + 7) % 7
+            if (daysAhead == 0 && cal.timeInMillis <= nowMs) {
+                daysAhead = 7
+            }
+            cal.add(java.util.Calendar.DAY_OF_YEAR, daysAhead)
+            return (cal.timeInMillis - nowMs).coerceAtLeast(0L)
         }
 
         fun runNow(context: Context) {
