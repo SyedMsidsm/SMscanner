@@ -82,6 +82,9 @@ interface PageDao {
 
     @Query("DELETE FROM pages WHERE id IN (:pageIds)")
     suspend fun deleteByIds(pageIds: List<String>)
+
+    @Query("DELETE FROM pages WHERE documentId = :docId")
+    suspend fun deleteAllForDocument(docId: String)
 }
 
 @Database(

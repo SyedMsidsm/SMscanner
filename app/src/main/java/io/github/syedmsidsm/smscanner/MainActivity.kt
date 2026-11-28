@@ -113,6 +113,7 @@ class MainActivity : FragmentActivity() {
                 var pendingResumeSession by remember { mutableStateOf<ScanSession?>(null) }
                 var pendingRetakePageId by remember { mutableStateOf<String?>(null) }
                 var pendingTargetDocId by remember { mutableStateOf<String?>(null) }
+                var pendingReplaceDocPages by remember { mutableStateOf(false) }
                 val liveDocuments by container.documentRepository.observeLiveDocuments()
                     .collectAsStateWithLifecycle(initialValue = emptyList())
                 val startDestination = if (state.settings.firstRunDone) ROUTE_HOME else ROUTE_OPENING
@@ -203,6 +204,7 @@ class MainActivity : FragmentActivity() {
                             onOpenCamera = {
                                 pendingResumeSession = null
                                 pendingTargetDocId = null
+                                pendingReplaceDocPages = false
                                 if (state.settings.scanner == ScannerChoice.GOOGLE && container.googleScanner.isAvailable) {
                                     container.googleScanner.buildStartIntentSender(
                                         activity = this@MainActivity,
@@ -295,7 +297,25 @@ class MainActivity : FragmentActivity() {
                             scanSessionStore = container.scanSessionStore,
                             addPagesUseCase = container.addPagesUseCase,
                             targetDocumentId = pendingTargetDocId,
+                            replaceExistingPages = pendingReplaceDocPages,
                             onBackToCamera = {
+                                pendingRetakePageId = null
+                                if (pendingReplaceDocPages && pendingTargetDocId != null) {
+                                    // Exiting edit mode on an existing document discards the temp edit session and returns to Document
+                                    val backDocId = pendingTargetDocId!!
+                                    pendingTargetDocId = null
+                                    pendingReplaceDocPages = false
+                                    scope.launch(Dispatchers.IO) {
+                                        container.scanSessionStore.discardSession(sid)
+                                    }
+                                    if (!navController.popBackStack("document/$backDocId", inclusive = false)) {
+                                        navController.popBackStack()
+                                    }
+                                } else {
+                                    openCameraForSession()
+                                }
+                            },
+                            onAddPages = {
                                 pendingRetakePageId = null
                                 openCameraForSession()
                             },
@@ -310,6 +330,7 @@ class MainActivity : FragmentActivity() {
                                 pendingRetakePageId = null
                                 pendingResumeSession = null
                                 pendingTargetDocId = null
+                                pendingReplaceDocPages = false
                                 viewModel.refreshUnfinishedSession()
                                 navController.navigate("document/$savedDocId") {
                                     popUpTo(ROUTE_HOME) { inclusive = false }
@@ -328,7 +349,20 @@ class MainActivity : FragmentActivity() {
                                 pendingResumeSession = null
                                 pendingRetakePageId = null
                                 pendingTargetDocId = targetId
+                                pendingReplaceDocPages = false
                                 navController.navigate(ROUTE_CAMERA)
+                            },
+                            onEditDocument = { targetId ->
+                                scope.launch {
+                                    val editSessionId = container.addPagesUseCase.openDocumentAsEditSession(targetId)
+                                    if (editSessionId != null) {
+                                        pendingResumeSession = null
+                                        pendingRetakePageId = null
+                                        pendingTargetDocId = targetId
+                                        pendingReplaceDocPages = true
+                                        navController.navigate("review/$editSessionId")
+                                    }
+                                }
                             },
                             onOpenPageViewer = { targetId, pageIndex ->
                                 navController.navigate("page_viewer/$targetId/$pageIndex")

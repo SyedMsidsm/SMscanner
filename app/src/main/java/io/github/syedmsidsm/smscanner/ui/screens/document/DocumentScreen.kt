@@ -125,6 +125,7 @@ fun DocumentScreen(
     fileStore: FileStore,
     onBack: () -> Unit,
     onAddPages: (docId: String) -> Unit,
+    onEditDocument: (docId: String) -> Unit = {},
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
 ) {
     val context = LocalContext.current
@@ -594,6 +595,13 @@ fun DocumentScreen(
                         enabled = localPages.isNotEmpty(),
                         onClick = { showShareDialog = true },
                         icon = { ShareIcon() },
+                    )
+                    DocBottomAction(
+                        label = stringResource(R.string.doc_edit),
+                        modifier = Modifier.weight(1f),
+                        enabled = localPages.isNotEmpty(),
+                        onClick = { onEditDocument(docId) },
+                        icon = { PencilIcon() },
                     )
                     DocBottomAction(
                         label = stringResource(R.string.doc_more),

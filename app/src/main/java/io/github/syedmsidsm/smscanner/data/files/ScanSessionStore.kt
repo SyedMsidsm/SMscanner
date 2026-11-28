@@ -17,7 +17,7 @@ data class ScanSessionPage(
     val unsure: Boolean = true,
     val croppedFileName: String? = null, // Perspective-warped crop; fileName stays the untouched original (SPEC Block 4 step 4)
     val rotationDeg: Int = 0,
-    val filter: PageFilter = PageFilter.MAGIC_COLOR,
+    val filter: PageFilter = PageFilter.ORIGINAL,
     val blurryDismissed: Boolean = false,
     val renderedFileName: String? = null, // Final filtered+rotated output saved on Review Done (SPEC Block 5)
 )

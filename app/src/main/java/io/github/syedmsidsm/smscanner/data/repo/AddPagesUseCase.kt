@@ -8,8 +8,10 @@ import io.github.syedmsidsm.smscanner.data.db.PageEntity
 import io.github.syedmsidsm.smscanner.data.db.SMscannerDatabase
 import io.github.syedmsidsm.smscanner.data.files.FileStore
 import io.github.syedmsidsm.smscanner.data.files.ScanSession
+import io.github.syedmsidsm.smscanner.data.files.ScanSessionPage
 import io.github.syedmsidsm.smscanner.data.files.ScanSessionStore
 import io.github.syedmsidsm.smscanner.data.settings.AppSettings
+import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline
 import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
@@ -28,21 +30,82 @@ class AddPagesUseCase(
     private val fileStore: FileStore,
     private val scanSessionStore: ScanSessionStore,
 ) {
+    /**
+     * Hydrates a temporary ScanSession from an existing saved document so the user can reopen Review
+     * to change filters, rotate, re-crop, retake, or reorder pages.
+     */
+    suspend fun openDocumentAsEditSession(docId: String): String? = withContext(Dispatchers.IO) {
+        val doc = database.documentDao().getById(docId) ?: return@withContext null
+        val pages = database.pageDao().getPages(docId)
+        if (pages.isEmpty()) return@withContext null
+        var session = scanSessionStore.createNewSession(doc.createdAt).copy(docName = doc.name)
+        val sessionPages = ArrayList<ScanSessionPage>(pages.size)
+        for (p in pages) {
+            val (pageId, destOrig) = scanSessionStore.newPageFile(session.sessionId)
+            val origSrc = p.originalPath?.let { fileStore.resolve(it) }?.takeIf { it.exists() }
+                ?: fileStore.resolve(p.sourcePath)
+            if (!origSrc.exists()) continue
+            copyAtomically(origSrc, destOrig)
+
+            val srcFile = fileStore.resolve(p.sourcePath)
+            var croppedName: String? = null
+            if (srcFile.exists() && srcFile.canonicalPath != origSrc.canonicalPath) {
+                val destCrop = scanSessionStore.croppedPageFile(session.sessionId, pageId)
+                copyAtomically(srcFile, destCrop)
+                croppedName = destCrop.name
+            }
+
+            val parsedCorners = p.cropQuad
+                ?.trim()
+                ?.removePrefix("[")
+                ?.removeSuffix("]")
+                ?.split(",")
+                ?.mapNotNull { it.trim().toFloatOrNull() }
+                ?.takeIf { it.size == 8 }
+            val filter = runCatching { PageFilter.valueOf(p.filter) }.getOrDefault(PageFilter.ORIGINAL)
+
+            sessionPages.add(
+                ScanSessionPage(
+                    id = pageId,
+                    fileName = destOrig.name,
+                    capturedAt = p.createdAt,
+                    blurry = false,
+                    corners = parsedCorners,
+                    edgeConfidence = 1f,
+                    unsure = false,
+                    croppedFileName = croppedName,
+                    rotationDeg = p.rotation,
+                    filter = filter,
+                    blurryDismissed = true,
+                ),
+            )
+        }
+        if (sessionPages.isEmpty()) {
+            scanSessionStore.discardSession(session.sessionId)
+            return@withContext null
+        }
+        session = session.copy(pages = sessionPages)
+        scanSessionStore.saveSession(session)
+        session.sessionId
+    }
+
     suspend fun saveSession(
         session: ScanSession,
         settings: AppSettings,
         targetDocumentId: String? = null,
+        replaceExistingPages: Boolean = false,
         beforeDbCommitHook: (() -> Unit)? = null,
     ): String = withContext(Dispatchers.IO) {
         require(session.pages.isNotEmpty()) { "Cannot save an empty scan session" }
         val now = System.currentTimeMillis()
-        val isAppending = targetDocumentId != null
+        val isAppending = targetDocumentId != null && !replaceExistingPages
+        val isReplacing = targetDocumentId != null && replaceExistingPages
         val docId = targetDocumentId ?: UUID.randomUUID().toString().lowercase()
         val createdFiles = ArrayList<File>()
 
         try {
-            val existingPages = if (isAppending) database.pageDao().getPages(docId) else emptyList()
-            val startPos = existingPages.size
+            val existingPages = if (targetDocumentId != null) database.pageDao().getPages(docId) else emptyList()
+            val startPos = if (isAppending) existingPages.size else 0
             val newPageEntities = ArrayList<PageEntity>(session.pages.size)
 
             for ((idx, sp) in session.pages.withIndex()) {
@@ -134,34 +197,55 @@ class AddPagesUseCase(
             database.withTransaction {
                 val docDao = database.documentDao()
                 val pageDao = database.pageDao()
-                if (isAppending) {
-                    val existingDoc = docDao.getById(docId)
-                        ?: error("Target document $docId not found")
-                    pageDao.insertAll(newPageEntities)
-                    val allCount = existingPages.size + newPageEntities.size
-                    val cover = existingDoc.coverPageId ?: newPageEntities.first().id
-                    docDao.updatePageSummary(docId, allCount, cover, now)
-                } else {
-                    val searchRowId = docDao.nextSearchRowId()
-                    val doc = DocumentEntity(
-                        id = docId,
-                        searchRowId = searchRowId,
-                        name = docName,
-                        kind = "SCAN",
-                        createdAt = now,
-                        updatedAt = now,
-                        pageCount = newPageEntities.size,
-                        coverPageId = newPageEntities.first().id,
-                        pageSize = settings.pageSize.name,
-                        locked = 0,
-                        deletedAt = null,
-                        pdfBuiltAt = null,
-                        mirrorUri = null,
-                        sourceName = null,
-                    )
-                    docDao.upsert(doc)
-                    pageDao.insertAll(newPageEntities)
-                    docDao.upsertSearchIndex(searchRowId, docName, "")
+                when {
+                    isReplacing -> {
+                        val existingDoc = docDao.getById(docId)
+                            ?: error("Target document $docId not found")
+                        pageDao.deleteAllForDocument(docId)
+                        pageDao.insertAll(newPageEntities)
+                        docDao.rename(docId, docName, now)
+                        docDao.updatePageSummary(docId, newPageEntities.size, newPageEntities.first().id, now)
+                        docDao.upsertSearchIndex(existingDoc.searchRowId, docName, "")
+                    }
+                    isAppending -> {
+                        val existingDoc = docDao.getById(docId)
+                            ?: error("Target document $docId not found")
+                        pageDao.insertAll(newPageEntities)
+                        val allCount = existingPages.size + newPageEntities.size
+                        val cover = existingDoc.coverPageId ?: newPageEntities.first().id
+                        docDao.updatePageSummary(docId, allCount, cover, now)
+                    }
+                    else -> {
+                        val searchRowId = docDao.nextSearchRowId()
+                        val doc = DocumentEntity(
+                            id = docId,
+                            searchRowId = searchRowId,
+                            name = docName,
+                            kind = "SCAN",
+                            createdAt = now,
+                            updatedAt = now,
+                            pageCount = newPageEntities.size,
+                            coverPageId = newPageEntities.first().id,
+                            pageSize = settings.pageSize.name,
+                            locked = 0,
+                            deletedAt = null,
+                            pdfBuiltAt = null,
+                            mirrorUri = null,
+                            sourceName = null,
+                        )
+                        docDao.upsert(doc)
+                        pageDao.insertAll(newPageEntities)
+                        docDao.upsertSearchIndex(searchRowId, docName, "")
+                    }
+                }
+            }
+
+            if (isReplacing) {
+                for (old in existingPages) {
+                    fileStore.resolve(old.sourcePath).delete()
+                    old.originalPath?.let { fileStore.resolve(it).delete() }
+                    fileStore.resolve(old.renderedPath).delete()
+                    fileStore.resolve(old.thumbPath).delete()
                 }
             }
 
@@ -170,7 +254,7 @@ class AddPagesUseCase(
             docId
         } catch (t: Throwable) {
             // Roll back any newly written files so a crash never leaves orphaned or half-saved artifacts
-            if (!isAppending) {
+            if (targetDocumentId == null) {
                 fileStore.deleteDocumentFiles(docId)
             } else {
                 createdFiles.forEach { it.delete() }

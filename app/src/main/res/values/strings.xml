@@ -181,6 +181,7 @@
     <!-- Block 6: Document screen, Share sheet, More menu, Page viewer -->
     <string name="doc_add">ADD</string>
     <string name="doc_share">SHARE</string>
+    <string name="doc_edit">EDIT</string>
     <string name="doc_more">MORE</string>
     <string name="doc_save_gallery">SAVE</string>
     <string name="doc_move">MOVE</string>

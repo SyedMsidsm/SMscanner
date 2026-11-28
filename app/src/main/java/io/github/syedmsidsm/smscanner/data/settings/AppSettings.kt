@@ -32,7 +32,7 @@ data class AppSettings(
     val volumeKeysShoot: Boolean = false,
     val scanner: ScannerChoice = ScannerChoice.SMSCANNER,
     val cropScreen: CropScreenMode = CropScreenMode.ONLY_WHEN_UNSURE,
-    val startFilter: PageFilter = PageFilter.MAGIC_COLOR,
+    val startFilter: PageFilter = PageFilter.ORIGINAL,
     val offerScreenshots: Boolean = false,
     // Text recognition
     val readText: Boolean = true,

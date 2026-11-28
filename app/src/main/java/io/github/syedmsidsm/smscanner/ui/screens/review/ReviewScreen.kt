@@ -112,7 +112,9 @@ fun ReviewScreen(
     scanSessionStore: ScanSessionStore,
     addPagesUseCase: AddPagesUseCase,
     targetDocumentId: String? = null,
+    replaceExistingPages: Boolean = false,
     onBackToCamera: () -> Unit,
+    onAddPages: () -> Unit = onBackToCamera,
     onRetakePage: (pageId: String) -> Unit,
     onOpenCrop: (sessionId: String, pageId: String) -> Unit,
     onDoneSaved: (docId: String) -> Unit,
@@ -403,6 +405,7 @@ fun ReviewScreen(
                                         session = updated,
                                         settings = settings,
                                         targetDocumentId = targetDocumentId,
+                                        replaceExistingPages = replaceExistingPages,
                                     )
                                     PdfRebuildWorker.enqueue(context, savedDocId)
                                     onDoneSaved(savedDocId)
@@ -762,7 +765,7 @@ fun ReviewScreen(
                 ReviewBottomAction(
                     label = stringResource(R.string.review_add),
                     modifier = Modifier.weight(1f),
-                    onClick = onBackToCamera,
+                    onClick = onAddPages,
                     icon = { AddPageIcon() },
                 )
                 ReviewBottomAction(
