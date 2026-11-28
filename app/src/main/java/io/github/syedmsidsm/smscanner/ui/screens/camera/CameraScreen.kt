@@ -119,6 +119,7 @@ import io.github.syedmsidsm.smscanner.domain.scan.CaptureGuidance
 import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
 import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.EdgeFinder
+import io.github.syedmsidsm.smscanner.domain.scan.EdgeResult
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceHint
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceState
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
@@ -578,6 +579,7 @@ fun CameraScreen(
             runCatching { sound.play(MediaActionSound.SHUTTER_CLICK) }
         }
         val blurryNow = lastFrameBlurry
+        val liveQuadSnapshot = liveQuad
         scope.launch {
             val current = session ?: withContext(Dispatchers.IO) { scanSessionStore.createNewSession() }
             activeSessionId = current.sessionId
@@ -594,9 +596,20 @@ fun CameraScreen(
                         scope.launch {
                             try {
                                 ImageOrientation.bakeUprightJpeg(destFile)
-                                val (normCorners, conf, unsure) = withContext(Dispatchers.IO) {
+                                val (rawCorners, rawConf, rawUnsure) = withContext(Dispatchers.IO) {
                                     detectNormalizedCorners(edgeFinder, destFile)
                                 }
+                                // Fall back to the locked live green outline if post-capture detection missed or was unsure
+                                val useLiveFallback = (rawCorners == null || rawUnsure) &&
+                                    liveQuadSnapshot != null &&
+                                    !CropGeometry.isCrossedOrInvalid(liveQuadSnapshot)
+                                val normCorners = if (useLiveFallback) {
+                                    CropGeometry.toNormalizedList(liveQuadSnapshot!!)
+                                } else {
+                                    rawCorners
+                                }
+                                val conf = if (useLiveFallback) maxOf(rawConf, EdgeResult.UNSURE_CONFIDENCE_THRESHOLD) else rawConf
+                                val unsure = if (useLiveFallback) false else rawUnsure
                                 val shouldOpenCrop = when (settings.cropScreen) {
                                     CropScreenMode.AFTER_EVERY_PHOTO -> true
                                     CropScreenMode.ONLY_WHEN_UNSURE -> unsure
@@ -780,6 +793,8 @@ fun CameraScreen(
                         modifier = Modifier.fillMaxSize(),
                         factory = { ctx ->
                             PreviewView(ctx).apply {
+                                // TextureView (COMPATIBLE) composes smoothly with Compose transitions without black-hole flicker
+                                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                                 scaleType = PreviewView.ScaleType.FILL_CENTER
                                 @SuppressLint("ClickableViewAccessibility")
                                 setOnTouchListener { v, event ->

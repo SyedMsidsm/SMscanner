@@ -167,7 +167,6 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
             false,
             false,
         )
-        if (ownedInput) nnInput.release()
         val output = synchronized(dnn) {
             dnn.setInput(blob)
             dnn.forward()
@@ -176,11 +175,16 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
 
         val neuralResult = decodeHeatmapOutput(output, origW, origH, normalize, t0)
         output.release()
-        if (neuralResult.quad != null) return neuralResult
+        if (neuralResult.quad != null) {
+            if (ownedInput) nnInput.release()
+            return neuralResult
+        }
 
-        // Instant fallback to classic OpenCV on the same BGR Mat when neural misses a corner (high-confidence only to avoid dark-room false positives)
-        val fb = fallback.findEdgesBgr(bgr, workLongSide = if (normalize) 480 else 1000, t0 = t0)
-        if (fb.quad == null || fb.confidence < 0.75f) return neuralResult
+        // Instant fallback to classic OpenCV on the auto-gain-lifted BGR Mat when neural misses a corner (e.g. dark/printed book cover)
+        val fb = fallback.findEdgesBgr(nnInput, workLongSide = if (normalize) 480 else 1000, t0 = t0)
+        if (ownedInput) nnInput.release()
+        val minFallbackConf = if (meanLuma >= 45.0) 0.60f else 0.75f
+        if (fb.quad == null || fb.confidence < minFallbackConf) return neuralResult
         val fbQuad = if (normalize) {
             val w = origW.toFloat().coerceAtLeast(1f)
             val h = origH.toFloat().coerceAtLeast(1f)
@@ -305,7 +309,7 @@ class DocAlignerEdgeFinder(private val appContext: Context) : EdgeFinder {
         private const val TAG = "DocAlignerEdgeFinder"
         private const val MODEL_FILE = "docaligner_lcnet100.onnx"
         private const val INPUT_SIZE = 256
-        private const val HEATMAP_THRESHOLD = 0.18f
-        private const val AVG_HEATMAP_THRESHOLD = 0.28f
+        private const val HEATMAP_THRESHOLD = 0.10f
+        private const val AVG_HEATMAP_THRESHOLD = 0.22f
     }
 }
