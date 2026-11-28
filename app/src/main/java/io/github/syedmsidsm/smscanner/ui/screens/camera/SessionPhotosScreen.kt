@@ -62,6 +62,7 @@ fun SessionPhotosScreen(
     scanSessionStore: ScanSessionStore,
     onBack: () -> Unit,
     onSessionDiscarded: () -> Unit,
+    onEditCrop: (sessionId: String, pageId: String) -> Unit = { _, _ -> },
 ) {
     val c = HoloTheme.colors
     val scope = rememberCoroutineScope()
@@ -74,7 +75,8 @@ fun SessionPhotosScreen(
         if (loaded != null) {
             val map = withContext(Dispatchers.IO) {
                 loaded.pages.mapNotNull { page ->
-                    val file = scanSessionStore.pageFile(loaded.sessionId, page.fileName)
+                    val displayName = page.croppedFileName ?: page.fileName
+                    val file = scanSessionStore.pageFile(loaded.sessionId, displayName)
                     ImageOrientation.decodeThumbnail(file, 480)?.let { page.id to it }
                 }.toMap()
             }
@@ -179,6 +181,9 @@ fun SessionPhotosScreen(
                             .fillMaxWidth()
                             .background(c.card)
                             .border(1.dp, c.cardBorder)
+                            .clickable(role = Role.Button) {
+                                session?.sessionId?.let { sid -> onEditCrop(sid, page.id) }
+                            }
                             .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -192,11 +197,12 @@ fun SessionPhotosScreen(
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
                                     contentDescription = null,
-                                    contentScale = ContentScale.FillBounds,
+                                    contentScale = ContentScale.Fit,
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                                // Only draw detected outline over uncropped originals
                                 val corners = page.corners
-                                if (corners != null && corners.size == 8) {
+                                if (page.croppedFileName == null && corners != null && corners.size == 8) {
                                     val outlineColor = if (page.unsure) Color(0xFFF0A020) else Color(0xFF33D69B)
                                     Canvas(modifier = Modifier.fillMaxSize()) {
                                         val path = Path().apply {

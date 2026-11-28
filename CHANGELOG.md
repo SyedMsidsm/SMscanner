@@ -2,6 +2,13 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.04.0-beta.1 (Block 4 — Crop Screen)
+
+- Added the full-screen OKEN/Holo **Crop screen** (`CropScreen`) with 8 draggable handles (4 corners + 4 parallel-moving edge middles), 2.6× circular magnifier with crosshair positioned away from your finger, and edge snapping.
+- Added perspective correction (`PerspectiveWarper`, OpenCV `warpPerspective`) that flattens and straightens every scanned page while keeping the untouched original photo so you can always re-crop later.
+- Added all 6 board states: unclear-edge banner (fades after 3 s), no-page banner, Auto Crop toggle (off = whole photo, on = detected corners), red outline + disabled Continue when corners cross, Retake (deletes photo and returns to Camera), and Back → "Discard this photo?" confirmation.
+- Wired all 3 `Crop screen after a photo` modes (`Only when unsure` default, `After every photo`, `Never`); clear pages auto-crop & straighten immediately when Auto Crop is on.
+
 ## 0.03.0 (Block 3 — Finding Page Edges & Auto Shutter)
 
 - Closed Block 3 after owner verification on Samsung Galaxy S24 Ultra: hybrid **DocAligner LCNet100** (Apache-2.0, 4.55 MB, running natively inside OpenCV 4.14.0 DNN with dim-light auto-gain lift) + high-confidence OpenCV fallback inside the OKEN/Holo camera UI (14/14 passed across normal and 35% dark-room scenes, 0 false positives on empty rooms).

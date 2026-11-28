@@ -113,12 +113,14 @@ import io.github.syedmsidsm.smscanner.data.settings.CropScreenMode
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.scan.CaptureGuidance
+import io.github.syedmsidsm.smscanner.domain.scan.CropGeometry
 import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.EdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceHint
 import io.github.syedmsidsm.smscanner.domain.scan.GuidanceState
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.domain.scan.OpenCvEdgeFinder
+import io.github.syedmsidsm.smscanner.domain.scan.PerspectiveWarper
 import io.github.syedmsidsm.smscanner.domain.scan.Quad
 import io.github.syedmsidsm.smscanner.domain.scan.QuadPoint
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
@@ -153,6 +155,7 @@ fun CameraScreen(
     volumeShutterTrigger: Int,
     onClose: () -> Unit,
     onOpenSessionPhotos: (String) -> Unit,
+    onOpenCrop: (sessionId: String, pageId: String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -235,12 +238,24 @@ fun CameraScreen(
     var isCapturing by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(session?.pages?.lastOrNull()?.fileName) {
+    // Refresh session on resume (e.g. after returning from CropScreen via Continue or Retake)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val id = session?.sessionId
+        if (id != null) {
+            scope.launch {
+                val reloaded = withContext(Dispatchers.IO) { scanSessionStore.loadSession(id) }
+                if (reloaded != null) session = reloaded
+            }
+        }
+    }
+
+    LaunchedEffect(session?.pages?.lastOrNull()?.let { it.croppedFileName ?: it.fileName }) {
         val s = session
         val last = s?.pages?.lastOrNull()
         lastThumbBitmap = if (s != null && last != null) {
+            val displayFile = last.croppedFileName ?: last.fileName
             withContext(Dispatchers.IO) {
-                ImageOrientation.decodeThumbnail(scanSessionStore.pageFile(s.sessionId, last.fileName), 240)
+                ImageOrientation.decodeThumbnail(scanSessionStore.pageFile(s.sessionId, displayFile), 240)
             }
         } else {
             null
@@ -525,6 +540,21 @@ fun CameraScreen(
                                 val (normCorners, conf, unsure) = withContext(Dispatchers.IO) {
                                     detectNormalizedCorners(edgeFinder, destFile)
                                 }
+                                val shouldOpenCrop = when (settings.cropScreen) {
+                                    CropScreenMode.AFTER_EVERY_PHOTO -> true
+                                    CropScreenMode.ONLY_WHEN_UNSURE -> unsure
+                                    CropScreenMode.NEVER -> false
+                                }
+                                var croppedName: String? = null
+                                if (!shouldOpenCrop && settings.autoCrop) {
+                                    val foundQuad = CropGeometry.fromNormalizedList(normCorners)
+                                    if (foundQuad != null && !CropGeometry.isCrossedOrInvalid(foundQuad)) {
+                                        val cropFile = scanSessionStore.croppedPageFile(current.sessionId, pageId)
+                                        if (PerspectiveWarper.warpToFile(destFile, cropFile, foundQuad)) {
+                                            croppedName = cropFile.name
+                                        }
+                                    }
+                                }
                                 val updated = withContext(Dispatchers.IO) {
                                     scanSessionStore.addPage(
                                         current,
@@ -536,10 +566,14 @@ fun CameraScreen(
                                             corners = normCorners,
                                             edgeConfidence = conf,
                                             unsure = unsure,
+                                            croppedFileName = croppedName,
                                         ),
                                     )
                                 }
                                 session = updated
+                                if (shouldOpenCrop) {
+                                    onOpenCrop(updated.sessionId, pageId)
+                                }
                             } finally {
                                 isCapturing = false
                             }

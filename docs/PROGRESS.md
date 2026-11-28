@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 4 — Crop screen (in progress)
-- **Current step:** Step 0–1 — Read 03 Crop designs and confirm "Continue" destination
-- **Last test version:** `v0.03.0` (Block 3 closed)
+- **Current block:** Block 4 — Crop screen (🧪 waiting for the owner's test)
+- **Current step:** Step 6 — Owner testing `v0.04.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.04.0-beta.1` (Block 4)
 
 ## Owner's phone
 
@@ -28,7 +28,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
 | 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
 | 3 | Finding page edges and auto shutter | ✅ | 2026-11-28 | ok lets start block 4 |
-| 4 | Crop screen | 🟡 | | |
+| 4 | Crop screen | 🧪 | | |
 | 5 | Review and filters | ⬜ | | |
 | 6 | Saving and the Document screen | ⬜ | | |
 | 7 | Home, tags, search by name, recycle bin | ⬜ | | |
@@ -168,6 +168,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (SPEC 0.4, step 3 — budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **40.88 MB**
 - `app-fdroid-release.apk`: **31.61 MB**
+
+### Block 4 — Crop screen
+
+**Settled open question (Step 1):** Owner confirmed **Continue** goes back to the Camera for the next page (and in *"After every photo"* mode opens Review / Session Photos).
+
+**Design checklist (03 Crop boards 1–6):**
+- [x] Pure black screen (`#000000`), no title bar, full-width photo
+- [x] 8 round handles (4 corners + 4 edge middles) on green `#1DB97F` outline; dragging corner moves corner, dragging edge middle translates whole edge parallel (`CropGeometry` + `CropGeometryTest`)
+- [x] 2.6× circular magnifier with crosshair while dragging, positioned away from finger
+- [x] Snapping to detected page edge within ~12 px; handles clamped inside photo
+- [x] Top pill message fades after 3 s (unclear edges, no page found, Auto Crop off); stays visible & turns outline/handles red with Continue disabled when corners cross
+- [x] Auto Crop toggle (off = whole photo, on = detected corners), Retake (deletes photo, returns to Camera), Continue (warps perspective via `PerspectiveWarper`, keeps original untouched)
+- [x] Back asks "Discard this photo?" (`KEEP EDITING | DISCARD`)
+- [x] Respects all 3 `Crop screen after a photo` modes (`Only when unsure`, `After every photo`, `Never`)
 
 ## Log
 

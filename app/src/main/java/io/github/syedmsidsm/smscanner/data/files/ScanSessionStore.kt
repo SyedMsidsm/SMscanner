@@ -14,6 +14,7 @@ data class ScanSessionPage(
     val corners: List<Float>? = null, // 8 normalized 0..1 coords: tl.x, tl.y, tr.x, tr.y, br.x, br.y, bl.x, bl.y
     val edgeConfidence: Float = 0f,
     val unsure: Boolean = true,
+    val croppedFileName: String? = null, // Perspective-warped crop; fileName stays the untouched original (SPEC Block 4 step 4)
 )
 
 @Serializable
@@ -52,6 +53,42 @@ class ScanSessionStore(private val filesDir: File) {
 
     fun pageFile(sessionId: String, fileName: String): File =
         SafePaths.child(sessionDir(sessionId), fileName)
+
+    fun croppedPageFile(sessionId: String, pageId: String): File {
+        SafePaths.requireUuidV4(pageId)
+        return SafePaths.child(sessionDir(sessionId), "${pageId}_crop.jpg")
+    }
+
+    fun updatePage(session: ScanSession, updatedPage: ScanSessionPage): ScanSession {
+        val updated = session.copy(
+            pages = session.pages.map { if (it.id == updatedPage.id) updatedPage else it },
+        )
+        saveSession(updated)
+        return updated
+    }
+
+    fun removePage(session: ScanSession, pageId: String): ScanSession {
+        val target = session.pages.firstOrNull { it.id == pageId }
+        if (target != null) {
+            pageFile(session.sessionId, target.fileName).delete()
+            target.croppedFileName?.let { pageFile(session.sessionId, it).delete() }
+        }
+        val updated = session.copy(pages = session.pages.filterNot { it.id == pageId })
+        saveSession(updated)
+        return updated
+    }
+
+    fun loadSession(sessionId: String): ScanSession? {
+        if (!SafePaths.isValidUuidV4(sessionId)) return null
+        val dir = SafePaths.child(sessionsRoot, sessionId)
+        val meta = File(dir, SESSION_JSON)
+        if (!meta.exists()) return null
+        return runCatching {
+            val s = json.decodeFromString(ScanSession.serializer(), meta.readText(Charsets.UTF_8))
+            val validPages = s.pages.filter { p -> File(dir, p.fileName).exists() }
+            s.copy(pages = validPages)
+        }.getOrNull()
+    }
 
     fun saveSession(session: ScanSession) {
         val dir = sessionDir(session.sessionId)
