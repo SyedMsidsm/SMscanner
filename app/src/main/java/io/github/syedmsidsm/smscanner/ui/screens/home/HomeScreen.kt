@@ -586,12 +586,19 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(width = 48.dp, height = 64.dp)
                                         .clip(RoundedCornerShape(2.dp))
-                                        .background(if (doc.locked != 0) Color(0xFF7A7A7A) else c.card)
+                                        .background(c.card)
                                         .border(1.dp, c.cardBorder, RoundedCornerShape(2.dp)),
                                     contentAlignment = Alignment.Center,
                                 ) {
+                                    if (coverBmp != null) {
+                                        Image(
+                                            bitmap = coverBmp.asImageBitmap(),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    }
                                     if (doc.locked != 0) {
-                                        LockedPadlockIcon(tint = Color.White, size = 18.dp)
                                         Box(
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
@@ -603,13 +610,6 @@ fun HomeScreen(
                                         ) {
                                             LockedPadlockIcon(tint = Color.White, size = 10.dp)
                                         }
-                                    } else if (coverBmp != null) {
-                                        Image(
-                                            bitmap = coverBmp.asImageBitmap(),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
                                     }
                                 }
                                 Spacer(modifier = Modifier.width(13.dp))
@@ -716,31 +716,29 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(0.85f)
-                                        .background(if (doc.locked != 0) Color(0xFF7A7A7A) else c.card),
+                                        .background(c.card),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (doc.locked != 0) {
-                                        LockedPadlockIcon(tint = Color.White, size = 34.dp)
-                                        if (!isSelectMode) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .align(Alignment.TopEnd)
-                                                    .padding(6.dp)
-                                                    .size(24.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color.Black),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                LockedPadlockIcon(tint = Color.White, size = 14.dp)
-                                            }
-                                        }
-                                    } else if (coverBmp != null) {
+                                    if (coverBmp != null) {
                                         Image(
                                             bitmap = coverBmp.asImageBitmap(),
                                             contentDescription = null,
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize(),
                                         )
+                                    }
+                                    if (doc.locked != 0 && !isSelectMode) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(6.dp)
+                                                .size(24.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.Black),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            LockedPadlockIcon(tint = Color.White, size = 14.dp)
+                                        }
                                     }
                                     if (isSelectMode) {
                                         Box(modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
