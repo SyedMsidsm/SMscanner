@@ -144,4 +144,18 @@
     <string name="session_photos_title">Captured pages (%1$d)</string>
     <string name="session_photos_empty">No pages captured yet.</string>
     <string name="session_photos_clear">DISCARD SESSION</string>
+
+    <!-- Block 4 Crop screen (03 Crop boards 1–6) -->
+    <string name="crop_msg_unsure">Check the corners. The page edges weren’t clear.</string>
+    <string name="crop_msg_no_page">Couldn\'t find the page edges. Drag the corners onto the page.</string>
+    <string name="crop_msg_auto_off">Auto Crop is off. The whole photo will be kept.</string>
+    <string name="crop_msg_crossed">Two corners cross. Move them back to the page corners.</string>
+    <string name="crop_helper_line">Drag the dots to the page edges, or adjust later with the Crop tool in Review.</string>
+    <string name="crop_auto_crop">Auto Crop</string>
+    <string name="crop_retake">Retake</string>
+    <string name="crop_continue">Continue</string>
+    <string name="crop_discard_title">Discard this photo?</string>
+    <string name="crop_discard_body">It won\'t be added to your scan. Pages you already took stay.</string>
+    <string name="crop_discard_keep">KEEP EDITING</string>
+    <string name="crop_discard_confirm">DISCARD</string>
 </resources>

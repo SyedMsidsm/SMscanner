@@ -47,6 +47,7 @@ import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
 import io.github.syedmsidsm.smscanner.ui.screens.benchmark.BenchmarkScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.SessionPhotosScreen
+import io.github.syedmsidsm.smscanner.ui.screens.crop.CropScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeEmptyScreen
 import io.github.syedmsidsm.smscanner.ui.screens.lookbook.LookBookScreen
@@ -228,6 +229,29 @@ class MainActivity : FragmentActivity() {
                                     navController.navigate(ROUTE_SESSION_PHOTOS)
                                 }
                             },
+                            onOpenCrop = { sid, pid ->
+                                navController.navigate("crop/$sid/$pid")
+                            },
+                        )
+                    }
+                    composable(ROUTE_CROP) { entry ->
+                        val sid = entry.arguments?.getString("sessionId").orEmpty()
+                        val pid = entry.arguments?.getString("pageId").orEmpty()
+                        CropScreen(
+                            sessionId = sid,
+                            pageId = pid,
+                            cropScreenMode = state.settings.cropScreen,
+                            scanSessionStore = container.scanSessionStore,
+                            onRetakeOrDiscard = { navController.popBackStack() },
+                            onContinue = { openReview ->
+                                if (openReview && BuildConfig.DEBUG) {
+                                    navController.navigate(ROUTE_SESSION_PHOTOS) {
+                                        popUpTo(ROUTE_CROP) { inclusive = true }
+                                    }
+                                } else {
+                                    navController.popBackStack()
+                                }
+                            },
                         )
                     }
                     if (BuildConfig.DEBUG) {
@@ -239,6 +263,9 @@ class MainActivity : FragmentActivity() {
                                     pendingResumeSession = null
                                     viewModel.refreshUnfinishedSession()
                                     navController.popBackStack(ROUTE_HOME, inclusive = false)
+                                },
+                                onEditCrop = { sid, pid ->
+                                    navController.navigate("crop/$sid/$pid")
                                 },
                             )
                         }
@@ -328,6 +355,7 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_WELCOME = "welcome"
         private const val ROUTE_HOME = "home"
         private const val ROUTE_CAMERA = "camera"
+        private const val ROUTE_CROP = "crop/{sessionId}/{pageId}"
         private const val ROUTE_SESSION_PHOTOS = "session_photos"
         private const val ROUTE_LOOKBOOK = "lookbook"
         private const val ROUTE_BENCHMARK = "benchmark"

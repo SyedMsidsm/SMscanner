@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 4 — Crop screen (in progress)
-- **Current step:** Step 0–1 — Read 03 Crop designs and confirm "Continue" destination
-- **Last test version:** `v0.03.0` (Block 3 closed)
+- **Current block:** Block 4 — Crop screen (✅ Done — waiting for owner to say when to start Block 5)
+- **Current step:** Closed Block 4 (`v0.04.0`)
+- **Last test version:** `v0.04.0` (Block 4 closed)
 
 ## Owner's phone
 
@@ -28,7 +28,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 1 | Reading benchmark | ✅ | 2026-11-28 | green and block 1 is ok |
 | 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
 | 3 | Finding page edges and auto shutter | ✅ | 2026-11-28 | ok lets start block 4 |
-| 4 | Crop screen | 🟡 | | |
+| 4 | Crop screen | ✅ | 2026-11-28 | now it works fine |
 | 5 | Review and filters | ⬜ | | |
 | 6 | Saving and the Document screen | ⬜ | | |
 | 7 | Home, tags, search by name, recycle bin | ⬜ | | |
@@ -169,6 +169,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **40.88 MB**
 - `app-fdroid-release.apk`: **31.61 MB**
 
+### Block 4 — Crop screen
+
+**Settled open question (Step 1):** Owner confirmed **Continue** goes back to the Camera for the next page (and in *"After every photo"* mode opens Review / Session Photos).
+
+**Design checklist (03 Crop boards 1–6):**
+- [x] Pure black screen (`#000000`), no title bar, full-width photo
+- [x] 8 round handles (4 corners + 4 edge middles) on green `#1DB97F` outline; dragging corner moves corner, dragging edge middle translates whole edge parallel (`CropGeometry` + `CropGeometryTest`)
+- [x] 2.6× circular magnifier with crosshair while dragging, positioned away from finger
+- [x] Snapping to detected page edge within ~12 px; handles clamped inside photo
+- [x] Top pill message fades after 3 s (unclear edges, no page found, Auto Crop off); stays visible & turns outline/handles red with Continue disabled when corners cross
+- [x] Auto Crop toggle (off = whole photo, on = detected corners), Retake (deletes photo, returns to Camera), Continue (warps perspective via `PerspectiveWarper`, keeps original untouched)
+- [x] Back asks "Discard this photo?" (`KEEP EDITING | DISCARD`)
+- [x] Respects all 3 `Crop screen after a photo` modes (`Only when unsure`, `After every photo`, `Never`)
+
 ## Log
 
 | Date | What happened |
@@ -186,3 +200,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Closed Block 2 (`v0.02.0`). Fixed `Import Files` to use Android Files picker (`OpenMultipleDocuments`), upgraded top-bar icons to crisp 24–26 dp vector icons, restored `🖼`/`📁` import icons, and centered the shutter button. Owner confirmed "block 2 ok" on Samsung Galaxy S24 Ultra. Merged `block-02-camera` into `main` and tagged `v0.02.0`. Waiting for owner to say when to start Block 3. |
 | 2026-11-28 | Completed Block 3 (`block-03-page-edges`) implementation, S24 Ultra 7/7 golden edge benchmark (0.48% avg corner error, 14.4 ms/frame live), live smoothed green outline, 0.8 s auto-shutter progress ring, page-change anti-duplicate gate, and saved edge overlays. Enabled compressed `jniLibs` (`useLegacyPackaging = true`): GitHub APK 40.88 MB / F-Droid 31.61 MB (CLEAN). Installed `v0.03.0-beta.1` debug APK on S24 Ultra for owner testing. |
 | 2026-11-28 | Closed Block 3 (`v0.03.0`). Upgraded live edge detection to hybrid DocAligner LCNet100 (Apache-2.0, 4.55 MB, dim-light auto-gain lift, running inside OpenCV 4.14.0 DNN) + high-confidence OpenCV fallback (14/14 passed across normal and 35% dark-room scenes, 0 false positives on empty rooms), plus Google ML Kit Document Scanner 16.0.0 wired behind `GoogleScanner` (GitHub flavor only, F-Droid CLEAN). Owner approved ("ok lets start block 4"). Merged `block-03-page-edges` into `main`, tagged `v0.03.0`, and started Block 4 (`block-04-crop`). |
+| 2026-11-28 | Closed Block 4 (`v0.04.0`). Built `CropGeometry` + `CropGeometryTest`, `PerspectiveWarper` (OpenCV `warpPerspective` keeping originals untouched), full-screen `CropScreen` (8 handles, 2.6× magnifier, `systemGestureExclusion`, snap-on-release, live red crossing guard, Auto Crop/Retake/Continue, Discard dialog), and wired all 3 `Crop screen after a photo` modes. Owner verified on Samsung Galaxy S24 Ultra ("now it works fine"). Merged `block-04-crop` into `main` and tagged `v0.04.0`. Waiting for owner to say when to start Block 5. |
