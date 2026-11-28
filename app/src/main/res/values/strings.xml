@@ -319,4 +319,9 @@
     <string name="text_find_hint">Find in text…</string>
     <string name="text_edit_dialog_title">Edit page text</string>
     <string name="doc_text_ready">Text ready · tap to view</string>
+    <string name="text_lens_btn">LENS</string>
+    <string name="text_lens_dialog_title">Read with Google Lens?</string>
+    <string name="text_lens_dialog_body">This sends this page image to Google Lens (uses internet) so you can copy handwritten text and paste it into Edit.</string>
+    <string name="text_lens_open">Open Lens</string>
+    <string name="text_lens_chooser">Open with Lens</string>
 </resources>

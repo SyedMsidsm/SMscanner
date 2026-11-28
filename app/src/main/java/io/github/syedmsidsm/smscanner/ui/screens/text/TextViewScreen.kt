@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.core.content.FileProvider
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -143,10 +144,12 @@ fun TextViewScreen(
     var showSaveAsDialog by remember { mutableStateOf(false) }
     var fixTarget by remember { mutableStateOf<FixWordTarget?>(null) }
     var editPageTarget by remember { mutableStateOf<PageEntity?>(null) }
+    var lensPageTarget by remember { mutableStateOf<PageEntity?>(null) }
 
     val copiedToast = stringResource(R.string.text_copied_toast)
     val savedToast = stringResource(R.string.text_saved_toast)
     val shareTitle = stringResource(R.string.text_share)
+    val lensChooserTitle = stringResource(R.string.text_lens_chooser)
 
     val allPageTexts = remember(pages) { pages.map { it.ocrText.orEmpty() } }
     val combinedText = remember(allPageTexts) { allPageTexts.filter { it.isNotBlank() }.joinToString("\n\n") }
@@ -435,24 +438,36 @@ fun TextViewScreen(
                                 modifier = Modifier
                                     .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
                                     .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                    .padding(horizontal = 8.dp, vertical = 5.dp),
                             ) {
                                 BasicText(
                                     text = stringResource(R.string.text_view_page_btn),
-                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, color = c.text),
+                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
                                 )
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
+                                    .clickable(role = Role.Button) { lensPageTarget = page }
+                                    .padding(horizontal = 8.dp, vertical = 5.dp),
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.text_lens_btn),
+                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
                                     .background(c.accent.copy(alpha = 0.16f), RoundedCornerShape(3.dp))
                                     .border(1.dp, c.accent, RoundedCornerShape(3.dp))
                                     .clickable(role = Role.Button) { editPageTarget = page }
-                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
                             ) {
                                 BasicText(
                                     text = stringResource(R.string.text_edit_page_btn),
-                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = c.accent),
+                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = c.accent),
                                 )
                             }
                         }
@@ -648,6 +663,50 @@ fun TextViewScreen(
                             .padding(10.dp),
                     )
                 }
+            }
+        }
+
+        // Open page image in Google Lens (opt-in online handwriting reader)
+        val lensPage = lensPageTarget
+        if (lensPage != null) {
+            HoloDialog(
+                title = stringResource(R.string.text_lens_dialog_title),
+                onDismissRequest = { lensPageTarget = null },
+                negativeText = stringResource(R.string.dialog_cancel),
+                onNegative = { lensPageTarget = null },
+                positiveText = stringResource(R.string.text_lens_open),
+                onPositive = {
+                    val target = lensPage
+                    lensPageTarget = null
+                    scope.launch {
+                        val sharedFile = withContext(Dispatchers.IO) {
+                            val src = fileStore.resolve(target.renderedPath)
+                            if (src.exists()) fileStore.copyToShareCache(src, "lens_${target.id}.jpg") else null
+                        } ?: return@launch
+                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", sharedFile)
+                        val base = Intent(Intent.ACTION_SEND).apply {
+                            type = "image/jpeg"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        val lensPkgs = listOf("com.google.ar.lens", "com.google.android.googlequicksearchbox")
+                        val launched = lensPkgs.any { pkg ->
+                            runCatching {
+                                context.startActivity(Intent(base).setPackage(pkg))
+                                true
+                            }.getOrDefault(false)
+                        }
+                        if (!launched) {
+                            runCatching { context.startActivity(Intent.createChooser(base, lensChooserTitle)) }
+                        }
+                    }
+                },
+            ) {
+                BasicText(
+                    text = stringResource(R.string.text_lens_dialog_body),
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.5.sp, lineHeight = 20.sp, color = c.text),
+                )
             }
         }
 
