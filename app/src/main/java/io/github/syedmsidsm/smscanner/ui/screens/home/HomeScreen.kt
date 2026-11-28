@@ -127,6 +127,7 @@ fun HomeScreen(
     onOpenDocument: (docId: String) -> Unit,
     onOpenManageTags: () -> Unit,
     onOpenRecycleBin: () -> Unit,
+    onOpenSettings: () -> Unit = {},
 ) {
     val c = HoloTheme.colors
     val context = LocalContext.current
@@ -350,6 +351,7 @@ fun HomeScreen(
                     Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(c.accent))
                 }
                 else -> {
+                    val settingsCd = stringResource(R.string.settings_title)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -359,9 +361,19 @@ fun HomeScreen(
                                 onClick = {},
                                 onLongClick = { if (BuildConfig.DEBUG) onOpenDebugLookBook() },
                             )
-                            .padding(start = 16.dp, end = 6.dp),
+                            .padding(start = 4.dp, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .semantics { contentDescription = settingsCd }
+                                .clickable(role = Role.Button, onClick = onOpenSettings),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SettingsGearIcon(tint = c.textStrong)
+                        }
+                        Spacer(modifier = Modifier.width(2.dp))
                         SMscannerLogo(
                             modifier = Modifier
                                 .size(32.dp)
@@ -1344,5 +1356,31 @@ private fun HomeSelectIcon(tint: Color) {
             moveTo(w * 0.30f, h * 0.52f); lineTo(w * 0.45f, h * 0.67f); lineTo(w * 0.72f, h * 0.36f)
         }
         drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round))
+    }
+}
+
+@Composable
+private fun SettingsGearIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(21.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val outerR = size.minDimension * 0.43f
+        val innerR = size.minDimension * 0.28f
+        val holeR = size.minDimension * 0.14f
+        val toothW = 2.4.dp.toPx()
+        for (i in 0 until 8) {
+            val angle = Math.toRadians(i * 45.0)
+            val cos = kotlin.math.cos(angle).toFloat()
+            val sin = kotlin.math.sin(angle).toFloat()
+            drawLine(
+                color = tint,
+                start = Offset(cx + innerR * 0.85f * cos, cy + innerR * 0.85f * sin),
+                end = Offset(cx + outerR * cos, cy + outerR * sin),
+                strokeWidth = toothW,
+                cap = StrokeCap.Round,
+            )
+        }
+        drawCircle(tint, innerR, Offset(cx, cy), style = Stroke(2.2.dp.toPx()))
+        drawCircle(tint, holeR * 0.55f, Offset(cx, cy), style = Stroke(1.6.dp.toPx()))
     }
 }

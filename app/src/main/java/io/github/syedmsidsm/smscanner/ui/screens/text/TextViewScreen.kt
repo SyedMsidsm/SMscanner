@@ -320,7 +320,7 @@ fun TextViewScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
-                        .background(Color(0xFF181818))
+                        .background(c.panel)
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -376,14 +376,14 @@ fun TextViewScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF15241E))
+                        .background(c.accent.copy(alpha = 0.12f))
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BasicText(
                         text = stringResource(R.string.text_reading_status, (done + 1).coerceAtMost(pages.size), pages.size),
                         modifier = Modifier.weight(1f),
-                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, color = Color(0xFFD5F5E8)),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, color = c.textStrong),
                     )
                     BasicText(
                         text = stringResource(R.string.text_cancel_reading),
@@ -405,12 +405,12 @@ fun TextViewScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF282010))
+                        .background(c.unsureWord.copy(alpha = 0.14f))
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                 ) {
                     BasicText(
                         text = summary,
-                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = TextAmber),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = c.unsureWord),
                     )
                 }
             }

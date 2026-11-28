@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 8 — Reading text and the Text view (✅ closed — waiting for the owner to say when to start Block 9)
-- **Current step:** Done — merged into `main` and tagged `v0.08.0`
-- **Last test version:** `v0.08.0` (Block 8)
+- **Current block:** Block 9 — Settings and theme (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.09.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.09.0-beta.1` (Block 9)
 
 ## Owner's phone
 
@@ -33,7 +33,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 6 | Saving and the Document screen | ✅ | 2026-11-28 | ok now everything works fine |
 | 7 | Home, tags, search by name, recycle bin | ✅ | 2026-11-28 | ok it works fine now |
 | 8 | Reading text and the Text view | ✅ | 2026-11-29 | ok everything works fine |
-| 9 | Settings and theme | ⬜ | | |
+| 9 | Settings and theme | 🧪 | | |
 | 10 | Backup and restore | ⬜ | | |
 | 11 | App lock | ⬜ | | |
 | 12 | New-version notice and in-app update | ⬜ | | |
@@ -239,6 +239,18 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.26 MB**
 - `app-fdroid-release.apk`: **41.93 MB** (CLEAN)
+
+### Block 9 — Settings and theme
+
+**Design checklist (Settings boards 1–5 & 10; Home board 7 Light mode):**
+- [x] Settings gear at top-left of Home opening Holo Settings home (`SCANNING`, `DOCUMENTS`, `APP`; unbuilt rows hidden)
+- [x] Camera & scanning screen (Board 2 + Board 3 Crop choice radio dialog: `Only when unsure`, `After every photo`, `Never`; Auto shutter, Shutter sound, Volume keys, Scanner when Play services available, Auto crop images, Starting filter)
+- [x] Text recognition screen (Board 4: whole-feature ON/OFF `HoloSwitch`, 4 offline languages with native Arabic/Urdu/Kannada Noto scripts, Mark words to check, Join broken lines when copying)
+- [x] Names & PDF screen (Board 5: Name pattern with live preview, Also save PDF to phone, Page size 8 options, File size, Searchable text, Share as)
+- [x] Theme dialog (Board 10: `Dark`, `Light`, `Same as phone`) applied live across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (Camera & Crop stay black; scanned pages stay white)
+- [x] About SMscanner screen (version, AGPL-3.0 licence, Source code, Privacy policy, Open-source licences from `NOTICE`, Send feedback)
+- [x] Temporary debug switches removed; no debug-only toggles in release builds
+- [x] Unit tests for SettingsRepository round-trip and theme/name formatting (`Block9SettingsThemeTest`)
 
 ## Log
 
