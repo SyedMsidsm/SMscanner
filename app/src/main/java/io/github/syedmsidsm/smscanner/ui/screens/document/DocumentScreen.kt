@@ -461,7 +461,7 @@ fun DocumentScreen(
                         style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = DocGreen),
                     )
                     BasicText(
-                        text = stringResource(R.string.doc_more_text).uppercase(Locale.getDefault()),
+                        text = stringResource(R.string.doc_more_text).uppercase(Locale.ROOT),
                         style = TextStyle(
                             fontFamily = HoloFonts.Roboto,
                             fontWeight = FontWeight.Bold,

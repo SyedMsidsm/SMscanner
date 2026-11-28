@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.08.0 (Block 8 — Reading Text and the Text View)
+
+- Closed Block 8 after owner verification on Samsung Galaxy S24 Ultra: background offline OCR (`ReadTextWorker` + `OcrCoordinator` with ML Kit Latin on GitHub English and Tesseract 5 `tessdata_fast` on F-Droid/Arabic/Urdu/Kannada/mixed pages), top-to-bottom block reading order & low-confidence noise filtering (`ReadingOrderFormatter`), full-resolution smart-contrast OCR, invisible searchable PDF text layer (`PdfBuilder`), normalized FTS4 + LIKE search across document names and page text with matched snippets on Home, Holo **Text view** (`TextViewScreen` with `VIEW PAGE`, opt-in **`LENS`** handwriting helper with auto-save on return, prominent **`EDIT`**, unsure-word amber underlines + Fix Word popup, Find bar with `‹ ›` auto-scroll, `READ IN…` language & Lens re-read, and `COPY ALL · SHARE · SAVE AS` `.txt`/`.docx`), plus reading-text status and **Name from this page** (`USE | ✕`) on both Review and Document screens.
+
 ## 0.08.0-beta.1 (Block 8 — Reading Text and the Text View)
 
 - Added background offline OCR (`ReadTextWorker` + `OcrCoordinator` using D26 winners: ML Kit Latin on GitHub English and Tesseract 5 `tessdata_fast` for F-Droid/Arabic/Urdu/Kannada/mixed pages), resumable page-by-page with per-page word boxes saved in `ocr/{pageId}.json`.
