@@ -296,6 +296,7 @@ class MainActivity : FragmentActivity() {
                             initialSession = pendingResumeSession,
                             volumeShutterTrigger = volumeShutterSeq.intValue,
                             retakePageId = pendingRetakePageId,
+                            sharedEdgeFinder = container.edgeFinder,
                             onClose = {
                                 pendingResumeSession = null
                                 pendingRetakePageId = null

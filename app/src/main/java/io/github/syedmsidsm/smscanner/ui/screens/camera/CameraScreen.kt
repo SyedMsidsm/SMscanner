@@ -163,6 +163,7 @@ fun CameraScreen(
     retakePageId: String? = null,
     onRetakeDone: (sessionId: String) -> Unit = {},
     onCancelRetake: (sessionId: String) -> Unit = {},
+    sharedEdgeFinder: DocAlignerEdgeFinder? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -234,8 +235,8 @@ fun CameraScreen(
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    // Persistent scan session
-    val edgeFinder = remember(context) { DocAlignerEdgeFinder(context.applicationContext) }
+    // Reuse pre-warmed app-wide DocAligner singleton so opening Camera never reloads the ONNX model
+    val edgeFinder = sharedEdgeFinder ?: remember(context) { DocAlignerEdgeFinder(context.applicationContext) }
     LaunchedEffect(edgeFinder) {
         withContext(Dispatchers.IO) { edgeFinder.warmUp() }
     }
@@ -339,9 +340,14 @@ fun CameraScreen(
         return
     }
 
-    // Camera controls & state
-    val availableSizes = remember(context) { queryBackCameraPhotoSizes(context) }
-    var selectedSize by remember(availableSizes) { mutableStateOf(availableSizes.firstOrNull()) }
+    // Camera controls & state (query camera sizes & load shutter sound off the main thread)
+    var availableSizes by remember { mutableStateOf<List<Size>>(emptyList()) }
+    var selectedSize by remember { mutableStateOf<Size?>(null) }
+    LaunchedEffect(context) {
+        val sizes = withContext(Dispatchers.IO) { queryBackCameraPhotoSizes(context) }
+        availableSizes = sizes
+        if (selectedSize == null) selectedSize = sizes.firstOrNull()
+    }
     var flashOption by remember { mutableStateOf(FlashOption.AUTO) }
     var openMenu by remember { mutableStateOf<CameraMenu?>(null) }
     var guidanceHint by remember { mutableStateOf(GuidanceHint.SEARCHING) }
@@ -364,7 +370,10 @@ fun CameraScreen(
         }
     }
 
-    val sound = remember { MediaActionSound().apply { load(MediaActionSound.SHUTTER_CLICK) } }
+    val sound = remember { MediaActionSound() }
+    LaunchedEffect(sound) {
+        withContext(Dispatchers.IO) { runCatching { sound.load(MediaActionSound.SHUTTER_CLICK) } }
+    }
     DisposableEffect(Unit) {
         onDispose { sound.release() }
     }
