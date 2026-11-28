@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.11.0 (Block 11 — App Lock)
+
+- Closed Block 11 after owner verification on Samsung Galaxy S24 Ultra: **App lock** (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`) with 4–8 digit PIN, S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 hashing (≥ 120,000 iterations tuned ~300 ms, 16-byte random salt, constant-time compare), 12-char recovery code (`XXXX-XXXX-XXXX`), persistent exponential lock-out after 5 wrong tries (30 s doubling up to 1 hour, surviving restarts), Android `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, configurable `Lock again after` (`Immediately` / `1 minute` / `5 minutes`), `FLAG_SECURE` (`Hide in recent apps`), per-document Lock/Unlock with top-right black lock badge on Home (List + Grid), search exclusion, mirror copy removal, and the honest S8 note in **About SMscanner**.
+
 ## 0.11.0-beta.1 (Block 11 — App Lock)
 
 - Added **App lock** (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`): 4–8 digit PIN with S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 hashing (≥ 120,000 iterations tuned ~300 ms, 16-byte random salt, constant-time compare), 12-character recovery code (`XXXX-XXXX-XXXX`), persistent exponential lock-out after 5 wrong tries (30 s doubling up to 1 hour, surviving app restarts), Android `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, configurable `Lock again after` (`Immediately` / `1 minute` / `5 minutes`), and `FLAG_SECURE` (`Hide in recent apps`).
