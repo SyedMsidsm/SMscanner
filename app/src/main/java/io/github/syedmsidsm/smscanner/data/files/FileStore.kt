@@ -58,6 +58,7 @@ class FileStore(
     fun copyToShareCache(src: File, displayName: String): File {
         val safeName = SafePaths.sanitizeFileName(displayName)
         val out = SafePaths.child(shareCacheDir, safeName)
+        if (src.canonicalFile == out.canonicalFile) return out
         val tmp = SafePaths.child(shareCacheDir, "${safeName}.${java.util.UUID.randomUUID()}.tmp")
         src.copyTo(tmp, overwrite = true)
         if (!tmp.renameTo(out)) {

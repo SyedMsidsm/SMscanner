@@ -91,10 +91,18 @@ object ImageOrientation {
         BitmapFactory.decodeFile(file.absolutePath, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val sample = computeInSampleSize(bounds.outWidth, bounds.outHeight, maxSidePx)
-        return BitmapFactory.decodeFile(
+        val decoded = BitmapFactory.decodeFile(
             file.absolutePath,
             BitmapFactory.Options().apply { inSampleSize = sample },
-        )
+        ) ?: return null
+        val curLong = max(decoded.width, decoded.height)
+        if (curLong <= maxSidePx) return decoded
+        val scale = maxSidePx.toFloat() / curLong.toFloat()
+        val targetW = (decoded.width * scale).roundToInt().coerceAtLeast(1)
+        val targetH = (decoded.height * scale).roundToInt().coerceAtLeast(1)
+        val scaled = Bitmap.createScaledBitmap(decoded, targetW, targetH, true)
+        if (scaled !== decoded) decoded.recycle()
+        return scaled
     }
 
     /**
