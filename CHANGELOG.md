@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.05.0 (Block 5 — Review and Filters)
+
+- Closed Block 5 after owner verification on Samsung Galaxy S24 Ultra: all 7 document filters (`No shadow` Beta, `Original`, `Lighten`, `Magic Color`, `Grayscale`, `B&W`, `Eco`) + `FiltersTest` + `RenderPipeline`; OKEN/Holo **Review screen** with smooth `HorizontalPager` sliding transitions, editable document name, fast `✓ DONE` saving (2400 px ~300 DPI A4 with `SAVING…` indicator), corner Bin delete + 5 s Undo bar, blurry-page warning, long-press Arrange pages, `Apply to all pages`, live 7-filter strip, crisp 24 dp bottom icons (`RETAKE · ADD · LEFT · CROP`), non-destructive Retake (pressing Back midway keeps the original photo), and stabilized live camera green outline.
+
+## 0.05.0-beta.1 (Block 5 — Review and Filters)
+
+- Ported all 7 document filters in OKEN order (`No shadow` Beta, `Original`, `Lighten`, `Magic Color` default, `Grayscale`, `B&W`, `Eco`) with unit tests (`FiltersTest`) and the full `RenderPipeline`.
+- Added the OKEN/Holo **Review screen** (`ReviewScreen`): editable document name (`New Doc dd-MM-yyyy HH.mm`), green `✓ DONE`, swipe or `‹ 1/3 ›` page switcher, corner bin delete with 5-second Gmail-style **UNDO** bar, blurry-page amber warning (`RETAKE | KEEP`), long-press **Arrange pages**, **Apply to all pages**, live 7-filter thumbnail strip, and bottom actions (**RETAKE · ADD · LEFT · CROP**).
+- Wired Camera thumbnail → Review, Crop Continue (`After every photo`) → Review, and Review `✓ DONE` → renders all pages with chosen crop, rotation, and filter.
+
 ## 0.04.0 (Block 4 — Crop Screen)
 
 - Closed Block 4 after owner verification on Samsung Galaxy S24 Ultra: full-screen OKEN/Holo Crop screen with 8 smooth 120 Hz handles (corners + parallel-moving edges), `systemGestureExclusion()` side clearance, 2.6× magnifier away from your finger, snap-on-release, live red crossing guard, Auto Crop / Retake / Continue, Back Discard dialog, OpenCV perspective straightening keeping untouched originals, and all 3 `Crop screen after a photo` modes.

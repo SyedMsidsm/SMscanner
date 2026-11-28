@@ -1,5 +1,6 @@
 package io.github.syedmsidsm.smscanner.data.files
 
+import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -15,6 +16,10 @@ data class ScanSessionPage(
     val edgeConfidence: Float = 0f,
     val unsure: Boolean = true,
     val croppedFileName: String? = null, // Perspective-warped crop; fileName stays the untouched original (SPEC Block 4 step 4)
+    val rotationDeg: Int = 0,
+    val filter: PageFilter = PageFilter.MAGIC_COLOR,
+    val blurryDismissed: Boolean = false,
+    val renderedFileName: String? = null, // Final filtered+rotated output saved on Review Done (SPEC Block 5)
 )
 
 @Serializable
@@ -22,6 +27,7 @@ data class ScanSession(
     val sessionId: String,
     val createdAt: Long,
     val pages: List<ScanSessionPage> = emptyList(),
+    val docName: String = "",
 )
 
 /**
@@ -59,6 +65,11 @@ class ScanSessionStore(private val filesDir: File) {
         return SafePaths.child(sessionDir(sessionId), "${pageId}_crop.jpg")
     }
 
+    fun renderedPageFile(sessionId: String, pageId: String): File {
+        SafePaths.requireUuidV4(pageId)
+        return SafePaths.child(sessionDir(sessionId), "${pageId}_render.jpg")
+    }
+
     fun updatePage(session: ScanSession, updatedPage: ScanSessionPage): ScanSession {
         val updated = session.copy(
             pages = session.pages.map { if (it.id == updatedPage.id) updatedPage else it },
@@ -67,14 +78,53 @@ class ScanSessionStore(private val filesDir: File) {
         return updated
     }
 
-    fun removePage(session: ScanSession, pageId: String): ScanSession {
+    fun insertPageAt(session: ScanSession, page: ScanSessionPage, index: Int): ScanSession {
+        val mutable = session.pages.toMutableList()
+        mutable.add(index.coerceIn(0, mutable.size), page)
+        val updated = session.copy(pages = mutable)
+        saveSession(updated)
+        return updated
+    }
+
+    fun reorderPages(session: ScanSession, fromIndex: Int, toIndex: Int): ScanSession {
+        if (fromIndex !in session.pages.indices || toIndex !in session.pages.indices || fromIndex == toIndex) {
+            return session
+        }
+        val mutable = session.pages.toMutableList()
+        val item = mutable.removeAt(fromIndex)
+        mutable.add(toIndex, item)
+        val updated = session.copy(pages = mutable)
+        saveSession(updated)
+        return updated
+    }
+
+    fun removePage(session: ScanSession, pageId: String, deleteFiles: Boolean = true): ScanSession {
         val target = session.pages.firstOrNull { it.id == pageId }
-        if (target != null) {
+        if (target != null && deleteFiles) {
             pageFile(session.sessionId, target.fileName).delete()
             target.croppedFileName?.let { pageFile(session.sessionId, it).delete() }
+            target.renderedFileName?.let { pageFile(session.sessionId, it).delete() }
         }
         val updated = session.copy(pages = session.pages.filterNot { it.id == pageId })
         saveSession(updated)
+        return updated
+    }
+
+    /** Replaces [oldPageId] in-place with [newPage], deleting the old page's files only after saving. */
+    fun replacePage(session: ScanSession, oldPageId: String, newPage: ScanSessionPage): ScanSession {
+        val old = session.pages.firstOrNull { it.id == oldPageId }
+        val newPages = if (old != null) {
+            session.pages.map { if (it.id == oldPageId) newPage else it }
+        } else {
+            session.pages + newPage
+        }
+        val updated = session.copy(pages = newPages)
+        saveSession(updated)
+        if (old != null) {
+            pageFile(session.sessionId, old.fileName).delete()
+            old.croppedFileName?.let { pageFile(session.sessionId, it).delete() }
+            old.renderedFileName?.let { pageFile(session.sessionId, it).delete() }
+        }
         return updated
     }
 

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 4 — Crop screen (✅ Done — waiting for owner to say when to start Block 5)
-- **Current step:** Closed Block 4 (`v0.04.0`)
-- **Last test version:** `v0.04.0` (Block 4 closed)
+- **Current block:** Block 5 — Review and filters (✅ done; waiting for owner to start Block 6)
+- **Current step:** Closed `v0.05.0`
+- **Last test version:** `v0.05.0` (Block 5)
 
 ## Owner's phone
 
@@ -29,7 +29,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 2 | Camera | ✅ | 2026-11-28 | block 2 ok |
 | 3 | Finding page edges and auto shutter | ✅ | 2026-11-28 | ok lets start block 4 |
 | 4 | Crop screen | ✅ | 2026-11-28 | now it works fine |
-| 5 | Review and filters | ⬜ | | |
+| 5 | Review and filters | ✅ | 2026-11-28 | now its working fine |
 | 6 | Saving and the Document screen | ⬜ | | |
 | 7 | Home, tags, search by name, recycle bin | ⬜ | | |
 | 8 | Reading text and the Text view | ⬜ | | |
@@ -183,6 +183,16 @@ Each block adds its own section here when it starts: the checklist of elements f
 - [x] Back asks "Discard this photo?" (`KEEP EDITING | DISCARD`)
 - [x] Respects all 3 `Crop screen after a photo` modes (`Only when unsure`, `After every photo`, `Never`)
 
+### Block 5 — Review and filters
+
+**Design checklist (04 Review boards 1 & 3–6):**
+- [x] Ported all 7 filters from `Filters.kt` (`No shadow`, `Original`, `Lighten`, `Magic Color`, `Grayscale`, `B&W`, `Eco`) + `FiltersTest` + `RenderPipeline`
+- [x] 56 dp Holo action bar: Back · editable underlined document name (`New Doc dd-MM-yyyy HH.mm`) · divider · green `✓ DONE`
+- [x] Page preview with corner Bin delete + 5 s `HoloUndoBar`, horizontal swipe + `‹ 1/3 ›`, blurry-page amber warning (`RETAKE | KEEP`), long-press Arrange pages
+- [x] `Apply to all pages` Holo checkbox + 70 dp live 7-filter thumbnail strip in OKEN order (`Magic Color` default, `No shadow` Beta tag, chosen filter in green)
+- [x] Bottom 4-action bar: `RETAKE · ADD · LEFT · CROP` (Crop re-opens untouched original so crop can be expanded)
+- [x] `✓ DONE` renders all pages at full resolution with crop + rotation + filter into `ScanSessionStore`
+
 ## Log
 
 | Date | What happened |
@@ -201,3 +211,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-28 | Completed Block 3 (`block-03-page-edges`) implementation, S24 Ultra 7/7 golden edge benchmark (0.48% avg corner error, 14.4 ms/frame live), live smoothed green outline, 0.8 s auto-shutter progress ring, page-change anti-duplicate gate, and saved edge overlays. Enabled compressed `jniLibs` (`useLegacyPackaging = true`): GitHub APK 40.88 MB / F-Droid 31.61 MB (CLEAN). Installed `v0.03.0-beta.1` debug APK on S24 Ultra for owner testing. |
 | 2026-11-28 | Closed Block 3 (`v0.03.0`). Upgraded live edge detection to hybrid DocAligner LCNet100 (Apache-2.0, 4.55 MB, dim-light auto-gain lift, running inside OpenCV 4.14.0 DNN) + high-confidence OpenCV fallback (14/14 passed across normal and 35% dark-room scenes, 0 false positives on empty rooms), plus Google ML Kit Document Scanner 16.0.0 wired behind `GoogleScanner` (GitHub flavor only, F-Droid CLEAN). Owner approved ("ok lets start block 4"). Merged `block-03-page-edges` into `main`, tagged `v0.03.0`, and started Block 4 (`block-04-crop`). |
 | 2026-11-28 | Closed Block 4 (`v0.04.0`). Built `CropGeometry` + `CropGeometryTest`, `PerspectiveWarper` (OpenCV `warpPerspective` keeping originals untouched), full-screen `CropScreen` (8 handles, 2.6× magnifier, `systemGestureExclusion`, snap-on-release, live red crossing guard, Auto Crop/Retake/Continue, Discard dialog), and wired all 3 `Crop screen after a photo` modes. Owner verified on Samsung Galaxy S24 Ultra ("now it works fine"). Merged `block-04-crop` into `main` and tagged `v0.04.0`. Waiting for owner to say when to start Block 5. |
+| 2026-11-28 | Closed Block 5 (`v0.05.0`). Ported all 7 filters (`Filters.kt` + `FiltersTest` + `RenderPipeline`), built OKEN/Holo `ReviewScreen` (smooth `HorizontalPager` slide, editable doc name, fast `✓ DONE` save, corner Bin + 5 s Undo bar, blurry warning, Arrange pages, `Apply to all pages`, live 7-filter strip, 24 dp bottom icons, non-destructive Retake), and stabilized the live camera green outline (main-thread dispatch, deadband, 1-frame outlier guard). Owner verified on Samsung Galaxy S24 Ultra ("now its working fine"). Merged `block-05-review-filters` into `main` and tagged `v0.05.0`. Waiting for owner to say when to start Block 6. |
