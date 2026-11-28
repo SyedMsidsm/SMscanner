@@ -180,6 +180,13 @@ class ScanSessionStore(private val filesDir: File) {
         SafePaths.child(sessionsRoot, sessionId).deleteRecursively()
     }
 
+    /** Removes every temporary scan session so stale/orphaned scans never resurface. */
+    fun discardAllSessions() {
+        if (!sessionsRoot.exists()) return
+        sessionsRoot.listFiles { f -> f.isDirectory && SafePaths.isValidUuidV4(f.name) }
+            ?.forEach { dir -> SafePaths.child(sessionsRoot, dir.name).deleteRecursively() }
+    }
+
     companion object {
         private const val SESSION_JSON = "session.json"
     }

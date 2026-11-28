@@ -6,7 +6,7 @@ import java.util.Locale
 enum class ScannerChoice { SMSCANNER, GOOGLE }
 enum class CropScreenMode { ONLY_WHEN_UNSURE, AFTER_EVERY_PHOTO, NEVER }
 enum class PageFilter { NO_SHADOW, ORIGINAL, LIGHTEN, MAGIC_COLOR, GRAYSCALE, BW, ECO }
-enum class PageSize { A4, LETTER, AUTO }
+enum class PageSize { AUTO, A4, A3, A5, B5, LETTER, LEGAL, BUSINESS_CARD }
 enum class FileSizePreset { SMALL, BALANCED, BEST }
 enum class ShareAs { ASK, PDF, PICTURES }
 enum class RelockAfter { IMMEDIATELY, ONE_MINUTE, FIVE_MINUTES }

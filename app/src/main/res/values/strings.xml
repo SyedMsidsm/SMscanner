@@ -208,9 +208,14 @@
     <string name="doc_more_page_size">Page size</string>
     <string name="doc_more_recycle_bin">Move to recycle bin</string>
     <string name="doc_page_size_title">Page size</string>
-    <string name="doc_page_size_a4">A4</string>
-    <string name="doc_page_size_letter">Letter</string>
     <string name="doc_page_size_auto">Auto (match page)</string>
+    <string name="doc_page_size_a4">A4 (210 × 297 mm)</string>
+    <string name="doc_page_size_a3">A3 (297 × 420 mm)</string>
+    <string name="doc_page_size_a5">A5 (148 × 210 mm)</string>
+    <string name="doc_page_size_b5">B5 (176 × 250 mm)</string>
+    <string name="doc_page_size_letter">Letter (8.5 × 11 in)</string>
+    <string name="doc_page_size_legal">Legal (8.5 × 14 in)</string>
+    <string name="doc_page_size_business_card">Business Card (85 × 55 mm)</string>
     <string name="doc_pages_deleted_one">1 page deleted</string>
     <string name="doc_pages_deleted_many">%1$d pages deleted</string>
     <string name="doc_saved_to_gallery">Saved to Gallery</string>

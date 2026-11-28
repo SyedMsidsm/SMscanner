@@ -946,9 +946,14 @@ fun DocumentScreen(
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     val options = listOf(
-                        PageSize.A4 to R.string.doc_page_size_a4,
-                        PageSize.LETTER to R.string.doc_page_size_letter,
                         PageSize.AUTO to R.string.doc_page_size_auto,
+                        PageSize.A4 to R.string.doc_page_size_a4,
+                        PageSize.A3 to R.string.doc_page_size_a3,
+                        PageSize.A5 to R.string.doc_page_size_a5,
+                        PageSize.B5 to R.string.doc_page_size_b5,
+                        PageSize.LETTER to R.string.doc_page_size_letter,
+                        PageSize.LEGAL to R.string.doc_page_size_legal,
+                        PageSize.BUSINESS_CARD to R.string.doc_page_size_business_card,
                     )
                     for ((idx, pair) in options.withIndex()) {
                         val (preset, labelRes) = pair

@@ -41,17 +41,18 @@ object PdfBuilder {
         val w = imgWidth.coerceAtLeast(1).toFloat()
         val h = imgHeight.coerceAtLeast(1).toFloat()
         val isLandscape = w > h
+        fun oriented(base: PDRectangle): PDRectangle =
+            if (isLandscape) PDRectangle(base.height, base.width) else base
+
         return when (pageSize) {
-            PageSize.A4 -> {
-                val base = PDRectangle.A4
-                if (isLandscape) PDRectangle(base.height, base.width) else base
-            }
-            PageSize.LETTER -> {
-                val base = PDRectangle.LETTER
-                if (isLandscape) PDRectangle(base.height, base.width) else base
-            }
+            PageSize.A4 -> oriented(PDRectangle.A4)
+            PageSize.A3 -> oriented(PDRectangle.A3)
+            PageSize.A5 -> oriented(PDRectangle.A5)
+            PageSize.B5 -> oriented(PDRectangle(498.9f, 708.66f)) // 176 x 250 mm
+            PageSize.LETTER -> oriented(PDRectangle.LETTER)
+            PageSize.LEGAL -> oriented(PDRectangle.LEGAL)
+            PageSize.BUSINESS_CARD -> oriented(PDRectangle(155.9f, 240.94f)) // 55 x 85 mm
             PageSize.AUTO -> {
-                // Match image aspect ratio at A4 width (595 pt)
                 val targetW = PDRectangle.A4.width
                 val targetH = (targetW * (h / w)).coerceIn(200f, 1600f)
                 PDRectangle(targetW, targetH)
