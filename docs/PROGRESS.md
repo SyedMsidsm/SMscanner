@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 12 — New-version notice and in-app update (🧪 waiting for the owner's test)
-- **Current step:** Ready to test `v0.12.0-beta.1` on Samsung Galaxy S24 Ultra
-- **Last test version:** `v0.12.0-beta.1` (Block 12)
+- **Current block:** Block 12 — New-version notice and in-app update (✅ done — waiting to start Block 13)
+- **Current step:** Closed Block 12 (`v0.12.0`). Waiting for the owner to say when to start Block 13.
+- **Last test version:** `v0.12.0` (Block 12)
 
 ## Owner's phone
 
@@ -36,7 +36,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 9 | Settings and theme | ✅ | 2026-11-29 | 1)yes looks good 2)yes 3)yes 4)works 5)works 6)works 7)github opened |
 | 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
 | 11 | App lock | ✅ | 2026-11-29 | works |
-| 12 | New-version notice and in-app update | 🧪 | | |
+| 12 | New-version notice and in-app update | ✅ | 2026-11-29 | everything works |
 | 13 | Screenshot card | ⬜ | | |
 | 14 | F-Droid version | ⬜ | | |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
@@ -329,3 +329,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 9 (`v0.09.0`). Built Holo Settings screens (`SettingsHomeScreen`, `CameraSettingsScreen`, `ReadingSettingsScreen`, `DocumentsSettingsScreen`, `AboutScreen`) opened from the Home top-left gear icon, wired all DataStore setters + unit tests (`Block9SettingsThemeTest`), and applied Dark / Light / Same as phone Holo themes live across Home, Manage tags, Recycle bin, Document, Text view, Settings, and About (Camera & Crop stay black; scanned pages stay white). All tests, release lint, and R8 release builds passed (51.31 MB GitHub / 41.99 MB F-Droid CLEAN). Owner verified all 7 items on Samsung Galaxy S24 Ultra. Merged `block-09-settings-theme` into `main` and tagged `v0.09.0`. Waiting for owner to say when to start Block 10. |
 | 2026-11-29 | Closed Block 10 (`v0.10.0`). Built `.smbackup` Format v1 (`docs/backup-format.md`), AES-256-GCM streaming encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, AAD header), S1/S2 hardened `BackupArchive` + legacy Abdul's Scanner import, additive `BackupManager`, weekly `AutoBackupWorker` with configurable Day, Time picker, Keep count (`1/3/5/10/All`), failure notification + Home red banner, Holo `BackupScreens`, `Block10BackupSecurityTest`, and S15 security review (`docs/security/block-10.md`). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works"). Merged `block-10-backup-restore` into `main` and tagged `v0.10.0`. Waiting for owner to say when to start Block 11. |
 | 2026-11-29 | Closed Block 11 (`v0.11.0`). Built App lock (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`, `Block11AppLockTest`): 4–8 digit PIN with S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 (≥ 120,000 iterations tuned ~300 ms), 12-char recovery code, persistent exponential lock-out (30 s doubling up to 1 h), `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, `Lock again after`, `FLAG_SECURE`, per-document Lock/Unlock with top-right black lock badge on Home (List + Grid), search exclusion, mirror removal, and honest About note. Owner verified on Samsung Galaxy S24 Ultra ("works"). Merged `block-11-app-lock` into `main` and tagged `v0.11.0`. Waiting for owner to say when to start Block 12. |
+| 2026-11-29 | Closed Block 12 (`v0.12.0`). Built GitHub-flavor-only new-version notice and in-app update (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`, `UpdateApkVerifier`, `OnlineUpdatesScreen`, `Block12UpdateSecurityTest`, `docs/security/block-12.md`) with 4-point S6 verification (SHA-256 against `SHA256SUMS`, package name, signing cert equality, strictly higher `versionCode`, delete on failure) and zero `INTERNET`/`REQUEST_INSTALL_PACKAGES` on F-Droid (51.47 MB GitHub / 42.14 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-12-in-app-update` into `main` and tagged `v0.12.0`. Waiting for owner to say when to start Block 13. |

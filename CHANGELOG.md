@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.12.0 (Block 12 — New-Version Notice and In-App Update)
+
+- Closed Block 12 after owner verification on Samsung Galaxy S24 Ultra and S15 security review (`docs/security/block-12.md`): GitHub-flavor-only daily update checker (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`), 4-point S6 APK verifier (`UpdateApkVerifier`: SHA-256 against `SHA256SUMS`, package name, signing certificate equality, strictly higher `versionCode`, delete on failure), **Settings › Online & updates** (`OnlineUpdatesScreen`) with *"Tell me when a new version is out"*, *"Include test versions"*, *"Check now"*, and Holo dialogs, while keeping the F-Droid flavor completely free of `INTERNET`, `REQUEST_INSTALL_PACKAGES`, and update UI.
+
 ## 0.12.0-beta.1 (Block 12 — New-Version Notice and In-App Update)
 
 - Added daily GitHub release update checker (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`) for the GitHub flavor only (F-Droid stays completely free of update permissions and UI).
