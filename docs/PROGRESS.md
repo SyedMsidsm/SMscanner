@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 17 — Tools tab and Merge (⬜ waiting for the owner to say when to start)
-- **Current step:** Block 16 closed and merged (`v0.16.0`); waiting for `"start block 17"`
-- **Last test version:** `v0.16.0` (Block 16 — Opening and importing files)
+- **Current block:** Block 17 — Tools tab and Merge (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.17.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.17.0-beta.1` (Block 17 — Tools tab and Merge)
 
 ## Owner's phone
 
@@ -41,7 +41,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 14 | F-Droid version | ✅ | 2026-11-29 | 1)its gone 2)i approvw 3)its good |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ✅ | 2026-11-29 | ok everything works fine |
 | 16 | Opening and importing files | ✅ | 2026-11-29 | ok now everything works |
-| 17 | Tools tab and Merge | ⬜ | | |
+| 17 | Tools tab and Merge | 🧪 | | |
 | 18 | Organize tools — 18.1 to 18.5 | ⬜ | | |
 | 19 | Scan tools — 19.1 to 19.5 | ⬜ | | |
 | 20 | Translate | ⬜ | | |
@@ -404,6 +404,31 @@ Each block adds its own section here when it starts: the checklist of elements f
 - **Security review:** `docs/security/block-16.md` (S1, S5, S14, S15) — closed
 - **PDF engine benchmark:** `docs/benchmarks/pdf-viewer-2026-11-29.md` — Android `PdfRenderer` + bundled `PdfBox-Android`
 - **APK sizes (`v0.16.0-beta.1`):** `app-github-release.apk` **51.75 MB** / `app-fdroid-release.apk` **42.42 MB** (`FDROID_CLEAN`)
+
+### Block 17 — Tools tab and Merge
+
+**Design checklist (Tools boards 1, 2, 4–9 & SPEC Block 17):**
+
+- **Tools tab (`Main.png`, Board 1):**
+  - [x] Same top bar & bottom bar as Home with `TOOLS` lit green + bottom green accent bar + center Camera FAB
+  - [x] Sections with green uppercase header + 2 dp green rule, 4 square dark-bordered tiles per row
+  - [x] Only built tools appear (`Scan to PDF`, `Merge`, `Edit PDF`); empty sections are hidden
+- **Tool search (`Search.png`, Board 2):**
+  - [x] Top bar switches to `←` + green-underlined search field + `✕` clear
+  - [x] Matches names and synonym keywords (`combine`, `join`, `stitch`, `camera`, `sign`, `watermark`, etc.) with unit tests (`Block17ToolsMergeTest`)
+  - [x] Displays match count (`N tools`) and flat rows with green-highlighted match substring + section subtitle
+- **Common tool flow (`ChooseSource`, `PickDocs`, `Working`, `Done` — Boards 5, 6, 8, 9):**
+  - [x] Source dialog: `"Documents in SMscanner"` / `"PDF files on this phone"` + `CANCEL`
+  - [x] Pick in tap order with green order badges (`1`, `2`, `3`), tinted selected rows, page total, `✕ CANCEL | ✓ NEXT`
+  - [x] Progress dialog with `"Page X of Y"`, green bar, `%`, `X/Y`, and `CANCEL` (cleanly deletes any partial files)
+  - [x] Done dialog: result summary, `"The N originals are still in Docs."`, `SHARE | OPEN` (plus `ADD TO SMSCANNER` for phone-PDF results saved to `Documents/SMscanner`)
+- **Merge (`Merge.png`, Board 7):**
+  - [x] `ORDER` list with drag handles + `✕` remove, `NEW DOCUMENT` name (`"Merged dd-MM-yyyy"`), `"Keep the originals"` ticked, bottom button `"MERGE · N PAGES"`
+  - [x] SMscanner docs merge page records without image re-encoding (preserving quality, marks, and OCR text)
+  - [x] Phone PDFs merge via PdfBox-Android keeping their embedded text, with password prompt if locked, saved to `Documents/SMscanner`
+- **Home select bar:**
+  - [x] `MERGE` button appears in Home's select bar (enabled when 2+ docs selected)
+- **APK sizes (`v0.17.0-beta.1`):** `app-github-release.apk` **51.80 MB** / `app-fdroid-release.apk` **42.47 MB** (`FDROID_CLEAN`)
 
 ## Log
 

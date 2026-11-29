@@ -143,6 +143,8 @@ fun HomeScreen(
     onFixAutoBackup: () -> Unit = {},
     onToggleDocumentLock: (DocumentEntity) -> Unit = {},
     onOpenLockedDocument: (DocumentEntity) -> Unit = {},
+    onOpenTools: () -> Unit = {},
+    onMergeSelected: (List<String>) -> Unit = {},
 ) {
     val c = HoloTheme.colors
     val context = LocalContext.current
@@ -883,9 +885,10 @@ fun HomeScreen(
                 }
             }
 
-            // Select mode bottom bar: TAGS · SHARE · DELETE (Merge & Lock appear in Blocks 17 & 11)
+            // Select mode bottom bar: TAGS · MERGE · SHARE · DELETE (SPEC Block 17 step 5)
             if (isSelectMode) {
                 val hasSel = selectedIds.isNotEmpty()
+                val canMerge = selectedIds.size >= 2
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
                 Row(
                     modifier = Modifier.fillMaxWidth().height(54.dp).background(c.actionBar),
@@ -898,6 +901,18 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f),
                     ) {
                         tagDialogDocIds = selectedIds
+                    }
+                    Box(modifier = Modifier.width(1.dp).height(26.dp).background(Color(0xFF3A3A3A)))
+                    SelectBarBtn(
+                        text = stringResource(R.string.tools_home_merge),
+                        enabled = canMerge,
+                        color = if (canMerge) Color(0xFF33D69B) else c.textStrong,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val ordered = allDocs.map { it.id }.filter { it in selectedIds }
+                        isSelectMode = false
+                        selectedIds = emptySet()
+                        onMergeSelected(ordered)
                     }
                     Box(modifier = Modifier.width(1.dp).height(26.dp).background(Color(0xFF3A3A3A)))
                     SelectBarBtn(
@@ -938,6 +953,58 @@ fun HomeScreen(
                             ids.forEach { documentRepository.moveToRecycleBin(it) }
                             pendingTrashedIds = ids
                         }
+                    }
+                }
+            } else if (!isSearchMode) {
+                // Bottom navigation bar: DOCS (lit) | [Camera FAB] | TOOLS (SPEC Block 17 step 1)
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp)
+                        .background(c.actionBar),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(58.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.tab_docs),
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF33D69B),
+                            ),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth(0.65f)
+                                .height(3.dp)
+                                .background(Color(0xFF33D69B)),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(68.dp))
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(58.dp)
+                            .clickable(role = Role.Tab, onClick = onOpenTools),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.tab_tools),
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = c.secondaryText,
+                            ),
+                        )
                     }
                 }
             }
