@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -81,6 +83,7 @@ import io.github.syedmsidsm.smscanner.data.db.PageEntity
 import io.github.syedmsidsm.smscanner.data.files.FileStore
 import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
+import io.github.syedmsidsm.smscanner.domain.editor.EditorAnnotateOps
 import io.github.syedmsidsm.smscanner.domain.editor.EditorUndoStack
 import io.github.syedmsidsm.smscanner.domain.editor.MarkType
 import io.github.syedmsidsm.smscanner.domain.editor.PageMark
@@ -111,6 +114,9 @@ private enum class EditorTool {
     FILTER,
     ADJUST,
     SIGN,
+    TEXT,
+    DRAW,
+    WATERMARK,
     PAGES,
 }
 
@@ -167,6 +173,24 @@ fun PageEditorScreen(
     var activeSignInk by remember { mutableStateOf(SignatureStore.INK_BLUE) }
     var showNewSignaturePad by remember { mutableStateOf(false) }
     val sigBitmapCache = remember { mutableStateMapOf<String, Bitmap>() }
+
+    // Block 15.4: Text tool state
+    var activeTextInk by remember { mutableStateOf(EditorPalette.TEXT_INKS[1]) } // Blue
+    var activeTextSize by remember { mutableIntStateOf(16) }
+    var activeTextWhiteBox by remember { mutableStateOf(false) }
+
+    // Block 15.5: Draw tool state
+    var drawMode by remember { mutableStateOf(DrawMode.HIGHLIGHTER) }
+    var drawPenColor by remember { mutableStateOf(EditorPalette.TEXT_INKS[2]) } // Red
+    var drawHighlightColor by remember { mutableStateOf(EditorPalette.HIGHLIGHT_COLORS[0]) } // Yellow
+    var drawSizeDp by remember { mutableIntStateOf(10) }
+    var activeDrawStroke by remember { mutableStateOf<List<Pair<Float, Float>>>(emptyList()) }
+
+    // Block 15.6: Watermark tool state
+    var watermarkText by remember { mutableStateOf("COPY") }
+    var watermarkStrength by remember { mutableIntStateOf(18) }
+    var watermarkDiagonal by remember { mutableStateOf(true) }
+    var watermarkAllPages by remember { mutableStateOf(true) }
 
     LaunchedEffect(activeTool, showNewSignaturePad) {
         if (activeTool == EditorTool.SIGN) {
@@ -623,35 +647,210 @@ fun PageEditorScreen(
                                         modifier = Modifier.fillMaxSize(),
                                     )
 
-                                    // Live 120fps marks overlay (signatures, text, draw, watermark)
-                                    for (m in pageDraft.marks) {
-                                        if (m.type == MarkType.SIGNATURE) {
-                                            val sigBmp = sigBitmapCache[m.content]
-                                            if (sigBmp != null) {
-                                                val mLeft = (m.x * boxWpx).roundToInt()
-                                                val mTop = (m.y * boxHpx).roundToInt()
-                                                val mW = with(density) { (m.width * boxWpx).toDp() }
-                                                val mH = with(density) { (m.height * boxHpx).toDp() }
-                                                Image(
-                                                    bitmap = sigBmp.asImageBitmap(),
-                                                    contentDescription = null,
-                                                    contentScale = ContentScale.FillBounds,
-                                                    colorFilter = ColorFilter.tint(Color(m.colorArgb.toInt())),
-                                                    modifier = Modifier
-                                                        .offset { IntOffset(mLeft, mTop) }
-                                                        .size(mW, mH),
+                                    // Live 120fps marks overlay (signatures, text, draw, highlighter, watermark)
+                                    val drawMarks = pageDraft.marks.filter { it.type == MarkType.DRAW || it.type == MarkType.HIGHLIGHT }
+                                    if (drawMarks.isNotEmpty() || (pageIdx == safeIndex && activeDrawStroke.isNotEmpty())) {
+                                        Canvas(modifier = Modifier.fillMaxSize()) {
+                                            val scaleRef = minOf(size.width, size.height) / 360f
+                                            for (m in drawMarks) {
+                                                val pts = EditorAnnotateOps.parseStroke(m.content)
+                                                if (pts.size < 2) continue
+                                                val path = Path().apply {
+                                                    moveTo(pts[0].first * size.width, pts[0].second * size.height)
+                                                    for (i in 1 until pts.size) {
+                                                        lineTo(pts[i].first * size.width, pts[i].second * size.height)
+                                                    }
+                                                }
+                                                val baseColor = Color(m.colorArgb.toInt())
+                                                val c = if (m.type == MarkType.HIGHLIGHT) baseColor.copy(alpha = 0.42f) else baseColor
+                                                drawPath(
+                                                    path = path,
+                                                    color = c,
+                                                    style = Stroke(
+                                                        width = (m.strokeWidthDp * scaleRef).coerceAtLeast(2f),
+                                                        cap = StrokeCap.Round,
+                                                        join = StrokeJoin.Round,
+                                                    ),
+                                                )
+                                            }
+                                            if (pageIdx == safeIndex && activeDrawStroke.size >= 2 && drawMode != DrawMode.ERASER) {
+                                                val path = Path().apply {
+                                                    moveTo(activeDrawStroke[0].first * size.width, activeDrawStroke[0].second * size.height)
+                                                    for (i in 1 until activeDrawStroke.size) {
+                                                        lineTo(activeDrawStroke[i].first * size.width, activeDrawStroke[i].second * size.height)
+                                                    }
+                                                }
+                                                val col = if (drawMode == DrawMode.HIGHLIGHTER) {
+                                                    Color(drawHighlightColor.toInt()).copy(alpha = 0.42f)
+                                                } else {
+                                                    Color(drawPenColor.toInt())
+                                                }
+                                                drawPath(
+                                                    path = path,
+                                                    color = col,
+                                                    style = Stroke(
+                                                        width = (drawSizeDp * scaleRef).coerceAtLeast(2f),
+                                                        cap = StrokeCap.Round,
+                                                        join = StrokeJoin.Round,
+                                                    ),
                                                 )
                                             }
                                         }
                                     }
 
+                                    for (m in pageDraft.marks) {
+                                        when (m.type) {
+                                            MarkType.SIGNATURE -> {
+                                                val sigBmp = sigBitmapCache[m.content]
+                                                if (sigBmp != null) {
+                                                    val mLeft = (m.x * boxWpx).roundToInt()
+                                                    val mTop = (m.y * boxHpx).roundToInt()
+                                                    val mW = with(density) { (m.width * boxWpx).toDp() }
+                                                    val mH = with(density) { (m.height * boxHpx).toDp() }
+                                                    Image(
+                                                        bitmap = sigBmp.asImageBitmap(),
+                                                        contentDescription = null,
+                                                        contentScale = ContentScale.FillBounds,
+                                                        colorFilter = ColorFilter.tint(Color(m.colorArgb.toInt())),
+                                                        modifier = Modifier
+                                                            .offset { IntOffset(mLeft, mTop) }
+                                                            .size(mW, mH),
+                                                    )
+                                                }
+                                            }
+                                            MarkType.TEXT -> {
+                                                val mLeft = (m.x * boxWpx).roundToInt()
+                                                val mTop = (m.y * boxHpx).roundToInt()
+                                                val mW = with(density) { (m.width * boxWpx).toDp() }
+                                                val mH = with(density) { (m.height * boxHpx).toDp() }
+                                                val scaleRef = minOf(boxWpx, boxHpx) / with(density) { 360.dp.toPx() }
+                                                Box(
+                                                    modifier = Modifier
+                                                        .offset { IntOffset(mLeft, mTop) }
+                                                        .size(mW, mH)
+                                                        .background(if (m.whiteBox) Color.White else Color.Transparent)
+                                                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                                                ) {
+                                                    BasicText(
+                                                        text = m.content,
+                                                        style = TextStyle(
+                                                            fontFamily = editorScriptFontFamily(m.content),
+                                                            fontWeight = FontWeight.Medium,
+                                                            fontSize = (m.fontSizeSp * scaleRef).coerceAtLeast(8f).sp,
+                                                            color = Color(m.colorArgb.toInt()),
+                                                            textDirection = TextDirection.Content,
+                                                        ),
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                    )
+                                                }
+                                            }
+                                            MarkType.WATERMARK -> {
+                                                if (m.content.isNotBlank()) {
+                                                    val scaleRef = minOf(boxWpx, boxHpx) / with(density) { 360.dp.toPx() }
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .graphicsLayer {
+                                                                rotationZ = if (m.diagonal) -35f else 0f
+                                                            },
+                                                        contentAlignment = Alignment.Center,
+                                                    ) {
+                                                        BasicText(
+                                                            text = m.content,
+                                                            maxLines = 1,
+                                                            style = TextStyle(
+                                                                fontFamily = editorScriptFontFamily(m.content),
+                                                                fontWeight = FontWeight.Bold,
+                                                                fontSize = (m.fontSizeSp * 2.2f * scaleRef).coerceAtLeast(22f).sp,
+                                                                letterSpacing = 3.sp,
+                                                                color = Color(m.colorArgb.toInt()).copy(alpha = m.opacity.coerceIn(0f, 1f)),
+                                                                textAlign = TextAlign.Center,
+                                                            ),
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            else -> Unit
+                                        }
+                                    }
+
+                                    // Block 15.5: Direct finger drawing / erasing layer when in DRAW mode
+                                    if (activeTool == EditorTool.DRAW && pageIdx == safeIndex) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .pointerInput(drawMode, drawPenColor, drawHighlightColor, drawSizeDp, boxWpx, boxHpx) {
+                                                    detectDragGestures(
+                                                        onDragStart = { start ->
+                                                            val nx = (start.x / boxWpx).coerceIn(0f, 1f)
+                                                            val ny = (start.y / boxHpx).coerceIn(0f, 1f)
+                                                            if (drawMode == DrawMode.ERASER) {
+                                                                val updated = drafts.mapIndexed { i, d ->
+                                                                    if (i == safeIndex) {
+                                                                        d.copy(marks = EditorAnnotateOps.eraseIntersectingStrokes(d.marks, nx, ny))
+                                                                    } else {
+                                                                        d
+                                                                    }
+                                                                }
+                                                                drafts = updated
+                                                            } else {
+                                                                activeDrawStroke = listOf(nx to ny)
+                                                            }
+                                                        },
+                                                        onDrag = { change, _ ->
+                                                            change.consume()
+                                                            val nx = (change.position.x / boxWpx).coerceIn(0f, 1f)
+                                                            val ny = (change.position.y / boxHpx).coerceIn(0f, 1f)
+                                                            if (drawMode == DrawMode.ERASER) {
+                                                                val updated = drafts.mapIndexed { i, d ->
+                                                                    if (i == safeIndex) {
+                                                                        d.copy(marks = EditorAnnotateOps.eraseIntersectingStrokes(d.marks, nx, ny))
+                                                                    } else {
+                                                                        d
+                                                                    }
+                                                                }
+                                                                drafts = updated
+                                                            } else {
+                                                                activeDrawStroke = activeDrawStroke + (nx to ny)
+                                                            }
+                                                        },
+                                                        onDragEnd = {
+                                                            if (drawMode != DrawMode.ERASER && activeDrawStroke.size >= 2) {
+                                                                val markType = if (drawMode == DrawMode.HIGHLIGHTER) MarkType.HIGHLIGHT else MarkType.DRAW
+                                                                val col = if (drawMode == DrawMode.HIGHLIGHTER) drawHighlightColor else drawPenColor
+                                                                val strokeMark = PageMark(
+                                                                    type = markType,
+                                                                    x = 0f,
+                                                                    y = 0f,
+                                                                    width = 1f,
+                                                                    height = 1f,
+                                                                    colorArgb = col,
+                                                                    strokeWidthDp = drawSizeDp.toFloat(),
+                                                                    content = EditorAnnotateOps.serializeStroke(activeDrawStroke),
+                                                                )
+                                                                drafts = drafts.mapIndexed { i, d ->
+                                                                    if (i == safeIndex) d.copy(marks = PageMarkOps.add(d.marks, strokeMark)) else d
+                                                                }
+                                                            }
+                                                            activeDrawStroke = emptyList()
+                                                        },
+                                                        onDragCancel = {
+                                                            activeDrawStroke = emptyList()
+                                                        },
+                                                    )
+                                                },
+                                        )
+                                    }
+
                                     // Selected mark dashed green box with drag, resize, and ✕ delete
                                     val selMark = if (pageIdx == safeIndex) {
-                                        pageDraft.marks.firstOrNull { it.id == selectedMarkId }
+                                        pageDraft.marks.firstOrNull {
+                                            it.id == selectedMarkId && (it.type == MarkType.SIGNATURE || it.type == MarkType.TEXT)
+                                        }
                                     } else {
                                         null
                                     }
-                                    if (selMark != null && (activeTool == EditorTool.NONE || activeTool == EditorTool.SIGN)) {
+                                    if (selMark != null && (activeTool == EditorTool.NONE || activeTool == EditorTool.SIGN || activeTool == EditorTool.TEXT)) {
                                         val leftPx = (selMark.x * boxWpx).roundToInt()
                                         val topPx = (selMark.y * boxHpx).roundToInt()
                                         val wDp = with(density) { (selMark.width * boxWpx).toDp() }
@@ -1050,6 +1249,97 @@ fun PageEditorScreen(
                     },
                     onNewSignature = { showNewSignaturePad = true },
                 )
+            } else if (activeTool == EditorTool.TEXT && currentDraft != null) {
+                val selTextMark = currentDraft.marks.firstOrNull { it.id == selectedMarkId && it.type == MarkType.TEXT }
+                EditorTextPanel(
+                    text = selTextMark?.content.orEmpty(),
+                    fontSizeSp = (selTextMark?.fontSizeSp ?: activeTextSize.toFloat()).roundToInt().coerceIn(6, 36),
+                    inkArgb = selTextMark?.colorArgb ?: activeTextInk,
+                    whiteBox = selTextMark?.whiteBox ?: activeTextWhiteBox,
+                    onTextChange = { newTxt ->
+                        val targetId = selTextMark?.id
+                        if (targetId != null) {
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) d.copy(marks = PageMarkOps.update(d.marks, targetId) { it.copy(content = newTxt) }) else d
+                            }
+                        } else {
+                            val created = PageMark(
+                                type = MarkType.TEXT,
+                                x = 0.15f,
+                                y = 0.42f,
+                                width = 0.65f,
+                                height = 0.10f,
+                                colorArgb = activeTextInk,
+                                fontSizeSp = activeTextSize.toFloat(),
+                                whiteBox = activeTextWhiteBox,
+                                content = newTxt,
+                            )
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) d.copy(marks = PageMarkOps.add(d.marks, created)) else d
+                            }
+                            selectedMarkId = created.id
+                        }
+                    },
+                    onSizeChange = { sz ->
+                        activeTextSize = sz
+                        selTextMark?.id?.let { tid ->
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) d.copy(marks = PageMarkOps.update(d.marks, tid) { it.copy(fontSizeSp = sz.toFloat()) }) else d
+                            }
+                        }
+                    },
+                    onInkChange = { ink ->
+                        activeTextInk = ink
+                        selTextMark?.id?.let { tid ->
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) d.copy(marks = PageMarkOps.update(d.marks, tid) { it.copy(colorArgb = ink) }) else d
+                            }
+                        }
+                    },
+                    onWhiteBoxChange = { wb ->
+                        activeTextWhiteBox = wb
+                        selTextMark?.id?.let { tid ->
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) d.copy(marks = PageMarkOps.update(d.marks, tid) { it.copy(whiteBox = wb) }) else d
+                            }
+                        }
+                    },
+                )
+            } else if (activeTool == EditorTool.DRAW && currentDraft != null) {
+                EditorDrawPanel(
+                    mode = drawMode,
+                    colorArgb = if (drawMode == DrawMode.HIGHLIGHTER) drawHighlightColor else drawPenColor,
+                    sizeDp = drawSizeDp,
+                    onModeChange = { drawMode = it },
+                    onColorChange = { col ->
+                        if (drawMode == DrawMode.HIGHLIGHTER) drawHighlightColor = col else drawPenColor = col
+                    },
+                    onSizeChange = { drawSizeDp = it },
+                )
+            } else if (activeTool == EditorTool.WATERMARK && currentDraft != null) {
+                EditorWatermarkPanel(
+                    text = watermarkText,
+                    strengthPct = watermarkStrength,
+                    diagonal = watermarkDiagonal,
+                    allPages = watermarkAllPages,
+                    pageCount = drafts.size,
+                    onTextChange = { t ->
+                        watermarkText = t
+                        drafts = EditorAnnotateOps.applyWatermark(drafts, safeIndex, t, watermarkStrength, watermarkDiagonal, watermarkAllPages)
+                    },
+                    onStrengthChange = { s ->
+                        watermarkStrength = s
+                        drafts = EditorAnnotateOps.applyWatermark(drafts, safeIndex, watermarkText, s, watermarkDiagonal, watermarkAllPages)
+                    },
+                    onDiagonalChange = { diag ->
+                        watermarkDiagonal = diag
+                        drafts = EditorAnnotateOps.applyWatermark(drafts, safeIndex, watermarkText, watermarkStrength, diag, watermarkAllPages)
+                    },
+                    onAllPagesChange = { all ->
+                        watermarkAllPages = all
+                        drafts = EditorAnnotateOps.applyWatermark(drafts, safeIndex, watermarkText, watermarkStrength, watermarkDiagonal, all)
+                    },
+                )
             }
 
             // ── Bottom Sideways Tool Strip (Board 1) ───────────────────────────
@@ -1138,6 +1428,89 @@ fun PageEditorScreen(
                             } else {
                                 toolBackupDrafts = drafts
                                 activeTool = EditorTool.SIGN
+                            }
+                        },
+                    )
+                    EditorStripButton(
+                        label = stringResource(R.string.editor_tool_text),
+                        active = activeTool == EditorTool.TEXT,
+                        icon = { TextStripIcon(it) },
+                        onClick = {
+                            if (activeTool == EditorTool.TEXT) {
+                                toolBackupDrafts?.let { drafts = it }
+                                toolBackupDrafts = null
+                                selectedMarkId = null
+                                activeTool = EditorTool.NONE
+                            } else {
+                                toolBackupDrafts = drafts
+                                val existingText = currentDraft?.marks?.firstOrNull { it.id == selectedMarkId && it.type == MarkType.TEXT }
+                                if (existingText == null && currentDraft != null) {
+                                    val created = PageMark(
+                                        type = MarkType.TEXT,
+                                        x = 0.15f,
+                                        y = 0.42f,
+                                        width = 0.65f,
+                                        height = 0.10f,
+                                        colorArgb = activeTextInk,
+                                        fontSizeSp = activeTextSize.toFloat(),
+                                        whiteBox = activeTextWhiteBox,
+                                        content = "",
+                                    )
+                                    drafts = drafts.mapIndexed { i, d ->
+                                        if (i == safeIndex) d.copy(marks = PageMarkOps.add(d.marks, created)) else d
+                                    }
+                                    selectedMarkId = created.id
+                                }
+                                activeTool = EditorTool.TEXT
+                            }
+                        },
+                    )
+                    EditorStripButton(
+                        label = stringResource(R.string.editor_tool_draw),
+                        active = activeTool == EditorTool.DRAW,
+                        icon = { DrawStripIcon(it) },
+                        onClick = {
+                            if (activeTool == EditorTool.DRAW) {
+                                toolBackupDrafts?.let { drafts = it }
+                                toolBackupDrafts = null
+                                activeDrawStroke = emptyList()
+                                activeTool = EditorTool.NONE
+                            } else {
+                                toolBackupDrafts = drafts
+                                selectedMarkId = null
+                                activeDrawStroke = emptyList()
+                                activeTool = EditorTool.DRAW
+                            }
+                        },
+                    )
+                    EditorStripButton(
+                        label = stringResource(R.string.editor_tool_watermark),
+                        active = activeTool == EditorTool.WATERMARK,
+                        icon = { WatermarkStripIcon(it) },
+                        onClick = {
+                            if (activeTool == EditorTool.WATERMARK) {
+                                toolBackupDrafts?.let { drafts = it }
+                                toolBackupDrafts = null
+                                activeTool = EditorTool.NONE
+                            } else {
+                                toolBackupDrafts = drafts
+                                selectedMarkId = null
+                                val existingWm = currentDraft?.marks?.firstOrNull { it.type == MarkType.WATERMARK }
+                                if (existingWm != null) {
+                                    watermarkText = existingWm.content
+                                    watermarkStrength = (existingWm.opacity * 100f).roundToInt().coerceIn(0, 100)
+                                    watermarkDiagonal = existingWm.diagonal
+                                } else {
+                                    drafts = EditorAnnotateOps.applyWatermark(
+                                        drafts,
+                                        safeIndex,
+                                        watermarkText,
+                                        watermarkStrength,
+                                        watermarkDiagonal,
+                                        watermarkAllPages,
+                                    )
+                                }
+                                activeTool = EditorTool.WATERMARK
                             }
                         },
                     )
@@ -1577,6 +1950,48 @@ private fun SignStripIcon(tint: Color) {
         }
         drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawLine(tint, Offset(w * 0.12f, h * 0.85f), Offset(w * 0.88f, h * 0.85f), strokeWidth = sw, cap = StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun TextStripIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(23.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.9.dp.toPx()
+        val p = Path().apply {
+            moveTo(w * 0.20f, h * 0.28f); lineTo(w * 0.20f, h * 0.18f); lineTo(w * 0.80f, h * 0.18f); lineTo(w * 0.80f, h * 0.28f)
+            moveTo(w * 0.50f, h * 0.18f); lineTo(w * 0.50f, h * 0.82f)
+            moveTo(w * 0.36f, h * 0.82f); lineTo(w * 0.64f, h * 0.82f)
+        }
+        drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+@Composable
+private fun DrawStripIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(23.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
+        val p = Path().apply {
+            moveTo(w * 0.17f, h * 0.83f); lineTo(w * 0.22f, h * 0.63f); lineTo(w * 0.65f, h * 0.20f)
+            lineTo(w * 0.80f, h * 0.35f); lineTo(w * 0.37f, h * 0.78f); close()
+            moveTo(w * 0.56f, h * 0.29f); lineTo(w * 0.71f, h * 0.44f)
+        }
+        drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+@Composable
+private fun WatermarkStripIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(23.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
+        val p = Path().apply {
+            moveTo(w * 0.50f, h * 0.15f)
+            cubicTo(w * 0.50f, h * 0.15f, w * 0.24f, h * 0.44f, w * 0.24f, h * 0.61f)
+            cubicTo(w * 0.24f, h * 0.76f, w * 0.36f, h * 0.86f, w * 0.50f, h * 0.86f)
+            cubicTo(w * 0.64f, h * 0.86f, w * 0.76f, h * 0.76f, w * 0.76f, h * 0.61f)
+            cubicTo(w * 0.76f, h * 0.44f, w * 0.50f, h * 0.15f, w * 0.50f, h * 0.15f)
+            close()
+        }
+        drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

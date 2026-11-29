@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 15 — Page editor (15.1–15.3 ✅ done — waiting to start Block 15.4 Text)
-- **Current step:** Closed Block 15.3 (`v0.15.3`). Waiting for the owner to say when to start Block 15.4 (Text).
-- **Last test version:** `v0.15.3` (Block 15.3)
+- **Current block:** Blocks 15.4–15.6 — Page editor: Text · Draw · Watermark (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.15.6-beta.1` (complete Block 15 Page editor) on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.15.6-beta.1` (Blocks 15.4–15.6)
 
 ## Owner's phone
 
@@ -363,6 +363,16 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (15.3, budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.57 MB**
 - `app-fdroid-release.apk`: **42.24 MB** (CLEAN)
+
+**Blocks 15.4–15.6 checklist (Page editor boards 7–9; SPEC Blocks 15.4–15.6):**
+- [x] **15.4 Text** (`EditorTextPanel`, Board 7): text field with script-aware English/Arabic/Urdu/Kannada font & auto LTR/RTL direction, size slider (`6..36`), 4 ink colours, *"White box behind the text"*, 120 fps drag/resize/delete, `StaticLayout` PDF/JPEG export
+- [x] **15.5 Draw** (`EditorDrawPanel`, `EditorAnnotateOps`, Board 8): `PEN · HIGHLIGHTER (see-through) · ERASER` (removes only drawn/highlighted strokes, never touching page/signatures/text/watermark), 4 colours, size slider (`1..20`)
+- [x] **15.6 Watermark** (`EditorWatermarkPanel`, `EditorAnnotateOps`, Board 9): text (e.g. `COPY`), strength `%`, `DIAGONAL | STRAIGHT`, *"All pages"* toggle, baked into exported PDFs
+- [x] Unit tests (`Block15DrawWatermarkTest`) passing
+
+**APK sizes (15.4–15.6, budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.59 MB**
+- `app-fdroid-release.apk`: **42.26 MB** (CLEAN)
 
 ## Log
 

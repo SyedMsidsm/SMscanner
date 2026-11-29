@@ -9,6 +9,9 @@ import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import java.io.File
 import kotlin.math.min
 
@@ -55,13 +58,23 @@ object PageMarkRenderer {
                         }
                         canvas.drawRect(rect, bg)
                     }
-                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = argb
-                        this.alpha = alpha
-                        textSize = (mark.fontSizeSp * scaleRef).coerceAtLeast(10f)
+                    if (mark.content.isNotBlank()) {
+                        val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                            color = argb
+                            this.alpha = alpha
+                            textSize = (mark.fontSizeSp * scaleRef).coerceAtLeast(10f)
+                        }
+                        val pad = 4f * scaleRef
+                        val layoutW = (rect.width() - pad * 2f).toInt().coerceAtLeast(24)
+                        val sl = StaticLayout.Builder.obtain(mark.content, 0, mark.content.length, tp, layoutW)
+                            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                            .setIncludePad(false)
+                            .build()
+                        canvas.save()
+                        canvas.translate(rect.left + pad, rect.top + pad)
+                        sl.draw(canvas)
+                        canvas.restore()
                     }
-                    val baseline = rect.top + paint.textSize
-                    canvas.drawText(mark.content, rect.left + 4f * scaleRef, baseline, paint)
                 }
                 MarkType.DRAW, MarkType.HIGHLIGHT -> {
                     val pts = parseNormalizedStroke(mark.content)
