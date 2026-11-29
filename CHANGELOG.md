@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.18.0 (Block 18 — Organize Tools: Split, Remove, Extract, Organize, Rotate)
+
+- Closed Block 18 (18.1–18.5) after owner verification on Samsung Galaxy S24 Ultra: **Split** (ranges with red `"Pages go from 1 to N"` validation, every N pages, every page, live numbered `RESULT` list, *"Keep the original"*), **Remove pages** & **Extract pages** (3-column selectable grid with select-all and last-page guard), **Organize pages** (drag-to-reorder, `ROTATE · BLANK PAGE · DUPLICATE · DELETE`, discard guard), and **Rotate** (`ALL PAGES` / `CHOSEN PAGES` with clipped 90°/270° preview, `LEFT 90° | RIGHT 90° | 180°`, lossless phone-PDF rotation attribute), exact `AllTools.html` SVG icons, collision-safe `Documents/SMscanner` saving + one-tap **`+ ADD TO SMSCANNER`**, and `Block18OrganizeToolsTest`.
+
 ## 0.18.0-beta.1 (Block 18 — Organize Tools: Split, Remove, Extract, Organize, Rotate)
 
 - Added **18.1 Split** (Board 1): split by page ranges (`1-3, 4-10`) with live red out-of-range validation (`"Pages go from 1 to N"`), every N pages, or every page, live numbered `RESULT` list, *"Keep the original"*, working on both SMscanner docs and phone PDFs.

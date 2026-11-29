@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -494,13 +495,25 @@ fun ToolsScreen(
                 onAddPhoneResultToDocs = if (pdfEntity != null) { res ->
                     val uri = res.shareUri ?: return@MergeDialogsOverlay
                     mergeResult = null
-                    flow = ActiveToolFlow.NONE
-                    val intent = Intent(context, FileViewerActivity::class.java).apply {
-                        action = Intent.ACTION_VIEW
-                        setDataAndType(uri, "application/pdf")
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    progressPair = 0 to res.pageCount.coerceAtLeast(1)
+                    scope.launch {
+                        val importedId = runCatching {
+                            val opened = io.github.syedmsidsm.smscanner.domain.viewer.ExternalFileSession
+                                .openUris(context, listOf(uri), null)
+                            if (opened is io.github.syedmsidsm.smscanner.domain.viewer.ExternalFileSession.OpenResult.Ready) {
+                                opened.session.use { s -> s.addToSmscanner(context, container) }
+                            } else {
+                                null
+                            }
+                        }.getOrNull()
+                        progressPair = null
+                        flow = ActiveToolFlow.NONE
+                        if (importedId != null) {
+                            onOpenDocument(importedId)
+                        } else {
+                            mergeErrorMsg = "Could not import into Docs"
+                        }
                     }
-                    context.startActivity(intent)
                 } else null,
                 onDismissError = { mergeErrorMsg = null },
                 onPasswordChange = {},
@@ -1655,148 +1668,44 @@ private fun ToolSquareTile(
 
 @Composable
 private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier) {
+    // Exact 24x24 SVG paths from docs/design/tools/boards/AllTools.html
+    val svgPathData = when (toolId) {
+        ToolCatalog.ToolId.SCAN_TO_PDF ->
+            "M4 8.5 V4 H8.5 M15.5 4 H20 V8.5 M20 15.5 V20 H15.5 M8.5 20 H4 V15.5 M8 9 H16 M8 12 H16 M8 15 H13"
+        ToolCatalog.ToolId.MERGE ->
+            "M6 3.5 V8 C6 11 12 11.5 12 14.5 V20.5 M18 3.5 V8 C18 11 12 11.5 12 14.5 M9 17.5 L12 20.5 L15 17.5"
+        ToolCatalog.ToolId.SPLIT ->
+            "M12 3.5 V9.5 C12 12.5 6 12.5 6 15.5 V20.5 M12 9.5 C12 12.5 18 12.5 18 15.5 V20.5 M3.5 18 L6 20.5 L8.5 18 M15.5 18 L18 20.5 L20.5 18"
+        ToolCatalog.ToolId.REMOVE_PAGES ->
+            "M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M9.5 14.5 H15.5"
+        ToolCatalog.ToolId.EXTRACT_PAGES ->
+            "M13 3 H5 V21 H17 V17 M13 3 L17 7 V10 M10 13.5 H21 M18 10.5 L21 13.5 L18 16.5"
+        ToolCatalog.ToolId.ORGANIZE_PAGES ->
+            "M4 4 H10 V12 H4 Z M14 12 H20 V20 H14 Z M13 5.5 H18 V9.5 M16 7.5 L18 9.5 L20 7.5 M11 18.5 H6 V14.5 M4 16.5 L6 14.5 L8 16.5"
+        ToolCatalog.ToolId.ROTATE ->
+            "M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5"
+        ToolCatalog.ToolId.EDIT_PDF ->
+            "M13 3 H5 V21 H11 M13 3 L17 7 V9.5 M14.5 20.5 L14 22 L15.5 21.5 L21.5 15.5 L20 14 Z"
+    }
+    val parsedPath = remember(svgPathData) {
+        androidx.compose.ui.graphics.vector.PathParser().parsePathString(svgPathData).toPath()
+    }
     Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val sw = 2.dp.toPx()
-        when (toolId) {
-            ToolCatalog.ToolId.SCAN_TO_PDF -> {
-                // Viewfinder corners + scan line
-                val len = w * 0.28f
-                drawLine(ToolsGreen, Offset(0f, 0f), Offset(len, 0f), sw)
-                drawLine(ToolsGreen, Offset(0f, 0f), Offset(0f, len), sw)
-                drawLine(ToolsGreen, Offset(w, 0f), Offset(w - len, 0f), sw)
-                drawLine(ToolsGreen, Offset(w, 0f), Offset(w, len), sw)
-                drawLine(ToolsGreen, Offset(0f, h), Offset(len, h), sw)
-                drawLine(ToolsGreen, Offset(0f, h), Offset(0f, h - len), sw)
-                drawLine(ToolsGreen, Offset(w, h), Offset(w - len, h), sw)
-                drawLine(ToolsGreen, Offset(w, h), Offset(w, h - len), sw)
-                drawLine(ToolsGreen, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.85f, h * 0.5f), sw)
-            }
-            ToolCatalog.ToolId.MERGE -> {
-                // Converging Y-merge arrow matching AllTools.png
-                val p = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.22f, h * 0.14f)
-                    lineTo(w * 0.22f, h * 0.36f)
-                    lineTo(w * 0.50f, h * 0.56f)
-                    lineTo(w * 0.50f, h * 0.86f)
-                }
-                val p2 = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.78f, h * 0.14f)
-                    lineTo(w * 0.78f, h * 0.36f)
-                    lineTo(w * 0.50f, h * 0.56f)
-                }
-                drawPath(p, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                drawPath(p2, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                drawLine(ToolsGreen, Offset(w * 0.34f, h * 0.70f), Offset(w * 0.50f, h * 0.86f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(ToolsGreen, Offset(w * 0.66f, h * 0.70f), Offset(w * 0.50f, h * 0.86f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-            ToolCatalog.ToolId.SPLIT -> {
-                // Inverted-Y split arrow (matching AllTools.png)
-                val p1 = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.50f, h * 0.14f)
-                    lineTo(w * 0.50f, h * 0.44f)
-                    lineTo(w * 0.22f, h * 0.64f)
-                    lineTo(w * 0.22f, h * 0.86f)
-                }
-                val p2 = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.50f, h * 0.44f)
-                    lineTo(w * 0.78f, h * 0.64f)
-                    lineTo(w * 0.78f, h * 0.86f)
-                }
-                val cap = androidx.compose.ui.graphics.StrokeCap.Round
-                val join = androidx.compose.ui.graphics.StrokeJoin.Round
-                drawPath(p1, ToolsGreen, style = Stroke(sw, cap = cap, join = join))
-                drawPath(p2, ToolsGreen, style = Stroke(sw, cap = cap, join = join))
-                drawLine(ToolsGreen, Offset(w * 0.12f, h * 0.76f), Offset(w * 0.22f, h * 0.86f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.32f, h * 0.76f), Offset(w * 0.22f, h * 0.86f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.68f, h * 0.76f), Offset(w * 0.78f, h * 0.86f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.88f, h * 0.76f), Offset(w * 0.78f, h * 0.86f), sw, cap = cap)
-            }
-            ToolCatalog.ToolId.REMOVE_PAGES -> {
-                // Page outline with minus sign (matching AllTools.png)
-                val p = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.20f, h * 0.12f)
-                    lineTo(w * 0.58f, h * 0.12f)
-                    lineTo(w * 0.80f, h * 0.34f)
-                    lineTo(w * 0.80f, h * 0.88f)
-                    lineTo(w * 0.20f, h * 0.88f)
-                    close()
-                }
-                drawPath(p, ToolsGreen, style = Stroke(sw, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                drawLine(ToolsGreen, Offset(w * 0.34f, h * 0.58f), Offset(w * 0.66f, h * 0.58f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-            ToolCatalog.ToolId.EXTRACT_PAGES -> {
-                // Page outline with right-pointing arrow (matching AllTools.png)
-                val p = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.70f, h * 0.34f)
-                    lineTo(w * 0.70f, h * 0.28f)
-                    lineTo(w * 0.52f, h * 0.12f)
-                    lineTo(w * 0.16f, h * 0.12f)
-                    lineTo(w * 0.16f, h * 0.88f)
-                    lineTo(w * 0.70f, h * 0.88f)
-                    lineTo(w * 0.70f, h * 0.72f)
-                }
-                val cap = androidx.compose.ui.graphics.StrokeCap.Round
-                drawPath(p, ToolsGreen, style = Stroke(sw, cap = cap, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                drawLine(ToolsGreen, Offset(w * 0.42f, h * 0.54f), Offset(w * 0.88f, h * 0.54f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.74f, h * 0.40f), Offset(w * 0.88f, h * 0.54f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.74f, h * 0.68f), Offset(w * 0.88f, h * 0.54f), sw, cap = cap)
-            }
-            ToolCatalog.ToolId.ORGANIZE_PAGES -> {
-                // Two small page boxes with swap arrows (matching AllTools.png)
-                drawRect(ToolsGreen, Offset(w * 0.12f, h * 0.14f), Size(w * 0.32f, h * 0.38f), style = Stroke(sw))
-                drawRect(ToolsGreen, Offset(w * 0.56f, h * 0.48f), Size(w * 0.32f, h * 0.38f), style = Stroke(sw))
-                val cap = androidx.compose.ui.graphics.StrokeCap.Round
-                drawLine(ToolsGreen, Offset(w * 0.56f, h * 0.26f), Offset(w * 0.82f, h * 0.26f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.72f, h * 0.16f), Offset(w * 0.82f, h * 0.26f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.44f, h * 0.74f), Offset(w * 0.18f, h * 0.74f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.28f, h * 0.84f), Offset(w * 0.18f, h * 0.74f), sw, cap = cap)
-            }
-            ToolCatalog.ToolId.ROTATE -> {
-                // Circular clockwise arrow (matching AllTools.png)
-                drawArc(
-                    color = ToolsGreen,
-                    startAngle = -50f,
-                    sweepAngle = 290f,
-                    useCenter = false,
-                    topLeft = Offset(w * 0.16f, h * 0.16f),
-                    size = Size(w * 0.68f, h * 0.68f),
-                    style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round),
-                )
-                val cap = androidx.compose.ui.graphics.StrokeCap.Round
-                drawLine(ToolsGreen, Offset(w * 0.72f, h * 0.14f), Offset(w * 0.82f, h * 0.30f), sw, cap = cap)
-                drawLine(ToolsGreen, Offset(w * 0.64f, h * 0.30f), Offset(w * 0.82f, h * 0.30f), sw, cap = cap)
-            }
-            ToolCatalog.ToolId.EDIT_PDF -> {
-                // Document page with folded top-right corner + angled pencil at bottom-right (matching AllTools.png)
-                val pagePath = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.54f, h * 0.86f)
-                    lineTo(w * 0.16f, h * 0.86f)
-                    lineTo(w * 0.16f, h * 0.12f)
-                    lineTo(w * 0.56f, h * 0.12f)
-                    lineTo(w * 0.76f, h * 0.32f)
-                    lineTo(w * 0.76f, h * 0.44f)
-                }
-                drawPath(pagePath, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                // Folded corner
-                val foldPath = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.56f, h * 0.12f)
-                    lineTo(w * 0.56f, h * 0.32f)
-                    lineTo(w * 0.76f, h * 0.32f)
-                }
-                drawPath(foldPath, ToolsGreen, style = Stroke(width = sw * 0.9f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-                // Outlined angled pencil at bottom-right
-                val pencilPath = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(w * 0.54f, h * 0.88f)
-                    lineTo(w * 0.58f, h * 0.72f)
-                    lineTo(w * 0.82f, h * 0.48f)
-                    lineTo(w * 0.92f, h * 0.58f)
-                    lineTo(w * 0.68f, h * 0.82f)
-                    close()
-                }
-                drawPath(pencilPath, ToolsGreen, style = Stroke(width = sw * 0.95f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
-            }
+        val scaleX = size.width / 24f
+        val scaleY = size.height / 24f
+        val strokePx = 1.7f
+        withTransform({
+            scale(scaleX, scaleY, pivot = Offset.Zero)
+        }) {
+            drawPath(
+                path = parsedPath,
+                color = ToolsGreen,
+                style = Stroke(
+                    width = strokePx,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                ),
+            )
         }
     }
 }

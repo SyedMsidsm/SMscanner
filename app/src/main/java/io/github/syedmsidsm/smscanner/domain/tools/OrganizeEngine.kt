@@ -292,12 +292,12 @@ object OrganizeEngine {
                             documentId = newDocId,
                             position = pos,
                             sourcePath = newSrcRel,
-                            originalPath = newOrigRel,
+                            originalPath = if (rot == 0) newOrigRel else null,
                             renderedPath = newRenderedRel,
                             thumbPath = newThumbRel,
                             widthPx = wPx,
                             heightPx = hPx,
-                            rotation = (src.rotation + rot) % 360,
+                            rotation = if (rot == 0) src.rotation else 0,
                             ocrWordsPath = newOcrWordsRel,
                             createdAt = now,
                         ),
@@ -498,23 +498,33 @@ object OrganizeEngine {
     }
 
     private fun saveCopyToDocumentsFolder(context: Context, srcFile: File, fileName: String) {
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val resolver = context.contentResolver
+        val base = IncomingFileValidator.stripExtension(fileName)
+        val candidates = listOf(
+            fileName,
+            "${base}_${System.currentTimeMillis() % 100000}.pdf",
+        )
+        for (candidate in candidates) {
+            val ok = runCatching {
                 val values = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, candidate)
                     put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
                     put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOCUMENTS}/SMscanner")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
-                val resolver = context.contentResolver
-                val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values) ?: return
+                val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
+                    ?: return@runCatching false
                 resolver.openOutputStream(uri)?.use { out ->
                     srcFile.inputStream().use { input -> input.copyTo(out) }
-                }
+                    out.flush()
+                } ?: return@runCatching false
                 values.clear()
                 values.put(MediaStore.MediaColumns.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
-            }
+                true
+            }.getOrDefault(false)
+            if (ok) return
         }
     }
 }

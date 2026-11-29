@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -805,6 +806,7 @@ fun RotateToolScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(0.72f)
+                                .clipToBounds()
                                 .background(Color.White)
                                 .border(
                                     width = if (isTargeted && !allPagesMode) 2.5.dp else 1.dp,
@@ -812,14 +814,17 @@ fun RotateToolScreen(
                                 ),
                         ) {
                             if (bmp != null) {
+                                val rotScale = if (isTargeted && (turnDegrees == 90 || turnDegrees == 270)) 0.72f else 1f
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
                                     contentDescription = null,
-                                    contentScale = ContentScale.Crop,
+                                    contentScale = ContentScale.Fit,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {
                                             rotationZ = if (isTargeted) turnDegrees.toFloat() else 0f
+                                            scaleX = rotScale
+                                            scaleY = rotScale
                                         },
                                 )
                             }
