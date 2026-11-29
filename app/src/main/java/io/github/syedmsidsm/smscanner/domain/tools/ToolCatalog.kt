@@ -22,6 +22,11 @@ object ToolCatalog {
 
     enum class ToolId {
         SCAN_TO_PDF,
+        ID_CARD,
+        BOOK,
+        QR_CODE,
+        TO_TEXT,
+        COLLAGE,
         MERGE,
         SPLIT,
         REMOVE_PAGES,
@@ -46,6 +51,41 @@ object ToolCatalog {
             name = "Scan to PDF",
             sectionLabel = "Scan",
             keywords = listOf("scan", "camera", "photo", "capture", "pdf", "document", "page", "shoot"),
+        ),
+        ToolSpec(
+            id = ToolId.ID_CARD,
+            section = ToolSection.SCAN,
+            name = "ID card",
+            sectionLabel = "Scan",
+            keywords = listOf("id", "card", "license", "passport", "cpr", "aadhaar", "front", "back"),
+        ),
+        ToolSpec(
+            id = ToolId.BOOK,
+            section = ToolSection.SCAN,
+            name = "Book",
+            sectionLabel = "Scan",
+            keywords = listOf("book", "spread", "fold", "two pages", "open book", "scan"),
+        ),
+        ToolSpec(
+            id = ToolId.QR_CODE,
+            section = ToolSection.SCAN,
+            name = "QR code",
+            sectionLabel = "Scan",
+            keywords = listOf("qr", "barcode", "code", "wifi", "link", "scan"),
+        ),
+        ToolSpec(
+            id = ToolId.TO_TEXT,
+            section = ToolSection.SCAN,
+            name = "To text",
+            sectionLabel = "Scan",
+            keywords = listOf("ocr", "text", "read", "words", "recognize", "copy text", "scan"),
+        ),
+        ToolSpec(
+            id = ToolId.COLLAGE,
+            section = ToolSection.SCAN,
+            name = "Collage",
+            sectionLabel = "Scan",
+            keywords = listOf("collage", "grid", "multiple", "pictures", "layout", "photos", "sheet"),
         ),
         ToolSpec(
             id = ToolId.MERGE,

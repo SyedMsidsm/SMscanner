@@ -135,10 +135,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+enum class CameraScanMode { BOOK, TO_TEXT, DOCS, ID_CARD, QR_CODE }
 
 private enum class FlashOption { AUTO, ON, OFF, TORCH }
 private enum class CameraMenu { FLASH, PHOTO_SIZE, FILTER, SETTINGS }
@@ -164,6 +167,11 @@ fun CameraScreen(
     onRetakeDone: (sessionId: String) -> Unit = {},
     onCancelRetake: (sessionId: String) -> Unit = {},
     sharedEdgeFinder: DocAlignerEdgeFinder? = null,
+    initialMode: CameraScanMode = CameraScanMode.DOCS,
+    onQrScanned: (raw: String, source: String) -> Unit = { _, _ -> },
+    onToTextCaptured: (photoFile: File) -> Unit = {},
+    onIdCardCaptured: (frontFile: File, backFile: File?) -> Unit = { _, _ -> },
+    onBookSpreadsCaptured: (spreadFiles: List<File>) -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -246,6 +254,10 @@ fun CameraScreen(
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var activeMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
+    var idCardFrontPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var qrFired by remember { mutableStateOf(false) }
+    var lastQrScanMs by remember { mutableLongStateOf(0L) }
 
     // Reload session whenever returning to Camera from CropScreen or ReviewScreen (activeSessionId survives back-stack disposal)
     LaunchedEffect(activeSessionId) {
@@ -278,6 +290,40 @@ fun CameraScreen(
 
     fun importUris(uris: List<Uri>) {
         if (uris.isEmpty()) return
+        if (activeMode == CameraScanMode.QR_CODE) {
+            scope.launch {
+                val uri = uris.first()
+                val decoded = withContext(Dispatchers.IO) {
+                    val tmp = File(context.cacheDir, "qr_import_${System.currentTimeMillis()}.jpg")
+                    try {
+                        if (ImageOrientation.copyUriToUprightJpeg(context.contentResolver, uri, tmp)) {
+                            val bmp = ImageOrientation.decodeThumbnail(tmp, 1400)
+                            bmp?.let {
+                                try {
+                                    io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder.decodeFromBitmap(it)
+                                } finally {
+                                    it.recycle()
+                                }
+                            }
+                        } else {
+                            null
+                        }
+                    } finally {
+                        tmp.delete()
+                    }
+                }
+                if (!decoded.isNullOrBlank()) {
+                    onQrScanned(decoded, "from a picture")
+                } else {
+                    android.widget.Toast.makeText(
+                        context,
+                        R.string.scan_qr_not_found,
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            return
+        }
         scope.launch {
             isCapturing = true
             try {
@@ -491,6 +537,18 @@ fun CameraScreen(
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
+                                if (activeMode == CameraScanMode.QR_CODE) {
+                                    if (!qrFired && now - lastQrScanMs >= 220L) {
+                                        lastQrScanMs = now
+                                        val decoded = io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder
+                                            .decodeFromRgbaBuffer(plane.buffer, proxy.width, proxy.height, plane.rowStride)
+                                        if (!decoded.isNullOrBlank()) {
+                                            qrFired = true
+                                            ContextCompat.getMainExecutor(context).execute { onQrScanned(decoded, "camera") }
+                                        }
+                                    }
+                                    return@setAnalyzer
+                                }
                                 val quality = qualityAnalyzer.analyzeRgbaQuality(
                                     rgbaBuffer = plane.buffer,
                                     width = proxy.width,
@@ -623,6 +681,21 @@ fun CameraScreen(
                         scope.launch {
                             try {
                                 ImageOrientation.bakeUprightJpeg(destFile)
+                                if (activeMode == CameraScanMode.TO_TEXT) {
+                                    onToTextCaptured(destFile)
+                                    return@launch
+                                }
+                                if (activeMode == CameraScanMode.ID_CARD) {
+                                    val prevFront = idCardFrontPath
+                                    if (prevFront == null) {
+                                        idCardFrontPath = destFile.absolutePath
+                                        android.widget.Toast.makeText(context, "Front captured — now scan the back", android.widget.Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        idCardFrontPath = null
+                                        onIdCardCaptured(File(prevFront), destFile)
+                                    }
+                                    return@launch
+                                }
                                 val (rawCorners, rawConf, rawUnsure) = withContext(Dispatchers.IO) {
                                     detectNormalizedCorners(edgeFinder, destFile)
                                 }
@@ -948,23 +1021,42 @@ fun CameraScreen(
                 }
             }
 
-            // Mode strip (36 dp): only Docs shown until other modes' blocks (SPEC Block 2 step 5)
-            Box(
+            // Mode strip (36 dp): all 5 modes active in Block 19 (Book · To Text · Docs · ID Card · QR Code)
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(36.dp)
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center,
+                    .background(Color.Black)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(
-                    text = stringResource(R.string.camera_mode_docs),
-                    style = TextStyle(
-                        fontFamily = HoloFonts.Roboto,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        color = CameraActiveGreen,
-                    ),
+                val modes = listOf(
+                    CameraScanMode.BOOK to stringResource(R.string.camera_mode_book),
+                    CameraScanMode.TO_TEXT to stringResource(R.string.camera_mode_to_text),
+                    CameraScanMode.DOCS to stringResource(R.string.camera_mode_docs),
+                    CameraScanMode.ID_CARD to stringResource(R.string.camera_mode_id_card),
+                    CameraScanMode.QR_CODE to stringResource(R.string.camera_mode_qr_code),
                 )
+                for ((modeItem, label) in modes) {
+                    val isSel = activeMode == modeItem
+                    BasicText(
+                        text = label,
+                        style = TextStyle(
+                            fontFamily = HoloFonts.Roboto,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 13.sp,
+                            color = if (isSel) CameraActiveGreen else Color(0xFF8E8E8E),
+                        ),
+                        modifier = Modifier
+                            .clickable {
+                                activeMode = modeItem
+                                idCardFrontPath = null
+                                qrFired = false
+                            }
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                    )
+                }
             }
 
             // Bottom bar (84 dp): Box keeps the shutter dead-center regardless of left/right widths
@@ -1084,7 +1176,13 @@ fun CameraScreen(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .clickable(role = Role.Button) {
-                                session?.sessionId?.let(onOpenSessionPhotos)
+                                val s = session
+                                if (activeMode == CameraScanMode.BOOK && s != null && s.pages.isNotEmpty()) {
+                                    val files = s.pages.map { p -> scanSessionStore.pageFile(s.sessionId, p.croppedFileName ?: p.fileName) }
+                                    onBookSpreadsCaptured(files)
+                                } else {
+                                    s?.sessionId?.let(onOpenSessionPhotos)
+                                }
                             },
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,

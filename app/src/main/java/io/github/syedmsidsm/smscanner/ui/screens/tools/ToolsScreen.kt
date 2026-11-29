@@ -115,6 +115,8 @@ fun ToolsScreen(
     onOpenDocsTab: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCamera: () -> Unit,
+    onOpenCameraWithMode: (io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode) -> Unit = { onOpenCamera() },
+    onOpenCollageGallery: (List<android.net.Uri>) -> Unit = {},
     onOpenDocument: (String) -> Unit,
     onOpenPageEditor: (String) -> Unit,
 ) {
@@ -179,6 +181,16 @@ fun ToolsScreen(
                 }
                 MergeEngine.PhonePdfProbeResult.WrongPassword -> Unit
             }
+        }
+    }
+
+    val collageGalleryPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(6),
+    ) { uris ->
+        if (uris.size >= 2) {
+            onOpenCollageGallery(uris)
+        } else if (uris.size == 1) {
+            onOpenCollageGallery(uris)
         }
     }
 
@@ -259,7 +271,14 @@ fun ToolsScreen(
         searchMode = false
         searchQuery = ""
         when (toolId) {
-            ToolCatalog.ToolId.SCAN_TO_PDF -> onOpenCamera()
+            ToolCatalog.ToolId.SCAN_TO_PDF -> onOpenCameraWithMode(io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode.DOCS)
+            ToolCatalog.ToolId.ID_CARD -> onOpenCameraWithMode(io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode.ID_CARD)
+            ToolCatalog.ToolId.BOOK -> onOpenCameraWithMode(io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode.BOOK)
+            ToolCatalog.ToolId.QR_CODE -> onOpenCameraWithMode(io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode.QR_CODE)
+            ToolCatalog.ToolId.TO_TEXT -> onOpenCameraWithMode(io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode.TO_TEXT)
+            ToolCatalog.ToolId.COLLAGE -> collageGalleryPicker.launch(
+                androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
             ToolCatalog.ToolId.EDIT_PDF -> {
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_EDIT
@@ -1672,6 +1691,16 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
     val svgPathData = when (toolId) {
         ToolCatalog.ToolId.SCAN_TO_PDF ->
             "M4 8.5 V4 H8.5 M15.5 4 H20 V8.5 M20 15.5 V20 H15.5 M8.5 20 H4 V15.5 M8 9 H16 M8 12 H16 M8 15 H13"
+        ToolCatalog.ToolId.ID_CARD ->
+            "M3 6.5 H21 V18.5 H3 Z M6.5 10.5 A2 2 0 1 0 10.5 10.5 A2 2 0 1 0 6.5 10.5 M5.5 15.5 C6.2 13.6 10.8 13.6 11.5 15.5 M14 10 H18 M14 13 H18"
+        ToolCatalog.ToolId.BOOK ->
+            "M12 6.5 C10 5 6.5 4.8 3.5 5.5 V18.5 C6.5 17.8 10 18 12 19.5 C14 18 17.5 17.8 20.5 18.5 V5.5 C17.5 4.8 14 5 12 6.5 Z M12 6.5 V19.5"
+        ToolCatalog.ToolId.QR_CODE ->
+            "M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H17 V17 H14 Z M20 14 V20 H17 M6.8 6.9 H7.2 M16.8 6.9 H17.2 M6.8 16.9 H7.2"
+        ToolCatalog.ToolId.TO_TEXT ->
+            "M4 6.5 V4.5 H14 V6.5 M9 4.5 V18 M7 18 H11 M15 11 H20 M15 14.5 H20 M15 18 H20"
+        ToolCatalog.ToolId.COLLAGE ->
+            "M4 4 H11 V13 H4 Z M13 4 H20 V9 H13 Z M13 11 H20 V20 H13 Z M4 15 H11 V20 H4 Z"
         ToolCatalog.ToolId.MERGE ->
             "M6 3.5 V8 C6 11 12 11.5 12 14.5 V20.5 M18 3.5 V8 C18 11 12 11.5 12 14.5 M9 17.5 L12 20.5 L15 17.5"
         ToolCatalog.ToolId.SPLIT ->

@@ -206,6 +206,7 @@ dependencies {
 
     // Block 6 PDF generation (Apache-2.0, works on both GitHub and F-Droid)
     implementation(libs.pdfbox.android)
+    implementation(libs.zxing.core)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

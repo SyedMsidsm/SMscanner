@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 19 — Scan tools (19.1–19.5) (⬜ waiting for the owner to say when to start)
-- **Current step:** Block 18 closed and merged (`v0.18.0`); waiting for `"start block 19"`
-- **Last test version:** `v0.18.0` (Block 18 — Organize tools)
+- **Current block:** Block 19 — Scan tools (19.1–19.5) (🧪 waiting for the owner's test on `v0.19.0-beta.1`)
+- **Current step:** Debug APK installed on Samsung Galaxy S24 Ultra; waiting for owner verification of To text, QR code, ID card, Book, and Collage
+- **Last test version:** `v0.19.0-beta.1` (Block 19 — Scan tools)
 
 ## Owner's phone
 
@@ -43,7 +43,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 16 | Opening and importing files | ✅ | 2026-11-29 | ok now everything works |
 | 17 | Tools tab and Merge | ✅ | 2026-11-30 | works fine |
 | 18 | Organize tools — 18.1 to 18.5 | ✅ | 2026-11-30 | everything works |
-| 19 | Scan tools — 19.1 to 19.5 | ⬜ | | |
+| 19 | Scan tools — 19.1 to 19.5 | 🧪 | | |
 | 20 | Translate | ⬜ | | |
 | 21 | Convert to PDF — 21.1 to 21.5 | ⬜ | | |
 | 22 | Convert from PDF — 22.1 to 22.6 | ⬜ | | |
@@ -452,6 +452,37 @@ Each block adds its own section here when it starts: the checklist of elements f
   - [x] Phone PDFs rotate via page rotation attribute without re-encoding
 - **Tools tab & Search:** all 5 tiles (`Split`, `Remove pages`, `Extract pages`, `Organize pages`, `Rotate`) with matching `AllTools.png` icons and synonym search keywords (`Block18OrganizeToolsTest`)
 - **APK sizes (`v0.18.0-beta.1`):** `app-github-release.apk` **51.86 MB** / `app-fdroid-release.apk` **42.52 MB** (`FDROID_CLEAN`)
+
+### Block 19 — Scan tools (19.1–19.5)
+
+**Design checklist (SPEC 0.3, step 3 — `docs/design/tools/boards/` Boards 6–11 + `AllTools.html`):**
+
+- **19.1 To text:**
+  - [x] Camera mode strip lights up `TO TEXT`, plus **Tools › Scan › To text** opens camera directly in `TO TEXT` mode
+  - [x] Capturing a page runs offline OCR immediately and opens Text view (`TEXT` document, copyable/editable/shareable)
+- **19.2 QR code (`QrParser`, `QrDecoder`, `QrHistoryStore`, Boards 6–8):**
+  - [x] ZXing core `3.5.3` (Apache-2.0, works on both GitHub & F-Droid) wired to live CameraX preview in `QR CODE` mode + **Tools › Scan › QR code**
+  - [x] **Scan from a picture**: picking a photo/screenshot in `QR CODE` mode decodes any QR code in the image
+  - [x] Safe QR link handling: ONLY `http://`, `https://`, and `www.` become links (`javascript:`, `intent:`, `file:` stay `PlainText`), and links never open without a tap
+  - [x] Type-specific result cards (Boards 6–7): Website (`OPEN LINK · COPY · SHARE`), Wi-Fi (SSID, masked/show password, `CONNECT · COPY PASSWORD · COPY`), Phone, Email, SMS, Location, Contact, Plain text
+  - [x] Persistent **History** screen (Board 8): newest first (cap 200), delete single item, `CLEAR ALL`
+- **19.3 ID card (Board 9):**
+  - [x] Camera mode strip lights up `ID CARD` + **Tools › Scan › ID card**
+  - [x] Guided 2-shot capture (Front → Back) with Retake front/back
+  - [x] Places front and back onto one A4 page at exact ISO ID-1 real-world size (`85.6 × 54 mm`), or separate pages, auto-tagged **`ID Card`**
+- **19.4 Book (Board 10):**
+  - [x] Camera mode strip lights up `BOOK` + **Tools › Scan › Book**
+  - [x] Auto-detects centre fold line with live draggable green split handle, `Left to right` / `Right to left` reading order toggle, and saves cleanly as two separate pages
+- **19.5 Collage (Board 11):**
+  - [x] **Tools › Scan › Collage** (from existing SMscanner document or phone photos) + **`COLLAGE`** button on Document screen bottom bar
+  - [x] 5 layouts (`2 up`, `2 side`, `3 grid`, `4 grid`, `6 grid`), 3 spacing choices (`No gap`, `Small`, `Medium`), and saves as a single A4 page document
+- **Tools icons:** All 5 Scan tools (`ID card`, `Book`, `QR code`, `To text`, `Collage`) use exact `AllTools.html` SVG paths via `PathParser`
+
+**Verification (`v0.19.0-beta.1`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (88/88 tests including `Block19ScanToolsTest`)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`52.00 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.67 MB`, `FDROID_CLEAN=PASS`)
 
 ## Log
 
