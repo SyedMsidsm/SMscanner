@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 15 — Page editor (15.1 ✅ done — waiting to start Block 15.2 Pages)
-- **Current step:** Closed Block 15.1 (`v0.15.1`). Waiting for the owner to say when to start Block 15.2 (Pages).
-- **Last test version:** `v0.15.1` (Block 15.1)
+- **Current block:** Block 15.2 — Page editor: Pages grid (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.15.2-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.15.2-beta.1` (Block 15.2)
 
 ## Owner's phone
 
@@ -343,6 +343,16 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (15.1, budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.52 MB**
 - `app-fdroid-release.apk`: **42.19 MB** (CLEAN)
+
+**Block 15.2 checklist (Page editor board 4; SPEC Block 15.2):**
+- [x] `PAGES` tool in Edit PDF bottom strip opening full-screen `EditorPagesOverlay` (Board 4)
+- [x] 3-column grid with multi-select (green border + check badge), smooth finger-anchored drag-to-reorder, dashed `+ Add pages` tile
+- [x] Bottom bar: `ROTATE · DUPLICATE · EXTRACT (to a new document) · DELETE` (guards keeping ≥ 1 page), all integrated with Undo + `PageListOps` (`Block15PagesTest` passing)
+- [x] Atomic persistence (`DocumentRepository.applyPageEditorChanges` + `extractPagesToNewDocument`)
+
+**APK sizes (15.2, budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.55 MB**
+- `app-fdroid-release.apk`: **42.22 MB** (CLEAN)
 
 ## Log
 

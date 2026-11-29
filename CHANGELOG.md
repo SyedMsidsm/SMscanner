@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.15.2-beta.1 (Block 15.2 — Page Editor: Pages Grid)
+
+- Added the **Pages** view inside **Edit PDF** (`EditorPagesOverlay`, Page editor board 4): 3-column grid with multi-select, smooth finger-anchored drag-to-reorder, dashed **"+ Add pages"** tile, and bottom bar **ROTATE · DUPLICATE · EXTRACT (to a new document) · DELETE**, all integrated with the editor's **Undo** stack and `Block15PagesTest`.
+
 ## 0.15.1 (Block 15.1 — Page Editor: Frame, Marks Model, Crop · Rotate · Filter · Adjust · Retake)
 
 - Closed Block 15.1 after owner verification on Samsung Galaxy S24 Ultra: **Edit PDF** (`PageEditorScreen`) with smooth `HorizontalPager` swipe-to-slide, pure `PageMarks` model + `PageMarkRenderer` + `EditorUndoStack` (`Block15PageMarksTest`), **Crop** (reusing `CropScreen` on untouched original), **Rotate** (clockwise 90°), **Filter** (7 live filter thumbnails + *"Apply to all pages"*), real-time GPU-accelerated **Adjust** (Brightness, Contrast, Saturation, Warmth + `AUTO` boost + `RESET`), in-place **Retake** (cleaning up temp sessions on exit), and smooth finger-anchored spring drag-to-reorder on the Document screen.

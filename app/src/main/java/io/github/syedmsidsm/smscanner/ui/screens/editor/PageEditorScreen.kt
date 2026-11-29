@@ -109,6 +109,7 @@ private enum class EditorTool {
     NONE,
     FILTER,
     ADJUST,
+    PAGES,
 }
 
 data class PageEditorExternalResult(
@@ -137,6 +138,7 @@ fun PageEditorScreen(
     onConsumeExternalResult: () -> Unit = {},
     onRequestCrop: (pageId: String, sourceImagePath: String, currentQuad: List<Float>?) -> Unit,
     onRequestRetake: (pageId: String) -> Unit,
+    onRequestAddPages: () -> Unit = {},
     onClose: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -247,6 +249,9 @@ fun PageEditorScreen(
     BackHandler {
         when {
             isSaving -> Unit
+            activeTool == EditorTool.PAGES -> {
+                activeTool = EditorTool.NONE
+            }
             activeTool != EditorTool.NONE -> {
                 toolBackupDrafts?.let { drafts = it }
                 toolBackupDrafts = null
@@ -260,7 +265,7 @@ fun PageEditorScreen(
     // Per-page cached filtered preview bitmaps so HorizontalPager slides smoothly at 60+ fps.
     // Brightness / Contrast / Saturation / Warmth apply in real time on the GPU via ColorMatrix!
     fun sourceFileForDraft(d: DocumentRepository.PageEditorDraft): File? {
-        val dbP = dbPagesById[d.pageId]
+        val dbP = dbPagesById[d.pageId] ?: dbPagesById[d.sourcePageId]
         return when {
             d.croppedPreviewPath != null && File(d.croppedPreviewPath).exists() -> File(d.croppedPreviewPath)
             d.retakeFilePath != null && File(d.retakeFilePath).exists() -> File(d.retakeFilePath)
@@ -1043,6 +1048,16 @@ fun PageEditorScreen(
                         },
                     )
                     EditorStripButton(
+                        label = stringResource(R.string.editor_tool_pages),
+                        active = activeTool == EditorTool.PAGES,
+                        icon = { PagesStripIcon(it) },
+                        onClick = {
+                            toolBackupDrafts = null
+                            selectedMarkId = null
+                            activeTool = EditorTool.PAGES
+                        },
+                    )
+                    EditorStripButton(
                         label = stringResource(R.string.editor_tool_retake),
                         active = false,
                         icon = { RetakeStripIcon(it) },
@@ -1061,6 +1076,44 @@ fun PageEditorScreen(
                         .background(Brush.horizontalGradient(listOf(Color.Transparent, EditorBarBg))),
                 )
             }
+        }
+
+        // Block 15.2: Full-screen Pages view overlay (Board 4)
+        if (activeTool == EditorTool.PAGES) {
+            EditorPagesOverlay(
+                docId = docId,
+                docName = doc?.name.orEmpty(),
+                drafts = drafts,
+                dbPagesById = dbPagesById,
+                fileStore = fileStore,
+                documentRepository = documentRepository,
+                canUndo = undoCount > 0,
+                onUndo = {
+                    val prev = undoStack.pop() ?: return@EditorPagesOverlay
+                    drafts = prev.drafts
+                    currentIndex = prev.pageIndex.coerceIn(0, (prev.drafts.size - 1).coerceAtLeast(0))
+                    undoCount = undoStack.size
+                },
+                onCommitDrafts = { newDrafts ->
+                    pushUndoAndUpdate(newDrafts)
+                    if (currentIndex >= newDrafts.size) {
+                        currentIndex = (newDrafts.size - 1).coerceAtLeast(0)
+                    }
+                },
+                onAddPages = {
+                    if (hasUnsavedChanges) {
+                        isSaving = true
+                        scope.launch {
+                            documentRepository.applyPageEditorChanges(docId, drafts)
+                            isSaving = false
+                            onRequestAddPages()
+                        }
+                    } else {
+                        onRequestAddPages()
+                    }
+                },
+                onBack = { activeTool = EditorTool.NONE },
+            )
         }
 
         // Saving overlay
@@ -1372,6 +1425,17 @@ private fun AdjustStripIcon(tint: Color) {
         drawCircle(tint, 3.dp.toPx(), Offset(w * 0.38f, h * 0.30f), style = Stroke(sw))
         drawCircle(EditorBarBg, 3.dp.toPx(), Offset(w * 0.63f, h * 0.70f))
         drawCircle(tint, 3.dp.toPx(), Offset(w * 0.63f, h * 0.70f), style = Stroke(sw))
+    }
+}
+
+@Composable
+private fun PagesStripIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(23.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
+        drawRect(tint, Offset(w * 0.16f, h * 0.16f), Size(w * 0.27f, h * 0.27f), style = Stroke(sw))
+        drawRect(tint, Offset(w * 0.57f, h * 0.16f), Size(w * 0.27f, h * 0.27f), style = Stroke(sw))
+        drawRect(tint, Offset(w * 0.16f, h * 0.57f), Size(w * 0.27f, h * 0.27f), style = Stroke(sw))
+        drawRect(tint, Offset(w * 0.57f, h * 0.57f), Size(w * 0.27f, h * 0.27f), style = Stroke(sw))
     }
 }
 

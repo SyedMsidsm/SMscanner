@@ -827,6 +827,13 @@ class MainActivity : FragmentActivity() {
                                     navController.navigate(ROUTE_CAMERA)
                                 }
                             },
+                            onRequestAddPages = {
+                                pendingResumeSession = null
+                                pendingRetakePageId = null
+                                pendingTargetDocId = docId
+                                pendingReplaceDocPages = false
+                                navController.navigate(ROUTE_CAMERA)
+                            },
                             onClose = {
                                 val toClean = editorTempSessions.toList()
                                 editorTempSessions.clear()
