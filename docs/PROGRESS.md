@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 13 — Screenshot card (✅ done — waiting to start Block 14)
-- **Current step:** Closed Block 13 (`v0.13.0`). Waiting for the owner to say when to start Block 14.
-- **Last test version:** `v0.13.0` (Block 13)
+- **Current block:** Block 14 — F-Droid version (🧪 waiting for the owner's test & approval)
+- **Current step:** Ready to test F-Droid build `v0.14.0-beta.1` and review store listing / screenshots
+- **Last test version:** `v0.14.0-beta.1` (Block 14)
 
 ## Owner's phone
 
@@ -38,7 +38,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 11 | App lock | ✅ | 2026-11-29 | works |
 | 12 | New-version notice and in-app update | ✅ | 2026-11-29 | everything works |
 | 13 | Screenshot card | ✅ | 2026-11-29 | everything works fine |
-| 14 | F-Droid version | ⬜ | | |
+| 14 | F-Droid version | 🧪 | | |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
 | 16 | Opening and importing files | ⬜ | | |
 | 17 | Tools tab and Merge | ⬜ | | |
@@ -317,6 +317,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.48 MB**
 - `app-fdroid-release.apk`: **42.15 MB** (CLEAN)
+
+### Block 14 — F-Droid version
+
+**Checklist (SPEC Block 14):**
+- [x] Step 1 (No Google code): `fdroidReleaseRuntimeClasspath` `FDROID_CLEAN` + APK `classes*.dex` `DEX_SCAN_CLEAN` (zero `gms`, `mlkit`, `firebase`, `play`)
+- [x] Step 2 (No self-updates): `fdroidRelease` merged manifest has zero `REQUEST_INSTALL_PACKAGES` and zero `INTERNET`; `FlavorUpdateChecker.isSupported == false`
+- [x] Step 3 (Store listing): `fastlane/metadata/android/en-US/` (title, short & full descriptions, 5 screenshots from approved designs, `changelogs/30.txt`)
+- [x] Step 4 (Reproducible build): `dependenciesInfo` disabled, `isPreserveFileTimestamps = false`, `isReproducibleFileOrder = true`, `-PfdroidUnsigned=true` supported; verified **byte-for-byte identical** across 2 clean `--no-build-cache` builds (`SHA-256: 2599E431145E05951F30C5B07C7412A95F6FD160339764E9081F65065D6C1A6F`)
+- [x] Step 5 (F-Droid metadata): `fdroid/io.github.syedmsidsm.smscanner.yml` and `fdroid/MERGE_REQUEST.md` prepared; `.github/workflows/release.yml` updated to also build and attach `SMscanner-<version>-fdroid.apk`
+- [ ] Step 6 (Submit to F-Droid): Owner items O14.1–O14.2 (GitLab account + `fdroiddata` MR) — MR link to be recorded here once opened
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.48 MB**
+- `app-fdroid-release.apk`: **42.14 MB** (CLEAN & byte-for-byte reproducible)
 
 ## Log
 
