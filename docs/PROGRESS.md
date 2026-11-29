@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 15 — Page editor (15.1–15.2 ✅ done — waiting to start Block 15.3 Sign)
-- **Current step:** Closed Block 15.2 (`v0.15.2`). Waiting for the owner to say when to start Block 15.3 (Sign).
-- **Last test version:** `v0.15.2` (Block 15.2)
+- **Current block:** Block 15.3 — Page editor: Sign (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.15.3-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.15.3-beta.1` (Block 15.3)
 
 ## Owner's phone
 
@@ -353,6 +353,16 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (15.2, budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.55 MB**
 - `app-fdroid-release.apk`: **42.22 MB** (CLEAN)
+
+**Block 15.3 checklist (Page editor boards 5–6; SPEC Block 15.3):**
+- [x] `SignatureStore`: transparent PNG rendering + private `filesDir/signatures/` storage capped at 5 saved signatures (`Block15SignTest` passing)
+- [x] `EditorSignPanel` (Board 5): saved signatures strip, `+ NEW` tile, Black (`#111111`) / Blue (`#1F3A93`) ink selector with live tinting, drag/resize hint
+- [x] `NewSignaturePadOverlay` (Board 6): full-screen white drawing pad with baseline, Black/Blue ink, `CLEAR`, `"Save for next time"` checkbox
+- [x] 120 fps live signature overlay in `PageEditorScreen` with dashed green selection box, move, corner resize, `✕` delete, Undo, and reopening later to move again
+
+**APK sizes (15.3, budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.57 MB**
+- `app-fdroid-release.apk`: **42.24 MB** (CLEAN)
 
 ## Log
 
