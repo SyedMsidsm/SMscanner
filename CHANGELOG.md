@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.15.1 (Block 15.1 — Page Editor: Frame, Marks Model, Crop · Rotate · Filter · Adjust · Retake)
+
+- Closed Block 15.1 after owner verification on Samsung Galaxy S24 Ultra: **Edit PDF** (`PageEditorScreen`) with smooth `HorizontalPager` swipe-to-slide, pure `PageMarks` model + `PageMarkRenderer` + `EditorUndoStack` (`Block15PageMarksTest`), **Crop** (reusing `CropScreen` on untouched original), **Rotate** (clockwise 90°), **Filter** (7 live filter thumbnails + *"Apply to all pages"*), real-time GPU-accelerated **Adjust** (Brightness, Contrast, Saturation, Warmth + `AUTO` boost + `RESET`), in-place **Retake** (cleaning up temp sessions on exit), and smooth finger-anchored spring drag-to-reorder on the Document screen.
+
 ## 0.15.1-beta.1 (Block 15.1 — Page Editor: Frame, Marks Model, Crop · Rotate · Filter · Adjust · Retake)
 
 - Added the **Edit PDF** page editor (`PageEditorScreen`), opened from the Document screen's **Edit** button, with Holo top bar, Undo stack covering every edit since opening, page pager (`‹ 1 / N ›`), sideways tool strip, and full-width `✕ CANCEL | ✓ DONE` tool mode bar.

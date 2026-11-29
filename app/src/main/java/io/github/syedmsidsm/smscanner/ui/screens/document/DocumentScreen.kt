@@ -13,6 +13,10 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -81,6 +85,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -139,9 +144,13 @@ fun DocumentScreen(
     val doc by documentRepository.observeDocument(docId).collectAsState(initial = null)
     val dbPages by documentRepository.observePages(docId).collectAsState(initial = emptyList())
 
-    // Local display order so drag-to-reorder updates instantaneously at 120 Hz and persists on drop
+    // Local display order so drag-to-reorder stays glued to finger with zero 1-frame jitter
     var localPages by remember { mutableStateOf<List<PageEntity>>(emptyList()) }
     var draggingPageId by remember { mutableStateOf<String?>(null) }
+    var dragAnchorX by remember { mutableFloatStateOf(0f) }
+    var dragAnchorY by remember { mutableFloatStateOf(0f) }
+    var dragItemW by remember { mutableFloatStateOf(0f) }
+    var dragItemH by remember { mutableFloatStateOf(0f) }
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
 
@@ -168,7 +177,9 @@ fun DocumentScreen(
 
     // Compute "Name from this page" suggestion once page 1 OCR finishes (SPEC Block 8 step 10)
     val firstPage = localPages.firstOrNull()
-    LaunchedEffect(firstPage?.ocrWordsPath, firstPage?.ocrText, doc?.name) {
+    val isDraggingAny = draggingPageId != null
+    LaunchedEffect(firstPage?.ocrWordsPath, firstPage?.ocrText, doc?.name, isDraggingAny) {
+        if (isDraggingAny) return@LaunchedEffect
         val currentName = doc?.name.orEmpty()
         if (dismissedNameOffer || !currentName.startsWith("New Doc", ignoreCase = true) || firstPage == null) {
             suggestedDocName = null
@@ -190,20 +201,28 @@ fun DocumentScreen(
     }
 
     val thumbCache = remember { mutableStateMapOf<String, Bitmap>() }
+    val thumbStamps = remember { mutableMapOf<String, Long>() }
     val gridState = rememberLazyGridState()
 
-    // Load thumbnails off main thread
-    LaunchedEffect(localPages) {
+    // Load thumbnails off main thread (refresh automatically whenever a page file is re-rendered)
+    LaunchedEffect(localPages, doc?.updatedAt) {
         val currentIds = localPages.map { it.id }.toSet()
-        thumbCache.keys.filterNot { it in currentIds }.forEach { thumbCache.remove(it) }
+        thumbCache.keys.filterNot { it in currentIds }.forEach {
+            thumbCache.remove(it)
+            thumbStamps.remove(it)
+        }
         for (p in localPages) {
-            if (thumbCache.containsKey(p.id)) continue
+            val tf = fileStore.resolve(p.thumbPath)
+            val src = if (tf.exists()) tf else fileStore.resolve(p.renderedPath)
+            val stamp = src.lastModified()
+            if (thumbCache.containsKey(p.id) && thumbStamps[p.id] == stamp) continue
             val bmp = withContext(Dispatchers.IO) {
-                val tf = fileStore.resolve(p.thumbPath)
-                val src = if (tf.exists()) tf else fileStore.resolve(p.renderedPath)
                 ImageOrientation.decodeThumbnail(src, maxSidePx = 420)
             }
-            if (bmp != null) thumbCache[p.id] = bmp
+            if (bmp != null) {
+                thumbCache[p.id] = bmp
+                thumbStamps[p.id] = stamp
+            }
         }
     }
 
@@ -415,15 +434,18 @@ fun DocumentScreen(
             val pendingOcrCount = localPages.count { it.ocrStatus == "PENDING" }
             var sawOcrRunning by remember(docId) { mutableStateOf(false) }
             var showTextReadyBanner by remember(docId) { mutableStateOf(false) }
-            LaunchedEffect(pendingOcrCount, localPages.size) {
+            LaunchedEffect(pendingOcrCount, localPages.size, isDraggingAny) {
+                if (isDraggingAny) return@LaunchedEffect
                 if (pendingOcrCount > 0) {
                     sawOcrRunning = true
                     showTextReadyBanner = false
                 } else if (sawOcrRunning && localPages.any { !it.ocrText.isNullOrBlank() }) {
                     showTextReadyBanner = true
                     delay(3500)
-                    showTextReadyBanner = false
-                    sawOcrRunning = false
+                    if (draggingPageId == null) {
+                        showTextReadyBanner = false
+                        sawOcrRunning = false
+                    }
                 }
             }
             if (pendingOcrCount > 0 && localPages.isNotEmpty()) {
@@ -530,26 +552,36 @@ fun DocumentScreen(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,
+                userScrollEnabled = draggingPageId == null,
                 contentPadding = PaddingValues(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .pointerInput(isSelectMode, localPages.size) {
+                    .pointerInput(isSelectMode) {
                         if (isSelectMode) return@pointerInput
                         var movedDuringDrag = false
+                        var lastSwapAtMs = 0L
                         detectDragGesturesAfterLongPress(
                             onDragStart = { offset ->
                                 movedDuringDrag = false
+                                lastSwapAtMs = 0L
+                                val pad = gridState.layoutInfo.beforeContentPadding.toFloat()
+                                val px = offset.x - pad
+                                val py = offset.y - pad
                                 val hit = gridState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
                                     item.index in localPages.indices &&
-                                        offset.x >= item.offset.x && offset.x <= item.offset.x + item.size.width &&
-                                        offset.y >= item.offset.y && offset.y <= item.offset.y + item.size.height
+                                        px >= item.offset.x && px <= item.offset.x + item.size.width &&
+                                        py >= item.offset.y && py <= item.offset.y + item.size.height
                                 }
                                 if (hit != null) {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     draggingPageId = localPages[hit.index].id
+                                    dragAnchorX = hit.offset.x.toFloat()
+                                    dragAnchorY = hit.offset.y.toFloat()
+                                    dragItemW = hit.size.width.toFloat()
+                                    dragItemH = hit.size.height.toFloat()
                                     dragOffsetX = 0f
                                     dragOffsetY = 0f
                                 }
@@ -559,26 +591,27 @@ fun DocumentScreen(
                                 change.consume()
                                 dragOffsetX += dragAmount.x
                                 dragOffsetY += dragAmount.y
+                                val now = android.os.SystemClock.uptimeMillis()
+                                if (now - lastSwapAtMs < 100L) return@detectDragGesturesAfterLongPress
                                 val curIdx = localPages.indexOfFirst { it.id == activeId }
                                 if (curIdx == -1) return@detectDragGesturesAfterLongPress
-                                val curItem = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == curIdx }
-                                    ?: return@detectDragGesturesAfterLongPress
-                                val centerX = curItem.offset.x + curItem.size.width * 0.5f + dragOffsetX
-                                val centerY = curItem.offset.y + curItem.size.height * 0.5f + dragOffsetY
+                                val centerX = dragAnchorX + dragOffsetX + dragItemW * 0.5f
+                                val centerY = dragAnchorY + dragOffsetY + dragItemH * 0.5f
                                 val target = gridState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
-                                    item.index in localPages.indices &&
-                                        item.index != curIdx &&
-                                        centerX >= item.offset.x && centerX <= item.offset.x + item.size.width &&
-                                        centerY >= item.offset.y && centerY <= item.offset.y + item.size.height
+                                    if (item.index !in localPages.indices || item.index == curIdx) return@firstOrNull false
+                                    val mx = item.size.width * 0.12f
+                                    val my = item.size.height * 0.12f
+                                    centerX >= item.offset.x + mx && centerX <= item.offset.x + item.size.width - mx &&
+                                        centerY >= item.offset.y + my && centerY <= item.offset.y + item.size.height - my
                                 }
                                 if (target != null) {
                                     movedDuringDrag = true
+                                    lastSwapAtMs = now
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     val mutable = localPages.toMutableList()
                                     val moved = mutable.removeAt(curIdx)
                                     mutable.add(target.index, moved)
                                     localPages = mutable
-                                    dragOffsetX -= (target.offset.x - curItem.offset.x)
-                                    dragOffsetY -= (target.offset.y - curItem.offset.y)
                                 }
                             },
                             onDragEnd = {
@@ -599,7 +632,12 @@ fun DocumentScreen(
                                 draggingPageId = null
                                 dragOffsetX = 0f
                                 dragOffsetY = 0f
-                                localPages = dbPages
+                                if (movedDuringDrag) {
+                                    val ordered = localPages.map { it.id }
+                                    scope.launch { documentRepository.reorderPages(docId, ordered) }
+                                } else {
+                                    localPages = dbPages
+                                }
                             },
                         )
                     },
@@ -608,16 +646,38 @@ fun DocumentScreen(
                     val isDragging = draggingPageId == page.id
                     val isSelected = page.id in selectedIds
                     val bmp = thumbCache[page.id]
+                    val dragScale by animateFloatAsState(
+                        targetValue = if (isDragging) 1.06f else 1f,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "pageDragScale",
+                    )
                     Box(
                         modifier = Modifier
+                            .then(
+                                if (!isDragging) {
+                                    Modifier.animateItem(
+                                        placementSpec = spring(
+                                            stiffness = Spring.StiffnessMediumLow,
+                                            visibilityThreshold = IntOffset.VisibilityThreshold,
+                                        ),
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .zIndex(if (isDragging) 10f else 0f)
                             .graphicsLayer {
                                 if (isDragging) {
-                                    translationX = dragOffsetX
-                                    translationY = dragOffsetY
-                                    scaleX = 1.04f
-                                    scaleY = 1.04f
+                                    val slotInfo = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == page.id }
+                                    val slotX = slotInfo?.offset?.x?.toFloat() ?: dragAnchorX
+                                    val slotY = slotInfo?.offset?.y?.toFloat() ?: dragAnchorY
+                                    translationX = (dragAnchorX + dragOffsetX) - slotX
+                                    translationY = (dragAnchorY + dragOffsetY) - slotY
+                                    shadowElevation = 18f
+                                    alpha = 0.95f
                                 }
+                                scaleX = dragScale
+                                scaleY = dragScale
                             }
                             .aspectRatio(0.72f)
                             .clip(RoundedCornerShape(3.dp))

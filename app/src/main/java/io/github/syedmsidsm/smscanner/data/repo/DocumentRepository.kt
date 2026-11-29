@@ -477,6 +477,8 @@ class DocumentRepository(
         val rotation: Int,
         val brightness: Int,
         val contrast: Int,
+        val saturation: Int = 0,
+        val warmth: Int = 0,
         val cropQuad: List<Float>?,
         val marks: List<io.github.syedmsidsm.smscanner.domain.editor.PageMark>,
         val retakeFilePath: String? = null,
@@ -507,6 +509,8 @@ class DocumentRepository(
                 ((old.rotation % 360) + 360) % 360 != ((draft.rotation % 360) + 360) % 360 ||
                 old.brightness != draft.brightness ||
                 old.contrast != draft.contrast ||
+                draft.saturation != 0 ||
+                draft.warmth != 0 ||
                 oldQuad != draft.cropQuad ||
                 old.marks != newMarksJson ||
                 draft.retakeFilePath != null ||
@@ -547,7 +551,7 @@ class DocumentRepository(
                 retakenOrCroppedIds += old.id
             }
 
-            // 3. Render src -> renderedFile with rotation, filter, brightness, contrast
+            // 3. Render src -> renderedFile with rotation, filter, brightness, contrast, saturation, warmth
             val normRot = ((draft.rotation % 360) + 360) % 360
             val renderedOk = io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline.renderToFile(
                 origFile = srcFile,
@@ -558,6 +562,8 @@ class DocumentRepository(
                 croppedFile = srcFile,
                 brightness = draft.brightness,
                 contrast = draft.contrast,
+                saturation = draft.saturation,
+                warmth = draft.warmth,
             )
             if (!renderedOk) continue
 

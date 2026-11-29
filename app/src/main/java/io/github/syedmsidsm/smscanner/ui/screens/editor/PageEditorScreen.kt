@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +41,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +54,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -167,9 +172,9 @@ fun PageEditorScreen(
     }
 
     // Consume external Crop / Retake result returned from CropScreen / CameraScreen
-    LaunchedEffect(externalResult?.seq) {
+    LaunchedEffect(externalResult?.seq, initialized) {
         val res = externalResult ?: return@LaunchedEffect
-        if (drafts.isEmpty()) return@LaunchedEffect
+        if (!initialized || drafts.isEmpty()) return@LaunchedEffect
         val idx = drafts.indexOfFirst { it.pageId == res.pageId }
         if (idx >= 0) {
             undoStack.push(DraftSnapshot(drafts, currentIndex))
@@ -179,11 +184,13 @@ fun PageEditorScreen(
             updated[idx] = when {
                 res.retakeFilePath != null -> cur.copy(
                     retakeFilePath = res.retakeFilePath,
-                    croppedPreviewPath = null,
-                    cropQuad = listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
+                    croppedPreviewPath = res.croppedPreviewPath,
+                    cropQuad = res.cropQuad ?: listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
                     rotation = 0,
                     brightness = 0,
                     contrast = 0,
+                    saturation = 0,
+                    warmth = 0,
                 )
                 res.cropQuad != null || res.croppedPreviewPath != null -> cur.copy(
                     cropQuad = res.cropQuad ?: cur.cropQuad,
@@ -201,6 +208,20 @@ fun PageEditorScreen(
     val safeIndex = currentIndex.coerceIn(0, (drafts.size - 1).coerceAtLeast(0))
     val currentDraft = drafts.getOrNull(safeIndex)
     val currentDbPage = dbPages.firstOrNull { it.id == currentDraft?.pageId }
+    val dbPagesById = remember(dbPages) { dbPages.associateBy { it.id } }
+
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { drafts.size })
+    LaunchedEffect(pagerState.currentPage, drafts.size) {
+        if (drafts.isNotEmpty() && pagerState.currentPage != currentIndex) {
+            currentIndex = pagerState.currentPage.coerceIn(0, drafts.lastIndex)
+            selectedMarkId = null
+        }
+    }
+    LaunchedEffect(currentIndex, drafts.size) {
+        if (drafts.isNotEmpty() && currentIndex in drafts.indices && pagerState.currentPage != currentIndex) {
+            pagerState.animateScrollToPage(currentIndex)
+        }
+    }
 
     fun pushUndoAndUpdate(newDrafts: List<DocumentRepository.PageEditorDraft>) {
         undoStack.push(DraftSnapshot(drafts, safeIndex))
@@ -236,21 +257,25 @@ fun PageEditorScreen(
         }
     }
 
-    // Load base preview bitmap for the current page (off main thread)
-    val baseSourceFile = remember(currentDraft?.pageId, currentDraft?.retakeFilePath, currentDraft?.croppedPreviewPath, currentDbPage?.sourcePath) {
-        when {
-            currentDraft?.croppedPreviewPath != null && File(currentDraft.croppedPreviewPath).exists() ->
-                File(currentDraft.croppedPreviewPath)
-            currentDraft?.retakeFilePath != null && File(currentDraft.retakeFilePath).exists() ->
-                File(currentDraft.retakeFilePath)
-            currentDbPage != null -> fileStore.resolve(currentDbPage.sourcePath)
+    // Per-page cached filtered preview bitmaps so HorizontalPager slides smoothly at 60+ fps.
+    // Brightness / Contrast / Saturation / Warmth apply in real time on the GPU via ColorMatrix!
+    fun sourceFileForDraft(d: DocumentRepository.PageEditorDraft): File? {
+        val dbP = dbPagesById[d.pageId]
+        return when {
+            d.croppedPreviewPath != null && File(d.croppedPreviewPath).exists() -> File(d.croppedPreviewPath)
+            d.retakeFilePath != null && File(d.retakeFilePath).exists() -> File(d.retakeFilePath)
+            dbP != null -> fileStore.resolve(dbP.sourcePath)
             else -> null
         }
     }
 
     var basePreviewBmp by remember { mutableStateOf<Bitmap?>(null) }
     var filterThumbs by remember { mutableStateOf<Map<PageFilter, Bitmap>>(emptyMap()) }
-    var renderedPreviewBmp by remember { mutableStateOf<Bitmap?>(null) }
+    val pagePreviewCache = remember { mutableStateMapOf<String, Pair<String, Bitmap>>() }
+
+    val baseSourceFile = remember(currentDraft?.pageId, currentDraft?.retakeFilePath, currentDraft?.croppedPreviewPath, currentDbPage?.sourcePath) {
+        currentDraft?.let { sourceFileForDraft(it) }
+    }
 
     LaunchedEffect(baseSourceFile?.absolutePath, baseSourceFile?.lastModified()) {
         val f = baseSourceFile
@@ -263,40 +288,40 @@ fun PageEditorScreen(
         }
     }
 
-    LaunchedEffect(
-        basePreviewBmp,
-        currentDraft?.filter,
-        currentDraft?.rotation,
-        currentDraft?.brightness,
-        currentDraft?.contrast,
-        currentDraft?.marks,
-    ) {
-        val src = basePreviewBmp
-        val d = currentDraft
-        if (src == null || d == null) {
-            renderedPreviewBmp = null
-            return@LaunchedEffect
-        }
-        renderedPreviewBmp = withContext(Dispatchers.Default) {
-            val filtered = RenderPipeline.applyFilterToBitmap(
-                src = src,
-                filter = d.filter,
-                rotationDeg = d.rotation,
-                brightness = d.brightness,
-                contrast = d.contrast,
-            )
-            if (d.marks.isEmpty()) {
-                filtered
-            } else {
-                val mutable = filtered.copy(Bitmap.Config.ARGB_8888, true)
-                filtered.recycle()
-                PageMarkRenderer.drawMarks(
-                    AndroidCanvas(mutable),
-                    mutable.width.toFloat(),
-                    mutable.height.toFloat(),
-                    d.marks,
+    // Pre-render current page and its immediate neighbors for silky HorizontalPager swiping
+    LaunchedEffect(drafts, safeIndex, dbPagesById) {
+        if (drafts.isEmpty()) return@LaunchedEffect
+        val indices = listOf(safeIndex, safeIndex - 1, safeIndex + 1).filter { it in drafts.indices }.distinct()
+        for (idx in indices) {
+            val d = drafts[idx]
+            val f = sourceFileForDraft(d) ?: continue
+            if (!f.exists()) continue
+            val key = "${f.absolutePath}|${f.lastModified()}|${d.filter}|${d.rotation}|${d.marks.hashCode()}"
+            if (pagePreviewCache[d.pageId]?.first == key) continue
+            val rendered = withContext(Dispatchers.Default) {
+                val src = ImageOrientation.decodeThumbnail(f, maxSidePx = 1080) ?: return@withContext null
+                val filtered = RenderPipeline.applyFilterToBitmap(
+                    src = src,
+                    filter = d.filter,
+                    rotationDeg = d.rotation,
                 )
-                mutable
+                if (filtered !== src) src.recycle()
+                if (d.marks.isEmpty()) {
+                    filtered
+                } else {
+                    val mutable = filtered.copy(Bitmap.Config.ARGB_8888, true)
+                    filtered.recycle()
+                    PageMarkRenderer.drawMarks(
+                        AndroidCanvas(mutable),
+                        mutable.width.toFloat(),
+                        mutable.height.toFloat(),
+                        d.marks,
+                    )
+                    mutable
+                }
+            }
+            if (rendered != null) {
+                pagePreviewCache[d.pageId] = key to rendered
             }
         }
     }
@@ -494,158 +519,194 @@ fun PageEditorScreen(
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(EditorBorder))
             }
 
-            // ── Page preview area + interactive Mark selection overlay ─────────
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                val bmp = renderedPreviewBmp
-                if (bmp != null) {
-                    val aspect = (bmp.width.toFloat() / bmp.height.toFloat()).coerceIn(0.45f, 2.2f)
-                    BoxWithConstraints(
-                        modifier = Modifier
-                            .fillMaxSize(),
+            // ── Smooth HorizontalPager page preview + Mark selection overlay ──
+            if (drafts.isNotEmpty()) {
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 1,
+                    pageSpacing = 16.dp,
+                    userScrollEnabled = selectedMarkId == null && activeTool == EditorTool.NONE,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                ) { pageIdx ->
+                    val pageDraft = drafts.getOrNull(pageIdx)
+                    val bmp = pageDraft?.let { pagePreviewCache[it.pageId]?.second }
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        val density = LocalDensity.current
-                        val maxW = with(density) { maxWidth.toPx() }
-                        val maxH = with(density) { maxHeight.toPx() }
-                        val (boxWpx, boxHpx) = if (maxW / maxH > aspect) {
-                            (maxH * aspect) to maxH
-                        } else {
-                            maxW to (maxW / aspect)
-                        }
-                        val boxWdp = with(density) { boxWpx.toDp() }
-                        val boxHdp = with(density) { boxHpx.toDp() }
-
-                        Box(
-                            modifier = Modifier
-                                .size(boxWdp, boxHdp)
-                                .background(Color.White)
-                                .border(1.dp, Color(0xFF3A3A3A))
-                                .pointerInput(currentDraft?.marks) {
-                                    detectTapGestures { tap ->
-                                        val marks = currentDraft?.marks.orEmpty()
-                                        val nx = tap.x / boxWpx
-                                        val ny = tap.y / boxHpx
-                                        val hit = marks.lastOrNull { m ->
-                                            nx in m.x..(m.x + m.width) && ny in m.y..(m.y + m.height)
-                                        }
-                                        selectedMarkId = hit?.id
-                                    }
-                                },
-                        ) {
-                            Image(
-                                bitmap = bmp.asImageBitmap(),
-                                contentDescription = null,
-                                contentScale = ContentScale.FillBounds,
+                        if (bmp != null && pageDraft != null) {
+                            val aspect = (bmp.width.toFloat() / bmp.height.toFloat()).coerceIn(0.45f, 2.2f)
+                            BoxWithConstraints(
                                 modifier = Modifier.fillMaxSize(),
-                            )
-
-                            // Selected mark dashed green box with drag, resize, and ✕ delete
-                            val selMark = currentDraft?.marks?.firstOrNull { it.id == selectedMarkId }
-                            if (selMark != null && activeTool == EditorTool.NONE) {
-                                val leftPx = (selMark.x * boxWpx).roundToInt()
-                                val topPx = (selMark.y * boxHpx).roundToInt()
-                                val wDp = with(density) { (selMark.width * boxWpx).toDp() }
-                                val hDp = with(density) { (selMark.height * boxHpx).toDp() }
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                val density = LocalDensity.current
+                                val maxW = with(density) { maxWidth.toPx() }
+                                val maxH = with(density) { maxHeight.toPx() }
+                                val (boxWpx, boxHpx) = if (maxW / maxH > aspect) {
+                                    (maxH * aspect) to maxH
+                                } else {
+                                    maxW to (maxW / aspect)
+                                }
+                                val boxWdp = with(density) { boxWpx.toDp() }
+                                val boxHdp = with(density) { boxHpx.toDp() }
 
                                 Box(
                                     modifier = Modifier
-                                        .offset { IntOffset(leftPx, topPx) }
-                                        .size(wDp, hDp)
-                                        .pointerInput(selMark.id, boxWpx, boxHpx) {
-                                            detectDragGestures(
-                                                onDragStart = {
-                                                    undoStack.push(DraftSnapshot(drafts, safeIndex))
-                                                    undoCount = undoStack.size
-                                                    hasUnsavedChanges = true
-                                                },
-                                                onDrag = { change, drag ->
-                                                    change.consume()
-                                                    val dx = drag.x / boxWpx
-                                                    val dy = drag.y / boxHpx
-                                                    val updated = drafts.toMutableList()
-                                                    val d = updated[safeIndex]
-                                                    updated[safeIndex] = d.copy(
-                                                        marks = PageMarkOps.move(d.marks, selMark.id, dx, dy),
-                                                    )
-                                                    drafts = updated
-                                                },
-                                            )
+                                        .size(boxWdp, boxHdp)
+                                        .background(Color.White)
+                                        .border(1.dp, Color(0xFF3A3A3A))
+                                        .pointerInput(pageDraft.marks, pageIdx) {
+                                            detectTapGestures { tap ->
+                                                if (pageIdx != safeIndex) return@detectTapGestures
+                                                val nx = tap.x / boxWpx
+                                                val ny = tap.y / boxHpx
+                                                val hit = pageDraft.marks.lastOrNull { m ->
+                                                    nx in m.x..(m.x + m.width) && ny in m.y..(m.y + m.height)
+                                                }
+                                                selectedMarkId = hit?.id
+                                            }
                                         },
                                 ) {
-                                    Canvas(modifier = Modifier.fillMaxSize()) {
-                                        drawRect(
-                                            color = EditorGreen,
-                                            style = Stroke(
-                                                width = 1.8.dp.toPx(),
-                                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
-                                            ),
-                                        )
-                                    }
-                                    // Top-right ✕ delete mark handle
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .offset(x = 10.dp, y = (-10).dp)
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFFC62828))
-                                            .clickable(role = Role.Button) {
-                                                val updated = drafts.toMutableList()
-                                                val d = updated[safeIndex]
-                                                updated[safeIndex] = d.copy(
-                                                    marks = PageMarkOps.delete(d.marks, selMark.id),
-                                                )
-                                                selectedMarkId = null
-                                                pushUndoAndUpdate(updated)
-                                            },
-                                        contentAlignment = Alignment.Center,
+                                    val liveColorFilter = remember(
+                                        pageDraft.brightness,
+                                        pageDraft.contrast,
+                                        pageDraft.saturation,
+                                        pageDraft.warmth,
                                     ) {
-                                        BasicText("✕", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.sp, color = Color.White))
+                                        if (pageDraft.brightness == 0 && pageDraft.contrast == 0 &&
+                                            pageDraft.saturation == 0 && pageDraft.warmth == 0
+                                        ) {
+                                            null
+                                        } else {
+                                            ColorFilter.colorMatrix(
+                                                buildAdjustColorMatrix(
+                                                    pageDraft.brightness,
+                                                    pageDraft.contrast,
+                                                    pageDraft.saturation,
+                                                    pageDraft.warmth,
+                                                ),
+                                            )
+                                        }
                                     }
-                                    // Bottom-right resize handle
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .offset(x = 8.dp, y = 8.dp)
-                                            .size(18.dp)
-                                            .clip(CircleShape)
-                                            .background(EditorGreen)
-                                            .pointerInput(selMark.id, boxWpx, boxHpx) {
-                                                detectDragGestures(
-                                                    onDragStart = {
-                                                        undoStack.push(DraftSnapshot(drafts, safeIndex))
-                                                        undoCount = undoStack.size
-                                                        hasUnsavedChanges = true
-                                                    },
-                                                    onDrag = { change, drag ->
-                                                        change.consume()
+                                    Image(
+                                        bitmap = bmp.asImageBitmap(),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.FillBounds,
+                                        colorFilter = liveColorFilter,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+
+                                    // Selected mark dashed green box with drag, resize, and ✕ delete
+                                    val selMark = if (pageIdx == safeIndex) {
+                                        pageDraft.marks.firstOrNull { it.id == selectedMarkId }
+                                    } else {
+                                        null
+                                    }
+                                    if (selMark != null && activeTool == EditorTool.NONE) {
+                                        val leftPx = (selMark.x * boxWpx).roundToInt()
+                                        val topPx = (selMark.y * boxHpx).roundToInt()
+                                        val wDp = with(density) { (selMark.width * boxWpx).toDp() }
+                                        val hDp = with(density) { (selMark.height * boxHpx).toDp() }
+
+                                        Box(
+                                            modifier = Modifier
+                                                .offset { IntOffset(leftPx, topPx) }
+                                                .size(wDp, hDp)
+                                                .pointerInput(selMark.id, boxWpx, boxHpx) {
+                                                    detectDragGestures(
+                                                        onDragStart = {
+                                                            undoStack.push(DraftSnapshot(drafts, safeIndex))
+                                                            undoCount = undoStack.size
+                                                            hasUnsavedChanges = true
+                                                        },
+                                                        onDrag = { change, drag ->
+                                                            change.consume()
+                                                            val dx = drag.x / boxWpx
+                                                            val dy = drag.y / boxHpx
+                                                            val updated = drafts.toMutableList()
+                                                            val d = updated[safeIndex]
+                                                            updated[safeIndex] = d.copy(
+                                                                marks = PageMarkOps.move(d.marks, selMark.id, dx, dy),
+                                                            )
+                                                            drafts = updated
+                                                        },
+                                                    )
+                                                },
+                                        ) {
+                                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                                drawRect(
+                                                    color = EditorGreen,
+                                                    style = Stroke(
+                                                        width = 1.8.dp.toPx(),
+                                                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+                                                    ),
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .offset(x = 10.dp, y = (-10).dp)
+                                                    .size(22.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color(0xFFC62828))
+                                                    .clickable(role = Role.Button) {
                                                         val updated = drafts.toMutableList()
                                                         val d = updated[safeIndex]
-                                                        val m = d.marks.firstOrNull { it.id == selMark.id } ?: return@detectDragGestures
                                                         updated[safeIndex] = d.copy(
-                                                            marks = PageMarkOps.resize(
-                                                                d.marks,
-                                                                selMark.id,
-                                                                m.width + drag.x / boxWpx,
-                                                                m.height + drag.y / boxHpx,
-                                                            ),
+                                                            marks = PageMarkOps.delete(d.marks, selMark.id),
                                                         )
-                                                        drafts = updated
+                                                        selectedMarkId = null
+                                                        pushUndoAndUpdate(updated)
                                                     },
-                                                )
-                                            },
-                                    )
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                BasicText("✕", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.sp, color = Color.White))
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.BottomEnd)
+                                                    .offset(x = 8.dp, y = 8.dp)
+                                                    .size(18.dp)
+                                                    .clip(CircleShape)
+                                                    .background(EditorGreen)
+                                                    .pointerInput(selMark.id, boxWpx, boxHpx) {
+                                                        detectDragGestures(
+                                                            onDragStart = {
+                                                                undoStack.push(DraftSnapshot(drafts, safeIndex))
+                                                                undoCount = undoStack.size
+                                                                hasUnsavedChanges = true
+                                                            },
+                                                            onDrag = { change, drag ->
+                                                                change.consume()
+                                                                val updated = drafts.toMutableList()
+                                                                val d = updated[safeIndex]
+                                                                val m = d.marks.firstOrNull { it.id == selMark.id } ?: return@detectDragGestures
+                                                                updated[safeIndex] = d.copy(
+                                                                    marks = PageMarkOps.resize(
+                                                                        d.marks,
+                                                                        selMark.id,
+                                                                        m.width + drag.x / boxWpx,
+                                                                        m.height + drag.y / boxHpx,
+                                                                    ),
+                                                                )
+                                                                drafts = updated
+                                                            },
+                                                        )
+                                                    },
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
             }
 
             // ── Pager row: ‹  1 / N  › (visible when no tool panel is open) ───
@@ -832,6 +893,20 @@ fun PageEditorScreen(
                             drafts = drafts.mapIndexed { i, d -> if (i == safeIndex) d.copy(contrast = v) else d }
                         },
                     )
+                    HoloRangeSliderRow(
+                        label = stringResource(R.string.editor_adjust_saturation),
+                        value = currentDraft.saturation,
+                        onValueChange = { v ->
+                            drafts = drafts.mapIndexed { i, d -> if (i == safeIndex) d.copy(saturation = v) else d }
+                        },
+                    )
+                    HoloRangeSliderRow(
+                        label = stringResource(R.string.editor_adjust_warmth),
+                        value = currentDraft.warmth,
+                        onValueChange = { v ->
+                            drafts = drafts.mapIndexed { i, d -> if (i == safeIndex) d.copy(warmth = v) else d }
+                        },
+                    )
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -844,27 +919,51 @@ fun PageEditorScreen(
                             text = stringResource(R.string.editor_adjust_note),
                             style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = Color(0xFFA8A8A8)),
                         )
-                        Box(
-                            modifier = Modifier
-                                .height(36.dp)
-                                .clickable(role = Role.Button) {
-                                    drafts = drafts.mapIndexed { i, d ->
-                                        if (i == safeIndex) d.copy(brightness = 0, contrast = 0) else d
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .height(36.dp)
+                                    .clickable(role = Role.Button) {
+                                        drafts = drafts.mapIndexed { i, d ->
+                                            if (i == safeIndex) d.copy(brightness = 8, contrast = 18, saturation = 10, warmth = 0) else d
+                                        }
                                     }
-                                }
-                                .padding(horizontal = 12.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            BasicText(
-                                text = stringResource(R.string.editor_adjust_reset),
-                                style = TextStyle(
-                                    fontFamily = HoloFonts.Roboto,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 13.sp,
-                                    letterSpacing = 0.7.sp,
-                                    color = Color.White,
-                                ),
-                            )
+                                    .padding(horizontal = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.editor_adjust_auto),
+                                    style = TextStyle(
+                                        fontFamily = HoloFonts.Roboto,
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 13.sp,
+                                        letterSpacing = 0.7.sp,
+                                        color = EditorGreen,
+                                    ),
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .height(36.dp)
+                                    .clickable(role = Role.Button) {
+                                        drafts = drafts.mapIndexed { i, d ->
+                                            if (i == safeIndex) d.copy(brightness = 0, contrast = 0, saturation = 0, warmth = 0) else d
+                                        }
+                                    }
+                                    .padding(horizontal = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.editor_adjust_reset),
+                                    style = TextStyle(
+                                        fontFamily = HoloFonts.Roboto,
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 13.sp,
+                                        letterSpacing = 0.7.sp,
+                                        color = Color.White,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
@@ -1208,13 +1307,49 @@ private fun CropStripIcon(tint: Color) {
 @Composable
 private fun RotateStripIcon(tint: Color) {
     Canvas(modifier = Modifier.size(23.dp)) {
-        val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
-        drawArc(tint, -35f, 305f, false, Offset(w * 0.19f, h * 0.19f), Size(w * 0.62f, h * 0.62f), style = Stroke(sw, cap = StrokeCap.Round))
+        val w = size.width; val h = size.height; val sw = 1.9.dp.toPx()
+        // Clockwise 310° circular arrow matching Board 1 (starts at 3 o'clock, ends at ~1:30 with arrowhead)
+        drawArc(
+            color = tint,
+            startAngle = 0f,
+            sweepAngle = 310f,
+            useCenter = false,
+            topLeft = Offset(w * 0.18f, h * 0.18f),
+            size = Size(w * 0.64f, h * 0.64f),
+            style = Stroke(sw, cap = StrokeCap.Round),
+        )
         val p = Path().apply {
-            moveTo(w * 0.81f, h * 0.15f); lineTo(w * 0.81f, h * 0.33f); lineTo(w * 0.63f, h * 0.33f)
+            moveTo(w * 0.80f, h * 0.14f)
+            lineTo(w * 0.80f, h * 0.34f)
+            lineTo(w * 0.60f, h * 0.34f)
         }
         drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
+}
+
+private fun buildAdjustColorMatrix(
+    brightness: Int,
+    contrast: Int,
+    saturation: Int,
+    warmth: Int,
+): ColorMatrix {
+    val bOffset = brightness * 1.28f
+    val factor = (100f + contrast) / 100f
+    val translate = (1f - factor) * 128f + bOffset
+    val warmShift = warmth * 0.45f
+
+    val bcw = ColorMatrix(
+        floatArrayOf(
+            factor, 0f, 0f, 0f, translate + warmShift,
+            0f, factor, 0f, 0f, translate,
+            0f, 0f, factor, 0f, translate - warmShift,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    )
+    if (saturation == 0) return bcw
+    val satMatrix = ColorMatrix().apply { setToSaturation(((100f + saturation) / 100f).coerceAtLeast(0f)) }
+    satMatrix.timesAssign(bcw)
+    return satMatrix
 }
 
 @Composable

@@ -50,6 +50,8 @@ object RenderPipeline {
         rotationDeg: Int = 0,
         brightness: Int = 0,
         contrast: Int = 0,
+        saturation: Int = 0,
+        warmth: Int = 0,
     ): Bitmap {
         val rotated = rotateBitmap(src, rotationDeg)
         val w = rotated.width
@@ -59,8 +61,8 @@ object RenderPipeline {
         if (rotated !== src) rotated.recycle()
 
         var out = Filters.applyFilter(pixels, w, h, filter)
-        if (brightness != 0 || contrast != 0) {
-            out = Filters.adjustBrightnessContrast(out, brightness, contrast)
+        if (brightness != 0 || contrast != 0 || saturation != 0 || warmth != 0) {
+            out = Filters.adjustBrightnessContrast(out, brightness, contrast, saturation, warmth)
         }
         return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
@@ -102,6 +104,8 @@ object RenderPipeline {
         maxSidePx: Int = 2000,
         brightness: Int = 0,
         contrast: Int = 0,
+        saturation: Int = 0,
+        warmth: Int = 0,
     ): Boolean = withContext(Dispatchers.IO) {
         val tempCropped = File(destFile.parentFile, "${destFile.name}.crop.tmp")
         try {
@@ -117,15 +121,16 @@ object RenderPipeline {
             val srcBmp = ImageOrientation.decodeThumbnail(sourceForFilter, maxSidePx = maxSidePx)
                 ?: BitmapFactory.decodeFile(sourceForFilter.absolutePath)
                 ?: return@withContext false
+            val hasAdjust = brightness != 0 || contrast != 0 || saturation != 0 || warmth != 0
             val rendered = try {
                 val normRot = ((rotationDeg % 360) + 360) % 360
-                if (filter == PageFilter.ORIGINAL && normRot == 0 && brightness == 0 && contrast == 0) {
+                if (filter == PageFilter.ORIGINAL && normRot == 0 && !hasAdjust) {
                     srcBmp
                 } else {
-                    applyFilterToBitmap(srcBmp, filter, normRot, brightness, contrast)
+                    applyFilterToBitmap(srcBmp, filter, normRot, brightness, contrast, saturation, warmth)
                 }
             } finally {
-                if (filter != PageFilter.ORIGINAL || ((rotationDeg % 360) + 360) % 360 != 0 || brightness != 0 || contrast != 0) {
+                if (filter != PageFilter.ORIGINAL || ((rotationDeg % 360) + 360) % 360 != 0 || hasAdjust) {
                     srcBmp.recycle()
                 }
             }
