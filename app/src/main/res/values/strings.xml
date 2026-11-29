@@ -718,4 +718,47 @@
     <string name="viewer_jump_go">GO</string>
     <string name="viewer_ok">OK</string>
     <string name="viewer_cancel">CANCEL</string>
+
+    <!-- Block 17: Tools tab and Merge -->
+    <string name="tools_title">Tools</string>
+    <string name="tools_search_hint">Search tools…</string>
+    <string name="tools_search_count_one">1 tool</string>
+    <string name="tools_search_count_many">%1$d tools</string>
+    <string name="tools_search_empty">No matching tools</string>
+    <string name="tools_sec_scan">SCAN</string>
+    <string name="tools_sec_organize">ORGANIZE</string>
+    <string name="tools_sec_edit">EDIT</string>
+    <string name="tools_source_smscanner">Documents in SMscanner</string>
+    <string name="tools_source_smscanner_sub">Scans you\'ve saved here</string>
+    <string name="tools_source_phone">PDF files on this phone</string>
+    <string name="tools_source_phone_sub">From Downloads or any other folder</string>
+    <string name="tools_pick_next">NEXT</string>
+    <string name="tools_pick_summary_multi">%1$d chosen · %2$d pages. They\'re joined in the order you tap them.</string>
+    <string name="tools_pick_summary_single">Tap a document to open it.</string>
+    <string name="tools_pick_empty">No documents in SMscanner yet.</string>
+    <string name="tools_merge_title">Merge PDFs</string>
+    <string name="tools_merge_order">ORDER</string>
+    <string name="tools_merge_order_hint">Drag the grip to move a document up or down.</string>
+    <string name="tools_merge_new_doc">NEW DOCUMENT</string>
+    <string name="tools_merge_name_label">Name</string>
+    <string name="tools_merge_keep_originals">Keep the originals</string>
+    <string name="tools_merge_keep_originals_sub">The merged copy is a new document</string>
+    <string name="tools_merge_action">MERGE · %1$d PAGES</string>
+    <string name="tools_merge_need_two">Choose at least 2 files to merge.</string>
+    <string name="tools_merge_add_doc">Add document</string>
+    <string name="tools_merge_add_pdf">Add PDF</string>
+    <string name="tools_merging_title">Merging</string>
+    <string name="tools_progress_page">Page %1$d of %2$d</string>
+    <string name="tools_merged_title">Merged</string>
+    <string name="tools_done_sub_docs">%1$d pages · %2$s · in Docs</string>
+    <string name="tools_done_sub_phone">%1$d pages · %2$s · in Documents/SMscanner</string>
+    <string name="tools_done_originals_kept">The %1$d originals are still in Docs.</string>
+    <string name="tools_done_originals_trashed">The %1$d originals were moved to Recycle bin.</string>
+    <string name="tools_done_saved_phone">Saved to Documents/SMscanner.</string>
+    <string name="tools_done_share">SHARE</string>
+    <string name="tools_done_open">OPEN</string>
+    <string name="tools_done_add_docs">ADD TO SMSCANNER</string>
+    <string name="tools_home_merge">MERGE</string>
+    <string name="tab_docs">DOCS</string>
+    <string name="tab_tools">TOOLS</string>
 </resources>

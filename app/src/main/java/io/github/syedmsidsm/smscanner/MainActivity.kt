@@ -82,6 +82,7 @@ import io.github.syedmsidsm.smscanner.ui.screens.settings.OnlineUpdatesScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.ReadingSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.SettingsHomeScreen
 import io.github.syedmsidsm.smscanner.ui.screens.text.TextViewScreen
+import io.github.syedmsidsm.smscanner.ui.screens.tools.ToolsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
 import io.github.syedmsidsm.smscanner.work.UpdateCheckWorker
 import kotlinx.coroutines.Dispatchers
@@ -99,6 +100,7 @@ class MainActivity : FragmentActivity() {
     private var lastBackgroundAtMs = 0L
     private val appLockRequired = mutableStateOf(true)
     private val pendingOpenDocumentId = mutableStateOf<String?>(null)
+    private val pendingMergeDocIds = mutableStateOf<List<String>>(emptyList())
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -411,6 +413,47 @@ class MainActivity : FragmentActivity() {
                                         navController.navigate("document/${targetDoc.id}")
                                     }
                                 }
+                            },
+                            onOpenTools = {
+                                pendingMergeDocIds.value = emptyList()
+                                navController.navigate(ROUTE_TOOLS) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onMergeSelected = { docIds ->
+                                pendingMergeDocIds.value = docIds
+                                navController.navigate(ROUTE_TOOLS) {
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+                    composable(ROUTE_TOOLS) {
+                        val initialMerge = remember {
+                            val ids = pendingMergeDocIds.value
+                            pendingMergeDocIds.value = emptyList()
+                            ids
+                        }
+                        ToolsScreen(
+                            container = container,
+                            initialMergeDocIds = initialMerge,
+                            onOpenDocsTab = {
+                                navController.popBackStack(ROUTE_HOME, inclusive = false)
+                            },
+                            onOpenSettings = {
+                                navController.navigate(ROUTE_SETTINGS)
+                            },
+                            onOpenCamera = {
+                                pendingResumeSession = null
+                                pendingTargetDocId = null
+                                pendingReplaceDocPages = false
+                                navController.navigate(ROUTE_CAMERA)
+                            },
+                            onOpenDocument = { docId ->
+                                navController.navigate("document/$docId")
+                            },
+                            onOpenPageEditor = { docId ->
+                                navController.navigate("page_editor/$docId")
                             },
                         )
                     }
@@ -1038,6 +1081,7 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_OPENING = "opening"
         private const val ROUTE_WELCOME = "welcome"
         private const val ROUTE_HOME = "home"
+        private const val ROUTE_TOOLS = "tools"
         private const val ROUTE_CAMERA = "camera"
         private const val ROUTE_CROP = "crop/{sessionId}/{pageId}"
         private const val ROUTE_REVIEW = "review/{sessionId}"

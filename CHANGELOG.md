@@ -2,6 +2,17 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.17.0 (Block 17 — Tools Tab and Merge)
+
+- Closed Block 17 after owner verification on Samsung Galaxy S24 Ultra: **Tools** tab (`DOCS | [Camera] | TOOLS` bottom bar, built-only sections & tiles matching `AllTools.png`), synonym **Tool search** (`combine` → Merge, `camera` → Scan to PDF, `watermark`/`sign` → Edit PDF), reusable **common tool flow** (Source dialog, tap-in-order picker with order badges, progress dialog with **CANCEL** & rollback, Done dialog with **SHARE | OPEN**), **Merge** (drag-to-reorder `ORDER` list with **`+ Add document` / `+ Add PDF`**, lossless SMscanner doc merge preserving marks & OCR, text-preserving PdfBox phone-PDF merge with password prompt, saved to `Documents/SMscanner`), **MERGE** in Home's select bar, and `Block17ToolsMergeTest`.
+
+## 0.17.0-beta.1 (Block 17 — Tools Tab and Merge)
+
+- Added the **Tools** tab (Board 1) and **Tool search** (Board 2) with synonym matching (`combine` → Merge, `camera` → Scan to PDF, `watermark`/`sign` → Edit PDF) showing only built tools (`Scan to PDF`, `Merge`, `Edit PDF`).
+- Built the reusable **common tool flow** (Boards 5–9): Source chooser (*Documents in SMscanner* / *PDF files on this phone*), tap-in-order document picker with green order badges, progress dialog with **CANCEL** (zero partial files left behind), and Done dialog with **SHARE | OPEN**.
+- Added **Merge** (Board 7): drag-to-reorder `ORDER` list, default `"Merged dd-MM-yyyy"` name, *"Keep the originals"* toggle, lossless SMscanner document merging (preserving quality, marks, and OCR text), and text-preserving PdfBox merging for phone PDFs (saved to `Documents/SMscanner` with password prompt support).
+- Added **MERGE** to Home's select bar when 2+ documents are selected, plus `Block17ToolsMergeTest`.
+
 ## 0.16.0 (Block 16 — Opening and Importing Files)
 
 - Closed Block 16 after owner verification on Samsung Galaxy S24 Ultra: dedicated exported read-only **File viewer** (`FileViewerActivity`, Boards 36–40) for **Open with** and **Share to** (PDF + JPEG/PNG/WebP/HEIC/BMP/GIF), pinch-to-zoom + smooth swipe & page jump, **Find** (instant word-box search on text PDFs via `PdfBox-Android` + automatic offline OCR fallback on scanned PDFs), **Share** (top bar + `⋮` menu), **Open in another app**, **File details**, password-protected PDF prompt, safe *"This file couldn't be opened"* dialog, **+ ADD TO SMSCANNER** (`IMPORT_PDF` / `IMPORT_IMAGES` with *"Added to Docs … | OPEN"*), PDF support in Camera's **Import Files**, `Block16ImportViewerTest`, and S15 security review (`docs/security/block-16.md`).
