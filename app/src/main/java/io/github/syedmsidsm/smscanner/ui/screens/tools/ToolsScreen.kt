@@ -176,9 +176,13 @@ fun ToolsScreen(
                 }
             }
             if (loaded.isNotEmpty() || locked != null) {
-                stagedPhonePdfs = loaded
+                stagedPhonePdfs = if (flow == ActiveToolFlow.MERGE_ORDER_PHONE) {
+                    stagedPhonePdfs + loaded
+                } else {
+                    loaded
+                }
                 pendingLockedPdf = locked
-                if (loaded.isNotEmpty()) {
+                if (stagedPhonePdfs.isNotEmpty()) {
                     flow = ActiveToolFlow.MERGE_ORDER_PHONE
                 }
             }
@@ -260,6 +264,8 @@ fun ToolsScreen(
                 },
                 fileStore = container.fileStore,
                 showKeepOriginals = true,
+                addButtonLabel = stringResource(R.string.tools_merge_add_doc),
+                onAddMore = { flow = ActiveToolFlow.MERGE_PICK_DOCS },
                 onBack = { flow = ActiveToolFlow.NONE },
                 onReorder = { from, to ->
                     pickedDocIds = ToolCatalog.reorderItems(pickedDocIds, from, to)
@@ -348,6 +354,8 @@ fun ToolsScreen(
                 },
                 fileStore = container.fileStore,
                 showKeepOriginals = false,
+                addButtonLabel = stringResource(R.string.tools_merge_add_pdf),
+                onAddMore = { phonePdfPicker.launch(arrayOf("application/pdf")) },
                 onBack = { flow = ActiveToolFlow.NONE },
                 onReorder = { from, to ->
                     stagedPhonePdfs = ToolCatalog.reorderItems(stagedPhonePdfs, from, to)
@@ -824,6 +832,8 @@ private fun MergeOrderScreen(
     items: List<MergeOrderRowItem>,
     fileStore: io.github.syedmsidsm.smscanner.data.files.FileStore,
     showKeepOriginals: Boolean,
+    addButtonLabel: String,
+    onAddMore: () -> Unit,
     onBack: () -> Unit,
     onReorder: (Int, Int) -> Unit,
     onRemove: (String) -> Unit,
@@ -1028,6 +1038,36 @@ private fun MergeOrderScreen(
                 }
                 Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
             }
+
+            // "+ Add document" / "+ Add PDF" row right inside Merge PDFs
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onAddMore)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                BasicText(
+                    text = "+",
+                    style = TextStyle(
+                        fontFamily = HoloFonts.Roboto,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ToolsGreen,
+                    ),
+                )
+                BasicText(
+                    text = addButtonLabel,
+                    style = TextStyle(
+                        fontFamily = HoloFonts.Roboto,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = ToolsGreen,
+                    ),
+                )
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
 
             // NEW DOCUMENT section
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
@@ -1333,14 +1373,51 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
                 drawLine(ToolsGreen, Offset(w * 0.15f, h * 0.5f), Offset(w * 0.85f, h * 0.5f), sw)
             }
             ToolCatalog.ToolId.MERGE -> {
-                // Two overlapping page frames merging into one
-                drawRect(ToolsGreen, Offset(w * 0.08f, h * 0.12f), Size(w * 0.50f, h * 0.62f), style = Stroke(sw))
-                drawRect(ToolsGreen, Offset(w * 0.42f, h * 0.26f), Size(w * 0.50f, h * 0.62f), style = Stroke(sw))
+                // Converging Y-merge arrow matching AllTools.png
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.22f, h * 0.14f)
+                    lineTo(w * 0.22f, h * 0.36f)
+                    lineTo(w * 0.50f, h * 0.56f)
+                    lineTo(w * 0.50f, h * 0.86f)
+                }
+                val p2 = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.78f, h * 0.14f)
+                    lineTo(w * 0.78f, h * 0.36f)
+                    lineTo(w * 0.50f, h * 0.56f)
+                }
+                drawPath(p, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawPath(p2, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawLine(ToolsGreen, Offset(w * 0.34f, h * 0.70f), Offset(w * 0.50f, h * 0.86f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(ToolsGreen, Offset(w * 0.66f, h * 0.70f), Offset(w * 0.50f, h * 0.86f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
             }
             ToolCatalog.ToolId.EDIT_PDF -> {
-                // Page outline + pencil diagonal
-                drawRect(ToolsGreen, Offset(w * 0.12f, h * 0.10f), Size(w * 0.62f, h * 0.80f), style = Stroke(sw))
-                drawLine(ToolsGreen, Offset(w * 0.45f, h * 0.68f), Offset(w * 0.88f, h * 0.25f), sw * 1.2f)
+                // Document page with folded top-right corner + angled pencil at bottom-right (matching AllTools.png)
+                val pagePath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.54f, h * 0.86f)
+                    lineTo(w * 0.16f, h * 0.86f)
+                    lineTo(w * 0.16f, h * 0.12f)
+                    lineTo(w * 0.56f, h * 0.12f)
+                    lineTo(w * 0.76f, h * 0.32f)
+                    lineTo(w * 0.76f, h * 0.44f)
+                }
+                drawPath(pagePath, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                // Folded corner
+                val foldPath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.56f, h * 0.12f)
+                    lineTo(w * 0.56f, h * 0.32f)
+                    lineTo(w * 0.76f, h * 0.32f)
+                }
+                drawPath(foldPath, ToolsGreen, style = Stroke(width = sw * 0.9f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                // Outlined angled pencil at bottom-right
+                val pencilPath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.54f, h * 0.88f)
+                    lineTo(w * 0.58f, h * 0.72f)
+                    lineTo(w * 0.82f, h * 0.48f)
+                    lineTo(w * 0.92f, h * 0.58f)
+                    lineTo(w * 0.68f, h * 0.82f)
+                    close()
+                }
+                drawPath(pencilPath, ToolsGreen, style = Stroke(width = sw * 0.95f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
             }
         }
     }

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 17 — Tools tab and Merge (🧪 waiting for the owner's test)
-- **Current step:** Ready to test `v0.17.0-beta.1` on Samsung Galaxy S24 Ultra
-- **Last test version:** `v0.17.0-beta.1` (Block 17 — Tools tab and Merge)
+- **Current block:** Block 18 — Organize tools (18.1 to 18.5) (⬜ waiting for the owner to say when to start)
+- **Current step:** Block 17 closed and merged (`v0.17.0`); waiting for `"start block 18"`
+- **Last test version:** `v0.17.0` (Block 17 — Tools tab and Merge)
 
 ## Owner's phone
 
@@ -41,7 +41,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 14 | F-Droid version | ✅ | 2026-11-29 | 1)its gone 2)i approvw 3)its good |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ✅ | 2026-11-29 | ok everything works fine |
 | 16 | Opening and importing files | ✅ | 2026-11-29 | ok now everything works |
-| 17 | Tools tab and Merge | 🧪 | | |
+| 17 | Tools tab and Merge | ✅ | 2026-11-30 | works fine |
 | 18 | Organize tools — 18.1 to 18.5 | ⬜ | | |
 | 19 | Scan tools — 19.1 to 19.5 | ⬜ | | |
 | 20 | Translate | ⬜ | | |
@@ -463,3 +463,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 15.3 (`v0.15.3`). Built **Sign** inside Edit PDF (`EditorSignPanel`, `NewSignaturePadOverlay`, `SignatureStore`, Boards 5–6): transparent PNG saving (up to 5 saved signatures), Black/Blue live ink tinting, 120 fps move/resize/delete overlay, Undo, and reopening later to edit again (`Block15SignTest`, 51.57 MB GitHub / 42.24 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("works fine"). Merged `block-15-3-sign` into `main` and tagged `v0.15.3`. Waiting for owner to say when to start Block 15.4 (Text). |
 | 2026-11-29 | Closed Block 15 (`v0.15.6`). Built **Text**, **Draw**, and **Watermark** inside Edit PDF (`EditorAnnotateOps`, `EditorAnnotateUi`, `StaticLayout` PDF/JPEG export, `Block15DrawWatermarkTest`): auto LTR/RTL & script font, non-clipping live corner text scaling, full-spectrum HSV colour gradient bar across Text, Pen, and Highlighter, Eraser restricted to drawn/highlighted strokes, diagonal/straight Watermark across all pages, and sequential 4 GB R8 builds with 30-min timeout in `release.yml` (51.59 MB GitHub / 42.26 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works fine"). Merged `block-15-4-text-draw-watermark` into `main` and tagged `v0.15.6`. Waiting for owner to say when to start Block 16. |
 | 2026-11-29 | Closed Block 16 (`v0.16.0`). Built **Opening and importing files** (`FileViewerActivity`, `FileViewerScreen`, `ExternalFileSession`, `IncomingFileValidator`, `Block16ImportViewerTest`, `docs/benchmarks/pdf-viewer-2026-11-29.md`, `docs/security/block-16.md`): Open-with & Share-to for PDFs and images with S5/S14 magic-byte + 100 MB + 500-page guards, Android `PdfRenderer` + `PdfBox-Android` engine, pinch-to-zoom + smooth swipe & page jump, Find with text-PDF word boxes and offline OCR fallback, Share (top bar + `⋮`), File details, Password prompt, Couldn't-open dialog, `+ ADD TO SMSCANNER` (`IMPORT_PDF`/`IMPORT_IMAGES` with `OPEN` jump), and PDF support in Camera's Import Files (51.75 MB GitHub / 42.42 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works"). Merged `block-16-import-files` into `main` and tagged `v0.16.0`. Waiting for owner to say when to start Block 17. |
+| 2026-11-30 | Closed Block 17 (`v0.17.0`). Built **Tools tab and Merge** (`ToolCatalog`, `MergeEngine`, `ToolFlowComponents`, `ToolsScreen`, `Block17ToolsMergeTest`): Holo `DOCS | TOOLS` bottom bar, built-only Tools tab (`Scan to PDF`, `Merge`, `Edit PDF`) matching `AllTools.png` icons, synonym tool search (`combine` → Merge), reusable common tool flow (Source dialog, tap-in-order picker, progress + Cancel rollback, Done dialog with Share/Open), lossless SMscanner doc merge + text-preserving PdfBox phone-PDF merge with `+ Add document`/`+ Add PDF` on the Order screen, and `MERGE` in Home's select bar (51.80 MB GitHub / 42.47 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("works fine"). Merged `block-17-tools-merge` into `main` and tagged `v0.17.0`. Waiting for owner to say when to start Block 18. |

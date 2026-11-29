@@ -745,6 +745,8 @@
     <string name="tools_merge_keep_originals_sub">The merged copy is a new document</string>
     <string name="tools_merge_action">MERGE · %1$d PAGES</string>
     <string name="tools_merge_need_two">Choose at least 2 files to merge.</string>
+    <string name="tools_merge_add_doc">Add document</string>
+    <string name="tools_merge_add_pdf">Add PDF</string>
     <string name="tools_merging_title">Merging</string>
     <string name="tools_progress_page">Page %1$d of %2$d</string>
     <string name="tools_merged_title">Merged</string>
