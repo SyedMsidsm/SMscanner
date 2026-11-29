@@ -321,7 +321,25 @@ fun CameraScreen(
 
     val filesPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
-    ) { uris -> importUris(uris) }
+    ) { uris ->
+        val firstPdf = uris.firstOrNull { uri ->
+            val mime = context.contentResolver.getType(uri)
+            mime == "application/pdf" || uri.toString().endsWith(".pdf", ignoreCase = true)
+        }
+        if (firstPdf != null) {
+            val viewIntent = Intent(
+                context,
+                io.github.syedmsidsm.smscanner.ui.screens.viewer.FileViewerActivity::class.java,
+            ).apply {
+                action = Intent.ACTION_VIEW
+                setDataAndType(firstPdf, "application/pdf")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(viewIntent)
+        } else {
+            importUris(uris)
+        }
+    }
 
     if (!hasCameraPermission) {
         CameraPermissionOffScreen(
@@ -1044,7 +1062,7 @@ fun CameraScreen(
                         Column(
                             modifier = Modifier
                                 .rotate(animatedIconRotation)
-                                .clickable(role = Role.Button) { filesPicker.launch(arrayOf("image/*")) },
+                                .clickable(role = Role.Button) { filesPicker.launch(arrayOf("image/*", "application/pdf")) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             BasicText(

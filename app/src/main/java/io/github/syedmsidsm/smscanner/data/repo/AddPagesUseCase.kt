@@ -94,6 +94,8 @@ class AddPagesUseCase(
         settings: AppSettings,
         targetDocumentId: String? = null,
         replaceExistingPages: Boolean = false,
+        kind: String = "SCAN",
+        sourceName: String? = null,
         beforeDbCommitHook: (() -> Unit)? = null,
     ): String = withContext(Dispatchers.IO) {
         require(session.pages.isNotEmpty()) { "Cannot save an empty scan session" }
@@ -221,7 +223,7 @@ class AddPagesUseCase(
                             id = docId,
                             searchRowId = searchRowId,
                             name = docName,
-                            kind = "SCAN",
+                            kind = kind,
                             createdAt = now,
                             updatedAt = now,
                             pageCount = newPageEntities.size,
@@ -231,7 +233,7 @@ class AddPagesUseCase(
                             deletedAt = null,
                             pdfBuiltAt = null,
                             mirrorUri = null,
-                            sourceName = null,
+                            sourceName = sourceName,
                         )
                         docDao.upsert(doc)
                         pageDao.insertAll(newPageEntities)
