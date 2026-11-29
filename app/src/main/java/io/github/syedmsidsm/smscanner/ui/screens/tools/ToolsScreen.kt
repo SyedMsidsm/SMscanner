@@ -76,6 +76,7 @@ import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.data.db.DocumentEntity
 import io.github.syedmsidsm.smscanner.di.AppContainer
 import io.github.syedmsidsm.smscanner.domain.tools.MergeEngine
+import io.github.syedmsidsm.smscanner.domain.tools.OrganizeEngine
 import io.github.syedmsidsm.smscanner.domain.tools.ToolCatalog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
@@ -98,6 +99,9 @@ private enum class ActiveToolFlow {
     MERGE_PICK_DOCS,
     MERGE_ORDER_DOCS,
     MERGE_ORDER_PHONE,
+    ORGANIZE_SOURCE_DIALOG,
+    ORGANIZE_PICK_DOC,
+    ORGANIZE_WORK,
 }
 
 /**
@@ -147,6 +151,57 @@ fun ToolsScreen(
     var activeJob by remember { mutableStateOf<Job?>(null) }
     var progressPair by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var mergeResult by remember { mutableStateOf<MergeEngine.MergeResult?>(null) }
+
+    // Block 18 Organize tools state (Split, Remove, Extract, Organize, Rotate)
+    var activeOrgTool by remember { mutableStateOf<ToolCatalog.ToolId?>(null) }
+    var orgDocId by remember { mutableStateOf<String?>(null) }
+    var orgPhonePdf by remember { mutableStateOf<MergeEngine.StagedPhonePdf?>(null) }
+    var orgThumbs by remember { mutableStateOf<Map<Int, android.graphics.Bitmap?>>(emptyMap()) }
+
+    val singlePhonePdfPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            when (val probe = MergeEngine.stageAndProbePhonePdf(context, uri, phoneStagingDir)) {
+                is MergeEngine.PhonePdfProbeResult.Ready -> {
+                    orgDocId = null
+                    orgPhonePdf = probe.pdf
+                    orgThumbs = emptyMap()
+                    flow = ActiveToolFlow.ORGANIZE_WORK
+                }
+                is MergeEngine.PhonePdfProbeResult.PasswordRequired -> {
+                    pendingLockedPdf = probe
+                }
+                is MergeEngine.PhonePdfProbeResult.Failed -> {
+                    mergeErrorMsg = probe.reason
+                }
+                MergeEngine.PhonePdfProbeResult.WrongPassword -> Unit
+            }
+        }
+    }
+
+    // Load page thumbnails lazily when entering an Organize tool screen
+    LaunchedEffect(flow, orgDocId, orgPhonePdf) {
+        if (flow != ActiveToolFlow.ORGANIZE_WORK) return@LaunchedEffect
+        val docId = orgDocId
+        val pdf = orgPhonePdf
+        if (docId != null) {
+            val pages = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                container.database.pageDao().getPages(docId)
+            }
+            val map = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                pages.mapIndexed { idx, p ->
+                    val f = container.fileStore.resolve(p.thumbPath)
+                    idx to runCatching { BitmapFactory.decodeFile(f.absolutePath) }.getOrNull()
+                }.toMap()
+            }
+            orgThumbs = map
+        } else if (pdf != null) {
+            val thumbs = OrganizeEngine.renderPhonePdfThumbs(pdf.unlockedFile, pdf.pageCount)
+            orgThumbs = thumbs.mapIndexed { idx, bmp -> idx to bmp }.toMap()
+        }
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -210,7 +265,20 @@ fun ToolsScreen(
             }
             ToolCatalog.ToolId.MERGE -> {
                 pickedDocIds = emptyList()
+                activeOrgTool = null
                 flow = ActiveToolFlow.MERGE_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.SPLIT,
+            ToolCatalog.ToolId.REMOVE_PAGES,
+            ToolCatalog.ToolId.EXTRACT_PAGES,
+            ToolCatalog.ToolId.ORGANIZE_PAGES,
+            ToolCatalog.ToolId.ROTATE,
+            -> {
+                activeOrgTool = toolId
+                orgDocId = null
+                orgPhonePdf = null
+                orgThumbs = emptyMap()
+                flow = ActiveToolFlow.ORGANIZE_SOURCE_DIALOG
             }
         }
     }
@@ -231,6 +299,214 @@ fun ToolsScreen(
                 },
                 onCancel = { flow = ActiveToolFlow.NONE },
                 onNext = {},
+            )
+            return
+        }
+        ActiveToolFlow.ORGANIZE_PICK_DOC -> {
+            ToolPickDocsScreen(
+                docs = allDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = emptyList(),
+                minSelection = 1,
+                singlePick = true,
+                onToggleDoc = { docId ->
+                    orgDocId = docId
+                    orgPhonePdf = null
+                    orgThumbs = emptyMap()
+                    flow = ActiveToolFlow.ORGANIZE_WORK
+                },
+                onCancel = { flow = ActiveToolFlow.NONE },
+                onNext = {},
+            )
+            return
+        }
+        ActiveToolFlow.ORGANIZE_WORK -> {
+            val tool = activeOrgTool ?: ToolCatalog.ToolId.SPLIT
+            val docEntity = orgDocId?.let { id -> allDocs.firstOrNull { it.id == id } }
+            val pdfEntity = orgPhonePdf
+            val targetName = docEntity?.name ?: pdfEntity?.let {
+                io.github.syedmsidsm.smscanner.domain.viewer.IncomingFileValidator.stripExtension(it.displayName)
+            } ?: "Document"
+            val targetPages = docEntity?.pageCount ?: pdfEntity?.pageCount ?: 1
+            val targetSize = if (docEntity != null) {
+                container.fileStore.pdfFile(docEntity.id).takeIf { it.exists() }?.length() ?: 0L
+            } else {
+                pdfEntity?.sizeBytes ?: 0L
+            }
+
+            fun runPlanJob(suffix: String, plan: List<io.github.syedmsidsm.smscanner.domain.tools.OrganizeOps.OrganizePageItem>) {
+                val outName = "$targetName ($suffix)"
+                progressPair = 0 to plan.size.coerceAtLeast(1)
+                activeJob = scope.launch {
+                    try {
+                        val res = if (docEntity != null) {
+                            OrganizeEngine.applyPlanToSmscannerDoc(
+                                context = context,
+                                container = container,
+                                sourceDocId = docEntity.id,
+                                plan = plan,
+                                outputName = outName,
+                                onProgress = { d, t -> progressPair = d to t },
+                            )
+                        } else if (pdfEntity != null) {
+                            OrganizeEngine.applyPlanToPhonePdf(
+                                context = context,
+                                pdf = pdfEntity,
+                                plan = plan,
+                                outputName = outName,
+                                onProgress = { d, t -> progressPair = d to t },
+                            )
+                        } else {
+                            return@launch
+                        }
+                        progressPair = null
+                        mergeResult = res
+                    } catch (_: CancellationException) {
+                        progressPair = null
+                    } catch (t: Throwable) {
+                        progressPair = null
+                        mergeErrorMsg = t.message ?: "Operation failed"
+                    }
+                }
+            }
+
+            when (tool) {
+                ToolCatalog.ToolId.SPLIT -> SplitToolScreen(
+                    docName = targetName,
+                    pageCount = targetPages,
+                    sizeBytes = targetSize,
+                    showKeepOriginal = docEntity != null,
+                    onBack = { flow = ActiveToolFlow.NONE },
+                    onChangeDoc = { flow = ActiveToolFlow.ORGANIZE_SOURCE_DIALOG },
+                    onRunSplit = { parts, keepOrig ->
+                        val total = parts.sumOf { it.zeroBasedIndices.size }.coerceAtLeast(1)
+                        progressPair = 0 to total
+                        activeJob = scope.launch {
+                            try {
+                                val res = if (docEntity != null) {
+                                    OrganizeEngine.splitSmscannerDoc(
+                                        context = context,
+                                        container = container,
+                                        sourceDocId = docEntity.id,
+                                        parts = parts,
+                                        keepOriginal = keepOrig,
+                                        onProgress = { d, t -> progressPair = d to t },
+                                    )
+                                } else if (pdfEntity != null) {
+                                    OrganizeEngine.splitPhonePdf(
+                                        context = context,
+                                        pdf = pdfEntity,
+                                        parts = parts,
+                                        onProgress = { d, t -> progressPair = d to t },
+                                    )
+                                } else {
+                                    return@launch
+                                }
+                                progressPair = null
+                                mergeResult = res
+                            } catch (_: CancellationException) {
+                                progressPair = null
+                            } catch (t: Throwable) {
+                                progressPair = null
+                                mergeErrorMsg = t.message ?: "Split failed"
+                            }
+                        }
+                    },
+                )
+                ToolCatalog.ToolId.REMOVE_PAGES -> OrganizeGridToolScreen(
+                    mode = OrganizeGridMode.REMOVE,
+                    pageCount = targetPages,
+                    thumbsBySourceIndex = orgThumbs,
+                    onCancel = { flow = ActiveToolFlow.NONE },
+                    onConfirmPlan = { plan -> runPlanJob("trimmed", plan) },
+                )
+                ToolCatalog.ToolId.EXTRACT_PAGES -> OrganizeGridToolScreen(
+                    mode = OrganizeGridMode.EXTRACT,
+                    pageCount = targetPages,
+                    thumbsBySourceIndex = orgThumbs,
+                    onCancel = { flow = ActiveToolFlow.NONE },
+                    onConfirmPlan = { plan -> runPlanJob("extracted", plan) },
+                )
+                ToolCatalog.ToolId.ORGANIZE_PAGES -> OrganizeGridToolScreen(
+                    mode = OrganizeGridMode.ORGANIZE,
+                    pageCount = targetPages,
+                    thumbsBySourceIndex = orgThumbs,
+                    onCancel = { flow = ActiveToolFlow.NONE },
+                    onConfirmPlan = { plan -> runPlanJob("organized", plan) },
+                )
+                ToolCatalog.ToolId.ROTATE -> RotateToolScreen(
+                    docName = targetName,
+                    pageCount = targetPages,
+                    sizeBytes = targetSize,
+                    thumbsBySourceIndex = orgThumbs,
+                    onBack = { flow = ActiveToolFlow.NONE },
+                    onChangeDoc = { flow = ActiveToolFlow.ORGANIZE_SOURCE_DIALOG },
+                    onRunRotate = { plan -> runPlanJob("rotated", plan) },
+                )
+                else -> Unit
+            }
+
+            MergeDialogsOverlay(
+                progressPair = progressPair,
+                mergeResult = mergeResult,
+                mergeErrorMsg = mergeErrorMsg,
+                pendingLockedPdf = null,
+                pendingLockPassword = "",
+                pendingLockError = false,
+                pendingLockShow = false,
+                onCancelProgress = {
+                    activeJob?.cancel()
+                    activeJob = null
+                    progressPair = null
+                },
+                onDismissResult = {
+                    mergeResult = null
+                    flow = ActiveToolFlow.NONE
+                },
+                onShareResult = { res ->
+                    val uri = res.shareUri ?: return@MergeDialogsOverlay
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = ClipData.newRawUri(res.outputName, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    val chooser = Intent.createChooser(send, res.outputName).apply {
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(chooser)
+                },
+                onOpenResult = { res ->
+                    mergeResult = null
+                    flow = ActiveToolFlow.NONE
+                    if (res.docId != null) {
+                        onOpenDocument(res.docId)
+                    } else if (res.shareUri != null) {
+                        val intent = Intent(context, FileViewerActivity::class.java).apply {
+                            action = Intent.ACTION_VIEW
+                            setDataAndType(res.shareUri, "application/pdf")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        context.startActivity(intent)
+                    }
+                },
+                onAddPhoneResultToDocs = if (pdfEntity != null) { res ->
+                    val uri = res.shareUri ?: return@MergeDialogsOverlay
+                    mergeResult = null
+                    flow = ActiveToolFlow.NONE
+                    val intent = Intent(context, FileViewerActivity::class.java).apply {
+                        action = Intent.ACTION_VIEW
+                        setDataAndType(uri, "application/pdf")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(intent)
+                } else null,
+                onDismissError = { mergeErrorMsg = null },
+                onPasswordChange = {},
+                onPasswordToggleShow = {},
+                onPasswordDismiss = {},
+                onPasswordUnlock = {},
             )
             return
         }
@@ -745,7 +1021,7 @@ fun ToolsScreen(
             }
         }
 
-        // Board 5: Source dialog for Merge
+        // Board 5: Source dialog for Merge or Block 18 Organize tools
         if (flow == ActiveToolFlow.MERGE_SOURCE_DIALOG) {
             ToolSourceDialog(
                 title = stringResource(R.string.tools_merge_title),
@@ -757,6 +1033,24 @@ fun ToolsScreen(
                 onPickPhonePdfs = {
                     flow = ActiveToolFlow.NONE
                     phonePdfPicker.launch(arrayOf("application/pdf"))
+                },
+            )
+        } else if (flow == ActiveToolFlow.ORGANIZE_SOURCE_DIALOG) {
+            val orgTitle = when (activeOrgTool) {
+                ToolCatalog.ToolId.SPLIT -> stringResource(R.string.org_split_title)
+                ToolCatalog.ToolId.REMOVE_PAGES -> stringResource(R.string.org_remove_title)
+                ToolCatalog.ToolId.EXTRACT_PAGES -> stringResource(R.string.org_extract_title)
+                ToolCatalog.ToolId.ORGANIZE_PAGES -> stringResource(R.string.org_organize_title)
+                ToolCatalog.ToolId.ROTATE -> stringResource(R.string.org_rotate_title)
+                else -> stringResource(R.string.tools_title)
+            }
+            ToolSourceDialog(
+                title = orgTitle,
+                onDismiss = { flow = ActiveToolFlow.NONE },
+                onPickSmscanner = { flow = ActiveToolFlow.ORGANIZE_PICK_DOC },
+                onPickPhonePdfs = {
+                    flow = ActiveToolFlow.NONE
+                    singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
             )
         }
@@ -797,11 +1091,18 @@ fun ToolsScreen(
                             pendingLockPassword,
                         )) {
                             is MergeEngine.PhonePdfProbeResult.Ready -> {
-                                stagedPhonePdfs = stagedPhonePdfs + res.pdf
                                 pendingLockedPdf = null
                                 pendingLockPassword = ""
                                 pendingLockError = false
-                                flow = ActiveToolFlow.MERGE_ORDER_PHONE
+                                if (activeOrgTool != null) {
+                                    orgDocId = null
+                                    orgPhonePdf = res.pdf
+                                    orgThumbs = emptyMap()
+                                    flow = ActiveToolFlow.ORGANIZE_WORK
+                                } else {
+                                    stagedPhonePdfs = stagedPhonePdfs + res.pdf
+                                    flow = ActiveToolFlow.MERGE_ORDER_PHONE
+                                }
                             }
                             MergeEngine.PhonePdfProbeResult.WrongPassword -> pendingLockError = true
                             else -> {
@@ -1389,6 +1690,83 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
                 drawPath(p2, ToolsGreen, style = Stroke(width = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                 drawLine(ToolsGreen, Offset(w * 0.34f, h * 0.70f), Offset(w * 0.50f, h * 0.86f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                 drawLine(ToolsGreen, Offset(w * 0.66f, h * 0.70f), Offset(w * 0.50f, h * 0.86f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            ToolCatalog.ToolId.SPLIT -> {
+                // Inverted-Y split arrow (matching AllTools.png)
+                val p1 = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.50f, h * 0.14f)
+                    lineTo(w * 0.50f, h * 0.44f)
+                    lineTo(w * 0.22f, h * 0.64f)
+                    lineTo(w * 0.22f, h * 0.86f)
+                }
+                val p2 = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.50f, h * 0.44f)
+                    lineTo(w * 0.78f, h * 0.64f)
+                    lineTo(w * 0.78f, h * 0.86f)
+                }
+                val cap = androidx.compose.ui.graphics.StrokeCap.Round
+                val join = androidx.compose.ui.graphics.StrokeJoin.Round
+                drawPath(p1, ToolsGreen, style = Stroke(sw, cap = cap, join = join))
+                drawPath(p2, ToolsGreen, style = Stroke(sw, cap = cap, join = join))
+                drawLine(ToolsGreen, Offset(w * 0.12f, h * 0.76f), Offset(w * 0.22f, h * 0.86f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.32f, h * 0.76f), Offset(w * 0.22f, h * 0.86f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.68f, h * 0.76f), Offset(w * 0.78f, h * 0.86f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.88f, h * 0.76f), Offset(w * 0.78f, h * 0.86f), sw, cap = cap)
+            }
+            ToolCatalog.ToolId.REMOVE_PAGES -> {
+                // Page outline with minus sign (matching AllTools.png)
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.20f, h * 0.12f)
+                    lineTo(w * 0.58f, h * 0.12f)
+                    lineTo(w * 0.80f, h * 0.34f)
+                    lineTo(w * 0.80f, h * 0.88f)
+                    lineTo(w * 0.20f, h * 0.88f)
+                    close()
+                }
+                drawPath(p, ToolsGreen, style = Stroke(sw, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawLine(ToolsGreen, Offset(w * 0.34f, h * 0.58f), Offset(w * 0.66f, h * 0.58f), sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            ToolCatalog.ToolId.EXTRACT_PAGES -> {
+                // Page outline with right-pointing arrow (matching AllTools.png)
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.70f, h * 0.34f)
+                    lineTo(w * 0.70f, h * 0.28f)
+                    lineTo(w * 0.52f, h * 0.12f)
+                    lineTo(w * 0.16f, h * 0.12f)
+                    lineTo(w * 0.16f, h * 0.88f)
+                    lineTo(w * 0.70f, h * 0.88f)
+                    lineTo(w * 0.70f, h * 0.72f)
+                }
+                val cap = androidx.compose.ui.graphics.StrokeCap.Round
+                drawPath(p, ToolsGreen, style = Stroke(sw, cap = cap, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                drawLine(ToolsGreen, Offset(w * 0.42f, h * 0.54f), Offset(w * 0.88f, h * 0.54f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.74f, h * 0.40f), Offset(w * 0.88f, h * 0.54f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.74f, h * 0.68f), Offset(w * 0.88f, h * 0.54f), sw, cap = cap)
+            }
+            ToolCatalog.ToolId.ORGANIZE_PAGES -> {
+                // Two small page boxes with swap arrows (matching AllTools.png)
+                drawRect(ToolsGreen, Offset(w * 0.12f, h * 0.14f), Size(w * 0.32f, h * 0.38f), style = Stroke(sw))
+                drawRect(ToolsGreen, Offset(w * 0.56f, h * 0.48f), Size(w * 0.32f, h * 0.38f), style = Stroke(sw))
+                val cap = androidx.compose.ui.graphics.StrokeCap.Round
+                drawLine(ToolsGreen, Offset(w * 0.56f, h * 0.26f), Offset(w * 0.82f, h * 0.26f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.72f, h * 0.16f), Offset(w * 0.82f, h * 0.26f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.44f, h * 0.74f), Offset(w * 0.18f, h * 0.74f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.28f, h * 0.84f), Offset(w * 0.18f, h * 0.74f), sw, cap = cap)
+            }
+            ToolCatalog.ToolId.ROTATE -> {
+                // Circular clockwise arrow (matching AllTools.png)
+                drawArc(
+                    color = ToolsGreen,
+                    startAngle = -50f,
+                    sweepAngle = 290f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.16f, h * 0.16f),
+                    size = Size(w * 0.68f, h * 0.68f),
+                    style = Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                )
+                val cap = androidx.compose.ui.graphics.StrokeCap.Round
+                drawLine(ToolsGreen, Offset(w * 0.72f, h * 0.14f), Offset(w * 0.82f, h * 0.30f), sw, cap = cap)
+                drawLine(ToolsGreen, Offset(w * 0.64f, h * 0.30f), Offset(w * 0.82f, h * 0.30f), sw, cap = cap)
             }
             ToolCatalog.ToolId.EDIT_PDF -> {
                 // Document page with folded top-right corner + angled pencil at bottom-right (matching AllTools.png)

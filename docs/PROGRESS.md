@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 18 — Organize tools (18.1 to 18.5) (⬜ waiting for the owner to say when to start)
-- **Current step:** Block 17 closed and merged (`v0.17.0`); waiting for `"start block 18"`
-- **Last test version:** `v0.17.0` (Block 17 — Tools tab and Merge)
+- **Current block:** Block 18 — Organize tools (18.1–18.5) (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.18.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.18.0-beta.1` (Block 18 — Organize tools)
 
 ## Owner's phone
 
@@ -42,7 +42,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ✅ | 2026-11-29 | ok everything works fine |
 | 16 | Opening and importing files | ✅ | 2026-11-29 | ok now everything works |
 | 17 | Tools tab and Merge | ✅ | 2026-11-30 | works fine |
-| 18 | Organize tools — 18.1 to 18.5 | ⬜ | | |
+| 18 | Organize tools — 18.1 to 18.5 | 🧪 | | |
 | 19 | Scan tools — 19.1 to 19.5 | ⬜ | | |
 | 20 | Translate | ⬜ | | |
 | 21 | Convert to PDF — 21.1 to 21.5 | ⬜ | | |
@@ -429,6 +429,29 @@ Each block adds its own section here when it starts: the checklist of elements f
 - **Home select bar:**
   - [x] `MERGE` button appears in Home's select bar (enabled when 2+ docs selected)
 - **APK sizes (`v0.17.0-beta.1`):** `app-github-release.apk` **51.80 MB** / `app-fdroid-release.apk` **42.47 MB** (`FDROID_CLEAN`)
+
+### Block 18 — Organize tools (18.1 to 18.5)
+
+**Design checklist (08 Tool screens boards 1–5 & SPEC Block 18 + 17.14):**
+
+- **18.1 Split (`Main.png`, Board 1):**
+  - [x] `DOCUMENT` card + `CHANGE`, `SPLIT` radio modes (`By page ranges`, `Every few pages`, `Every page`), live `RESULT` list with numbered badges
+  - [x] Range validation: out-of-range or unreadable turns field red with `"Pages go from 1 to N"` and disables button
+  - [x] `"Keep the original"` ticked by default, button `"SPLIT INTO N DOCUMENTS"`, works on SMscanner docs & phone PDFs
+- **18.2 Remove pages (`RemovePages.png`, Board 2):**
+  - [x] 3-column page grid in select mode, `"Tick the pages to remove. The result is a new document; the original stays."`, button `"REMOVE N PAGES"`
+  - [x] Refuses removing every page (`"A document needs at least one page."`), works on SMscanner docs & phone PDFs
+- **18.3 Extract pages (`ExtractPages.png`, Board 3):**
+  - [x] Same 3-column page grid in select mode, `"Tick the pages to copy into a new document. The original stays as it is."`, button `"EXTRACT N PAGES"`
+  - [x] Works on SMscanner docs & phone PDFs
+- **18.4 Organize pages (`OrganizePages.png`, Board 4):**
+  - [x] `✕ CANCEL | ✓ SAVE` (CANCEL asks `"Discard your changes?"` if edited), 3-column grid with drag-to-reorder, tap-to-select, bottom bar `ROTATE · BLANK PAGE · DUPLICATE · DELETE`
+  - [x] Refuses deleting every page, works on SMscanner docs & phone PDFs
+- **18.5 Rotate (`Rotate.png`, Board 5):**
+  - [x] `DOCUMENT` card + `CHANGE`, `PAGES` (`ALL PAGES` | `CHOSEN PAGES` grid), `TURN` (`LEFT 90°` | `RIGHT 90°` | `180°`), button `"ROTATE N PAGES"`
+  - [x] Phone PDFs rotate via page rotation attribute without re-encoding
+- **Tools tab & Search:** all 5 tiles (`Split`, `Remove pages`, `Extract pages`, `Organize pages`, `Rotate`) with matching `AllTools.png` icons and synonym search keywords (`Block18OrganizeToolsTest`)
+- **APK sizes (`v0.18.0-beta.1`):** `app-github-release.apk` **51.86 MB** / `app-fdroid-release.apk` **42.52 MB** (`FDROID_CLEAN`)
 
 ## Log
 

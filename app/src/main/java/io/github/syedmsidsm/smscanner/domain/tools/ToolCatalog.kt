@@ -23,6 +23,11 @@ object ToolCatalog {
     enum class ToolId {
         SCAN_TO_PDF,
         MERGE,
+        SPLIT,
+        REMOVE_PAGES,
+        EXTRACT_PAGES,
+        ORGANIZE_PAGES,
+        ROTATE,
         EDIT_PDF,
     }
 
@@ -48,6 +53,41 @@ object ToolCatalog {
             name = "Merge",
             sectionLabel = "Organize",
             keywords = listOf("merge", "combine", "join", "stitch", "append", "unite", "concat", "pdf", "together"),
+        ),
+        ToolSpec(
+            id = ToolId.SPLIT,
+            section = ToolSection.ORGANIZE,
+            name = "Split",
+            sectionLabel = "Organize",
+            keywords = listOf("split", "divide", "separate", "break", "cut", "range", "ranges", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.REMOVE_PAGES,
+            section = ToolSection.ORGANIZE,
+            name = "Remove pages",
+            sectionLabel = "Organize",
+            keywords = listOf("remove", "delete", "drop", "erase", "pages", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.EXTRACT_PAGES,
+            section = ToolSection.ORGANIZE,
+            name = "Extract pages",
+            sectionLabel = "Organize",
+            keywords = listOf("extract", "copy", "pull", "export", "pages", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.ORGANIZE_PAGES,
+            section = ToolSection.ORGANIZE,
+            name = "Organize pages",
+            sectionLabel = "Organize",
+            keywords = listOf("organize", "reorder", "rearrange", "sort", "blank", "duplicate", "pages", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.ROTATE,
+            section = ToolSection.ORGANIZE,
+            name = "Rotate",
+            sectionLabel = "Organize",
+            keywords = listOf("rotate", "turn", "flip", "sideways", "orientation", "90", "180", "pdf"),
         ),
         ToolSpec(
             id = ToolId.EDIT_PDF,
