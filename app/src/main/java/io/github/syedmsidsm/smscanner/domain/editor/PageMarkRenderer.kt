@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import java.io.File
 import kotlin.math.min
@@ -38,6 +40,7 @@ object PageMarkRenderer {
                         if (sigBmp != null) {
                             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
                                 this.alpha = alpha
+                                this.colorFilter = PorterDuffColorFilter(argb, PorterDuff.Mode.SRC_IN)
                             }
                             canvas.drawBitmap(sigBmp, null, rect, paint)
                             sigBmp.recycle()

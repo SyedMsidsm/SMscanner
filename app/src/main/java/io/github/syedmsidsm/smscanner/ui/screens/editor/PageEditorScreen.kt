@@ -82,10 +82,11 @@ import io.github.syedmsidsm.smscanner.data.files.FileStore
 import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
 import io.github.syedmsidsm.smscanner.domain.editor.EditorUndoStack
+import io.github.syedmsidsm.smscanner.domain.editor.MarkType
 import io.github.syedmsidsm.smscanner.domain.editor.PageMark
 import io.github.syedmsidsm.smscanner.domain.editor.PageMarkJson
 import io.github.syedmsidsm.smscanner.domain.editor.PageMarkOps
-import io.github.syedmsidsm.smscanner.domain.editor.PageMarkRenderer
+import io.github.syedmsidsm.smscanner.domain.editor.SignatureStore
 import io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
@@ -109,6 +110,7 @@ private enum class EditorTool {
     NONE,
     FILTER,
     ADJUST,
+    SIGN,
     PAGES,
 }
 
@@ -156,9 +158,23 @@ fun PageEditorScreen(
     var undoCount by remember { mutableIntStateOf(0) }
     var hasUnsavedChanges by remember { mutableStateOf(false) }
 
-    // Tool-mode staging (for Filter & Adjust CANCEL / DONE)
+    // Tool-mode staging (for Filter, Adjust & Sign CANCEL / DONE)
     var toolBackupDrafts by remember { mutableStateOf<List<DocumentRepository.PageEditorDraft>?>(null) }
     var applyFilterToAll by remember { mutableStateOf(false) }
+
+    // Block 15.3: Saved signatures & New-signature pad state
+    var savedSignatures by remember { mutableStateOf<List<File>>(emptyList()) }
+    var activeSignInk by remember { mutableStateOf(SignatureStore.INK_BLUE) }
+    var showNewSignaturePad by remember { mutableStateOf(false) }
+    val sigBitmapCache = remember { mutableStateMapOf<String, Bitmap>() }
+
+    LaunchedEffect(activeTool, showNewSignaturePad) {
+        if (activeTool == EditorTool.SIGN) {
+            savedSignatures = withContext(Dispatchers.IO) {
+                SignatureStore.listSaved(fileStore.filesDir)
+            }
+        }
+    }
 
     // Dialogs & saving state
     var showDiscardDialog by remember { mutableStateOf(false) }
@@ -249,6 +265,7 @@ fun PageEditorScreen(
     BackHandler {
         when {
             isSaving -> Unit
+            showNewSignaturePad -> showNewSignaturePad = false
             activeTool == EditorTool.PAGES -> {
                 activeTool = EditorTool.NONE
             }
@@ -293,7 +310,8 @@ fun PageEditorScreen(
         }
     }
 
-    // Pre-render current page and its immediate neighbors for silky HorizontalPager swiping
+    // Pre-render current page and its immediate neighbors for silky HorizontalPager swiping.
+    // Marks render live in Compose on top so moving/resizing marks runs at 120 fps!
     LaunchedEffect(drafts, safeIndex, dbPagesById) {
         if (drafts.isEmpty()) return@LaunchedEffect
         val indices = listOf(safeIndex, safeIndex - 1, safeIndex + 1).filter { it in drafts.indices }.distinct()
@@ -301,7 +319,7 @@ fun PageEditorScreen(
             val d = drafts[idx]
             val f = sourceFileForDraft(d) ?: continue
             if (!f.exists()) continue
-            val key = "${f.absolutePath}|${f.lastModified()}|${d.filter}|${d.rotation}|${d.marks.hashCode()}"
+            val key = "${f.absolutePath}|${f.lastModified()}|${d.filter}|${d.rotation}"
             if (pagePreviewCache[d.pageId]?.first == key) continue
             val rendered = withContext(Dispatchers.Default) {
                 val src = ImageOrientation.decodeThumbnail(f, maxSidePx = 1080) ?: return@withContext null
@@ -311,23 +329,23 @@ fun PageEditorScreen(
                     rotationDeg = d.rotation,
                 )
                 if (filtered !== src) src.recycle()
-                if (d.marks.isEmpty()) {
-                    filtered
-                } else {
-                    val mutable = filtered.copy(Bitmap.Config.ARGB_8888, true)
-                    filtered.recycle()
-                    PageMarkRenderer.drawMarks(
-                        AndroidCanvas(mutable),
-                        mutable.width.toFloat(),
-                        mutable.height.toFloat(),
-                        d.marks,
-                    )
-                    mutable
-                }
+                filtered
             }
             if (rendered != null) {
                 pagePreviewCache[d.pageId] = key to rendered
             }
+        }
+        // Pre-decode any signature PNGs referenced by visible marks
+        val sigPaths = drafts.flatMap { it.marks }
+            .filter { it.type == MarkType.SIGNATURE && it.content.isNotBlank() }
+            .map { it.content }
+            .distinct()
+        for (path in sigPaths) {
+            if (sigBitmapCache.containsKey(path)) continue
+            val bmp = withContext(Dispatchers.IO) {
+                if (File(path).exists()) android.graphics.BitmapFactory.decodeFile(path) else null
+            }
+            if (bmp != null) sigBitmapCache[path] = bmp
         }
     }
 
@@ -605,13 +623,35 @@ fun PageEditorScreen(
                                         modifier = Modifier.fillMaxSize(),
                                     )
 
+                                    // Live 120fps marks overlay (signatures, text, draw, watermark)
+                                    for (m in pageDraft.marks) {
+                                        if (m.type == MarkType.SIGNATURE) {
+                                            val sigBmp = sigBitmapCache[m.content]
+                                            if (sigBmp != null) {
+                                                val mLeft = (m.x * boxWpx).roundToInt()
+                                                val mTop = (m.y * boxHpx).roundToInt()
+                                                val mW = with(density) { (m.width * boxWpx).toDp() }
+                                                val mH = with(density) { (m.height * boxHpx).toDp() }
+                                                Image(
+                                                    bitmap = sigBmp.asImageBitmap(),
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.FillBounds,
+                                                    colorFilter = ColorFilter.tint(Color(m.colorArgb.toInt())),
+                                                    modifier = Modifier
+                                                        .offset { IntOffset(mLeft, mTop) }
+                                                        .size(mW, mH),
+                                                )
+                                            }
+                                        }
+                                    }
+
                                     // Selected mark dashed green box with drag, resize, and ✕ delete
                                     val selMark = if (pageIdx == safeIndex) {
                                         pageDraft.marks.firstOrNull { it.id == selectedMarkId }
                                     } else {
                                         null
                                     }
-                                    if (selMark != null && activeTool == EditorTool.NONE) {
+                                    if (selMark != null && (activeTool == EditorTool.NONE || activeTool == EditorTool.SIGN)) {
                                         val leftPx = (selMark.x * boxWpx).roundToInt()
                                         val topPx = (selMark.y * boxHpx).roundToInt()
                                         val wDp = with(density) { (selMark.width * boxWpx).toDp() }
@@ -972,6 +1012,44 @@ fun PageEditorScreen(
                         }
                     }
                 }
+            } else if (activeTool == EditorTool.SIGN && currentDraft != null) {
+                EditorSignPanel(
+                    savedFiles = savedSignatures,
+                    activeInkArgb = activeSignInk,
+                    onSelectInk = { ink ->
+                        activeSignInk = ink
+                        val selId = selectedMarkId
+                        if (selId != null) {
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) {
+                                    d.copy(
+                                        marks = PageMarkOps.update(d.marks, selId) { m ->
+                                            if (m.type == MarkType.SIGNATURE) m.copy(colorArgb = ink) else m
+                                        },
+                                    )
+                                } else {
+                                    d
+                                }
+                            }
+                        }
+                    },
+                    onPlaceSignature = { file ->
+                        val newMark = PageMark(
+                            type = MarkType.SIGNATURE,
+                            x = 0.42f,
+                            y = 0.72f,
+                            width = 0.40f,
+                            height = 0.14f,
+                            colorArgb = activeSignInk,
+                            content = file.absolutePath,
+                        )
+                        drafts = drafts.mapIndexed { i, d ->
+                            if (i == safeIndex) d.copy(marks = PageMarkOps.add(d.marks, newMark)) else d
+                        }
+                        selectedMarkId = newMark.id
+                    },
+                    onNewSignature = { showNewSignaturePad = true },
+                )
             }
 
             // ── Bottom Sideways Tool Strip (Board 1) ───────────────────────────
@@ -1048,6 +1126,22 @@ fun PageEditorScreen(
                         },
                     )
                     EditorStripButton(
+                        label = stringResource(R.string.editor_tool_sign),
+                        active = activeTool == EditorTool.SIGN,
+                        icon = { SignStripIcon(it) },
+                        onClick = {
+                            if (activeTool == EditorTool.SIGN) {
+                                toolBackupDrafts?.let { drafts = it }
+                                toolBackupDrafts = null
+                                selectedMarkId = null
+                                activeTool = EditorTool.NONE
+                            } else {
+                                toolBackupDrafts = drafts
+                                activeTool = EditorTool.SIGN
+                            }
+                        },
+                    )
+                    EditorStripButton(
                         label = stringResource(R.string.editor_tool_pages),
                         active = activeTool == EditorTool.PAGES,
                         icon = { PagesStripIcon(it) },
@@ -1113,6 +1207,48 @@ fun PageEditorScreen(
                     }
                 },
                 onBack = { activeTool = EditorTool.NONE },
+            )
+        }
+
+        // Block 15.3: Full-screen New-signature pad overlay (Board 6)
+        if (showNewSignaturePad) {
+            NewSignaturePadOverlay(
+                initialInkArgb = activeSignInk,
+                onCancel = { showNewSignaturePad = false },
+                onConfirm = { strokes, inkArgb, saveForNextTime ->
+                    activeSignInk = inkArgb
+                    showNewSignaturePad = false
+                    scope.launch {
+                        val savedFile = withContext(Dispatchers.IO) {
+                            SignatureStore.saveTransparentPng(
+                                filesDir = fileStore.filesDir,
+                                strokes = strokes,
+                                inkArgb = inkArgb,
+                                keepForNextTime = saveForNextTime,
+                            )
+                        }
+                        if (savedFile != null) {
+                            if (saveForNextTime) {
+                                savedSignatures = withContext(Dispatchers.IO) {
+                                    SignatureStore.listSaved(fileStore.filesDir)
+                                }
+                            }
+                            val newMark = PageMark(
+                                type = MarkType.SIGNATURE,
+                                x = 0.42f,
+                                y = 0.72f,
+                                width = 0.40f,
+                                height = 0.14f,
+                                colorArgb = inkArgb,
+                                content = savedFile.absolutePath,
+                            )
+                            drafts = drafts.mapIndexed { i, d ->
+                                if (i == safeIndex) d.copy(marks = PageMarkOps.add(d.marks, newMark)) else d
+                            }
+                            selectedMarkId = newMark.id
+                        }
+                    }
+                },
             )
         }
 
@@ -1425,6 +1561,22 @@ private fun AdjustStripIcon(tint: Color) {
         drawCircle(tint, 3.dp.toPx(), Offset(w * 0.38f, h * 0.30f), style = Stroke(sw))
         drawCircle(EditorBarBg, 3.dp.toPx(), Offset(w * 0.63f, h * 0.70f))
         drawCircle(tint, 3.dp.toPx(), Offset(w * 0.63f, h * 0.70f), style = Stroke(sw))
+    }
+}
+
+@Composable
+private fun SignStripIcon(tint: Color) {
+    Canvas(modifier = Modifier.size(23.dp)) {
+        val w = size.width; val h = size.height; val sw = 1.8.dp.toPx()
+        val p = Path().apply {
+            moveTo(w * 0.12f, h * 0.70f)
+            cubicTo(w * 0.25f, h * 0.70f, w * 0.27f, h * 0.36f, w * 0.38f, h * 0.36f)
+            cubicTo(w * 0.48f, h * 0.36f, w * 0.40f, h * 0.70f, w * 0.52f, h * 0.70f)
+            cubicTo(w * 0.60f, h * 0.70f, w * 0.62f, h * 0.54f, w * 0.70f, h * 0.54f)
+            cubicTo(w * 0.76f, h * 0.54f, w * 0.75f, h * 0.66f, w * 0.88f, h * 0.66f)
+        }
+        drawPath(p, tint, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawLine(tint, Offset(w * 0.12f, h * 0.85f), Offset(w * 0.88f, h * 0.85f), strokeWidth = sw, cap = StrokeCap.Round)
     }
 }
 
