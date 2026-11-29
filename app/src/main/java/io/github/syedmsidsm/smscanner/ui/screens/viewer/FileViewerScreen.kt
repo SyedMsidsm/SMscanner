@@ -1,5 +1,6 @@
 package io.github.syedmsidsm.smscanner.ui.screens.viewer
 
+import android.content.ClipData
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -8,8 +9,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -259,14 +263,19 @@ fun FileViewerScreen(
                         onBack = onBack,
                         onFind = { findOpen = true },
                         onShare = {
+                            menuExpanded = false
                             scope.launch {
                                 val shareUri = activeSession.prepareShareUri(context) ?: return@launch
                                 val send = Intent(Intent.ACTION_SEND).apply {
                                     type = activeSession.shareMimeType()
                                     putExtra(Intent.EXTRA_STREAM, shareUri)
+                                    clipData = ClipData.newRawUri(activeSession.displayName, shareUri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
-                                context.startActivity(Intent.createChooser(send, activeSession.displayName))
+                                val chooser = Intent.createChooser(send, activeSession.displayName).apply {
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(chooser)
                             }
                         },
                         onToggleMenu = { menuExpanded = !menuExpanded },
@@ -332,19 +341,30 @@ fun FileViewerScreen(
                                     )
                                 }
                                 .pointerInput(pageIdx) {
-                                    detectTransformGestures { _, pan, zoom, _ ->
-                                        val nextZoom = (currentZoom * zoom).coerceIn(1f, 4f)
-                                        currentZoom = nextZoom
-                                        if (nextZoom <= 1.02f) {
-                                            currentPan = Offset.Zero
-                                        } else {
-                                            val maxX = size.width * (nextZoom - 1f) / 2f
-                                            val maxY = size.height * (nextZoom - 1f) / 2f
-                                            currentPan = Offset(
-                                                (currentPan.x + pan.x).coerceIn(-maxX, maxX),
-                                                (currentPan.y + pan.y).coerceIn(-maxY, maxY),
-                                            )
-                                        }
+                                    awaitEachGesture {
+                                        awaitFirstDown(requireUnconsumed = false)
+                                        do {
+                                            val event = awaitPointerEvent()
+                                            val pressedCount = event.changes.count { it.pressed }
+                                            if (pressedCount >= 2 || currentZoom > 1.02f) {
+                                                val zoomChange = event.calculateZoom()
+                                                val panChange = event.calculatePan()
+                                                val nextZoom = (currentZoom * zoomChange).coerceIn(1f, 4f)
+                                                currentZoom = nextZoom
+                                                if (nextZoom <= 1.02f) {
+                                                    currentPan = Offset.Zero
+                                                } else {
+                                                    val maxX = size.width * (nextZoom - 1f) / 2f
+                                                    val maxY = size.height * (nextZoom - 1f) / 2f
+                                                    currentPan = Offset(
+                                                        (currentPan.x + panChange.x).coerceIn(-maxX, maxX),
+                                                        (currentPan.y + panChange.y).coerceIn(-maxY, maxY),
+                                                    )
+                                                }
+                                                event.changes.forEach { it.consume() }
+                                            }
+                                            // When at 1x zoom with 1 finger, leave unconsumed so HorizontalPager swipes!
+                                        } while (event.changes.any { it.pressed })
                                     }
                                 },
                             contentAlignment = Alignment.Center,
@@ -925,6 +945,18 @@ private fun ViewerNormalTopBar(
                             .background(Color(0xFF222222))
                             .border(1.dp, Color(0xFF3A3A3A)),
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onShare)
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                        ) {
+                            BasicText(
+                                text = stringResource(R.string.viewer_share_cd),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color(0xFFF2F2F2)),
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF333333)))
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
