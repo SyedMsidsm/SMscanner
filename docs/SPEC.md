@@ -1547,6 +1547,18 @@ Each sub-block goes through the full rhythm (0.1) on its own.
 0. **Start the block** (0.3).
 1. **Confirm the list of file types** with the owner (the wish list mentions about 31). For each type, decide: view directly (PDF, JPEG, PNG, WebP, HEIC), convert to PDF on import (Word, Excel, PowerPoint, text, web page, once Block 21 exists), or not supported. Write the table into this spec.
    **Check:** the owner approves the table.
+
+   **Block 16 approved file-type matrix (Q5):**
+
+   | Category | Extensions / MIME types | Handling | When |
+   | --- | --- | --- | --- |
+   | PDF documents | `.pdf` (`application/pdf`) | **View directly** (`PdfRenderer` + `PdfBox-Android`) & import as `IMPORT_PDF` | Block 16 |
+   | Raster images | `.jpg`, `.jpeg`, `.png`, `.webp`, `.heic`, `.heif`, `.bmp`, `.gif` (`image/*`) | **View directly** (1 image per page, EXIF-upright) & import as `IMPORT_IMAGES` | Block 16 |
+   | Word / Rich text | `.doc`, `.docx`, `.rtf`, `.odt` | **Convert to PDF on import** (not registered in Open-with until converter exists) | Block 21.2 |
+   | Spreadsheets | `.xls`, `.xlsx`, `.csv`, `.ods` | **Convert to PDF on import** | Block 21.3 |
+   | Presentations | `.ppt`, `.pptx`, `.odp` | **Convert to PDF on import** | Block 21.4 |
+   | Plain text / Markdown / Web | `.txt`, `.md`, `.html`, `.htm`, `.mhtml` | **Convert to PDF on import** | Block 21.5 |
+   | Unsupported / unsafe | Executables (`.apk`, `.exe`, `.sh`), archives (`.zip`, `.rar`, `.7z`, `.tar`), audio/video (`.mp3`, `.mp4`, `.mkv`), unknown binary | **Not supported** — refused cleanly with "This file couldn't be opened" dialog | Always |
 2. **Read the boards and their notes:** 07 boards 36–40 and section 17.13. Put every element and behaviour into the block's checklist in PROGRESS.md.
    **Check:** every note for these boards is in the checklist.
 3. **Choose the PDF viewing engine:** Android's built-in `PdfRenderer` versus MuPDF (AGPL), on 20 varied PDFs (scanned, text, large, damaged, password-protected): speed, correctness, text search support, APK size. Write up in `docs/benchmarks/pdf-viewer-YYYY-MM-DD.md`; the owner chooses.
@@ -1901,8 +1913,8 @@ Copies of every piece worth reusing are in this repository under [`docs/referenc
 | Q2 | Final application ID (`io.github.syedmsidsm.smscanner` proposed) | Block 0, step 1 |
 | Q3 | Which engine reads each language (and is Urdu good enough)? | Block 1 |
 | Q4 | Which page-edge finder? | Block 3 |
-| Q5 | The full list of file types to open (about 31 in the wish list) | Block 16, step 1 |
-| Q6 | PdfRenderer or MuPDF for viewing? | Block 16, step 3 |
+| Q5 | The full list of file types to open (about 31 in the wish list) | **Settled 29 Nov 2026:** PDF + raster images directly in Block 16; Office/Text/Web on import in Block 21; executables/archives/media refused |
+| Q6 | PdfRenderer or MuPDF for viewing? | **Settled 29 Nov 2026:** Android `PdfRenderer` + bundled `PdfBox-Android` (0 MB extra APK, full password + text search + OCR fallback) |
 | Q7 | Is PDF to Excel good enough on the owner's real documents? | Block 22.4 |
 | Q8 | Approve the designs in 07 Everyday screens and 08 Tool screens (3.2) | **Settled 27 Nov 2026: approved** (D24) |
 

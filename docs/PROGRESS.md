@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 16 — Opening and importing files (⬜ waiting for the owner to say when to start)
-- **Current step:** Block 15 (15.1–15.6) closed and merged (`v0.15.6`); waiting for `"start block 16"`
-- **Last test version:** `v0.15.6` (Block 15 — Page editor: Edit PDF)
+- **Current block:** Block 17 — Tools tab and Merge (⬜ waiting for the owner to say when to start)
+- **Current step:** Block 16 closed and merged (`v0.16.0`); waiting for `"start block 17"`
+- **Last test version:** `v0.16.0` (Block 16 — Opening and importing files)
 
 ## Owner's phone
 
@@ -40,7 +40,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 13 | Screenshot card | ✅ | 2026-11-29 | everything works fine |
 | 14 | F-Droid version | ✅ | 2026-11-29 | 1)its gone 2)i approvw 3)its good |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ✅ | 2026-11-29 | ok everything works fine |
-| 16 | Opening and importing files | ⬜ | | |
+| 16 | Opening and importing files | ✅ | 2026-11-29 | ok now everything works |
 | 17 | Tools tab and Merge | ⬜ | | |
 | 18 | Organize tools — 18.1 to 18.5 | ⬜ | | |
 | 19 | Scan tools — 19.1 to 19.5 | ⬜ | | |
@@ -374,6 +374,37 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **51.59 MB**
 - `app-fdroid-release.apk`: **42.26 MB** (CLEAN)
 
+### Block 16 — Opening and importing files
+
+**Design checklist (07 Everyday screens boards 36–40 & SPEC 17.13):**
+
+- **Board 36 (`Viewer`):**
+  - [x] Dedicated exported read-only `FileViewerActivity` for `ACTION_VIEW`, `ACTION_SEND`, `ACTION_SEND_MULTIPLE` (PDF + JPEG/PNG/WebP/HEIC/BMP/GIF)
+  - [x] Holo top bar: `<` back + file name title + subtitle (`N pages · size · opened from <app>`) + Find (magnifier) + Share + `⋮` (`Open in another app`, `File details`)
+  - [x] Dark canvas (`#111111`) with white page card, pinch-to-zoom, swipe (`HorizontalPager`) between pages
+  - [x] Bottom pager `‹ 1 / N ›` (tappable `<`/`>` and tap count to jump to page) + `"Pinch to zoom · swipe for the next page"`
+  - [x] Full-width bottom bar: green `+` + `ADD TO SMSCANNER`
+- **Board 37 (`ViewerFind`):**
+  - [x] Top bar switches to `←` + green-underlined search field + `M of T` match counter + `⌃` / `⌄` previous/next match arrows
+  - [x] Amber highlight for matches on the page, SMscanner green `#33D69B` for the active match
+  - [x] Works instantly on text PDFs (`PdfBox` `PDFTextStripper`); falls back to offline OCR on scanned PDFs with `"Reading page X of Y…"` progress
+  - [x] Hint: `"Matches on this page are marked; the current one is green"`
+- **Board 38 (`PdfPassword`):**
+  - [x] Holo dialog `"This PDF has a password"`, `"Enter it to open “<file>”."`, password field with show/hide toggle, `CANCEL | OPEN`
+  - [x] Wrong password shows `"That password didn't open the PDF."` inline without crashing
+- **Board 39 (`CantOpen`):**
+  - [x] Holo dialog `"This file couldn't be opened"`, `"“<file>” may be damaged, or it's a kind of file SMscanner doesn't read."`, note `"If it's a damaged PDF, Tools › Repair may be able to fix it."`, `OK` button
+  - [x] Handles oversized (> 100 MB), > 500 pages, corrupted PDFs/images, and unsupported MIME types without crashing (S14)
+- **Board 40 (`AddedToDocs`):**
+  - [x] Copies into Docs via `AddPagesUseCase` (`IMPORT_PDF` or `IMPORT_IMAGES`, preserving `sourceName`, triggering `PdfRebuildWorker` + `ReadTextWorker` if needed)
+  - [x] Toast-style Holo bar above bottom bar: `"Added to Docs as “<name>”"` + green `OPEN` button opening `DocumentScreen`
+  - [x] Bottom bar switches to muted `✓ ADDED TO SMSCANNER`
+- **Camera Import Files:**
+  - [x] Camera's `Import Files` picker also accepts `application/pdf` alongside images
+- **Security review:** `docs/security/block-16.md` (S1, S5, S14, S15) — closed
+- **PDF engine benchmark:** `docs/benchmarks/pdf-viewer-2026-11-29.md` — Android `PdfRenderer` + bundled `PdfBox-Android`
+- **APK sizes (`v0.16.0-beta.1`):** `app-github-release.apk` **51.75 MB** / `app-fdroid-release.apk` **42.42 MB** (`FDROID_CLEAN`)
+
 ## Log
 
 | Date | What happened |
@@ -406,3 +437,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 15.2 (`v0.15.2`). Built **Pages** view inside Edit PDF (`EditorPagesOverlay`, Board 4): 3-column grid, multi-select, smooth finger-anchored drag-to-reorder, dashed `+ Add pages` tile, and bottom bar `ROTATE · DUPLICATE · EXTRACT (to a new document) · DELETE` with Undo (`PageListOps`, `Block15PagesTest`, 51.55 MB GitHub / 42.22 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works fine"). Merged `block-15-2-pages` into `main` and tagged `v0.15.2`. Waiting for owner to say when to start Block 15.3 (Sign). |
 | 2026-11-29 | Closed Block 15.3 (`v0.15.3`). Built **Sign** inside Edit PDF (`EditorSignPanel`, `NewSignaturePadOverlay`, `SignatureStore`, Boards 5–6): transparent PNG saving (up to 5 saved signatures), Black/Blue live ink tinting, 120 fps move/resize/delete overlay, Undo, and reopening later to edit again (`Block15SignTest`, 51.57 MB GitHub / 42.24 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("works fine"). Merged `block-15-3-sign` into `main` and tagged `v0.15.3`. Waiting for owner to say when to start Block 15.4 (Text). |
 | 2026-11-29 | Closed Block 15 (`v0.15.6`). Built **Text**, **Draw**, and **Watermark** inside Edit PDF (`EditorAnnotateOps`, `EditorAnnotateUi`, `StaticLayout` PDF/JPEG export, `Block15DrawWatermarkTest`): auto LTR/RTL & script font, non-clipping live corner text scaling, full-spectrum HSV colour gradient bar across Text, Pen, and Highlighter, Eraser restricted to drawn/highlighted strokes, diagonal/straight Watermark across all pages, and sequential 4 GB R8 builds with 30-min timeout in `release.yml` (51.59 MB GitHub / 42.26 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works fine"). Merged `block-15-4-text-draw-watermark` into `main` and tagged `v0.15.6`. Waiting for owner to say when to start Block 16. |
+| 2026-11-29 | Closed Block 16 (`v0.16.0`). Built **Opening and importing files** (`FileViewerActivity`, `FileViewerScreen`, `ExternalFileSession`, `IncomingFileValidator`, `Block16ImportViewerTest`, `docs/benchmarks/pdf-viewer-2026-11-29.md`, `docs/security/block-16.md`): Open-with & Share-to for PDFs and images with S5/S14 magic-byte + 100 MB + 500-page guards, Android `PdfRenderer` + `PdfBox-Android` engine, pinch-to-zoom + smooth swipe & page jump, Find with text-PDF word boxes and offline OCR fallback, Share (top bar + `⋮`), File details, Password prompt, Couldn't-open dialog, `+ ADD TO SMSCANNER` (`IMPORT_PDF`/`IMPORT_IMAGES` with `OPEN` jump), and PDF support in Camera's Import Files (51.75 MB GitHub / 42.42 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works"). Merged `block-16-import-files` into `main` and tagged `v0.16.0`. Waiting for owner to say when to start Block 17. |

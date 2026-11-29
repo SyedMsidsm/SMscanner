@@ -98,6 +98,14 @@ class MainActivity : FragmentActivity() {
     private val volumeShutterSeq = mutableIntStateOf(0)
     private var lastBackgroundAtMs = 0L
     private val appLockRequired = mutableStateOf(true)
+    private val pendingOpenDocumentId = mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN_DOCUMENT_ID)?.takeIf { it.isNotBlank() }?.let {
+            pendingOpenDocumentId.value = it
+        }
+    }
 
     override fun onStop() {
         super.onStop()
@@ -138,6 +146,9 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        intent?.getStringExtra(EXTRA_OPEN_DOCUMENT_ID)?.takeIf { it.isNotBlank() }?.let {
+            pendingOpenDocumentId.value = it
+        }
         splash.setKeepOnScreenCondition { !viewModel.uiState.value.loaded }
 
         val container = (application as SMscannerApp).container
@@ -157,6 +168,15 @@ class MainActivity : FragmentActivity() {
             HoloTheme(appTheme = state.settings.theme) {
                 val navController = rememberNavController()
                 val scope = rememberCoroutineScope()
+                val openDocId = pendingOpenDocumentId.value
+                LaunchedEffect(openDocId, state.settings.firstRunDone) {
+                    if (!openDocId.isNullOrBlank() && state.settings.firstRunDone) {
+                        pendingOpenDocumentId.value = null
+                        navController.navigate("document/$openDocId") {
+                            launchSingleTop = true
+                        }
+                    }
+                }
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
                 isOnCameraScreen = currentRoute == ROUTE_CAMERA
@@ -1014,6 +1034,7 @@ class MainActivity : FragmentActivity() {
     }
 
     companion object {
+        const val EXTRA_OPEN_DOCUMENT_ID = "open_document_id"
         private const val ROUTE_OPENING = "opening"
         private const val ROUTE_WELCOME = "welcome"
         private const val ROUTE_HOME = "home"

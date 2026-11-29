@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.16.0 (Block 16 — Opening and Importing Files)
+
+- Closed Block 16 after owner verification on Samsung Galaxy S24 Ultra: dedicated exported read-only **File viewer** (`FileViewerActivity`, Boards 36–40) for **Open with** and **Share to** (PDF + JPEG/PNG/WebP/HEIC/BMP/GIF), pinch-to-zoom + smooth swipe & page jump, **Find** (instant word-box search on text PDFs via `PdfBox-Android` + automatic offline OCR fallback on scanned PDFs), **Share** (top bar + `⋮` menu), **Open in another app**, **File details**, password-protected PDF prompt, safe *"This file couldn't be opened"* dialog, **+ ADD TO SMSCANNER** (`IMPORT_PDF` / `IMPORT_IMAGES` with *"Added to Docs … | OPEN"*), PDF support in Camera's **Import Files**, `Block16ImportViewerTest`, and S15 security review (`docs/security/block-16.md`).
+
+## 0.16.0-beta.1 (Block 16 — Opening and Importing Files)
+
+- Added **Open with** and **Share to** support (`FileViewerActivity`, Boards 36–40) for PDFs and pictures (JPEG, PNG, WebP, HEIC/HEIF, BMP, GIF) with strict S5/S14 magic-byte, 100 MB, and 500-page safety limits.
+- Built the **File viewer**: pinch-to-zoom, swipe & jump between pages, **Find** (instant word-box search on text PDFs via `PdfBox-Android`, automatic offline OCR fallback `"Reading page X of Y…"` on scanned PDFs), **Share**, **Open in another app**, **File details**, password-protected PDF prompt, safe *"This file couldn't be opened"* dialog, and **+ ADD TO SMSCANNER** (`IMPORT_PDF` / `IMPORT_IMAGES` via `AddPagesUseCase`, with *"Added to Docs … | OPEN"* bar).
+- Enabled picking PDFs directly from Camera's **Import Files** button, and completed the Block 16 security review (`docs/security/block-16.md`) and PDF viewer benchmark (`docs/benchmarks/pdf-viewer-2026-11-29.md`).
+
 ## 0.15.6 (Block 15 — Page Editor: Text, Draw, Watermark)
 
 - Closed Block 15 (15.1–15.6) after owner verification on Samsung Galaxy S24 Ultra: **TEXT** (auto LTR/RTL & script font, size slider + non-clipping live corner scaling, full-spectrum colour gradient bar + quick Black chip, *"White box behind the text"*, `StaticLayout` PDF/JPEG export), **DRAW** (`PEN · HIGHLIGHTER · ERASER` erasing only drawn/highlighted strokes, full-spectrum colour gradient bar, size `1..20`), and **WATERMARK** (text, strength `%`, `DIAGONAL | STRAIGHT`, *"All pages"* toggle, `Block15DrawWatermarkTest`).

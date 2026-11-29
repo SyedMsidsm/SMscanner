@@ -24,6 +24,7 @@ class SMscannerApp : Application() {
         // Clear scratch/share cache directories on start-up (SPEC 7.1)
         cacheDir.resolve("tmp").deleteRecursively()
         cacheDir.resolve("share").deleteRecursively()
+        cacheDir.resolve("viewer_tmp").deleteRecursively()
         // Schedule daily 30-day recycle-bin cleanup (SPEC Block 7 step 6)
         TrashPurgeWorker.scheduleDaily(this)
         // Pre-warm CameraX & DocAligner ONNX in the background so opening the scanner is near-instant
