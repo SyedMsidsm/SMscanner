@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.15.3 (Block 15.3 — Page Editor: Sign)
+
+- Closed Block 15.3 after owner verification on Samsung Galaxy S24 Ultra: **SIGN** inside **Edit PDF** (`EditorSignPanel`, `NewSignaturePadOverlay`, `SignatureStore`, Boards 5–6) with transparent PNG saving (capped at 5 saved signatures), Black/Blue live ink tinting, 120 fps move/resize/delete, Undo, and reopening later to move/resize again (`Block15SignTest`).
+
 ## 0.15.3-beta.1 (Block 15.3 — Page Editor: Sign)
 
 - Added **SIGN** inside **Edit PDF** (`EditorSignPanel`, `NewSignaturePadOverlay`, `SignatureStore`, Boards 5–6): draw a signature above the line with Black or Blue ink, `CLEAR`, optional *"Save for next time"* (transparent PNGs capped at 5 in private storage), tap saved signatures to place, drag to move, pull corner to resize, recolor live, delete with `✕`, and reopen later to move/resize again (`Block15SignTest`).
