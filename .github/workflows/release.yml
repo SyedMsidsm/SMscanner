@@ -40,30 +40,34 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/smscanner-release.jks"
 
-      - name: Build signed GitHub release APK
+      - name: Build signed GitHub and F-Droid release APKs
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/smscanner-release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleGithubRelease
+        run: ./gradlew assembleGithubRelease assembleFdroidRelease
 
       - name: Prepare release files and SHA256SUMS
         id: prep
         run: |
           TAG="${GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
-          APK_SRC=$(ls app/build/outputs/apk/github/release/*-release.apk | head -n 1)
+          GH_APK_SRC=$(ls app/build/outputs/apk/github/release/*-release.apk | head -n 1)
+          FD_APK_SRC=$(ls app/build/outputs/apk/fdroid/release/*-release.apk | head -n 1)
           mkdir -p "$RUNNER_TEMP/release-out"
-          APK_NAME="SMscanner-${VERSION}.apk"
-          cp "$APK_SRC" "$RUNNER_TEMP/release-out/$APK_NAME"
-          (cd "$RUNNER_TEMP/release-out" && sha256sum "$APK_NAME" > SHA256SUMS)
+          GH_APK_NAME="SMscanner-${VERSION}.apk"
+          FD_APK_NAME="SMscanner-${VERSION}-fdroid.apk"
+          cp "$GH_APK_SRC" "$RUNNER_TEMP/release-out/$GH_APK_NAME"
+          cp "$FD_APK_SRC" "$RUNNER_TEMP/release-out/$FD_APK_NAME"
+          (cd "$RUNNER_TEMP/release-out" && sha256sum "$GH_APK_NAME" "$FD_APK_NAME" > SHA256SUMS)
           if [[ "$TAG" == *"-beta"* ]]; then
             echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
           else
             echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "apk_path=$RUNNER_TEMP/release-out/$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "gh_apk_path=$RUNNER_TEMP/release-out/$GH_APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "fd_apk_path=$RUNNER_TEMP/release-out/$FD_APK_NAME" >> "$GITHUB_OUTPUT"
           echo "sums_path=$RUNNER_TEMP/release-out/SHA256SUMS" >> "$GITHUB_OUTPUT"
 
       - name: Delete decoded keystore
@@ -76,5 +80,6 @@ jobs:
           prerelease: ${{ steps.prep.outputs.is_prerelease == 'true' }}
           body_path: CHANGELOG.md
           files: |
-            ${{ steps.prep.outputs.apk_path }}
+            ${{ steps.prep.outputs.gh_apk_path }}
+            ${{ steps.prep.outputs.fd_apk_path }}
             ${{ steps.prep.outputs.sums_path }}

@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.14.0 (Block 14 — F-Droid Version)
+
+- Closed Block 14 after owner verification on Samsung Galaxy S24 Ultra: byte-for-byte reproducible `fdroid` build (`dependenciesInfo` disabled, deterministic archive order, `-PfdroidUnsigned=true`), `FDROID_CLEAN` classpath + `DEX_SCAN_CLEAN` APK + zero `INTERNET`/`REQUEST_INSTALL_PACKAGES` in merged manifest, `.github/workflows/release.yml` attaching both `SMscanner-<version>.apk` and `SMscanner-<version>-fdroid.apk` with `SHA256SUMS`, approved Fastlane store listing (`fastlane/metadata/android/en-US/`), and F-Droid submission files (`fdroid/io.github.syedmsidsm.smscanner.yml`, `fdroid/MERGE_REQUEST.md`).
+
+## 0.14.0-beta.1 (Block 14 — F-Droid Version)
+
+- Disabled Google `dependenciesInfo` signing-block metadata and enabled deterministic archive ordering in `app/build.gradle.kts` for reproducible F-Droid builds, plus `-PfdroidUnsigned=true` support for F-Droid's build server.
+- Updated `.github/workflows/release.yml` to also build and attach `SMscanner-<version>-fdroid.apk` alongside the GitHub APK and `SHA256SUMS`.
+- Added Fastlane store listing (`fastlane/metadata/android/en-US/`: title, short/full descriptions, 5 screenshots, changelog) and F-Droid submission files (`fdroid/io.github.syedmsidsm.smscanner.yml`, `fdroid/MERGE_REQUEST.md`).
+
 ## 0.13.0 (Block 13 — Screenshot Card)
 
 - Closed Block 13 after owner verification on Samsung Galaxy S24 Ultra: one-time **"Show new screenshots here?"** card on Home (`ALLOW` / `NO THANKS`), `ScreenshotFinder` + live MediaStore observer for the single newest screenshot from the last 10 minutes, floating **"New screenshot · Tap to scan it"** card above the camera button with persistent `✕` dismissal (last 50 IDs) and direct handoff to Review & filters, and **Settings › Camera & scanning › SCREENSHOTS › Offer new screenshots** with Android 14+ selected-photos-only summary.

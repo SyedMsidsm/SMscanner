@@ -1,0 +1,29 @@
+Categories:
+  - Office
+  - Graphics
+License: AGPL-3.0-only
+AuthorName: SyedMsidsm
+WebSite: https://github.com/SyedMsidsm/SMscanner
+SourceCode: https://github.com/SyedMsidsm/SMscanner
+IssueTracker: https://github.com/SyedMsidsm/SMscanner/issues
+Changelog: https://github.com/SyedMsidsm/SMscanner/blob/main/CHANGELOG.md
+
+AutoName: SMscanner
+
+RepoType: git
+Repo: https://github.com/SyedMsidsm/SMscanner.git
+
+Builds:
+  - versionName: 0.14.0
+    versionCode: 31
+    commit: v0.14.0
+    subdir: app
+    gradle:
+      - fdroid
+    prebuild: sed -i 's/fdroidUnsigned = .*/fdroidUnsigned = true/' build.gradle.kts
+    output: build/outputs/apk/fdroid/release/app-fdroid-release-unsigned.apk
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 0.14.0
+CurrentVersionCode: 31

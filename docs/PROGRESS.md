@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 13 — Screenshot card (✅ done — waiting to start Block 14)
-- **Current step:** Closed Block 13 (`v0.13.0`). Waiting for the owner to say when to start Block 14.
-- **Last test version:** `v0.13.0` (Block 13)
+- **Current block:** Block 14 — F-Droid version (✅ done — waiting to start Block 15; F-Droid GitLab submission tracked below)
+- **Current step:** Closed Block 14 (`v0.14.0`). Waiting for the owner to say when to start Block 15 (Page editor).
+- **Last test version:** `v0.14.0` (Block 14)
 
 ## Owner's phone
 
@@ -38,7 +38,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 11 | App lock | ✅ | 2026-11-29 | works |
 | 12 | New-version notice and in-app update | ✅ | 2026-11-29 | everything works |
 | 13 | Screenshot card | ✅ | 2026-11-29 | everything works fine |
-| 14 | F-Droid version | ⬜ | | |
+| 14 | F-Droid version | ✅ | 2026-11-29 | 1)its gone 2)i approvw 3)its good |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
 | 16 | Opening and importing files | ⬜ | | |
 | 17 | Tools tab and Merge | ⬜ | | |
@@ -318,6 +318,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **51.48 MB**
 - `app-fdroid-release.apk`: **42.15 MB** (CLEAN)
 
+### Block 14 — F-Droid version
+
+**Checklist (SPEC Block 14):**
+- [x] Step 1 (No Google code): `fdroidReleaseRuntimeClasspath` `FDROID_CLEAN` + APK `classes*.dex` `DEX_SCAN_CLEAN` (zero `gms`, `mlkit`, `firebase`, `play`)
+- [x] Step 2 (No self-updates): `fdroidRelease` merged manifest has zero `REQUEST_INSTALL_PACKAGES` and zero `INTERNET`; `FlavorUpdateChecker.isSupported == false`
+- [x] Step 3 (Store listing): `fastlane/metadata/android/en-US/` (title, short & full descriptions, 5 screenshots from approved designs, `changelogs/30.txt`)
+- [x] Step 4 (Reproducible build): `dependenciesInfo` disabled, `isPreserveFileTimestamps = false`, `isReproducibleFileOrder = true`, `-PfdroidUnsigned=true` supported; verified **byte-for-byte identical** across 2 clean `--no-build-cache` builds (`SHA-256: 2599E431145E05951F30C5B07C7412A95F6FD160339764E9081F65065D6C1A6F`)
+- [x] Step 5 (F-Droid metadata): `fdroid/io.github.syedmsidsm.smscanner.yml` and `fdroid/MERGE_REQUEST.md` prepared; `.github/workflows/release.yml` updated to also build and attach `SMscanner-<version>-fdroid.apk`
+- [ ] Step 6 (Submit to F-Droid): Owner items O14.1–O14.2 (GitLab account + `fdroiddata` MR) — MR link to be recorded here once opened
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.48 MB**
+- `app-fdroid-release.apk`: **42.14 MB** (CLEAN & byte-for-byte reproducible)
+
 ## Log
 
 | Date | What happened |
@@ -345,3 +359,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 11 (`v0.11.0`). Built App lock (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`, `Block11AppLockTest`): 4–8 digit PIN with S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 (≥ 120,000 iterations tuned ~300 ms), 12-char recovery code, persistent exponential lock-out (30 s doubling up to 1 h), `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, `Lock again after`, `FLAG_SECURE`, per-document Lock/Unlock with top-right black lock badge on Home (List + Grid), search exclusion, mirror removal, and honest About note. Owner verified on Samsung Galaxy S24 Ultra ("works"). Merged `block-11-app-lock` into `main` and tagged `v0.11.0`. Waiting for owner to say when to start Block 12. |
 | 2026-11-29 | Closed Block 12 (`v0.12.0`). Built GitHub-flavor-only new-version notice and in-app update (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`, `UpdateApkVerifier`, `OnlineUpdatesScreen`, `Block12UpdateSecurityTest`, `docs/security/block-12.md`) with 4-point S6 verification (SHA-256 against `SHA256SUMS`, package name, signing cert equality, strictly higher `versionCode`, delete on failure) and zero `INTERNET`/`REQUEST_INSTALL_PACKAGES` on F-Droid (51.47 MB GitHub / 42.14 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-12-in-app-update` into `main` and tagged `v0.12.0`. Waiting for owner to say when to start Block 13. |
 | 2026-11-29 | Closed Block 13 (`v0.13.0`). Built one-time Home screenshot ask card (`ALLOW`/`NO THANKS`), `ScreenshotFinder` + live MediaStore observer (10-minute window, 50-ID persistent dismissal cap), floating bottom-right **"New screenshot · Tap to scan it"** card opening Review directly, and **Settings › Camera & scanning › SCREENSHOTS › Offer new screenshots** with Android 14+ selected-photos-only summary (`Block13ScreenshotCardTest`, 51.48 MB GitHub / 42.15 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works fine"). Merged `block-13-screenshot-card` into `main` and tagged `v0.13.0`. Waiting for owner to say when to start Block 14. |
+| 2026-11-29 | Closed Block 14 (`v0.14.0`). Verified clean F-Droid build (`FDROID_CLEAN` deps, `DEX_SCAN_CLEAN` APK, zero `INTERNET`/`REQUEST_INSTALL_PACKAGES`, 42.14 MB), byte-for-byte reproducible unsigned builds (`dependenciesInfo` disabled, deterministic archive order, `-PfdroidUnsigned=true`), updated `release.yml` to attach both GitHub & F-Droid APKs, added approved Fastlane store listing (`fastlane/metadata/android/en-US/`), and prepared F-Droid submission files (`fdroid/io.github.syedmsidsm.smscanner.yml`, `fdroid/MERGE_REQUEST.md`). Owner verified on Samsung Galaxy S24 Ultra ("1)its gone 2)i approvw 3)its good"). Merged `block-14-fdroid` into `main` and tagged `v0.14.0`. Waiting for owner to say when to start Block 15 (F-Droid GitLab review continues in parallel per SPEC). |

@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import java.util.Properties
 
 plugins {
@@ -35,6 +36,7 @@ val hasReleaseSigning = listOf(
     releaseKeyAlias,
     releaseKeyPassword,
 ).all { it != null }
+val fdroidUnsigned = (findProperty("fdroidUnsigned") as String?)?.toBoolean() == true
 
 android {
     namespace = "io.github.syedmsidsm.smscanner"
@@ -90,7 +92,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
             resValue("string", "app_name", "SMscanner")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -116,6 +118,12 @@ android {
         checkReleaseBuilds = true
     }
 
+    // Omit Google's encrypted SigningBlock dependency metadata for F-Droid & reproducible builds (Block 14)
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -130,13 +138,24 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Reproducible archive timestamps and ordering (SPEC Block 14 step 4)
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+
 // Fail clearly if a release APK/bundle is requested without signing config (SPEC 11.4, Block 0 step 4).
+// F-Droid's own build server passes -PfdroidUnsigned=true to build an unsigned fdroidRelease APK.
 gradle.taskGraph.whenReady {
     val releaseBuildRegex = Regex("^(assemble|bundle|package)(Github|Fdroid)Release$")
+    val githubReleaseRegex = Regex("^(assemble|bundle|package)GithubRelease$")
     val wantsRelease = allTasks.any { task ->
         task.project == project && releaseBuildRegex.matches(task.name)
     }
-    if (wantsRelease && !hasReleaseSigning) {
+    val wantsGithubRelease = allTasks.any { task ->
+        task.project == project && githubReleaseRegex.matches(task.name)
+    }
+    if (wantsRelease && !hasReleaseSigning && !(fdroidUnsigned && !wantsGithubRelease)) {
         throw GradleException(
             "Release signing is not configured. Provide KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD " +
                 "environment variables (or a gitignored keystore.properties file). Release builds never fall back to the debug key.",

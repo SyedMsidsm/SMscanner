@@ -1,0 +1,2 @@
+• First F-Droid release of SMscanner: 100% offline, zero proprietary Google dependencies, no internet permission, and no self-updater.
+• Byte-for-byte reproducible F-Droid build with smart page-edge detection, 8-handle crop, 7 filters, offline OCR (English, Arabic, Urdu, Kannada), searchable PDFs, tags, encrypted backups, App lock, and Screenshot card.
