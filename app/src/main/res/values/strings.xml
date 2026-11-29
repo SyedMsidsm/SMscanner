@@ -598,4 +598,30 @@
     <string name="screenshot_card_sub">Tap to scan it</string>
     <string name="screenshot_card_cd_scan">Scan the new screenshot</string>
     <string name="screenshot_card_cd_dismiss">Dismiss</string>
+
+    <!-- Block 15: Page editor (Edit PDF) -->
+    <string name="editor_title">Edit PDF</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_done">DONE</string>
+    <string name="editor_cancel">CANCEL</string>
+    <string name="editor_saving">Saving changes…</string>
+    <string name="editor_prev_page">Previous page</string>
+    <string name="editor_next_page">Next page</string>
+    <string name="editor_page_counter">%1$d / %2$d</string>
+    <string name="editor_tool_crop">CROP</string>
+    <string name="editor_tool_rotate">ROTATE</string>
+    <string name="editor_tool_filter">FILTER</string>
+    <string name="editor_tool_adjust">ADJUST</string>
+    <string name="editor_tool_retake">RETAKE</string>
+    <string name="editor_adjust_brightness">Brightness</string>
+    <string name="editor_adjust_contrast">Contrast</string>
+    <string name="editor_adjust_note">Changes this page only</string>
+    <string name="editor_adjust_reset">RESET</string>
+    <string name="editor_apply_all_pages">Apply to all pages</string>
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard_body">Your edits to this document haven\'t been saved yet.</string>
+    <string name="editor_discard_action">DISCARD</string>
+    <string name="editor_save_action">SAVE</string>
+    <string name="editor_reset_page">Reset this page</string>
+    <string name="editor_filter_beta">Beta</string>
 </resources>

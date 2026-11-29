@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 14 — F-Droid version (✅ done — waiting to start Block 15; F-Droid GitLab submission tracked below)
-- **Current step:** Closed Block 14 (`v0.14.0`). Waiting for the owner to say when to start Block 15 (Page editor).
-- **Last test version:** `v0.14.0` (Block 14)
+- **Current block:** Block 15.1 — Page editor: Frame, Marks model, Crop · Rotate · Filter · Adjust · Retake (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.15.1-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.15.1-beta.1` (Block 15.1)
 
 ## Owner's phone
 
@@ -39,7 +39,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 12 | New-version notice and in-app update | ✅ | 2026-11-29 | everything works |
 | 13 | Screenshot card | ✅ | 2026-11-29 | everything works fine |
 | 14 | F-Droid version | ✅ | 2026-11-29 | 1)its gone 2)i approvw 3)its good |
-| 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
+| 15 | Page editor (Edit PDF) — 15.1 to 15.6 | 🟡 | | |
 | 16 | Opening and importing files | ⬜ | | |
 | 17 | Tools tab and Merge | ⬜ | | |
 | 18 | Organize tools — 18.1 to 18.5 | ⬜ | | |
@@ -331,6 +331,18 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.48 MB**
 - `app-fdroid-release.apk`: **42.14 MB** (CLEAN & byte-for-byte reproducible)
+
+### Block 15 — Page editor (Edit PDF)
+
+**Block 15.1 checklist (Page editor boards 1–3; SPEC Block 15.1):**
+- [x] Editor frame (`PageEditorScreen`): Holo top bar (`Edit PDF`, doc name, Undo, `✓ DONE`, `⋮`), tool-mode `✕ CANCEL | ✓ DONE` bar, pager (`‹ 1 / N ›`), sideways tool strip with green active indicator + right fade
+- [x] Pure `PageMarks` model + `PageMarkRenderer` + `EditorUndoStack` (`Block15PageMarksTest` passing: add, move, resize, clamp, delete, undo, JSON round-trip) + dashed green selection box overlay
+- [x] 15.1 tools: **Crop** (reuses `CropScreen` on untouched original), **Rotate** (90° clockwise), **Filter** (7 live filter thumbnails + *"Apply to all pages"*), **Adjust** (Brightness & Contrast `-100..+100` sliders + `RESET`), **Retake** (reuses `CameraScreen`)
+- [x] Atomic save (`DocumentRepository.applyPageEditorChanges`) + thumbnail regeneration + PDF rebuild (`PdfRebuildWorker`)
+
+**APK sizes (15.1, budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.52 MB**
+- `app-fdroid-release.apk`: **42.19 MB** (CLEAN)
 
 ## Log
 

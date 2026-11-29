@@ -470,4 +470,161 @@ class DocumentRepository(
         }
         pdfFile
     }
+
+    data class PageEditorDraft(
+        val pageId: String,
+        val filter: io.github.syedmsidsm.smscanner.data.settings.PageFilter,
+        val rotation: Int,
+        val brightness: Int,
+        val contrast: Int,
+        val cropQuad: List<Float>?,
+        val marks: List<io.github.syedmsidsm.smscanner.domain.editor.PageMark>,
+        val retakeFilePath: String? = null,
+        val croppedPreviewPath: String? = null,
+    )
+
+    /**
+     * Persists all Block 15 Page Editor changes for [docId] atomically, keeping originals untouched
+     * unless a page was retaken, re-rendering changed pages + thumbs, and enqueuing PDF rebuild.
+     */
+    suspend fun applyPageEditorChanges(
+        docId: String,
+        drafts: List<PageEditorDraft>,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val doc = database.documentDao().getById(docId) ?: return@withContext false
+        val existingPages = database.pageDao().getPages(docId)
+        if (existingPages.isEmpty()) return@withContext false
+        val byId = existingPages.associateBy { it.id }
+
+        val updatedEntities = mutableListOf<PageEntity>()
+        val retakenOrCroppedIds = mutableListOf<String>()
+
+        for (draft in drafts) {
+            val old = byId[draft.pageId] ?: continue
+            val oldQuad = parseCropQuad(old.cropQuad)
+            val newMarksJson = io.github.syedmsidsm.smscanner.domain.editor.PageMarkJson.encode(draft.marks)
+            val changed = old.filter != draft.filter.name ||
+                ((old.rotation % 360) + 360) % 360 != ((draft.rotation % 360) + 360) % 360 ||
+                old.brightness != draft.brightness ||
+                old.contrast != draft.contrast ||
+                oldQuad != draft.cropQuad ||
+                old.marks != newMarksJson ||
+                draft.retakeFilePath != null ||
+                draft.croppedPreviewPath != null
+
+            if (!changed) continue
+
+            val origFile = fileStore.resolve(old.originalPath ?: old.sourcePath)
+            val srcFile = fileStore.resolve(old.sourcePath)
+            val renderedFile = fileStore.resolve(old.renderedPath)
+            val thumbFile = fileStore.resolve(old.thumbPath)
+
+            // 1. If retaken, replace orig & src from the new camera capture
+            if (draft.retakeFilePath != null) {
+                val retakeFile = File(draft.retakeFilePath)
+                if (retakeFile.exists()) {
+                    val targetOrig = fileStore.resolve(old.originalPath ?: fileStore.origRelPath(docId, old.id))
+                    retakeFile.copyTo(targetOrig, overwrite = true)
+                    retakeFile.copyTo(srcFile, overwrite = true)
+                    retakenOrCroppedIds += old.id
+                }
+            }
+
+            // 2. If re-cropped, warp orig -> src (keeping orig untouched)
+            val quadObj = io.github.syedmsidsm.smscanner.domain.scan.CropGeometry.fromNormalizedList(draft.cropQuad)
+            if (draft.croppedPreviewPath != null && File(draft.croppedPreviewPath).exists()) {
+                File(draft.croppedPreviewPath).copyTo(srcFile, overwrite = true)
+                retakenOrCroppedIds += old.id
+            } else if (oldQuad != draft.cropQuad && quadObj != null) {
+                val warpSource = if (origFile.exists()) origFile else srcFile
+                if (!io.github.syedmsidsm.smscanner.domain.scan.CropGeometry.isFullPhoto(quadObj) &&
+                    !io.github.syedmsidsm.smscanner.domain.scan.CropGeometry.isCrossedOrInvalid(quadObj)
+                ) {
+                    io.github.syedmsidsm.smscanner.domain.scan.PerspectiveWarper.warpToFile(warpSource, srcFile, quadObj)
+                } else if (warpSource.canonicalFile != srcFile.canonicalFile) {
+                    warpSource.copyTo(srcFile, overwrite = true)
+                }
+                retakenOrCroppedIds += old.id
+            }
+
+            // 3. Render src -> renderedFile with rotation, filter, brightness, contrast
+            val normRot = ((draft.rotation % 360) + 360) % 360
+            val renderedOk = io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline.renderToFile(
+                origFile = srcFile,
+                cropQuad = null,
+                rotationDeg = normRot,
+                filter = draft.filter,
+                destFile = renderedFile,
+                croppedFile = srcFile,
+                brightness = draft.brightness,
+                contrast = draft.contrast,
+            )
+            if (!renderedOk) continue
+
+            // 4. Composite marks on top of renderedFile (source stays untouched)
+            if (draft.marks.isNotEmpty()) {
+                io.github.syedmsidsm.smscanner.domain.editor.PageMarkRenderer.applyMarksToFile(renderedFile, draft.marks)
+            }
+
+            // 5. Regenerate thumbnail & read dimensions
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(renderedFile.absolutePath, bounds)
+            val wPx = if (bounds.outWidth > 0) bounds.outWidth else old.widthPx
+            val hPx = if (bounds.outHeight > 0) bounds.outHeight else old.heightPx
+            val thumbBmp = io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(renderedFile, 480)
+            if (thumbBmp != null) {
+                try {
+                    val tmpThumb = File(thumbFile.parentFile, "${thumbFile.name}.tmp")
+                    tmpThumb.outputStream().use { out ->
+                        thumbBmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out)
+                    }
+                    if (!tmpThumb.renameTo(thumbFile)) {
+                        tmpThumb.copyTo(thumbFile, overwrite = true)
+                        tmpThumb.delete()
+                    }
+                } finally {
+                    thumbBmp.recycle()
+                }
+            }
+
+            val quadJson = draft.cropQuad?.takeIf { it.size == 8 }?.joinToString(",", prefix = "[", postfix = "]")
+            val newOrigPath = if (draft.retakeFilePath != null && old.originalPath == null) {
+                fileStore.origRelPath(docId, old.id)
+            } else {
+                old.originalPath
+            }
+            updatedEntities += old.copy(
+                originalPath = newOrigPath,
+                widthPx = wPx,
+                heightPx = hPx,
+                cropQuad = quadJson,
+                rotation = normRot,
+                filter = draft.filter.name,
+                brightness = draft.brightness,
+                contrast = draft.contrast,
+                marks = newMarksJson,
+            )
+        }
+
+        if (updatedEntities.isEmpty()) return@withContext true
+
+        val now = System.currentTimeMillis()
+        database.withTransaction {
+            database.pageDao().insertAll(updatedEntities)
+            database.documentDao().update(doc.copy(updatedAt = now, pdfBuiltAt = null))
+        }
+        PdfRebuildWorker.enqueue(appContext, docId)
+        if (retakenOrCroppedIds.isNotEmpty()) {
+            io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(appContext, docId)
+        }
+        true
+    }
+
+    private fun parseCropQuad(raw: String?): List<Float>? {
+        if (raw.isNullOrBlank()) return null
+        val nums = raw.trim().removePrefix("[").removeSuffix("]")
+            .split(',')
+            .mapNotNull { it.trim().toFloatOrNull() }
+        return nums.takeIf { it.size == 8 }
+    }
 }
