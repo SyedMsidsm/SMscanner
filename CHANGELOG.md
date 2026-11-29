@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.15.1 (Block 15.1 — Page Editor: Frame, Marks Model, Crop · Rotate · Filter · Adjust · Retake)
+
+- Closed Block 15.1 after owner verification on Samsung Galaxy S24 Ultra: **Edit PDF** (`PageEditorScreen`) with smooth `HorizontalPager` swipe-to-slide, pure `PageMarks` model + `PageMarkRenderer` + `EditorUndoStack` (`Block15PageMarksTest`), **Crop** (reusing `CropScreen` on untouched original), **Rotate** (clockwise 90°), **Filter** (7 live filter thumbnails + *"Apply to all pages"*), real-time GPU-accelerated **Adjust** (Brightness, Contrast, Saturation, Warmth + `AUTO` boost + `RESET`), in-place **Retake** (cleaning up temp sessions on exit), and smooth finger-anchored spring drag-to-reorder on the Document screen.
+
+## 0.15.1-beta.1 (Block 15.1 — Page Editor: Frame, Marks Model, Crop · Rotate · Filter · Adjust · Retake)
+
+- Added the **Edit PDF** page editor (`PageEditorScreen`), opened from the Document screen's **Edit** button, with Holo top bar, Undo stack covering every edit since opening, page pager (`‹ 1 / N ›`), sideways tool strip, and full-width `✕ CANCEL | ✓ DONE` tool mode bar.
+- Added the pure `PageMarks` model + `PageMarkRenderer` + `EditorUndoStack` (`Block15PageMarksTest`) with dashed green selection boxes, drag-to-move, resize, and `✕` delete handles, keeping original page images untouched.
+- Wired Block 15.1 tools: **Crop** (reusing `CropScreen` on the untouched original), **Rotate** (90° clockwise), **Filter** (7 live filter thumbnails + *"Apply to all pages"*), **Adjust** (Brightness & Contrast `-100..+100` sliders + `RESET`), and **Retake** (reusing `CameraScreen`), saving changes atomically and rebuilding the PDF.
+
 ## 0.14.0 (Block 14 — F-Droid Version)
 
 - Closed Block 14 after owner verification on Samsung Galaxy S24 Ultra: byte-for-byte reproducible `fdroid` build (`dependenciesInfo` disabled, deterministic archive order, `-PfdroidUnsigned=true`), `FDROID_CLEAN` classpath + `DEX_SCAN_CLEAN` APK + zero `INTERNET`/`REQUEST_INSTALL_PACKAGES` in merged manifest, `.github/workflows/release.yml` attaching both `SMscanner-<version>.apk` and `SMscanner-<version>-fdroid.apk` with `SHA256SUMS`, approved Fastlane store listing (`fastlane/metadata/android/en-US/`), and F-Droid submission files (`fdroid/io.github.syedmsidsm.smscanner.yml`, `fdroid/MERGE_REQUEST.md`).

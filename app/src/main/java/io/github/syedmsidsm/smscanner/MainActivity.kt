@@ -60,6 +60,8 @@ import io.github.syedmsidsm.smscanner.ui.screens.camera.SessionPhotosScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crop.CropScreen
 import io.github.syedmsidsm.smscanner.ui.screens.document.DocumentScreen
 import io.github.syedmsidsm.smscanner.ui.screens.document.PageViewerScreen
+import io.github.syedmsidsm.smscanner.ui.screens.editor.PageEditorExternalResult
+import io.github.syedmsidsm.smscanner.ui.screens.editor.PageEditorScreen
 import io.github.syedmsidsm.smscanner.ui.screens.review.ReviewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crash.CrashReportDialog
 import io.github.syedmsidsm.smscanner.ui.screens.home.HomeScreen
@@ -244,6 +246,13 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
+
+                var pendingEditorSessionId by remember { mutableStateOf<String?>(null) }
+                var pendingEditorPageId by remember { mutableStateOf<String?>(null) }
+                var pendingEditorIsRetake by remember { mutableStateOf(false) }
+                var pendingEditorResult by remember { mutableStateOf<PageEditorExternalResult?>(null) }
+                var editorResultSeq by remember { mutableIntStateOf(0) }
+                val editorTempSessions = remember { mutableListOf<String>() }
 
                 NavHost(
                     navController = navController,
@@ -527,18 +536,89 @@ class MainActivity : FragmentActivity() {
                             },
                             onOpenSessionPhotos = { sid ->
                                 pendingRetakePageId = null
-                                navController.navigate("review/$sid")
+                                val editorPageId = pendingEditorPageId
+                                if (pendingEditorSessionId == sid && editorPageId != null) {
+                                    pendingEditorSessionId = null
+                                    pendingEditorPageId = null
+                                    pendingEditorIsRetake = false
+                                    pendingResumeSession = null
+                                    scope.launch {
+                                        val loaded = withContext(Dispatchers.IO) {
+                                            container.scanSessionStore.loadSession(sid)
+                                        }
+                                        val captured = loaded?.pages?.firstOrNull()
+                                        val filePath = captured?.let {
+                                            container.scanSessionStore.pageFile(sid, it.fileName).absolutePath
+                                        }
+                                        if (filePath != null) {
+                                            editorResultSeq++
+                                            pendingEditorResult = PageEditorExternalResult(
+                                                pageId = editorPageId,
+                                                cropQuad = captured.corners,
+                                                croppedPreviewPath = captured.croppedFileName?.let {
+                                                    container.scanSessionStore.pageFile(sid, it).absolutePath
+                                                },
+                                                retakeFilePath = filePath,
+                                                seq = editorResultSeq,
+                                            )
+                                        }
+                                        navController.popBackStack(ROUTE_PAGE_EDITOR, inclusive = false)
+                                    }
+                                } else {
+                                    navController.navigate("review/$sid")
+                                }
                             },
                             onOpenCrop = { sid, pid ->
                                 navController.navigate("crop/$sid/$pid")
                             },
                             onRetakeDone = { sid ->
                                 pendingRetakePageId = null
-                                navController.navigate("review/$sid")
+                                val editorPageId = pendingEditorPageId
+                                if (pendingEditorSessionId == sid && editorPageId != null) {
+                                    pendingEditorSessionId = null
+                                    pendingEditorPageId = null
+                                    pendingEditorIsRetake = false
+                                    pendingResumeSession = null
+                                    scope.launch {
+                                        val loaded = withContext(Dispatchers.IO) {
+                                            container.scanSessionStore.loadSession(sid)
+                                        }
+                                        val captured = loaded?.pages?.firstOrNull()
+                                        val filePath = captured?.let {
+                                            container.scanSessionStore.pageFile(sid, it.fileName).absolutePath
+                                        }
+                                        if (filePath != null) {
+                                            editorResultSeq++
+                                            pendingEditorResult = PageEditorExternalResult(
+                                                pageId = editorPageId,
+                                                cropQuad = captured.corners,
+                                                croppedPreviewPath = captured.croppedFileName?.let {
+                                                    container.scanSessionStore.pageFile(sid, it).absolutePath
+                                                },
+                                                retakeFilePath = filePath,
+                                                seq = editorResultSeq,
+                                            )
+                                        }
+                                        navController.popBackStack(ROUTE_PAGE_EDITOR, inclusive = false)
+                                    }
+                                } else {
+                                    navController.navigate("review/$sid")
+                                }
                             },
                             onCancelRetake = { sid ->
                                 pendingRetakePageId = null
-                                navController.navigate("review/$sid")
+                                if (pendingEditorSessionId == sid) {
+                                    pendingEditorSessionId = null
+                                    pendingEditorPageId = null
+                                    pendingEditorIsRetake = false
+                                    pendingResumeSession = null
+                                    scope.launch(Dispatchers.IO) {
+                                        container.scanSessionStore.discardSession(sid)
+                                    }
+                                    navController.popBackStack(ROUTE_PAGE_EDITOR, inclusive = false)
+                                } else {
+                                    navController.navigate("review/$sid")
+                                }
                             },
                         )
                     }
@@ -554,7 +634,39 @@ class MainActivity : FragmentActivity() {
                             onContinue = { openReview ->
                                 val wasRetake = pendingRetakePageId != null
                                 pendingRetakePageId = null
-                                if (openReview || wasRetake) {
+                                val editorPageId = pendingEditorPageId
+                                val wasEditorRetake = pendingEditorIsRetake
+                                if (pendingEditorSessionId == sid && editorPageId != null) {
+                                    pendingEditorSessionId = null
+                                    pendingEditorPageId = null
+                                    pendingEditorIsRetake = false
+                                    pendingResumeSession = null
+                                    scope.launch {
+                                        val loaded = withContext(Dispatchers.IO) {
+                                            container.scanSessionStore.loadSession(sid)
+                                        }
+                                        val p = loaded?.pages?.firstOrNull { it.id == pid } ?: loaded?.pages?.firstOrNull()
+                                        val croppedPath = p?.croppedFileName?.let {
+                                            container.scanSessionStore.pageFile(sid, it).absolutePath
+                                        }
+                                        val retakePath = if (wasEditorRetake && p != null) {
+                                            container.scanSessionStore.pageFile(sid, p.fileName).absolutePath
+                                        } else {
+                                            null
+                                        }
+                                        if (p != null) {
+                                            editorResultSeq++
+                                            pendingEditorResult = PageEditorExternalResult(
+                                                pageId = editorPageId,
+                                                cropQuad = p.corners,
+                                                croppedPreviewPath = croppedPath,
+                                                retakeFilePath = retakePath,
+                                                seq = editorResultSeq,
+                                            )
+                                        }
+                                        navController.popBackStack(ROUTE_PAGE_EDITOR, inclusive = false)
+                                    }
+                                } else if (openReview || wasRetake) {
                                     navController.navigate("review/$sid") {
                                         popUpTo(ROUTE_CROP) { inclusive = true }
                                     }
@@ -640,22 +752,97 @@ class MainActivity : FragmentActivity() {
                                 navController.navigate(ROUTE_CAMERA)
                             },
                             onEditDocument = { targetId ->
-                                scope.launch {
-                                    val editSessionId = container.addPagesUseCase.openDocumentAsEditSession(targetId)
-                                    if (editSessionId != null) {
-                                        pendingResumeSession = null
-                                        pendingRetakePageId = null
-                                        pendingTargetDocId = targetId
-                                        pendingReplaceDocPages = true
-                                        navController.navigate("review/$editSessionId")
-                                    }
-                                }
+                                navController.navigate("page_editor/$targetId")
                             },
                             onOpenTextView = { targetId ->
                                 navController.navigate("text_view/$targetId")
                             },
                             onOpenPageViewer = { targetId, pageIndex ->
                                 navController.navigate("page_viewer/$targetId/$pageIndex")
+                            },
+                        )
+                    }
+                    composable(ROUTE_PAGE_EDITOR) { entry ->
+                        val docId = entry.arguments?.getString("docId").orEmpty()
+                        PageEditorScreen(
+                            docId = docId,
+                            documentRepository = container.documentRepository,
+                            fileStore = container.fileStore,
+                            externalResult = pendingEditorResult,
+                            onConsumeExternalResult = { pendingEditorResult = null },
+                            onRequestCrop = { pageId, sourceImagePath, currentQuad ->
+                                scope.launch {
+                                    val (sid, tempPid) = withContext(Dispatchers.IO) {
+                                        val session = container.scanSessionStore.createNewSession()
+                                        val (pid, dest) = container.scanSessionStore.newPageFile(session.sessionId)
+                                        java.io.File(sourceImagePath).copyTo(dest, overwrite = true)
+                                        container.scanSessionStore.addPage(
+                                            session,
+                                            ScanSessionPage(
+                                                id = pid,
+                                                fileName = dest.name,
+                                                capturedAt = System.currentTimeMillis(),
+                                                blurry = false,
+                                                corners = currentQuad ?: listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
+                                                edgeConfidence = 1f,
+                                                unsure = false,
+                                                filter = state.settings.startFilter,
+                                            ),
+                                        )
+                                        session.sessionId to pid
+                                    }
+                                    editorTempSessions += sid
+                                    pendingEditorSessionId = sid
+                                    pendingEditorPageId = pageId
+                                    pendingEditorIsRetake = false
+                                    navController.navigate("crop/$sid/$tempPid")
+                                }
+                            },
+                            onRequestRetake = { pageId ->
+                                scope.launch {
+                                    val (session, tempPid) = withContext(Dispatchers.IO) {
+                                        val s = container.scanSessionStore.createNewSession()
+                                        val (pid, dest) = container.scanSessionStore.newPageFile(s.sessionId)
+                                        val updated = container.scanSessionStore.addPage(
+                                            s,
+                                            ScanSessionPage(
+                                                id = pid,
+                                                fileName = dest.name,
+                                                capturedAt = System.currentTimeMillis(),
+                                                blurry = false,
+                                                corners = listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f),
+                                                edgeConfidence = 1f,
+                                                unsure = false,
+                                                filter = state.settings.startFilter,
+                                            ),
+                                        )
+                                        updated to pid
+                                    }
+                                    editorTempSessions += session.sessionId
+                                    pendingEditorSessionId = session.sessionId
+                                    pendingEditorPageId = pageId
+                                    pendingEditorIsRetake = true
+                                    pendingResumeSession = session
+                                    pendingRetakePageId = tempPid
+                                    navController.navigate(ROUTE_CAMERA)
+                                }
+                            },
+                            onClose = {
+                                val toClean = editorTempSessions.toList()
+                                editorTempSessions.clear()
+                                pendingEditorSessionId = null
+                                pendingEditorPageId = null
+                                pendingEditorIsRetake = false
+                                pendingEditorResult = null
+                                if (toClean.isNotEmpty()) {
+                                    scope.launch(Dispatchers.IO) {
+                                        toClean.forEach { container.scanSessionStore.discardSession(it) }
+                                        withContext(Dispatchers.Main) {
+                                            viewModel.refreshUnfinishedSession()
+                                        }
+                                    }
+                                }
+                                navController.popBackStack()
                             },
                         )
                     }
@@ -827,6 +1014,7 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_CROP = "crop/{sessionId}/{pageId}"
         private const val ROUTE_REVIEW = "review/{sessionId}"
         private const val ROUTE_DOCUMENT = "document/{docId}"
+        private const val ROUTE_PAGE_EDITOR = "page_editor/{docId}"
         private const val ROUTE_TEXT_VIEW = "text_view/{docId}"
         private const val ROUTE_PAGE_VIEWER = "page_viewer/{docId}/{pageIndex}"
         private const val ROUTE_MANAGE_TAGS = "manage_tags"

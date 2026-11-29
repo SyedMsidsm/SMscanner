@@ -183,25 +183,40 @@ object Filters {
     }
 
     /**
-     * Adjusts brightness (-100..100) and contrast (-100..100).
+     * Adjusts brightness (-100..100), contrast (-100..100), saturation (-100..100), and warmth (-100..100).
      */
-    fun adjustBrightnessContrast(pixels: IntArray, brightness: Int, contrast: Int): IntArray {
-        if (brightness == 0 && contrast == 0) return pixels
+    fun adjustBrightnessContrast(
+        pixels: IntArray,
+        brightness: Int,
+        contrast: Int,
+        saturation: Int = 0,
+        warmth: Int = 0,
+    ): IntArray {
+        if (brightness == 0 && contrast == 0 && saturation == 0 && warmth == 0) return pixels
 
         val bOffset = brightness * 1.28f
         val factor = (100f + contrast) / 100f
+        val sat = (100f + saturation) / 100f
+        val warmShift = warmth * 0.45f
         val out = IntArray(pixels.size)
 
         for (i in pixels.indices) {
             val c = pixels[i]
             val a = (c shr 24) and 0xFF
-            var r = (c shr 16) and 0xFF
-            var g = (c shr 8) and 0xFF
-            var b = c and 0xFF
+            var rf = ((c shr 16) and 0xFF - 128) * factor + 128f + bOffset + warmShift
+            var gf = ((c shr 8) and 0xFF - 128) * factor + 128f + bOffset
+            var bf = (c and 0xFF - 128) * factor + 128f + bOffset - warmShift
 
-            r = ((r - 128) * factor + 128 + bOffset).roundToInt().coerceIn(0, 255)
-            g = ((g - 128) * factor + 128 + bOffset).roundToInt().coerceIn(0, 255)
-            b = ((b - 128) * factor + 128 + bOffset).roundToInt().coerceIn(0, 255)
+            if (saturation != 0) {
+                val lum = 0.299f * rf + 0.587f * gf + 0.114f * bf
+                rf = lum + (rf - lum) * sat
+                gf = lum + (gf - lum) * sat
+                bf = lum + (bf - lum) * sat
+            }
+
+            val r = rf.roundToInt().coerceIn(0, 255)
+            val g = gf.roundToInt().coerceIn(0, 255)
+            val b = bf.roundToInt().coerceIn(0, 255)
 
             out[i] = (a shl 24) or (r shl 16) or (g shl 8) or b
         }
