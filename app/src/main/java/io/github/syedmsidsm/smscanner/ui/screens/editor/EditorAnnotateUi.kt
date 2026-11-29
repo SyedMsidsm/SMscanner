@@ -23,8 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -150,23 +152,39 @@ fun EditorTextPanel(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BasicText(
                 text = stringResource(R.string.editor_sign_ink),
-                modifier = Modifier.width(48.dp),
+                modifier = Modifier.width(36.dp),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color(0xFFE6E6E6)),
             )
-            for (swatch in EditorPalette.TEXT_INKS) {
-                AnnotColorSwatch(
-                    color = Color(swatch.toInt()),
-                    selected = inkArgb == swatch,
-                    onClick = { onInkChange(swatch) },
-                )
-            }
+            // Active colour preview swatch
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .border(2.dp, AnnotGreen)
+                    .padding(2.dp)
+                    .background(Color(inkArgb.toInt())),
+            )
+            // Quick Black chip
+            AnnotColorSwatch(
+                color = Color(0xFF111111),
+                selected = inkArgb == 0xFF111111L,
+                onClick = { onInkChange(0xFF111111L) },
+            )
+            // Full-spectrum rainbow gradient picker (tap or drag for any colour)
+            HueGradientColorBar(
+                selectedColorArgb = inkArgb,
+                isHighlighter = false,
+                onColorChange = onInkChange,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(30.dp),
+            )
         }
 
         Row(
@@ -241,20 +259,33 @@ fun EditorDrawPanel(
                     .height(48.dp)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BasicText(
-                    text = stringResource(R.string.editor_draw_colour),
-                    modifier = Modifier.width(52.dp),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color(0xFFE6E6E6)),
+                // Active colour preview swatch
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .border(2.dp, AnnotGreen)
+                        .padding(2.dp)
+                        .background(Color(colorArgb.toInt())),
                 )
-                for (swatch in swatches) {
+                // Quick Black chip for Pen mode
+                if (mode == DrawMode.PEN) {
                     AnnotColorSwatch(
-                        color = Color(swatch.toInt()),
-                        selected = colorArgb == swatch,
-                        onClick = { onColorChange(swatch) },
+                        color = Color(0xFF111111),
+                        selected = colorArgb == 0xFF111111L,
+                        onClick = { onColorChange(0xFF111111L) },
                     )
                 }
+                // Full-spectrum rainbow gradient picker (tap or drag for any colour)
+                HueGradientColorBar(
+                    selectedColorArgb = colorArgb,
+                    isHighlighter = mode == DrawMode.HIGHLIGHTER,
+                    onColorChange = onColorChange,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(30.dp),
+                )
             }
         } else {
             BasicText(
@@ -411,6 +442,73 @@ private fun AnnotModeTab(
                     .height(3.dp)
                     .background(AnnotGreen),
             )
+        }
+    }
+}
+
+@Composable
+private fun HueGradientColorBar(
+    selectedColorArgb: Long,
+    isHighlighter: Boolean,
+    onColorChange: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(selectedColorArgb.toInt(), hsv)
+    val selectedFrac = (hsv[0] / 360f).coerceIn(0f, 1f)
+    val sat = if (isHighlighter) 0.72f else 0.92f
+    val value = if (isHighlighter) 1.0f else 0.86f
+    val spectrumColors = listOf(
+        Color(0xFFFF0000),
+        Color(0xFFFF8800),
+        Color(0xFFFFFF00),
+        Color(0xFF00DD44),
+        Color(0xFF00CCFF),
+        Color(0xFF2244FF),
+        Color(0xFF9922FF),
+        Color(0xFFFF22AA),
+        Color(0xFFFF0000),
+    )
+
+    fun pickAtFraction(frac: Float) {
+        val hue = (frac.coerceIn(0f, 1f) * 359f)
+        val argb = android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value)).toLong() and 0xFFFFFFFFL
+        onColorChange(argb)
+    }
+
+    Box(
+        modifier = modifier
+            .pointerInput(isHighlighter) {
+                detectTapGestures { tap ->
+                    pickAtFraction(tap.x / size.width.toFloat())
+                }
+            }
+            .pointerInput(isHighlighter) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    pickAtFraction(change.position.x / size.width.toFloat())
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val barTop = size.height * 0.22f
+            val barH = size.height * 0.56f
+            drawRect(
+                brush = Brush.horizontalGradient(spectrumColors),
+                topLeft = Offset(0f, barTop),
+                size = androidx.compose.ui.geometry.Size(size.width, barH),
+            )
+            drawRect(
+                color = Color(0xFF4A4A4A),
+                topLeft = Offset(0f, barTop),
+                size = androidx.compose.ui.geometry.Size(size.width, barH),
+                style = Stroke(width = 1.dp.toPx()),
+            )
+            val tx = selectedFrac * size.width
+            val cy = size.height / 2f
+            drawCircle(Color(selectedColorArgb.toInt()), 9.dp.toPx(), Offset(tx, cy))
+            drawCircle(Color.White, 9.dp.toPx(), Offset(tx, cy), style = Stroke(width = 2.dp.toPx()))
         }
     }
 }

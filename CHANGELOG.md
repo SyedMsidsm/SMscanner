@@ -2,6 +2,11 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.15.6 (Block 15 — Page Editor: Text, Draw, Watermark)
+
+- Closed Block 15 (15.1–15.6) after owner verification on Samsung Galaxy S24 Ultra: **TEXT** (auto LTR/RTL & script font, size slider + non-clipping live corner scaling, full-spectrum colour gradient bar + quick Black chip, *"White box behind the text"*, `StaticLayout` PDF/JPEG export), **DRAW** (`PEN · HIGHLIGHTER · ERASER` erasing only drawn/highlighted strokes, full-spectrum colour gradient bar, size `1..20`), and **WATERMARK** (text, strength `%`, `DIAGONAL | STRAIGHT`, *"All pages"* toggle, `Block15DrawWatermarkTest`).
+- Hardened `.github/workflows/release.yml` to run GitHub and F-Droid R8 release builds sequentially with 4 GB heap and a 30-minute timeout.
+
 ## 0.15.6-beta.1 (Blocks 15.4–15.6 — Page Editor: Text, Draw, and Watermark)
 
 - Added **TEXT** (Board 7): text field with script-aware English/Arabic/Urdu/Kannada font & auto LTR/RTL direction, size slider (`6..36`), 4 ink colours, *"White box behind the text"*, 120 fps drag/resize/delete, and `StaticLayout` PDF/JPEG export.

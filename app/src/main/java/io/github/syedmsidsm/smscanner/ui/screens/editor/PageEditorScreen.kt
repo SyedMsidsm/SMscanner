@@ -727,7 +727,7 @@ fun PageEditorScreen(
                                                 Box(
                                                     modifier = Modifier
                                                         .offset { IntOffset(mLeft, mTop) }
-                                                        .size(mW, mH)
+                                                        .width(mW)
                                                         .background(if (m.whiteBox) Color.White else Color.Transparent)
                                                         .padding(horizontal = 4.dp, vertical = 2.dp),
                                                 ) {
@@ -913,8 +913,8 @@ fun PageEditorScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .align(Alignment.BottomEnd)
-                                                    .offset(x = 8.dp, y = 8.dp)
-                                                    .size(18.dp)
+                                                    .offset(x = 12.dp, y = 12.dp)
+                                                    .size(20.dp)
                                                     .clip(CircleShape)
                                                     .background(EditorGreen)
                                                     .pointerInput(selMark.id, boxWpx, boxHpx) {
@@ -929,14 +929,17 @@ fun PageEditorScreen(
                                                                 val updated = drafts.toMutableList()
                                                                 val d = updated[safeIndex]
                                                                 val m = d.marks.firstOrNull { it.id == selMark.id } ?: return@detectDragGestures
-                                                                updated[safeIndex] = d.copy(
-                                                                    marks = PageMarkOps.resize(
-                                                                        d.marks,
-                                                                        selMark.id,
-                                                                        m.width + drag.x / boxWpx,
-                                                                        m.height + drag.y / boxHpx,
-                                                                    ),
-                                                                )
+                                                                val newW = (m.width + drag.x / boxWpx).coerceIn(0.12f, (1f - m.x).coerceAtLeast(0.12f))
+                                                                val newH = (m.height + drag.y / boxHpx).coerceIn(0.05f, (1f - m.y).coerceAtLeast(0.05f))
+                                                                val resized = if (m.type == MarkType.TEXT) {
+                                                                    val scaledSp = (m.fontSizeSp * (newH / m.height.coerceAtLeast(0.04f))).coerceIn(8f, 36f)
+                                                                    PageMarkOps.update(d.marks, selMark.id) {
+                                                                        it.copy(width = newW, height = newH, fontSizeSp = scaledSp)
+                                                                    }
+                                                                } else {
+                                                                    PageMarkOps.resize(d.marks, selMark.id, newW, newH)
+                                                                }
+                                                                updated[safeIndex] = d.copy(marks = resized)
                                                                 drafts = updated
                                                             },
                                                         )
