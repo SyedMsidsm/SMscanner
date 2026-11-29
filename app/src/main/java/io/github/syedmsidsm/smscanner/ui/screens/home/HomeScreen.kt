@@ -2,8 +2,12 @@ package io.github.syedmsidsm.smscanner.ui.screens.home
 
 import android.content.Context
 import android.content.Intent
+import android.database.ContentObserver
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -41,9 +45,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +69,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,6 +98,9 @@ import io.github.syedmsidsm.smscanner.data.settings.HomeViewMode
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.data.settings.SortOrder
 import io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation
+import io.github.syedmsidsm.smscanner.domain.screenshot.PhotoAccessLevel
+import io.github.syedmsidsm.smscanner.domain.screenshot.ScreenshotCandidate
+import io.github.syedmsidsm.smscanner.domain.screenshot.ScreenshotFinder
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -134,7 +146,71 @@ fun HomeScreen(
 ) {
     val c = HoloTheme.colors
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+
+    // Block 13: Screenshot card state, permission launcher, and MediaStore observer
+    var screenshotTick by remember { mutableIntStateOf(0) }
+    var screenshotCandidate by remember { mutableStateOf<ScreenshotCandidate?>(null) }
+    var screenshotThumb by remember { mutableStateOf<Bitmap?>(null) }
+
+    val screenshotPermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        val granted = ScreenshotFinder.photoAccessLevel(context) != PhotoAccessLevel.NONE
+        scope.launch {
+            settingsRepository.markScreenshotAskShown()
+            settingsRepository.setOfferScreenshots(granted)
+        }
+        if (granted) screenshotTick++
+    }
+
+    DisposableEffect(lifecycleOwner, settings.offerScreenshots) {
+        if (!settings.offerScreenshots) {
+            onDispose { }
+        } else {
+            val lifecycleObserver = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) screenshotTick++
+            }
+            lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+            val contentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    screenshotTick++
+                }
+            }
+            runCatching {
+                context.contentResolver.registerContentObserver(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    true,
+                    contentObserver,
+                )
+            }
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
+                runCatching { context.contentResolver.unregisterContentObserver(contentObserver) }
+            }
+        }
+    }
+
+    LaunchedEffect(settings.offerScreenshots, settings.dismissedScreenshotIds, screenshotTick) {
+        if (!settings.offerScreenshots) {
+            screenshotCandidate = null
+            screenshotThumb = null
+            return@LaunchedEffect
+        }
+        val found = withContext(Dispatchers.IO) {
+            ScreenshotFinder.findNewestScreenshot(context, settings.dismissedScreenshotIds)
+        }
+        val changed = found?.id != screenshotCandidate?.id
+        screenshotCandidate = found
+        if (found == null) {
+            screenshotThumb = null
+        } else if (changed || screenshotThumb == null) {
+            screenshotThumb = withContext(Dispatchers.IO) {
+                ScreenshotFinder.loadThumbnail(context, found.uri)
+            }
+        }
+    }
 
     val allDocs by documentRepository.observeLiveDocuments().collectAsState(initial = emptyList())
     val trashDocs by documentRepository.observeTrashDocuments().collectAsState(initial = emptyList())
@@ -516,6 +592,26 @@ fun HomeScreen(
                 Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(c.accent.copy(alpha = 0.45f)))
             }
 
+            // One-time "Show new screenshots here?" card (07 Board 14, SPEC Block 13 step 1)
+            if (!settings.screenshotAskShown && !settings.offerScreenshots && !isSelectMode && !isSearchMode) {
+                ScreenshotAskCard(
+                    onNoThanks = {
+                        scope.launch { settingsRepository.markScreenshotAskShown() }
+                    },
+                    onAllow = {
+                        val level = ScreenshotFinder.photoAccessLevel(context)
+                        if (level != PhotoAccessLevel.NONE) {
+                            scope.launch {
+                                settingsRepository.markScreenshotAskShown()
+                                settingsRepository.setOfferScreenshots(true)
+                            }
+                        } else {
+                            screenshotPermLauncher.launch(ScreenshotFinder.requiredPhotoPermissions())
+                        }
+                    },
+                )
+            }
+
             // Main body: Empty state, Search/Filter empty message, List, or Grid
             when {
                 allDocs.isEmpty() && !isSearchMode -> {
@@ -845,6 +941,28 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        // Floating "New screenshot" card (Home board 6, SPEC Block 13 step 3)
+        val candidate = screenshotCandidate
+        if (candidate != null && settings.offerScreenshots && !isSelectMode && !isSearchMode) {
+            FloatingScreenshotCard(
+                thumbnail = screenshotThumb,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 12.dp, bottom = 104.dp),
+                onScan = {
+                    screenshotCandidate = null
+                    screenshotThumb = null
+                    scope.launch { settingsRepository.dismissScreenshotId(candidate.id) }
+                    onImportGalleryUris(listOf(candidate.uri))
+                },
+                onDismiss = {
+                    screenshotCandidate = null
+                    screenshotThumb = null
+                    scope.launch { settingsRepository.dismissScreenshotId(candidate.id) }
+                },
+            )
         }
 
         // Camera button (hidden while in select mode)
@@ -1461,5 +1579,191 @@ private fun LockedPadlockIcon(tint: Color, size: androidx.compose.ui.unit.Dp) {
         val w = this.size.width; val h = this.size.height; val sw = (w * 0.11f).coerceAtLeast(1.3.dp.toPx())
         drawArc(tint, 180f, 180f, false, Offset(w * 0.28f, h * 0.10f), Size(w * 0.44f, h * 0.44f), style = Stroke(sw, cap = StrokeCap.Round))
         drawRoundRect(tint, Offset(w * 0.18f, h * 0.42f), Size(w * 0.64f, h * 0.48f), androidx.compose.ui.geometry.CornerRadius(w * 0.10f))
+    }
+}
+
+/** One-time ask card at top of Home (07 Board 14, SPEC Block 13 step 1). */
+@Composable
+private fun ScreenshotAskCard(
+    onNoThanks: () -> Unit,
+    onAllow: () -> Unit,
+) {
+    val c = HoloTheme.colors
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .background(c.card)
+            .border(1.dp, c.cardBorder),
+    ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(148.dp)
+                    .background(c.accent),
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Canvas(modifier = Modifier.size(24.dp)) {
+                        val s = Stroke(width = 1.8.dp.toPx())
+                        drawRect(c.accent, Offset(3.dp.toPx(), 4.dp.toPx()), Size(18.dp.toPx(), 16.dp.toPx()), style = s)
+                        val p = Path().apply {
+                            moveTo(3.dp.toPx(), 16.dp.toPx())
+                            lineTo(9.dp.toPx(), 11.dp.toPx())
+                            lineTo(13.dp.toPx(), 15.dp.toPx())
+                            lineTo(16.dp.toPx(), 12.5.dp.toPx())
+                            lineTo(21.dp.toPx(), 16.5.dp.toPx())
+                        }
+                        drawPath(p, c.accent, style = s)
+                        drawCircle(c.accent, 1.6.dp.toPx(), Offset(15.5.dp.toPx(), 8.5.dp.toPx()))
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    BasicText(
+                        text = stringResource(R.string.screenshot_ask_title),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                BasicText(
+                    text = stringResource(R.string.screenshot_ask_body),
+                    modifier = Modifier.padding(start = 34.dp),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, lineHeight = 19.sp, color = c.secondaryText),
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .height(36.dp)
+                            .clickable(role = Role.Button, onClick = onNoThanks)
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.screenshot_ask_no_thanks),
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.5.sp,
+                                letterSpacing = 0.8.sp,
+                                color = c.text,
+                            ),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .height(36.dp)
+                            .clickable(role = Role.Button, onClick = onAllow)
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.screenshot_ask_allow),
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 13.5.sp,
+                                letterSpacing = 0.8.sp,
+                                color = c.accent,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Floating bottom-right screenshot card (Home board 6, SPEC Block 13 step 3). */
+@Composable
+private fun FloatingScreenshotCard(
+    thumbnail: Bitmap?,
+    modifier: Modifier = Modifier,
+    onScan: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = HoloTheme.colors
+    val scanCd = stringResource(R.string.screenshot_card_cd_scan)
+    val dismissCd = stringResource(R.string.screenshot_card_cd_dismiss)
+
+    Box(
+        modifier = modifier
+            .size(width = 164.dp, height = 208.dp)
+            .background(c.card)
+            .border(1.dp, c.cardBorder),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .semantics { contentDescription = scanCd }
+                .clickable(role = Role.Button, onClick = onScan),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(132.dp)
+                    .background(Color(0xFF263238)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (thumbnail != null) {
+                    Image(
+                        bitmap = thumbnail.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                BasicText(
+                    text = stringResource(R.string.screenshot_card_title),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = c.textStrong),
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                BasicText(
+                    text = stringResource(R.string.screenshot_card_sub),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, color = c.secondaryText),
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(44.dp)
+                .semantics { contentDescription = dismissCd }
+                .clickable(role = Role.Button, onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x99000000)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.size(12.dp)) {
+                    val stroke = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
+                    drawLine(Color.White, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = stroke.width, cap = stroke.cap)
+                    drawLine(Color.White, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = stroke.width, cap = stroke.cap)
+                }
+            }
+        }
     }
 }

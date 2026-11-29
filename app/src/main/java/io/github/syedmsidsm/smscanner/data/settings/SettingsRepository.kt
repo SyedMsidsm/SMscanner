@@ -33,6 +33,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             cropScreen = enumOrDefault(prefs[Keys.CROP_SCREEN], defaults.cropScreen),
             startFilter = enumOrDefault(prefs[Keys.START_FILTER], defaults.startFilter),
             offerScreenshots = prefs[Keys.OFFER_SCREENSHOTS] ?: defaults.offerScreenshots,
+            screenshotAskShown = prefs[Keys.SCREENSHOT_ASK_SHOWN] ?: defaults.screenshotAskShown,
+            dismissedScreenshotIds = prefs[Keys.DISMISSED_SCREENSHOT_IDS]
+                ?.split(',')
+                ?.mapNotNull { it.trim().toLongOrNull() }
+                ?: emptyList(),
             readText = prefs[Keys.READ_TEXT] ?: defaults.readText,
             ocrLanguages = prefs[Keys.OCR_LANGUAGES]
                 ?.mapNotNull { code -> OcrLanguage.entries.firstOrNull { it.code == code } }
@@ -240,6 +245,26 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.LAST_UPDATE_CHECK_AT] = atMs }
     }
 
+    suspend fun setOfferScreenshots(enabled: Boolean) {
+        dataStore.edit { it[Keys.OFFER_SCREENSHOTS] = enabled }
+    }
+
+    suspend fun markScreenshotAskShown() {
+        dataStore.edit { it[Keys.SCREENSHOT_ASK_SHOWN] = true }
+    }
+
+    suspend fun dismissScreenshotId(mediaId: Long) {
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.DISMISSED_SCREENSHOT_IDS]
+                ?.split(',')
+                ?.mapNotNull { it.trim().toLongOrNull() }
+                ?: emptyList()
+            val updated = io.github.syedmsidsm.smscanner.domain.screenshot.ScreenshotFinder
+                .appendDismissedId(current, mediaId)
+            prefs[Keys.DISMISSED_SCREENSHOT_IDS] = updated.joinToString(",")
+        }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, default: T): T =
         raw?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
 
@@ -252,6 +277,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val CROP_SCREEN = stringPreferencesKey("cropScreen")
         val START_FILTER = stringPreferencesKey("startFilter")
         val OFFER_SCREENSHOTS = booleanPreferencesKey("offerScreenshots")
+        val SCREENSHOT_ASK_SHOWN = booleanPreferencesKey("screenshotAskShown")
+        val DISMISSED_SCREENSHOT_IDS = stringPreferencesKey("dismissedScreenshotIds")
         val READ_TEXT = booleanPreferencesKey("readText")
         val OCR_LANGUAGES = stringSetPreferencesKey("ocrLanguages")
         val MARK_UNSURE = booleanPreferencesKey("markUnsure")

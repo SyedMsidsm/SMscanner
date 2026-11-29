@@ -584,4 +584,18 @@
     <string name="update_allow_body">Android asks once. On the next screen, turn on "Allow from this source", then press Back to come here.</string>
     <string name="update_allow_sub">This lets SMscanner install only its own updates, after checking them.</string>
     <string name="update_continue">CONTINUE</string>
+
+    <!-- Block 13: Screenshot card -->
+    <string name="settings_sec_screenshots">SCREENSHOTS</string>
+    <string name="settings_offer_screenshots">Offer new screenshots</string>
+    <string name="settings_offer_screenshots_sub">Show a card on Home right after you take a screenshot</string>
+    <string name="settings_offer_screenshots_partial">Only photos you picked can be offered. Allow full photo access in phone settings for all screenshots.</string>
+    <string name="screenshot_ask_title">Show new screenshots here?</string>
+    <string name="screenshot_ask_body">SMscanner can offer a screenshot to scan right after you take one. It only looks at your newest screenshot.</string>
+    <string name="screenshot_ask_no_thanks">NO THANKS</string>
+    <string name="screenshot_ask_allow">ALLOW</string>
+    <string name="screenshot_card_title">New screenshot</string>
+    <string name="screenshot_card_sub">Tap to scan it</string>
+    <string name="screenshot_card_cd_scan">Scan the new screenshot</string>
+    <string name="screenshot_card_cd_dismiss">Dismiss</string>
 </resources>

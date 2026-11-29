@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 12 — New-version notice and in-app update (✅ done — waiting to start Block 13)
-- **Current step:** Closed Block 12 (`v0.12.0`). Waiting for the owner to say when to start Block 13.
-- **Last test version:** `v0.12.0` (Block 12)
+- **Current block:** Block 13 — Screenshot card (✅ done — waiting to start Block 14)
+- **Current step:** Closed Block 13 (`v0.13.0`). Waiting for the owner to say when to start Block 14.
+- **Last test version:** `v0.13.0` (Block 13)
 
 ## Owner's phone
 
@@ -37,7 +37,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
 | 11 | App lock | ✅ | 2026-11-29 | works |
 | 12 | New-version notice and in-app update | ✅ | 2026-11-29 | everything works |
-| 13 | Screenshot card | ⬜ | | |
+| 13 | Screenshot card | ✅ | 2026-11-29 | everything works fine |
 | 14 | F-Droid version | ⬜ | | |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
 | 16 | Opening and importing files | ⬜ | | |
@@ -304,6 +304,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **51.47 MB**
 - `app-fdroid-release.apk`: **42.14 MB** (CLEAN; zero `INTERNET`, zero `REQUEST_INSTALL_PACKAGES`)
 
+### Block 13 — Screenshot card
+
+**Design checklist (Home board 6; 07 Everyday board 14; Settings board 2):**
+- [x] Manifest permissions: `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE` (`maxSdkVersion="32"`) in both flavors (SPEC section 9)
+- [x] One-time ask card on Home (`ScreenshotAskCard`, 07 board 14): `ALLOW` / `NO THANKS`, never nags after refusal
+- [x] `ScreenshotFinder`: queries newest MediaStore screenshot within 10 minutes, ignores dismissed/scanned IDs (rolling cap of 50 persisted in DataStore), observes MediaStore live + refreshes on `ON_RESUME`
+- [x] Floating bottom-right `FloatingScreenshotCard` (Home board 6): thumbnail, `"New screenshot"`, `"Tap to scan it"`, `✕` button, tap opens Review directly (nothing copied until tap)
+- [x] Settings › Camera & scanning › `SCREENSHOTS` › `Offer new screenshots` switch with Android 14+ selected-photos-only summary
+- [x] Unit tests (`Block13ScreenshotCardTest`) passing
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.48 MB**
+- `app-fdroid-release.apk`: **42.15 MB** (CLEAN)
+
 ## Log
 
 | Date | What happened |
@@ -330,3 +344,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 10 (`v0.10.0`). Built `.smbackup` Format v1 (`docs/backup-format.md`), AES-256-GCM streaming encryption (`BackupCrypto`, PBKDF2-HMAC-SHA256 ≥ 310,000 iterations, AAD header), S1/S2 hardened `BackupArchive` + legacy Abdul's Scanner import, additive `BackupManager`, weekly `AutoBackupWorker` with configurable Day, Time picker, Keep count (`1/3/5/10/All`), failure notification + Home red banner, Holo `BackupScreens`, `Block10BackupSecurityTest`, and S15 security review (`docs/security/block-10.md`). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works"). Merged `block-10-backup-restore` into `main` and tagged `v0.10.0`. Waiting for owner to say when to start Block 11. |
 | 2026-11-29 | Closed Block 11 (`v0.11.0`). Built App lock (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`, `Block11AppLockTest`): 4–8 digit PIN with S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 (≥ 120,000 iterations tuned ~300 ms), 12-char recovery code, persistent exponential lock-out (30 s doubling up to 1 h), `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, `Lock again after`, `FLAG_SECURE`, per-document Lock/Unlock with top-right black lock badge on Home (List + Grid), search exclusion, mirror removal, and honest About note. Owner verified on Samsung Galaxy S24 Ultra ("works"). Merged `block-11-app-lock` into `main` and tagged `v0.11.0`. Waiting for owner to say when to start Block 12. |
 | 2026-11-29 | Closed Block 12 (`v0.12.0`). Built GitHub-flavor-only new-version notice and in-app update (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`, `UpdateApkVerifier`, `OnlineUpdatesScreen`, `Block12UpdateSecurityTest`, `docs/security/block-12.md`) with 4-point S6 verification (SHA-256 against `SHA256SUMS`, package name, signing cert equality, strictly higher `versionCode`, delete on failure) and zero `INTERNET`/`REQUEST_INSTALL_PACKAGES` on F-Droid (51.47 MB GitHub / 42.14 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-12-in-app-update` into `main` and tagged `v0.12.0`. Waiting for owner to say when to start Block 13. |
+| 2026-11-29 | Closed Block 13 (`v0.13.0`). Built one-time Home screenshot ask card (`ALLOW`/`NO THANKS`), `ScreenshotFinder` + live MediaStore observer (10-minute window, 50-ID persistent dismissal cap), floating bottom-right **"New screenshot · Tap to scan it"** card opening Review directly, and **Settings › Camera & scanning › SCREENSHOTS › Offer new screenshots** with Android 14+ selected-photos-only summary (`Block13ScreenshotCardTest`, 51.48 MB GitHub / 42.15 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works fine"). Merged `block-13-screenshot-card` into `main` and tagged `v0.13.0`. Waiting for owner to say when to start Block 14. |

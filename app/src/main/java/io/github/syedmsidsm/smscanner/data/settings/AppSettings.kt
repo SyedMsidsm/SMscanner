@@ -34,6 +34,8 @@ data class AppSettings(
     val cropScreen: CropScreenMode = CropScreenMode.ONLY_WHEN_UNSURE,
     val startFilter: PageFilter = PageFilter.ORIGINAL,
     val offerScreenshots: Boolean = false,
+    val screenshotAskShown: Boolean = false,
+    val dismissedScreenshotIds: List<Long> = emptyList(),
     // Text recognition
     val readText: Boolean = true,
     val ocrLanguages: Set<OcrLanguage> = defaultOcrLanguages(Locale.getDefault()),

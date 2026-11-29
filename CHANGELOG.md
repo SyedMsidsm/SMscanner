@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.13.0 (Block 13 — Screenshot Card)
+
+- Closed Block 13 after owner verification on Samsung Galaxy S24 Ultra: one-time **"Show new screenshots here?"** card on Home (`ALLOW` / `NO THANKS`), `ScreenshotFinder` + live MediaStore observer for the single newest screenshot from the last 10 minutes, floating **"New screenshot · Tap to scan it"** card above the camera button with persistent `✕` dismissal (last 50 IDs) and direct handoff to Review & filters, and **Settings › Camera & scanning › SCREENSHOTS › Offer new screenshots** with Android 14+ selected-photos-only summary.
+
+## 0.13.0-beta.1 (Block 13 — Screenshot Card)
+
+- Added the one-time **"Show new screenshots here?"** card on Home (`ALLOW` / `NO THANKS`), never nagging after refusal.
+- Added `ScreenshotFinder` and live MediaStore observer to detect the single newest screenshot from the last 10 minutes, plus the floating **"New screenshot · Tap to scan it"** card above the camera button with persistent `✕` dismissal (last 50 IDs) and direct handoff to Review & filters.
+- Added **Settings › Camera & scanning › SCREENSHOTS › Offer new screenshots** with Android 14+ selected-photos-only explanation.
+
 ## 0.12.0 (Block 12 — New-Version Notice and In-App Update)
 
 - Closed Block 12 after owner verification on Samsung Galaxy S24 Ultra and S15 security review (`docs/security/block-12.md`): GitHub-flavor-only daily update checker (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`), 4-point S6 APK verifier (`UpdateApkVerifier`: SHA-256 against `SHA256SUMS`, package name, signing certificate equality, strictly higher `versionCode`, delete on failure), **Settings › Online & updates** (`OnlineUpdatesScreen`) with *"Tell me when a new version is out"*, *"Include test versions"*, *"Check now"*, and Holo dialogs, while keeping the F-Droid flavor completely free of `INTERNET`, `REQUEST_INSTALL_PACKAGES`, and update UI.
