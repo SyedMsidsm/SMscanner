@@ -11,6 +11,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: release
     steps:
       - name: Checkout
@@ -46,7 +47,9 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleGithubRelease assembleFdroidRelease
+        run: |
+          ./gradlew assembleGithubRelease -Dorg.gradle.jvmargs=-Xmx4096m --no-daemon
+          ./gradlew assembleFdroidRelease -Dorg.gradle.jvmargs=-Xmx4096m --no-daemon
 
       - name: Prepare release files and SHA256SUMS
         id: prep
