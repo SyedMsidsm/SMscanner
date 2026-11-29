@@ -17,14 +17,10 @@ class Block17ToolsMergeTest {
     fun visibleSectionsContainOnlyBuiltTools() {
         val sections = ToolCatalog.visibleSections()
         val allVisibleIds = sections.flatMap { it.second }.map { it.id }.toSet()
-        assertEquals(
-            setOf(
-                ToolCatalog.ToolId.SCAN_TO_PDF,
-                ToolCatalog.ToolId.MERGE,
-                ToolCatalog.ToolId.EDIT_PDF,
-            ),
-            allVisibleIds,
-        )
+        assertEquals(ToolCatalog.builtTools.map { it.id }.toSet(), allVisibleIds)
+        assertTrue(ToolCatalog.ToolId.MERGE in allVisibleIds)
+        assertTrue(ToolCatalog.ToolId.SCAN_TO_PDF in allVisibleIds)
+        assertTrue(ToolCatalog.ToolId.EDIT_PDF in allVisibleIds)
         assertTrue(sections.all { it.second.isNotEmpty() })
     }
 

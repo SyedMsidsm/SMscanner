@@ -2,6 +2,18 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.18.0 (Block 18 — Organize Tools: Split, Remove, Extract, Organize, Rotate)
+
+- Closed Block 18 (18.1–18.5) after owner verification on Samsung Galaxy S24 Ultra: **Split** (ranges with red `"Pages go from 1 to N"` validation, every N pages, every page, live numbered `RESULT` list, *"Keep the original"*), **Remove pages** & **Extract pages** (3-column selectable grid with select-all and last-page guard), **Organize pages** (drag-to-reorder, `ROTATE · BLANK PAGE · DUPLICATE · DELETE`, discard guard), and **Rotate** (`ALL PAGES` / `CHOSEN PAGES` with clipped 90°/270° preview, `LEFT 90° | RIGHT 90° | 180°`, lossless phone-PDF rotation attribute), exact `AllTools.html` SVG icons, collision-safe `Documents/SMscanner` saving + one-tap **`+ ADD TO SMSCANNER`**, and `Block18OrganizeToolsTest`.
+
+## 0.18.0-beta.1 (Block 18 — Organize Tools: Split, Remove, Extract, Organize, Rotate)
+
+- Added **18.1 Split** (Board 1): split by page ranges (`1-3, 4-10`) with live red out-of-range validation (`"Pages go from 1 to N"`), every N pages, or every page, live numbered `RESULT` list, *"Keep the original"*, working on both SMscanner docs and phone PDFs.
+- Added **18.2 Remove pages** (Board 2) and **18.3 Extract pages** (Board 3): 3-column selectable page grid with select-all toggle and last-page guard (`"A document needs at least one page."`).
+- Added **18.4 Organize pages** (Board 4): 3-column grid with long-press drag-to-reorder, `ROTATE · BLANK PAGE · DUPLICATE · DELETE`, and `"Discard your changes?"` confirmation.
+- Added **18.5 Rotate** (Board 5): `ALL PAGES` or `CHOSEN PAGES` grid with `LEFT 90° | RIGHT 90° | 180°`; rotates phone PDFs losslessly via PDF page rotation attribute without re-encoding.
+- Added all 5 tiles with matching `AllTools.png` icons and synonym search keywords (`Block18OrganizeToolsTest`).
+
 ## 0.17.0 (Block 17 — Tools Tab and Merge)
 
 - Closed Block 17 after owner verification on Samsung Galaxy S24 Ultra: **Tools** tab (`DOCS | [Camera] | TOOLS` bottom bar, built-only sections & tiles matching `AllTools.png`), synonym **Tool search** (`combine` → Merge, `camera` → Scan to PDF, `watermark`/`sign` → Edit PDF), reusable **common tool flow** (Source dialog, tap-in-order picker with order badges, progress dialog with **CANCEL** & rollback, Done dialog with **SHARE | OPEN**), **Merge** (drag-to-reorder `ORDER` list with **`+ Add document` / `+ Add PDF`**, lossless SMscanner doc merge preserving marks & OCR, text-preserving PdfBox phone-PDF merge with password prompt, saved to `Documents/SMscanner`), **MERGE** in Home's select bar, and `Block17ToolsMergeTest`.
