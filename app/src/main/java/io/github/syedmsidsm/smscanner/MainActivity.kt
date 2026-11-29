@@ -76,10 +76,12 @@ import io.github.syedmsidsm.smscanner.ui.screens.settings.AutoBackupScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.BackupSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.CameraSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.DocumentsSettingsScreen
+import io.github.syedmsidsm.smscanner.ui.screens.settings.OnlineUpdatesScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.ReadingSettingsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.settings.SettingsHomeScreen
 import io.github.syedmsidsm.smscanner.ui.screens.text.TextViewScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
+import io.github.syedmsidsm.smscanner.work.UpdateCheckWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -177,6 +179,19 @@ class MainActivity : FragmentActivity() {
                 }
 
                 val lockState by container.appLockStore.state.collectAsStateWithLifecycle(initialValue = AppLockState())
+                LaunchedEffect(state.settings.updateCheck, container.updateChecker.isSupported) {
+                    if (container.updateChecker.isSupported) {
+                        UpdateCheckWorker.schedule(this@MainActivity, state.settings.updateCheck)
+                    }
+                }
+                LaunchedEffect(intent?.getBooleanExtra(UpdateCheckWorker.EXTRA_OPEN_UPDATES, false)) {
+                    if (container.updateChecker.isSupported &&
+                        intent?.getBooleanExtra(UpdateCheckWorker.EXTRA_OPEN_UPDATES, false) == true
+                    ) {
+                        intent?.removeExtra(UpdateCheckWorker.EXTRA_OPEN_UPDATES)
+                        navController.navigate(ROUTE_SETTINGS_ONLINE)
+                    }
+                }
                 var pendingLockedDoc by remember { mutableStateOf<DocumentEntity?>(null) }
                 var pendingUnlockAction by remember { mutableStateOf<(() -> Unit)?>(null) }
                 var pendingRecoveryCode by remember { mutableStateOf<String?>(null) }
@@ -380,7 +395,17 @@ class MainActivity : FragmentActivity() {
                             onOpenDocuments = { navController.navigate(ROUTE_SETTINGS_DOCUMENTS) },
                             onOpenBackup = { navController.navigate(ROUTE_SETTINGS_BACKUP) },
                             onOpenAppLock = { navController.navigate(ROUTE_SETTINGS_APPLOCK) },
+                            updateSupported = container.updateChecker.isSupported,
+                            onOpenOnlineUpdates = { navController.navigate(ROUTE_SETTINGS_ONLINE) },
                             onOpenAbout = { navController.navigate(ROUTE_ABOUT) },
+                        )
+                    }
+                    composable(ROUTE_SETTINGS_ONLINE) {
+                        OnlineUpdatesScreen(
+                            settings = state.settings,
+                            settingsRepository = container.settingsRepository,
+                            updateChecker = container.updateChecker,
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(ROUTE_SETTINGS_APPLOCK) {
@@ -813,6 +838,7 @@ class MainActivity : FragmentActivity() {
         private const val ROUTE_SETTINGS_BACKUP = "settings/backup"
         private const val ROUTE_SETTINGS_AUTO_BACKUP = "settings/backup/auto"
         private const val ROUTE_SETTINGS_APPLOCK = "settings/applock"
+        private const val ROUTE_SETTINGS_ONLINE = "settings/online"
         private const val ROUTE_SET_PIN = "lock/set_pin"
         private const val ROUTE_RECOVERY_CODE = "lock/recovery_code"
         private const val ROUTE_ABOUT = "settings/about"

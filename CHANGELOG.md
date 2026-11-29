@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.12.0 (Block 12 — New-Version Notice and In-App Update)
+
+- Closed Block 12 after owner verification on Samsung Galaxy S24 Ultra and S15 security review (`docs/security/block-12.md`): GitHub-flavor-only daily update checker (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`), 4-point S6 APK verifier (`UpdateApkVerifier`: SHA-256 against `SHA256SUMS`, package name, signing certificate equality, strictly higher `versionCode`, delete on failure), **Settings › Online & updates** (`OnlineUpdatesScreen`) with *"Tell me when a new version is out"*, *"Include test versions"*, *"Check now"*, and Holo dialogs, while keeping the F-Droid flavor completely free of `INTERNET`, `REQUEST_INSTALL_PACKAGES`, and update UI.
+
+## 0.12.0-beta.1 (Block 12 — New-Version Notice and In-App Update)
+
+- Added daily GitHub release update checker (`UpdateCheckWorker`, `UpdateReleaseParser`, `FlavorUpdateChecker`) for the GitHub flavor only (F-Droid stays completely free of update permissions and UI).
+- Added 4-point S6 APK verification (`UpdateApkVerifier`): SHA-256 against `SHA256SUMS`, package name, signing certificate equality, and strictly higher `versionCode`, deleting any rejected file immediately.
+- Added **Settings › Online & updates** (`OnlineUpdatesScreen`) with *"Tell me when a new version is out"*, *"Include test versions"*, *"Check now"*, and Holo dialogs for New version, Downloading, Allow installs once, and Verification failed, plus S15 security review (`docs/security/block-12.md`) and `Block12UpdateSecurityTest`.
+
 ## 0.11.0 (Block 11 — App Lock)
 
 - Closed Block 11 after owner verification on Samsung Galaxy S24 Ultra: **App lock** (`AppLockCrypto`, `AppLockStore`, `BiometricHelper`, `AppLockScreens`) with 4–8 digit PIN, S8 easy-PIN warning (`USE IT | CHANGE`), PBKDF2-HMAC-SHA256 hashing (≥ 120,000 iterations tuned ~300 ms, 16-byte random salt, constant-time compare), 12-char recovery code (`XXXX-XXXX-XXXX`), persistent exponential lock-out after 5 wrong tries (30 s doubling up to 1 hour, surviving restarts), Android `BiometricPrompt` (`BIOMETRIC_STRONG`) fingerprint unlock, configurable `Lock again after` (`Immediately` / `1 minute` / `5 minutes`), `FLAG_SECURE` (`Hide in recent apps`), per-document Lock/Unlock with top-right black lock badge on Home (List + Grid), search exclusion, mirror copy removal, and the honest S8 note in **About SMscanner**.
