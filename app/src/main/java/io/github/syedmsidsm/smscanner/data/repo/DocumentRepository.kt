@@ -473,6 +473,7 @@ class DocumentRepository(
 
     data class PageEditorDraft(
         val pageId: String,
+        val sourcePageId: String = pageId,
         val filter: io.github.syedmsidsm.smscanner.data.settings.PageFilter,
         val rotation: Int,
         val brightness: Int,
@@ -486,8 +487,8 @@ class DocumentRepository(
     )
 
     /**
-     * Persists all Block 15 Page Editor changes for [docId] atomically, keeping originals untouched
-     * unless a page was retaken, re-rendering changed pages + thumbs, and enqueuing PDF rebuild.
+     * Persists all Block 15 Page Editor changes for [docId] atomically:
+     * reorder, duplicate (via sourcePageId), delete, crop, rotate, filter, adjust, retake, and marks.
      */
     suspend fun applyPageEditorChanges(
         docId: String,
@@ -495,17 +496,26 @@ class DocumentRepository(
     ): Boolean = withContext(Dispatchers.IO) {
         val doc = database.documentDao().getById(docId) ?: return@withContext false
         val existingPages = database.pageDao().getPages(docId)
-        if (existingPages.isEmpty()) return@withContext false
+        if (existingPages.isEmpty() || drafts.isEmpty()) return@withContext false
         val byId = existingPages.associateBy { it.id }
 
         val updatedEntities = mutableListOf<PageEntity>()
         val retakenOrCroppedIds = mutableListOf<String>()
+        val survivingIds = drafts.map { it.pageId }.toSet()
+        val deletedPages = existingPages.filter { it.id !in survivingIds }
+        var structureChanged = deletedPages.isNotEmpty() || drafts.size != existingPages.size
 
-        for (draft in drafts) {
-            val old = byId[draft.pageId] ?: continue
+        for ((newPosition, draft) in drafts.withIndex()) {
+            val isDuplicate = draft.pageId !in byId
+            val old = byId[draft.pageId] ?: byId[draft.sourcePageId] ?: continue
+            if (isDuplicate) structureChanged = true
+            val positionChanged = !isDuplicate && old.position != newPosition
+            if (positionChanged) structureChanged = true
+
             val oldQuad = parseCropQuad(old.cropQuad)
             val newMarksJson = io.github.syedmsidsm.smscanner.domain.editor.PageMarkJson.encode(draft.marks)
-            val changed = old.filter != draft.filter.name ||
+            val visualChanged = isDuplicate ||
+                old.filter != draft.filter.name ||
                 ((old.rotation % 360) + 360) % 360 != ((draft.rotation % 360) + 360) % 360 ||
                 old.brightness != draft.brightness ||
                 old.contrast != draft.contrast ||
@@ -516,21 +526,38 @@ class DocumentRepository(
                 draft.retakeFilePath != null ||
                 draft.croppedPreviewPath != null
 
-            if (!changed) continue
+            if (!visualChanged && !positionChanged) continue
+            if (!visualChanged && positionChanged) {
+                updatedEntities += old.copy(position = newPosition)
+                continue
+            }
 
-            val origFile = fileStore.resolve(old.originalPath ?: old.sourcePath)
-            val srcFile = fileStore.resolve(old.sourcePath)
-            val renderedFile = fileStore.resolve(old.renderedPath)
-            val thumbFile = fileStore.resolve(old.thumbPath)
+            val targetPageId = draft.pageId
+            val targetOrigRel = if (isDuplicate) fileStore.origRelPath(docId, targetPageId) else (old.originalPath ?: fileStore.origRelPath(docId, targetPageId))
+            val targetSrcRel = if (isDuplicate) fileStore.srcRelPath(docId, targetPageId) else old.sourcePath
+            val targetRenderedRel = if (isDuplicate) fileStore.renderedRelPath(docId, targetPageId) else old.renderedPath
+            val targetThumbRel = if (isDuplicate) fileStore.thumbRelPath(docId, targetPageId) else old.thumbPath
+
+            val origFile = fileStore.resolve(targetOrigRel)
+            val srcFile = fileStore.resolve(targetSrcRel)
+            val renderedFile = fileStore.resolve(targetRenderedRel)
+            val thumbFile = fileStore.resolve(targetThumbRel)
+
+            // If duplicated, seed orig & src from source page first
+            if (isDuplicate) {
+                val srcOrig = fileStore.resolve(old.originalPath ?: old.sourcePath)
+                val srcCrop = fileStore.resolve(old.sourcePath)
+                if (srcOrig.exists()) srcOrig.copyTo(origFile, overwrite = true)
+                if (srcCrop.exists()) srcCrop.copyTo(srcFile, overwrite = true)
+            }
 
             // 1. If retaken, replace orig & src from the new camera capture
             if (draft.retakeFilePath != null) {
                 val retakeFile = File(draft.retakeFilePath)
                 if (retakeFile.exists()) {
-                    val targetOrig = fileStore.resolve(old.originalPath ?: fileStore.origRelPath(docId, old.id))
-                    retakeFile.copyTo(targetOrig, overwrite = true)
+                    retakeFile.copyTo(origFile, overwrite = true)
                     retakeFile.copyTo(srcFile, overwrite = true)
-                    retakenOrCroppedIds += old.id
+                    retakenOrCroppedIds += targetPageId
                 }
             }
 
@@ -538,7 +565,7 @@ class DocumentRepository(
             val quadObj = io.github.syedmsidsm.smscanner.domain.scan.CropGeometry.fromNormalizedList(draft.cropQuad)
             if (draft.croppedPreviewPath != null && File(draft.croppedPreviewPath).exists()) {
                 File(draft.croppedPreviewPath).copyTo(srcFile, overwrite = true)
-                retakenOrCroppedIds += old.id
+                retakenOrCroppedIds += targetPageId
             } else if (oldQuad != draft.cropQuad && quadObj != null) {
                 val warpSource = if (origFile.exists()) origFile else srcFile
                 if (!io.github.syedmsidsm.smscanner.domain.scan.CropGeometry.isFullPhoto(quadObj) &&
@@ -548,7 +575,7 @@ class DocumentRepository(
                 } else if (warpSource.canonicalFile != srcFile.canonicalFile) {
                     warpSource.copyTo(srcFile, overwrite = true)
                 }
-                retakenOrCroppedIds += old.id
+                retakenOrCroppedIds += targetPageId
             }
 
             // 3. Render src -> renderedFile with rotation, filter, brightness, contrast, saturation, warmth
@@ -594,13 +621,14 @@ class DocumentRepository(
             }
 
             val quadJson = draft.cropQuad?.takeIf { it.size == 8 }?.joinToString(",", prefix = "[", postfix = "]")
-            val newOrigPath = if (draft.retakeFilePath != null && old.originalPath == null) {
-                fileStore.origRelPath(docId, old.id)
-            } else {
-                old.originalPath
-            }
+            val savedOrigPath = if (isDuplicate || draft.retakeFilePath != null) targetOrigRel else old.originalPath
             updatedEntities += old.copy(
-                originalPath = newOrigPath,
+                id = targetPageId,
+                position = newPosition,
+                sourcePath = targetSrcRel,
+                originalPath = savedOrigPath,
+                renderedPath = targetRenderedRel,
+                thumbPath = targetThumbRel,
                 widthPx = wPx,
                 heightPx = hPx,
                 cropQuad = quadJson,
@@ -609,21 +637,154 @@ class DocumentRepository(
                 brightness = draft.brightness,
                 contrast = draft.contrast,
                 marks = newMarksJson,
+                ocrText = if (isDuplicate) old.ocrText else old.ocrText,
+                ocrStatus = if (isDuplicate) "PENDING" else old.ocrStatus,
+                ocrWordsPath = if (isDuplicate) null else old.ocrWordsPath,
+                createdAt = if (isDuplicate) System.currentTimeMillis() else old.createdAt,
             )
         }
 
-        if (updatedEntities.isEmpty()) return@withContext true
+        if (updatedEntities.isEmpty() && !structureChanged) return@withContext true
 
         val now = System.currentTimeMillis()
         database.withTransaction {
-            database.pageDao().insertAll(updatedEntities)
-            database.documentDao().update(doc.copy(updatedAt = now, pdfBuiltAt = null))
+            if (deletedPages.isNotEmpty()) {
+                database.pageDao().deleteByIds(deletedPages.map { it.id })
+            }
+            if (updatedEntities.isNotEmpty()) {
+                database.pageDao().insertAll(updatedEntities)
+            }
+            database.documentDao().update(
+                doc.copy(
+                    pageCount = drafts.size,
+                    coverPageId = drafts.firstOrNull()?.pageId,
+                    updatedAt = now,
+                    pdfBuiltAt = null,
+                ),
+            )
+        }
+        // Clean up deleted page files after DB commit
+        for (del in deletedPages) {
+            purgeDeletedPageFiles(listOf(del))
         }
         PdfRebuildWorker.enqueue(appContext, docId)
-        if (retakenOrCroppedIds.isNotEmpty()) {
+        if (retakenOrCroppedIds.isNotEmpty() || drafts.any { it.pageId !in byId }) {
             io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(appContext, docId)
         }
         true
+    }
+
+    /**
+     * Extracts [selectedDrafts] from [sourceDocId] into a brand-new document (SPEC Block 15.2).
+     */
+    suspend fun extractPagesToNewDocument(
+        sourceDocId: String,
+        selectedDrafts: List<PageEditorDraft>,
+        newDocName: String,
+    ): String? = withContext(Dispatchers.IO) {
+        if (selectedDrafts.isEmpty()) return@withContext null
+        val sourceDoc = database.documentDao().getById(sourceDocId) ?: return@withContext null
+        val sourcePages = database.pageDao().getPages(sourceDocId).associateBy { it.id }
+
+        val newDocId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val cleanName = newDocName.trim().ifBlank { "${sourceDoc.name} (extracted)" }.take(80)
+        val searchRowId = database.documentDao().nextSearchRowId()
+        val newEntities = mutableListOf<PageEntity>()
+
+        for ((pos, draft) in selectedDrafts.withIndex()) {
+            val basePage = sourcePages[draft.pageId] ?: sourcePages[draft.sourcePageId] ?: continue
+            val newPageId = UUID.randomUUID().toString()
+            val origRel = fileStore.origRelPath(newDocId, newPageId)
+            val srcRel = fileStore.srcRelPath(newDocId, newPageId)
+            val renderedRel = fileStore.renderedRelPath(newDocId, newPageId)
+            val thumbRel = fileStore.thumbRelPath(newDocId, newPageId)
+
+            val origDst = fileStore.resolve(origRel)
+            val srcDst = fileStore.resolve(srcRel)
+            val renderedDst = fileStore.resolve(renderedRel)
+            val thumbDst = fileStore.resolve(thumbRel)
+
+            val srcOrig = draft.retakeFilePath?.let { File(it) }?.takeIf { it.exists() }
+                ?: fileStore.resolve(basePage.originalPath ?: basePage.sourcePath)
+            val srcImg = draft.croppedPreviewPath?.let { File(it) }?.takeIf { it.exists() }
+                ?: draft.retakeFilePath?.let { File(it) }?.takeIf { it.exists() }
+                ?: fileStore.resolve(basePage.sourcePath)
+
+            if (srcOrig.exists()) srcOrig.copyTo(origDst, overwrite = true)
+            if (srcImg.exists()) srcImg.copyTo(srcDst, overwrite = true)
+
+            val normRot = ((draft.rotation % 360) + 360) % 360
+            val ok = io.github.syedmsidsm.smscanner.domain.imaging.RenderPipeline.renderToFile(
+                origFile = srcDst,
+                cropQuad = null,
+                rotationDeg = normRot,
+                filter = draft.filter,
+                destFile = renderedDst,
+                croppedFile = srcDst,
+                brightness = draft.brightness,
+                contrast = draft.contrast,
+                saturation = draft.saturation,
+                warmth = draft.warmth,
+            )
+            if (!ok) continue
+            if (draft.marks.isNotEmpty()) {
+                io.github.syedmsidsm.smscanner.domain.editor.PageMarkRenderer.applyMarksToFile(renderedDst, draft.marks)
+            }
+
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(renderedDst.absolutePath, bounds)
+            val thumbBmp = io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(renderedDst, 480)
+            if (thumbBmp != null) {
+                try {
+                    thumbDst.outputStream().use { thumbBmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, it) }
+                } finally {
+                    thumbBmp.recycle()
+                }
+            }
+
+            val quadJson = draft.cropQuad?.takeIf { it.size == 8 }?.joinToString(",", prefix = "[", postfix = "]")
+            newEntities += PageEntity(
+                id = newPageId,
+                documentId = newDocId,
+                position = pos,
+                sourcePath = srcRel,
+                originalPath = origRel,
+                renderedPath = renderedRel,
+                thumbPath = thumbRel,
+                widthPx = if (bounds.outWidth > 0) bounds.outWidth else basePage.widthPx,
+                heightPx = if (bounds.outHeight > 0) bounds.outHeight else basePage.heightPx,
+                cropQuad = quadJson,
+                rotation = normRot,
+                filter = draft.filter.name,
+                brightness = draft.brightness,
+                contrast = draft.contrast,
+                marks = io.github.syedmsidsm.smscanner.domain.editor.PageMarkJson.encode(draft.marks),
+                ocrStatus = "PENDING",
+                createdAt = now,
+            )
+        }
+
+        if (newEntities.isEmpty()) return@withContext null
+        val newDoc = DocumentEntity(
+            id = newDocId,
+            searchRowId = searchRowId,
+            name = cleanName,
+            kind = "SCAN",
+            createdAt = now,
+            updatedAt = now,
+            pageCount = newEntities.size,
+            coverPageId = newEntities.first().id,
+            pageSize = sourceDoc.pageSize,
+        )
+        database.withTransaction {
+            database.documentDao().upsert(newDoc)
+            database.pageDao().insertAll(newEntities)
+            database.documentDao().upsertSearchIndex(searchRowId, SearchNormalizer.normalize(cleanName), "")
+        }
+        PdfRebuildWorker.enqueue(appContext, newDocId)
+        io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(appContext, newDocId)
+        newDocId
     }
 
     private fun parseCropQuad(raw: String?): List<Float>? {

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 15 — Page editor (15.1 ✅ done — waiting to start Block 15.2 Pages)
-- **Current step:** Closed Block 15.1 (`v0.15.1`). Waiting for the owner to say when to start Block 15.2 (Pages).
-- **Last test version:** `v0.15.1` (Block 15.1)
+- **Current block:** Block 15 — Page editor (15.1–15.2 ✅ done — waiting to start Block 15.3 Sign)
+- **Current step:** Closed Block 15.2 (`v0.15.2`). Waiting for the owner to say when to start Block 15.3 (Sign).
+- **Last test version:** `v0.15.2` (Block 15.2)
 
 ## Owner's phone
 
@@ -344,6 +344,16 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `app-github-release.apk`: **51.52 MB**
 - `app-fdroid-release.apk`: **42.19 MB** (CLEAN)
 
+**Block 15.2 checklist (Page editor board 4; SPEC Block 15.2):**
+- [x] `PAGES` tool in Edit PDF bottom strip opening full-screen `EditorPagesOverlay` (Board 4)
+- [x] 3-column grid with multi-select (green border + check badge), smooth finger-anchored drag-to-reorder, dashed `+ Add pages` tile
+- [x] Bottom bar: `ROTATE · DUPLICATE · EXTRACT (to a new document) · DELETE` (guards keeping ≥ 1 page), all integrated with Undo + `PageListOps` (`Block15PagesTest` passing)
+- [x] Atomic persistence (`DocumentRepository.applyPageEditorChanges` + `extractPagesToNewDocument`)
+
+**APK sizes (15.2, budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.55 MB**
+- `app-fdroid-release.apk`: **42.22 MB** (CLEAN)
+
 ## Log
 
 | Date | What happened |
@@ -373,3 +383,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 13 (`v0.13.0`). Built one-time Home screenshot ask card (`ALLOW`/`NO THANKS`), `ScreenshotFinder` + live MediaStore observer (10-minute window, 50-ID persistent dismissal cap), floating bottom-right **"New screenshot · Tap to scan it"** card opening Review directly, and **Settings › Camera & scanning › SCREENSHOTS › Offer new screenshots** with Android 14+ selected-photos-only summary (`Block13ScreenshotCardTest`, 51.48 MB GitHub / 42.15 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works fine"). Merged `block-13-screenshot-card` into `main` and tagged `v0.13.0`. Waiting for owner to say when to start Block 14. |
 | 2026-11-29 | Closed Block 14 (`v0.14.0`). Verified clean F-Droid build (`FDROID_CLEAN` deps, `DEX_SCAN_CLEAN` APK, zero `INTERNET`/`REQUEST_INSTALL_PACKAGES`, 42.14 MB), byte-for-byte reproducible unsigned builds (`dependenciesInfo` disabled, deterministic archive order, `-PfdroidUnsigned=true`), updated `release.yml` to attach both GitHub & F-Droid APKs, added approved Fastlane store listing (`fastlane/metadata/android/en-US/`), and prepared F-Droid submission files (`fdroid/io.github.syedmsidsm.smscanner.yml`, `fdroid/MERGE_REQUEST.md`). Owner verified on Samsung Galaxy S24 Ultra ("1)its gone 2)i approvw 3)its good"). Merged `block-14-fdroid` into `main` and tagged `v0.14.0`. Waiting for owner to say when to start Block 15 (F-Droid GitLab review continues in parallel per SPEC). |
 | 2026-11-29 | Closed Block 15.1 (`v0.15.1`). Built **Edit PDF** (`PageEditorScreen`) with smooth `HorizontalPager` swipe, `PageMarks` model + `PageMarkRenderer` + `EditorUndoStack` (`Block15PageMarksTest`), Crop, Rotate, Filter (7 live thumbnails + Apply to all), real-time GPU Adjust (Brightness, Contrast, Saturation, Warmth + `AUTO` + `RESET`), in-place Retake with temp-session cleanup, and smooth finger-anchored spring drag-to-reorder on DocumentScreen (51.53 MB GitHub / 42.20 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works"). Merged `block-15-1-page-editor` into `main` and tagged `v0.15.1`. Waiting for owner to say when to start Block 15.2 (Pages). |
+| 2026-11-29 | Closed Block 15.2 (`v0.15.2`). Built **Pages** view inside Edit PDF (`EditorPagesOverlay`, Board 4): 3-column grid, multi-select, smooth finger-anchored drag-to-reorder, dashed `+ Add pages` tile, and bottom bar `ROTATE · DUPLICATE · EXTRACT (to a new document) · DELETE` with Undo (`PageListOps`, `Block15PagesTest`, 51.55 MB GitHub / 42.22 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works fine"). Merged `block-15-2-pages` into `main` and tagged `v0.15.2`. Waiting for owner to say when to start Block 15.3 (Sign). |
