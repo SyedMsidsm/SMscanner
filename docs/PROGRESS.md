@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 12 — New-version notice and in-app update (✅ done — waiting to start Block 13)
-- **Current step:** Closed Block 12 (`v0.12.0`). Waiting for the owner to say when to start Block 13.
-- **Last test version:** `v0.12.0` (Block 12)
+- **Current block:** Block 13 — Screenshot card (🧪 waiting for the owner's test)
+- **Current step:** Ready to test `v0.13.0-beta.1` on Samsung Galaxy S24 Ultra
+- **Last test version:** `v0.13.0-beta.1` (Block 13)
 
 ## Owner's phone
 
@@ -37,7 +37,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 10 | Backup and restore | ✅ | 2026-11-29 | ok everything works |
 | 11 | App lock | ✅ | 2026-11-29 | works |
 | 12 | New-version notice and in-app update | ✅ | 2026-11-29 | everything works |
-| 13 | Screenshot card | ⬜ | | |
+| 13 | Screenshot card | 🧪 | | |
 | 14 | F-Droid version | ⬜ | | |
 | 15 | Page editor (Edit PDF) — 15.1 to 15.6 | ⬜ | | |
 | 16 | Opening and importing files | ⬜ | | |
@@ -303,6 +303,20 @@ Each block adds its own section here when it starts: the checklist of elements f
 **APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
 - `app-github-release.apk`: **51.47 MB**
 - `app-fdroid-release.apk`: **42.14 MB** (CLEAN; zero `INTERNET`, zero `REQUEST_INSTALL_PACKAGES`)
+
+### Block 13 — Screenshot card
+
+**Design checklist (Home board 6; 07 Everyday board 14; Settings board 2):**
+- [x] Manifest permissions: `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE` (`maxSdkVersion="32"`) in both flavors (SPEC section 9)
+- [x] One-time ask card on Home (`ScreenshotAskCard`, 07 board 14): `ALLOW` / `NO THANKS`, never nags after refusal
+- [x] `ScreenshotFinder`: queries newest MediaStore screenshot within 10 minutes, ignores dismissed/scanned IDs (rolling cap of 50 persisted in DataStore), observes MediaStore live + refreshes on `ON_RESUME`
+- [x] Floating bottom-right `FloatingScreenshotCard` (Home board 6): thumbnail, `"New screenshot"`, `"Tap to scan it"`, `✕` button, tap opens Review directly (nothing copied until tap)
+- [x] Settings › Camera & scanning › `SCREENSHOTS` › `Offer new screenshots` switch with Android 14+ selected-photos-only summary
+- [x] Unit tests (`Block13ScreenshotCardTest`) passing
+
+**APK sizes (budget ≤ 80 MB / aim ≤ 60 MB):**
+- `app-github-release.apk`: **51.48 MB**
+- `app-fdroid-release.apk`: **42.15 MB** (CLEAN)
 
 ## Log
 

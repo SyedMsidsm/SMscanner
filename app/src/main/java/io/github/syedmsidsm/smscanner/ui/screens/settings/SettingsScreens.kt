@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,6 +60,8 @@ import io.github.syedmsidsm.smscanner.data.settings.CropScreenMode
 import io.github.syedmsidsm.smscanner.data.settings.FileSizePreset
 import io.github.syedmsidsm.smscanner.data.settings.OcrLanguage
 import io.github.syedmsidsm.smscanner.data.settings.PageFilter
+import io.github.syedmsidsm.smscanner.domain.screenshot.PhotoAccessLevel
+import io.github.syedmsidsm.smscanner.domain.screenshot.ScreenshotFinder
 import io.github.syedmsidsm.smscanner.data.settings.PageSize
 import io.github.syedmsidsm.smscanner.data.settings.ScannerChoice
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
@@ -282,10 +286,22 @@ fun CameraSettingsScreen(
     onBack: () -> Unit,
 ) {
     val c = HoloTheme.colors
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showCropDialog by remember { mutableStateOf(false) }
     var showScannerDialog by remember { mutableStateOf(false) }
     var showFilterDialog by remember { mutableStateOf(false) }
+    var accessLevel by remember { mutableStateOf(ScreenshotFinder.photoAccessLevel(context)) }
+    val photoPermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        val level = ScreenshotFinder.photoAccessLevel(context)
+        accessLevel = level
+        scope.launch {
+            settingsRepository.markScreenshotAskShown()
+            settingsRepository.setOfferScreenshots(level != PhotoAccessLevel.NONE)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -347,6 +363,35 @@ fun CameraSettingsScreen(
                 title = stringResource(R.string.settings_start_filter),
                 value = filterLabel(settings.startFilter),
                 onClick = { showFilterDialog = true },
+            )
+            PrefDivider()
+
+            HoloSectionHeader(title = stringResource(R.string.settings_sec_screenshots))
+            val screenshotSummary = if (settings.offerScreenshots && accessLevel == PhotoAccessLevel.SELECTED_ONLY) {
+                stringResource(R.string.settings_offer_screenshots_partial)
+            } else {
+                stringResource(R.string.settings_offer_screenshots_sub)
+            }
+            PrefCheckboxRow(
+                title = stringResource(R.string.settings_offer_screenshots),
+                summary = screenshotSummary,
+                checked = settings.offerScreenshots && accessLevel != PhotoAccessLevel.NONE,
+                onCheckedChange = { wantOn ->
+                    if (!wantOn) {
+                        scope.launch { settingsRepository.setOfferScreenshots(false) }
+                    } else {
+                        val current = ScreenshotFinder.photoAccessLevel(context)
+                        accessLevel = current
+                        if (current != PhotoAccessLevel.NONE) {
+                            scope.launch {
+                                settingsRepository.markScreenshotAskShown()
+                                settingsRepository.setOfferScreenshots(true)
+                            }
+                        } else {
+                            photoPermLauncher.launch(ScreenshotFinder.requiredPhotoPermissions())
+                        }
+                    }
+                },
             )
             PrefDivider()
         }
