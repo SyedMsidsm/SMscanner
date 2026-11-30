@@ -1218,10 +1218,10 @@ class MainActivity : FragmentActivity() {
                     BookSplitScreen(
                         spreads = bookSpreads,
                         onBack = { activeBookSpreads.value = null },
-                        onContinue = { folds, rtl ->
+                        onContinue = { adjustedSpreads, folds, rtl ->
                             scope.launch {
                                 val pages = withContext(Dispatchers.IO) {
-                                    bookSpreads.flatMapIndexed { idx, spread ->
+                                    adjustedSpreads.flatMapIndexed { idx, spread ->
                                         val (p1, p2) = io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
                                             .splitBookSpread(spread, folds.getOrElse(idx) { 0.5f }, rtl)
                                         listOf(p1, p2)

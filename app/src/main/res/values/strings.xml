@@ -878,4 +878,21 @@
     <string name="camera_mode_to_text">To Text</string>
     <string name="camera_mode_id_card">ID Card</string>
     <string name="camera_mode_qr_code">QR Code</string>
+    <string name="camera_id_front_captured">Front captured — now place the back inside the frame</string>
+    <string name="camera_hint_reading_text">Reading text…</string>
+    <string name="camera_hint_id_front">Place FRONT of ID card inside frame</string>
+    <string name="camera_hint_id_back">Now place BACK of ID card inside frame</string>
+    <string name="camera_hint_book_spine">Align book spine with the green line</string>
+    <string name="camera_hint_qr_point">Point at a QR code or pick a picture</string>
+    <string name="scan_book_rotate">ROTATE 90°</string>
+    <string name="scan_collage_add_photo">+ ADD</string>
+    <string name="scan_collage_swap_hint">Now tap another picture to swap places</string>
+    <string name="scan_collage_custom_hint">Tap a picture to select, drag to move it, or use the controls below</string>
+    <string name="scan_collage_fit">FIT</string>
+    <string name="scan_collage_fill">FILL</string>
+    <string name="scan_collage_swap">SWAP</string>
+    <string name="scan_collage_reset">RESET</string>
+    <string name="scan_collage_landscape">LANDSCAPE</string>
+    <string name="scan_collage_portrait">PORTRAIT</string>
+    <string name="scan_collage_rounded">ROUNDED</string>
 </resources>

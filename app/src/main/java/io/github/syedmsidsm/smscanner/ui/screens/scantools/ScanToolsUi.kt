@@ -9,12 +9,18 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +49,11 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -93,9 +103,12 @@ fun QrResultScreen(
     onOpenHistory: () -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val c = HoloTheme.colors
     val parsed = remember(rawContent) { QrParser.parse(rawContent) }
     var showWifiPw by remember(rawContent) { mutableStateOf(false) }
+
+    BackHandler(onBack = onBack)
 
     fun copyToClipboard(label: String, text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -376,6 +389,8 @@ fun QrHistoryScreen(
     var confirmClear by remember { mutableStateOf(false) }
     val fmt = remember { SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()) }
 
+    BackHandler(onBack = onBack)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -505,6 +520,8 @@ fun IdCardResultScreen(
         ScanToolsEngine.renderIdCardOnePageA4(frontBitmap, backBitmap, outWidth = 720, outHeight = 1018)
     }
 
+    BackHandler(onBack = onBack)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -602,18 +619,21 @@ fun IdCardResultScreen(
 fun BookSplitScreen(
     spreads: List<Bitmap>,
     onBack: () -> Unit,
-    onContinue: (folds: List<Float>, rightToLeft: Boolean) -> Unit,
+    onContinue: (adjustedSpreads: List<Bitmap>, folds: List<Float>, rightToLeft: Boolean) -> Unit,
 ) {
     val c = HoloTheme.colors
     val density = LocalDensity.current
     var currentIdx by remember { mutableIntStateOf(0) }
+    var workingSpreads by remember(spreads) { mutableStateOf(spreads) }
     var folds by remember(spreads) {
         mutableStateOf(spreads.map { ScanToolsEngine.detectBookFoldFraction(it) })
     }
     var rightToLeft by remember { mutableStateOf(false) }
     var boxWidthPx by remember { mutableFloatStateOf(1f) }
 
-    val spread = spreads.getOrNull(currentIdx) ?: return
+    BackHandler(onBack = onBack)
+
+    val spread = workingSpreads.getOrNull(currentIdx) ?: return
     val currentFold = folds.getOrElse(currentIdx) { 0.5f }
 
     Column(
@@ -637,11 +657,22 @@ fun BookSplitScreen(
             Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                 BasicText(stringResource(R.string.scan_book_title), style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 19.sp, color = c.textStrong))
                 BasicText(
-                    text = stringResource(R.string.scan_book_sub, currentIdx + 1, spreads.size),
+                    text = stringResource(R.string.scan_book_sub, currentIdx + 1, workingSpreads.size),
                     style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = c.secondaryText),
                 )
             }
-            if (spreads.size > 1) {
+            BasicText(
+                text = stringResource(R.string.scan_book_rotate),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
+                modifier = Modifier
+                    .clickable {
+                        val rotated = ScanToolsEngine.rotateBitmap90(spread)
+                        workingSpreads = workingSpreads.toMutableList().also { it[currentIdx] = rotated }
+                        folds = folds.toMutableList().also { it[currentIdx] = ScanToolsEngine.detectBookFoldFraction(rotated) }
+                    }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+            )
+            if (workingSpreads.size > 1) {
                 BasicText(
                     text = "‹",
                     style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 22.sp, color = if (currentIdx > 0) c.textStrong else c.secondaryText),
@@ -649,8 +680,8 @@ fun BookSplitScreen(
                 )
                 BasicText(
                     text = "›",
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 22.sp, color = if (currentIdx < spreads.lastIndex) c.textStrong else c.secondaryText),
-                    modifier = Modifier.clickable(enabled = currentIdx < spreads.lastIndex) { currentIdx++ }.padding(10.dp),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 22.sp, color = if (currentIdx < workingSpreads.lastIndex) c.textStrong else c.secondaryText),
+                    modifier = Modifier.clickable(enabled = currentIdx < workingSpreads.lastIndex) { currentIdx++ }.padding(10.dp),
                 )
             }
         }
@@ -662,19 +693,18 @@ fun BookSplitScreen(
                 .weight(1f)
                 .fillMaxWidth()
                 .background(Color(0xFF1F1C18))
-                .padding(20.dp),
+                .padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            val ratio = (spread.width.toFloat() / spread.height.coerceAtLeast(1).toFloat()).coerceIn(0.6f, 2.2f)
+            val ratio = (spread.width.toFloat() / spread.height.coerceAtLeast(1).toFloat()).coerceIn(0.5f, 2.2f)
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .aspectRatio(ratio)
                     .onSizeChanged { boxWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                    .pointerInput(currentIdx) {
+                    .pointerInput(currentIdx, spread) {
                         detectHorizontalDragGestures { change, dragAmount ->
                             change.consume()
-                            val updated = (folds[currentIdx] + dragAmount / boxWidthPx).coerceIn(0.25f, 0.75f)
+                            val updated = (folds[currentIdx] + dragAmount / boxWidthPx).coerceIn(0.2f, 0.8f)
                             folds = folds.toMutableList().also { it[currentIdx] = updated }
                         }
                     },
@@ -697,17 +727,17 @@ fun BookSplitScreen(
                     )
                 }
                 // Draggable circular green grip handle on the fold line
-                val handleRadiusPx = with(density) { 16.dp.toPx() }
+                val handleRadiusPx = with(density) { 18.dp.toPx() }
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .offset { IntOffset((boxWidthPx * currentFold - handleRadiusPx).roundToInt(), 0) }
-                        .size(32.dp)
+                        .size(36.dp)
                         .clip(CircleShape)
                         .background(ScanGreen),
                     contentAlignment = Alignment.Center,
                 ) {
-                    BasicText("⋮⋮", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0A0A0A)))
+                    BasicText("⋮⋮", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0A0A0A)))
                 }
             }
 
@@ -745,12 +775,12 @@ fun BookSplitScreen(
                 .fillMaxWidth()
                 .height(54.dp)
                 .background(c.actionBar)
-                .clickable { onContinue(folds, rightToLeft) },
+                .clickable { onContinue(workingSpreads, folds, rightToLeft) },
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicText(
-                text = "✓  ${stringResource(R.string.scan_book_continue, spreads.size * 2)}",
+                text = "✓  ${stringResource(R.string.scan_book_continue, workingSpreads.size * 2)}",
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
             )
         }
@@ -758,7 +788,9 @@ fun BookSplitScreen(
 }
 
 /**
- * Board 11 (08 Tool screens): Collage builder (5 layouts, 3 spacings, tap-to-swap, page size).
+ * Board 11 (08 Tool screens): Customizable Collage builder
+ * (5 layouts, portrait/landscape, 3 spacings, rounded corners, background color,
+ *  and per-slot tap-to-select, drag-to-pan, zoom, rotate, fit/fill, swap, add/remove photos).
  */
 @Composable
 fun CollageScreen(
@@ -766,8 +798,13 @@ fun CollageScreen(
     onBack: () -> Unit,
     onMakeCollage: (Bitmap, PageSize) -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val c = HoloTheme.colors
     var orderedBitmaps by remember(initialBitmaps) { mutableStateOf(initialBitmaps) }
+    var transforms by remember(initialBitmaps) {
+        mutableStateOf(List(initialBitmaps.size) { ScanToolsEngine.CollageSlotTransform() })
+    }
     var layout by remember(initialBitmaps.size) {
         mutableStateOf(
             when {
@@ -780,11 +817,88 @@ fun CollageScreen(
     }
     var spacing by remember { mutableStateOf(ScanToolsEngine.CollageSpacing.THIN) }
     var pageSize by remember { mutableStateOf(PageSize.A4) }
-    var swapFirstIdx by remember { mutableIntStateOf(-1) }
+    var landscape by remember { mutableStateOf(false) }
+    var roundedCorners by remember { mutableStateOf(false) }
+    var bgColorInt by remember { mutableIntStateOf(android.graphics.Color.WHITE) }
+    var selectedSlot by remember { mutableIntStateOf(0) }
+    var swapMode by remember { mutableStateOf(false) }
     var showPageSizeDialog by remember { mutableStateOf(false) }
+    var previewSizePx by remember { mutableStateOf(Pair(1f, 1f)) }
 
-    val previewBmp = remember(orderedBitmaps, layout, spacing) {
-        ScanToolsEngine.renderCollageBitmap(orderedBitmaps, layout, spacing, outWidth = 600, outHeight = 848)
+    BackHandler(onBack = onBack)
+
+    val addPhotoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            scope.launch {
+                val added = withContext(Dispatchers.IO) {
+                    uris.mapNotNull { uri ->
+                        val tmp = java.io.File(context.cacheDir, "collage_add_${System.nanoTime()}.jpg")
+                        try {
+                            if (io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.copyUriToUprightJpeg(context.contentResolver, uri, tmp)) {
+                                io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(tmp, 1200)
+                            } else {
+                                null
+                            }
+                        } finally {
+                            tmp.delete()
+                        }
+                    }
+                }
+                if (added.isNotEmpty()) {
+                    orderedBitmaps = orderedBitmaps + added
+                    transforms = transforms + List(added.size) { ScanToolsEngine.CollageSlotTransform() }
+                }
+            }
+        }
+    }
+
+    fun updateSlotTransform(idx: Int, block: (ScanToolsEngine.CollageSlotTransform) -> ScanToolsEngine.CollageSlotTransform) {
+        if (idx !in orderedBitmaps.indices) return
+        val cur = transforms.toMutableList()
+        while (cur.size < orderedBitmaps.size) cur.add(ScanToolsEngine.CollageSlotTransform())
+        cur[idx] = block(cur[idx])
+        transforms = cur
+    }
+
+    fun swapSlots(a: Int, b: Int) {
+        if (a == b || a !in orderedBitmaps.indices || b !in orderedBitmaps.indices) return
+        val bmps = orderedBitmaps.toMutableList()
+        val tmpB = bmps[a]; bmps[a] = bmps[b]; bmps[b] = tmpB
+        orderedBitmaps = bmps
+
+        val ts = transforms.toMutableList()
+        while (ts.size < bmps.size) ts.add(ScanToolsEngine.CollageSlotTransform())
+        val tmpT = ts[a]; ts[a] = ts[b]; ts[b] = tmpT
+        transforms = ts
+    }
+
+    val safeSelected = selectedSlot.coerceIn(0, (orderedBitmaps.size - 1).coerceAtLeast(0))
+    val activeTransform = transforms.getOrElse(safeSelected) { ScanToolsEngine.CollageSlotTransform() }
+    val slotRects = remember(layout, spacing) { ScanToolsEngine.collageSlotRects(layout, spacing) }
+    val previewBmp = remember(orderedBitmaps, transforms, layout, spacing, bgColorInt, roundedCorners, landscape) {
+        ScanToolsEngine.renderCollageBitmap(
+            bitmaps = orderedBitmaps,
+            layout = layout,
+            spacing = spacing,
+            transforms = transforms,
+            backgroundColor = bgColorInt,
+            roundedCorners = roundedCorners,
+            landscape = landscape,
+            outWidth = 600,
+            outHeight = 848,
+        )
+    }
+
+    val bgOptions = remember {
+        listOf(
+            android.graphics.Color.WHITE to Color.White,
+            0xFFF7F2E7.toInt() to Color(0xFFF7F2E7),
+            0xFFE5E5E5.toInt() to Color(0xFFE5E5E5),
+            0xFF2B2B2B.toInt() to Color(0xFF2B2B2B),
+            android.graphics.Color.BLACK to Color.Black,
+        )
     }
 
     Column(
@@ -805,10 +919,19 @@ fun CollageScreen(
             Box(modifier = Modifier.size(40.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 BasicText("‹", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 26.sp, color = c.textStrong))
             }
-            Column(modifier = Modifier.padding(start = 4.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                 BasicText(stringResource(R.string.scan_collage_title), style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 19.sp, color = c.textStrong))
                 BasicText(stringResource(R.string.scan_collage_sub, orderedBitmaps.size), style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = c.secondaryText))
             }
+            BasicText(
+                text = stringResource(R.string.scan_collage_add_photo),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
+                modifier = Modifier
+                    .clickable {
+                        addPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+            )
         }
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
 
@@ -816,18 +939,44 @@ fun CollageScreen(
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(modifier = Modifier.height(12.dp))
-            // Live collage preview with tap-to-swap
+            Spacer(modifier = Modifier.height(10.dp))
+            // Interactive collage preview: tap any slot to select/swap, drag to pan selected slot
+            val aspect = if (landscape) 1.414f else 0.707f
             Box(
                 modifier = Modifier
-                    .height(250.dp)
-                    .aspectRatio(0.707f)
-                    .background(Color.White)
+                    .height(if (landscape) 200.dp else 255.dp)
+                    .aspectRatio(aspect)
+                    .background(Color(bgColorInt))
                     .border(1.dp, c.divider)
-                    .clickable {
-                        // Simple cycle-swap on tap if user taps preview, or swap via numbered chips below
-                        if (orderedBitmaps.size >= 2) {
-                            orderedBitmaps = orderedBitmaps.drop(1) + orderedBitmaps.first()
+                    .onSizeChanged { previewSizePx = it.width.toFloat().coerceAtLeast(1f) to it.height.toFloat().coerceAtLeast(1f) }
+                    .pointerInput(slotRects, orderedBitmaps.size, swapMode, safeSelected) {
+                        detectTapGestures { pos ->
+                            val nx = pos.x / previewSizePx.first
+                            val ny = pos.y / previewSizePx.second
+                            val hit = slotRects.indexOfFirst { r -> nx in r.left..r.right && ny in r.top..r.bottom }
+                            if (hit in orderedBitmaps.indices) {
+                                if (swapMode && hit != safeSelected) {
+                                    swapSlots(safeSelected, hit)
+                                    selectedSlot = hit
+                                    swapMode = false
+                                } else {
+                                    selectedSlot = hit
+                                }
+                            }
+                        }
+                    }
+                    .pointerInput(safeSelected, slotRects) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            val r = slotRects.getOrNull(safeSelected) ?: return@detectDragGestures
+                            val slotW = (r.width() * previewSizePx.first).coerceAtLeast(1f)
+                            val slotH = (r.height() * previewSizePx.second).coerceAtLeast(1f)
+                            updateSlotTransform(safeSelected) { cur ->
+                                cur.copy(
+                                    panX = (cur.panX + dragAmount.x / slotW).coerceIn(-1f, 1f),
+                                    panY = (cur.panY + dragAmount.y / slotH).coerceIn(-1f, 1f),
+                                )
+                            }
                         }
                     },
             ) {
@@ -837,56 +986,67 @@ fun CollageScreen(
                     contentScale = ContentScale.FillBounds,
                     modifier = Modifier.fillMaxSize(),
                 )
+                // Green highlight rectangle around the currently selected slot
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val r = slotRects.getOrNull(safeSelected) ?: return@Canvas
+                    drawRect(
+                        color = if (swapMode) ScanAmber else ScanGreen,
+                        topLeft = Offset(r.left * size.width, r.top * size.height),
+                        size = androidx.compose.ui.geometry.Size(r.width() * size.width, r.height() * size.height),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx()),
+                    )
+                }
             }
+
             Spacer(modifier = Modifier.height(6.dp))
             BasicText(
-                text = stringResource(R.string.scan_collage_hint),
-                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = c.secondaryText),
+                text = if (swapMode) stringResource(R.string.scan_collage_swap_hint) else stringResource(R.string.scan_collage_custom_hint),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.5.sp, color = if (swapMode) ScanAmber else c.secondaryText),
             )
-            // Quick numbered slot swap chips
-            if (orderedBitmaps.size >= 2) {
-                Row(
-                    modifier = Modifier.padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+
+            // Selected photo customization toolbar (Zoom -, Zoom +, Rotate, Fill/Fit, Swap, Reset, Remove)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CollageToolChip("−") {
+                    updateSlotTransform(safeSelected) { it.copy(zoom = (it.zoom - 0.15f).coerceAtLeast(0.5f)) }
+                }
+                CollageToolChip("+") {
+                    updateSlotTransform(safeSelected) { it.copy(zoom = (it.zoom + 0.15f).coerceAtMost(2.8f)) }
+                }
+                CollageToolChip("↻ 90°") {
+                    updateSlotTransform(safeSelected) { it.copy(rotationDeg = (it.rotationDeg + 90) % 360) }
+                }
+                CollageToolChip(
+                    label = if (activeTransform.fitInside) stringResource(R.string.scan_collage_fit) else stringResource(R.string.scan_collage_fill),
+                    active = activeTransform.fitInside,
                 ) {
-                    orderedBitmaps.indices.take(layout.maxSlots).forEach { i ->
-                        val active = swapFirstIdx == i
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .background(if (active) ScanGreen else Color(0xFF222222))
-                                .border(1.dp, if (active) ScanGreen else c.divider)
-                                .clickable {
-                                    if (swapFirstIdx < 0) {
-                                        swapFirstIdx = i
-                                    } else if (swapFirstIdx == i) {
-                                        swapFirstIdx = -1
-                                    } else {
-                                        val copy = orderedBitmaps.toMutableList()
-                                        val tmp = copy[swapFirstIdx]
-                                        copy[swapFirstIdx] = copy[i]
-                                        copy[i] = tmp
-                                        orderedBitmaps = copy
-                                        swapFirstIdx = -1
-                                    }
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            BasicText(
-                                text = "${i + 1}",
-                                style = TextStyle(
-                                    fontFamily = HoloFonts.Roboto,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (active) Color(0xFF0A0A0A) else c.textStrong,
-                                ),
-                            )
-                        }
+                    updateSlotTransform(safeSelected) { it.copy(fitInside = !it.fitInside, panX = 0f, panY = 0f, zoom = 1f) }
+                }
+                if (orderedBitmaps.size >= 2) {
+                    CollageToolChip(stringResource(R.string.scan_collage_swap), active = swapMode) {
+                        swapMode = !swapMode
+                    }
+                }
+                CollageToolChip(stringResource(R.string.scan_collage_reset)) {
+                    updateSlotTransform(safeSelected) { ScanToolsEngine.CollageSlotTransform() }
+                }
+                if (orderedBitmaps.size > 1) {
+                    CollageToolChip("✕") {
+                        val bmps = orderedBitmaps.toMutableList().also { it.removeAt(safeSelected) }
+                        val ts = transforms.toMutableList().also { if (safeSelected < it.size) it.removeAt(safeSelected) }
+                        orderedBitmaps = bmps
+                        transforms = ts
+                        selectedSlot = safeSelected.coerceAtMost(bmps.lastIndex)
+                        swapMode = false
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
             // 5 layout selector tiles
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
@@ -897,7 +1057,7 @@ fun CollageScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(64.dp)
+                            .height(52.dp)
                             .background(if (sel) Color(0xFF13261F) else Color(0xFF161616))
                             .border(if (sel) 2.dp else 1.dp, if (sel) ScanGreen else c.divider)
                             .clickable { layout = opt }
@@ -917,16 +1077,48 @@ fun CollageScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+            // Orientation + Rounded corners + Background colour row
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CollageToolChip(
+                        label = if (landscape) stringResource(R.string.scan_collage_landscape) else stringResource(R.string.scan_collage_portrait),
+                        active = landscape,
+                    ) { landscape = !landscape }
+                    CollageToolChip(
+                        label = stringResource(R.string.scan_collage_rounded),
+                        active = roundedCorners,
+                    ) { roundedCorners = !roundedCorners }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    for ((colInt, col) in bgOptions) {
+                        val sel = bgColorInt == colInt
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(col)
+                                .border(if (sel) 2.5.dp else 1.dp, if (sel) ScanGreen else c.divider, CircleShape)
+                                .clickable { bgColorInt = colInt },
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 BasicText(
                     text = stringResource(R.string.scan_collage_spacing),
                     style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(ScanGreen))
             }
-            Row(modifier = Modifier.fillMaxWidth().height(44.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().height(42.dp)) {
                 ScanTab(stringResource(R.string.scan_collage_none), spacing == ScanToolsEngine.CollageSpacing.NONE, Modifier.weight(1f)) {
                     spacing = ScanToolsEngine.CollageSpacing.NONE
                 }
@@ -943,7 +1135,7 @@ fun CollageScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { showPageSizeDialog = true }
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -961,7 +1153,15 @@ fun CollageScreen(
                 .height(54.dp)
                 .background(c.actionBar)
                 .clickable {
-                    val full = ScanToolsEngine.renderCollageBitmap(orderedBitmaps, layout, spacing)
+                    val full = ScanToolsEngine.renderCollageBitmap(
+                        bitmaps = orderedBitmaps,
+                        layout = layout,
+                        spacing = spacing,
+                        transforms = transforms,
+                        backgroundColor = bgColorInt,
+                        roundedCorners = roundedCorners,
+                        landscape = landscape,
+                    )
                     onMakeCollage(full, pageSize)
                 },
             horizontalArrangement = Arrangement.Center,
@@ -1001,6 +1201,29 @@ fun CollageScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CollageToolChip(label: String, active: Boolean = false, onClick: () -> Unit) {
+    val c = HoloTheme.colors
+    Box(
+        modifier = Modifier
+            .background(if (active) Color(0xFF13261F) else if (c.isDark) Color(0xFF1E1E1E) else Color(0xFFEBEBEB))
+            .border(1.dp, if (active) ScanGreen else c.divider)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = label,
+            style = TextStyle(
+                fontFamily = HoloFonts.Roboto,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (active) ScanGreen else c.textStrong,
+            ),
+        )
     }
 }
 
