@@ -1480,6 +1480,9 @@ class MainActivity : FragmentActivity() {
                         missingLanguages = translateMissingPacks,
                         wifiOnly = state.settings.translateWifiOnly,
                         isDownloading = translateDownloadingPacks,
+                        onWifiOnlyChange = { wifi ->
+                            scope.launch { container.settingsRepository.setTranslateWifiOnly(wifi) }
+                        },
                         onDismiss = { clearTranslateState() },
                         onConfirmDownload = {
                             translateDownloadingPacks = true

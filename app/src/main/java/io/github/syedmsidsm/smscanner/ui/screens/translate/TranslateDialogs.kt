@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.domain.translate.TranslateLang
+import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
 import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
@@ -194,6 +195,7 @@ fun DownloadLanguagePackDialog(
     missingLanguages: List<TranslateLang>,
     wifiOnly: Boolean,
     isDownloading: Boolean,
+    onWifiOnlyChange: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
     onConfirmDownload: () -> Unit,
 ) {
@@ -218,11 +220,23 @@ fun DownloadLanguagePackDialog(
                 text = stringResource(R.string.translate_dl_body2),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, lineHeight = 19.sp, color = c.secondaryText),
             )
-            if (wifiOnly) {
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = !isDownloading, role = Role.Checkbox) { onWifiOnlyChange(!wifiOnly) }
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HoloCheckbox(
+                    checked = !wifiOnly,
+                    onCheckedChange = { allowData -> if (!isDownloading) onWifiOnlyChange(!allowData) },
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 BasicText(
-                    text = stringResource(R.string.translate_dl_wifi_note),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = TranslateGreen),
+                    text = stringResource(R.string.translate_dl_allow_mobile_data),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.textStrong),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }

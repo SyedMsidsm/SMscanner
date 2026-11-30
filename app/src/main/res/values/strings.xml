@@ -910,6 +910,7 @@
     <string name="translate_dl_body1">To translate %1$s, SMscanner needs the %1$s language pack. It\'s about %2$d MB and downloads once.</string>
     <string name="translate_dl_body2">After that, translating works without the internet, and your text never leaves the phone.</string>
     <string name="translate_dl_wifi_note">Downloads only on Wi-Fi (changeable in Settings › Online &amp; updates).</string>
+    <string name="translate_dl_allow_mobile_data">Also download over mobile data</string>
     <string name="translate_dl_action">DOWNLOAD</string>
     <string name="translate_downloading_btn">DOWNLOADING…</string>
     <string name="translate_dl_failed">Could not download language pack. Check your connection (or Wi-Fi setting).</string>
