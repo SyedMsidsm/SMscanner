@@ -171,7 +171,7 @@ fun CameraScreen(
     onQrScanned: (raw: String, source: String) -> Unit = { _, _ -> },
     onToTextCaptured: (photoFile: File) -> Unit = {},
     onIdCardCaptured: (frontFile: File, backFile: File?) -> Unit = { _, _ -> },
-    onBookSpreadsCaptured: (spreadFiles: List<File>) -> Unit = {},
+    onBookSpreadsCaptured: (spreadFiles: List<Pair<File, File>>) -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -721,11 +721,11 @@ fun CameraScreen(
                                     val (rawC, _, rawU) = withContext(Dispatchers.IO) {
                                         detectNormalizedCorners(edgeFinder, destFile)
                                     }
+                                    val rotatedLive = liveQuadSnapshot?.let { rotateQuadForSurfaceRotation(it, surfaceRotation) }
                                     val useLive = (rawC == null || rawU) &&
-                                        surfaceRotation == Surface.ROTATION_0 &&
-                                        liveQuadSnapshot != null &&
-                                        !CropGeometry.isCrossedOrInvalid(liveQuadSnapshot)
-                                    val quad = if (useLive) liveQuadSnapshot else CropGeometry.fromNormalizedList(rawC)
+                                        rotatedLive != null &&
+                                        !CropGeometry.isCrossedOrInvalid(rotatedLive)
+                                    val quad = if (useLive) rotatedLive else CropGeometry.fromNormalizedList(rawC)
                                     val spreadFile = if (quad != null && !CropGeometry.isCrossedOrInvalid(quad) && !CropGeometry.isFullPhoto(quad)) {
                                         val warped = scanSessionStore.croppedPageFile(current.sessionId, pageId)
                                         val ok = withContext(Dispatchers.IO) { PerspectiveWarper.warpToFile(destFile, warped, quad) }
@@ -733,7 +733,7 @@ fun CameraScreen(
                                     } else {
                                         destFile
                                     }
-                                    onBookSpreadsCaptured(listOf(spreadFile))
+                                    onBookSpreadsCaptured(listOf(destFile to spreadFile))
                                     return@launch
                                 }
                                 val (rawCorners, rawConf, rawUnsure) = withContext(Dispatchers.IO) {
@@ -1310,7 +1310,11 @@ fun CameraScreen(
                             .clickable(role = Role.Button) {
                                 val s = session
                                 if (activeMode == CameraScanMode.BOOK && s != null && s.pages.isNotEmpty()) {
-                                    val files = s.pages.map { p -> scanSessionStore.pageFile(s.sessionId, p.croppedFileName ?: p.fileName) }
+                                    val files = s.pages.map { p ->
+                                        val orig = scanSessionStore.pageFile(s.sessionId, p.fileName)
+                                        val disp = scanSessionStore.pageFile(s.sessionId, p.croppedFileName ?: p.fileName)
+                                        orig to disp
+                                    }
                                     onBookSpreadsCaptured(files)
                                 } else {
                                     s?.sessionId?.let(onOpenSessionPhotos)
@@ -2030,5 +2034,24 @@ private fun detectNormalizedCorners(
         return Triple(norm, res.confidence, res.isUnsure)
     } finally {
         bmp.recycle()
+    }
+}
+
+/**
+ * Rotates a normalized portrait preview [Quad] into the orientation of the upright baked JPEG
+ * when the phone is held sideways (landscape) or upside down.
+ */
+private fun rotateQuadForSurfaceRotation(q: Quad, surfaceRotation: Int): Quad {
+    fun rot(p: QuadPoint): QuadPoint = when (surfaceRotation) {
+        Surface.ROTATION_90 -> QuadPoint((1f - p.y).coerceIn(0f, 1f), p.x.coerceIn(0f, 1f))
+        Surface.ROTATION_270 -> QuadPoint(p.y.coerceIn(0f, 1f), (1f - p.x).coerceIn(0f, 1f))
+        Surface.ROTATION_180 -> QuadPoint((1f - p.x).coerceIn(0f, 1f), (1f - p.y).coerceIn(0f, 1f))
+        else -> p
+    }
+    return when (surfaceRotation) {
+        Surface.ROTATION_90 -> Quad(tl = rot(q.bl), tr = rot(q.tl), br = rot(q.tr), bl = rot(q.br))
+        Surface.ROTATION_270 -> Quad(tl = rot(q.tr), tr = rot(q.br), br = rot(q.bl), bl = rot(q.tl))
+        Surface.ROTATION_180 -> Quad(tl = rot(q.br), tr = rot(q.bl), br = rot(q.tl), bl = rot(q.tr))
+        else -> q
     }
 }

@@ -621,6 +621,7 @@ fun IdCardResultScreen(
 fun BookSplitScreen(
     spreads: List<Bitmap>,
     onBack: () -> Unit,
+    onCropSpread: (index: Int, currentBitmap: Bitmap) -> Unit,
     onContinue: (adjustedSpreads: List<Bitmap>, folds: List<Float>, rightToLeft: Boolean) -> Unit,
 ) {
     val c = HoloTheme.colors
@@ -664,6 +665,13 @@ fun BookSplitScreen(
                     style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = c.secondaryText),
                 )
             }
+            BasicText(
+                text = stringResource(R.string.scan_book_crop),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
+                modifier = Modifier
+                    .clickable(enabled = !isSaving) { onCropSpread(currentIdx, spread) }
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+            )
             BasicText(
                 text = stringResource(R.string.scan_book_rotate),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ScanGreen),

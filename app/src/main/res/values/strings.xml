@@ -884,6 +884,7 @@
     <string name="camera_hint_id_back">Now place BACK of ID card inside frame</string>
     <string name="camera_hint_book_spine">Align book spine with the green line</string>
     <string name="camera_hint_qr_point">Point at a QR code or pick a picture</string>
+    <string name="scan_book_crop">CROP</string>
     <string name="scan_book_rotate">ROTATE 90°</string>
     <string name="scan_collage_add_photo">+ ADD</string>
     <string name="scan_collage_swap_hint">Now tap another picture to swap places</string>

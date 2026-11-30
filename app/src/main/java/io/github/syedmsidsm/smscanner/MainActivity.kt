@@ -288,6 +288,10 @@ class MainActivity : FragmentActivity() {
                 var pendingEditorResult by remember { mutableStateOf<PageEditorExternalResult?>(null) }
                 var editorResultSeq by remember { mutableIntStateOf(0) }
                 val editorTempSessions = remember { mutableListOf<String>() }
+                var activeBookOrigFiles by remember { mutableStateOf<List<File>>(emptyList()) }
+                var pendingBookCropSessionId by remember { mutableStateOf<String?>(null) }
+                var pendingBookCropIndex by remember { mutableIntStateOf(-1) }
+                var hiddenBookSpreadsForCrop by remember { mutableStateOf<List<android.graphics.Bitmap>?>(null) }
 
                 NavHost(
                     navController = navController,
@@ -745,12 +749,13 @@ class MainActivity : FragmentActivity() {
                                 activeIdCardFiles.value = front to back
                                 navController.popBackStack()
                             },
-                            onBookSpreadsCaptured = { spreadFiles ->
+                            onBookSpreadsCaptured = { spreadPairs ->
                                 scope.launch {
                                     val bmps = withContext(Dispatchers.IO) {
-                                        spreadFiles.mapNotNull { f -> ImageOrientation.decodeThumbnail(f, 1600) }
+                                        spreadPairs.mapNotNull { (_, disp) -> ImageOrientation.decodeThumbnail(disp, 1600) }
                                     }
                                     if (bmps.isNotEmpty()) {
+                                        activeBookOrigFiles = spreadPairs.map { it.first }
                                         activeBookSpreads.value = bmps
                                         navController.popBackStack()
                                     }
@@ -766,13 +771,44 @@ class MainActivity : FragmentActivity() {
                             pageId = pid,
                             cropScreenMode = state.settings.cropScreen,
                             scanSessionStore = container.scanSessionStore,
-                            onRetakeOrDiscard = { navController.popBackStack() },
+                            onRetakeOrDiscard = {
+                                if (pendingBookCropSessionId == sid) {
+                                    pendingBookCropSessionId = null
+                                    pendingBookCropIndex = -1
+                                    activeBookSpreads.value = hiddenBookSpreadsForCrop
+                                    hiddenBookSpreadsForCrop = null
+                                    scope.launch(Dispatchers.IO) { container.scanSessionStore.discardSession(sid) }
+                                }
+                                navController.popBackStack()
+                            },
                             onContinue = { openReview ->
                                 val wasRetake = pendingRetakePageId != null
                                 pendingRetakePageId = null
                                 val editorPageId = pendingEditorPageId
                                 val wasEditorRetake = pendingEditorIsRetake
-                                if (pendingEditorSessionId == sid && editorPageId != null) {
+                                if (pendingBookCropSessionId == sid) {
+                                    val cropIdx = pendingBookCropIndex
+                                    val prevSpreads = hiddenBookSpreadsForCrop.orEmpty()
+                                    pendingBookCropSessionId = null
+                                    pendingBookCropIndex = -1
+                                    hiddenBookSpreadsForCrop = null
+                                    scope.launch {
+                                        val croppedBmp = withContext(Dispatchers.IO) {
+                                            val loaded = container.scanSessionStore.loadSession(sid)
+                                            val p = loaded?.pages?.firstOrNull { it.id == pid } ?: loaded?.pages?.firstOrNull()
+                                            val f = p?.let { container.scanSessionStore.pageFile(sid, it.croppedFileName ?: it.fileName) }
+                                            val bmp = f?.let { ImageOrientation.decodeThumbnail(it, 1600) }
+                                            container.scanSessionStore.discardSession(sid)
+                                            bmp
+                                        }
+                                        val updated = prevSpreads.toMutableList()
+                                        if (croppedBmp != null && cropIdx in updated.indices) {
+                                            updated[cropIdx] = croppedBmp
+                                        }
+                                        activeBookSpreads.value = updated.ifEmpty { null }
+                                        navController.popBackStack()
+                                    }
+                                } else if (pendingEditorSessionId == sid && editorPageId != null) {
                                     pendingEditorSessionId = null
                                     pendingEditorPageId = null
                                     pendingEditorIsRetake = false
@@ -1217,7 +1253,64 @@ class MainActivity : FragmentActivity() {
                 if (bookSpreads != null && bookSpreads.isNotEmpty()) {
                     BookSplitScreen(
                         spreads = bookSpreads,
-                        onBack = { activeBookSpreads.value = null },
+                        onBack = {
+                            activeBookSpreads.value = null
+                            activeBookOrigFiles = emptyList()
+                        },
+                        onCropSpread = { idx, currentBmp ->
+                            scope.launch {
+                                val (sid, pid) = withContext(Dispatchers.IO) {
+                                    val tempSession = container.scanSessionStore.createNewSession()
+                                    val (pageId, destFile) = container.scanSessionStore.newPageFile(tempSession.sessionId)
+                                    val origFile = activeBookOrigFiles.getOrNull(idx)
+                                    if (origFile != null && origFile.exists()) {
+                                        origFile.copyTo(destFile, overwrite = true)
+                                    } else {
+                                        java.io.FileOutputStream(destFile).use {
+                                            currentBmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, it)
+                                        }
+                                    }
+                                    val edgeRes = ImageOrientation.decodeThumbnail(destFile, 1000)?.let { thumb ->
+                                        try {
+                                            val r = container.edgeFinder.findEdges(thumb, workLongSide = 1000)
+                                            val q = r.quad
+                                            if (q != null) {
+                                                val w = thumb.width.toFloat().coerceAtLeast(1f)
+                                                val h = thumb.height.toFloat().coerceAtLeast(1f)
+                                                listOf(
+                                                    (q.tl.x / w).coerceIn(0f, 1f), (q.tl.y / h).coerceIn(0f, 1f),
+                                                    (q.tr.x / w).coerceIn(0f, 1f), (q.tr.y / h).coerceIn(0f, 1f),
+                                                    (q.br.x / w).coerceIn(0f, 1f), (q.br.y / h).coerceIn(0f, 1f),
+                                                    (q.bl.x / w).coerceIn(0f, 1f), (q.bl.y / h).coerceIn(0f, 1f),
+                                                )
+                                            } else {
+                                                null
+                                            }
+                                        } finally {
+                                            thumb.recycle()
+                                        }
+                                    }
+                                    container.scanSessionStore.addPage(
+                                        tempSession,
+                                        io.github.syedmsidsm.smscanner.data.files.ScanSessionPage(
+                                            id = pageId,
+                                            fileName = destFile.name,
+                                            capturedAt = System.currentTimeMillis(),
+                                            blurry = false,
+                                            corners = edgeRes,
+                                            edgeConfidence = if (edgeRes != null) 0.9f else 0f,
+                                            unsure = edgeRes == null,
+                                        ),
+                                    )
+                                    tempSession.sessionId to pageId
+                                }
+                                hiddenBookSpreadsForCrop = bookSpreads
+                                pendingBookCropSessionId = sid
+                                pendingBookCropIndex = idx
+                                activeBookSpreads.value = null
+                                navController.navigate("crop/$sid/$pid")
+                            }
+                        },
                         onContinue = { adjustedSpreads, folds, rtl ->
                             scope.launch {
                                 val pages = withContext(Dispatchers.IO) {
