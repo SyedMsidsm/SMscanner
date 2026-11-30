@@ -1,5 +1,8 @@
 package io.github.syedmsidsm.smscanner.domain.translate
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
@@ -15,7 +18,7 @@ import kotlin.coroutines.resumeWithException
  * GitHub-flavor on-device translator backed by Google ML Kit Translate (SPEC 5.4, Block 20).
  * Downloads each language model (~30 MB) once on-device; after that, translation runs 100% offline.
  */
-class FlavorTranslator : DocumentTranslator {
+class FlavorTranslator(private val appContext: Context) : DocumentTranslator {
 
     override val isAvailable: Boolean = true
 
@@ -30,7 +33,20 @@ class FlavorTranslator : DocumentTranslator {
     }.getOrDefault(emptySet())
 
     override suspend fun downloadLanguage(lang: TranslateLang, wifiOnly: Boolean): Result<Unit> = runCatching {
+        // Fail fast if Wi-Fi-only is enabled but the phone is currently on metered/mobile data
+        if (wifiOnly && !hasUnmeteredWifi()) {
+            error("Wi-Fi required: connect to Wi-Fi or allow mobile data")
+        }
         val model = TranslateRemoteModel.Builder(lang.toMlKitCode()).build()
+        val alreadyDownloaded = runCatching {
+            modelManager.isModelDownloaded(model).awaitResult()
+        }.getOrDefault(false)
+        if (alreadyDownloaded) return@runCatching Unit
+
+        // Cancel any stale pending DownloadManager job (e.g. a previous Wi-Fi-only request)
+        // so ML Kit enqueues a fresh download with the current wifiOnly / mobile-data conditions.
+        runCatching { modelManager.deleteDownloadedModel(model).awaitResult() }
+
         val conditions = DownloadConditions.Builder().apply {
             if (wifiOnly) requireWifi()
         }.build()
@@ -59,6 +75,14 @@ class FlavorTranslator : DocumentTranslator {
         } finally {
             client.close()
         }
+    }
+
+    private fun hasUnmeteredWifi(): Boolean {
+        val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        val net = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(net) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun TranslateLang.toMlKitCode(): String = when (this) {

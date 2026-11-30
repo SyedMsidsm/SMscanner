@@ -45,7 +45,7 @@ class AppContainer(context: Context) {
     }
     val googleScanner: GoogleScanner by lazy { FlavorGoogleScanner() }
     val updateChecker: UpdateChecker by lazy { FlavorUpdateChecker(appContext) }
-    val translator: DocumentTranslator by lazy { FlavorTranslator() }
+    val translator: DocumentTranslator by lazy { FlavorTranslator(appContext) }
     val qrHistoryStore: io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore by lazy {
         io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore(appContext.filesDir)
     }
