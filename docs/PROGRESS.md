@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 19 — Scan tools (19.1–19.5) (🧪 waiting for the owner's test on `v0.19.0-beta.1`)
-- **Current step:** Debug APK installed on Samsung Galaxy S24 Ultra; waiting for owner verification of To text, QR code, ID card, Book, and Collage
-- **Last test version:** `v0.19.0-beta.1` (Block 19 — Scan tools)
+- **Current block:** Block 19 — Scan tools (19.1–19.5) (✅ closed as `v0.19.0`; waiting for owner to say when to start Block 20)
+- **Current step:** Waiting for `"start block 20"`
+- **Last test version:** `v0.19.0` (Block 19 — Scan tools)
 
 ## Owner's phone
 
@@ -43,7 +43,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 16 | Opening and importing files | ✅ | 2026-11-29 | ok now everything works |
 | 17 | Tools tab and Merge | ✅ | 2026-11-30 | works fine |
 | 18 | Organize tools — 18.1 to 18.5 | ✅ | 2026-11-30 | everything works |
-| 19 | Scan tools — 19.1 to 19.5 | 🧪 | | |
+| 19 | Scan tools — 19.1 to 19.5 | ✅ | 2026-11-30 | everything works |
 | 20 | Translate | ⬜ | | |
 | 21 | Convert to PDF — 21.1 to 21.5 | ⬜ | | |
 | 22 | Convert from PDF — 22.1 to 22.6 | ⬜ | | |
@@ -478,11 +478,12 @@ Each block adds its own section here when it starts: the checklist of elements f
   - [x] 5 layouts (`2 up`, `2 side`, `3 grid`, `4 grid`, `6 grid`), 3 spacing choices (`No gap`, `Small`, `Medium`), and saves as a single A4 page document
 - **Tools icons:** All 5 Scan tools (`ID card`, `Book`, `QR code`, `To text`, `Collage`) use exact `AllTools.html` SVG paths via `PathParser`
 
-**Verification (`v0.19.0-beta.1`):**
+**Verification (`v0.19.0`):**
 - `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (88/88 tests including `Block19ScanToolsTest`)
 - `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
-- `assembleGithubRelease`: **PASS** (`52.00 MB`)
-- `assembleFdroidRelease`: **PASS** (`42.67 MB`, `FDROID_CLEAN=PASS`)
+- `assembleGithubRelease`: **PASS** (`52.02 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.69 MB`, `FDROID_CLEAN=PASS`)
+- Owner tested on Samsung Galaxy S24 Ultra and confirmed **"everything works"** (with final ±15° landscape hysteresis + Book EMA smoothing installed).
 
 ## Log
 
@@ -519,3 +520,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-29 | Closed Block 16 (`v0.16.0`). Built **Opening and importing files** (`FileViewerActivity`, `FileViewerScreen`, `ExternalFileSession`, `IncomingFileValidator`, `Block16ImportViewerTest`, `docs/benchmarks/pdf-viewer-2026-11-29.md`, `docs/security/block-16.md`): Open-with & Share-to for PDFs and images with S5/S14 magic-byte + 100 MB + 500-page guards, Android `PdfRenderer` + `PdfBox-Android` engine, pinch-to-zoom + smooth swipe & page jump, Find with text-PDF word boxes and offline OCR fallback, Share (top bar + `⋮`), File details, Password prompt, Couldn't-open dialog, `+ ADD TO SMSCANNER` (`IMPORT_PDF`/`IMPORT_IMAGES` with `OPEN` jump), and PDF support in Camera's Import Files (51.75 MB GitHub / 42.42 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok now everything works"). Merged `block-16-import-files` into `main` and tagged `v0.16.0`. Waiting for owner to say when to start Block 17. |
 | 2026-11-30 | Closed Block 17 (`v0.17.0`). Built **Tools tab and Merge** (`ToolCatalog`, `MergeEngine`, `ToolFlowComponents`, `ToolsScreen`, `Block17ToolsMergeTest`): Holo `DOCS | TOOLS` bottom bar, built-only Tools tab (`Scan to PDF`, `Merge`, `Edit PDF`) matching `AllTools.png` icons, synonym tool search (`combine` → Merge), reusable common tool flow (Source dialog, tap-in-order picker, progress + Cancel rollback, Done dialog with Share/Open), lossless SMscanner doc merge + text-preserving PdfBox phone-PDF merge with `+ Add document`/`+ Add PDF` on the Order screen, and `MERGE` in Home's select bar (51.80 MB GitHub / 42.47 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("works fine"). Merged `block-17-tools-merge` into `main` and tagged `v0.17.0`. Waiting for owner to say when to start Block 18. |
 | 2026-11-30 | Closed Block 18 (`v0.18.0`). Built **Organize tools 18.1–18.5** (`OrganizeOps`, `OrganizeEngine`, `OrganizeToolsUi`, `Block18OrganizeToolsTest`): Split (ranges with red `"Pages go from 1 to N"` validation, every N, every page, live `RESULT` list), Remove pages, Extract pages, Organize pages (drag-to-reorder, `ROTATE · BLANK PAGE · DUPLICATE · DELETE`), and Rotate (`ALL`/`CHOSEN PAGES`, `LEFT 90° | RIGHT 90° | 180°`, lossless phone-PDF rotation attribute), exact `AllTools.html` SVG icons, collision-safe `Documents/SMscanner` saving + one-tap `+ ADD TO SMSCANNER` (51.86 MB GitHub / 42.52 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-18-organize-tools` into `main` and tagged `v0.18.0`. Waiting for owner to say when to start Block 19. |
+| 2026-11-30 | Closed Block 19 (`v0.19.0`). Built **Scan tools 19.1–19.5** (`QrParser`, `QrDecoder`, `QrHistoryStore`, `ScanToolsEngine`, `ScanToolsUi`, `Block19ScanToolsTest`): **To text** (auto-cropped offline OCR with `ReadTextWorker`-grade preprocessing opening straight in Text view), **QR code** (live ZXing 3.5.3 + decode from gallery picture, safe `QrParser`, Wi-Fi/Phone/Email/SMS/Geo/Contact/Plain text cards, persistent `QR history`), **ID card** (ISO ID-1 framing guide + tight card crop placed at real 85.6 × 54 mm size on one A4 page or two pages, auto-tagged `ID Card`), **Book** (live DocAligner edge detection + landscape-rotating spine guide with ±15° hysteresis smoothing, perspective warp, `CROP` & `ROTATE 90°`, 1:1 tap-or-drag fold split, LTR/RTL order), **Collage** (5 layouts, portrait/landscape, rounded corners, 5 background colours, spacing, per-slot drag/zoom/rotate/fill-fit/swap/add/remove, plus Document bottom-bar button), `BackHandler` on all Scan tool screens, and upgraded `CropScreen` full-bleed direct corner tracking (52.02 MB GitHub / 42.69 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-19-scan-tools` into `main` and tagged `v0.19.0`. Waiting for owner to say when to start Block 20. |

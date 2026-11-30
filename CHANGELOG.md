@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.19.0 (Block 19 — Scan Tools: To Text, QR Code, ID Card, Book, Collage)
+
+- Closed Block 19 (19.1–19.5) after owner verification on Samsung Galaxy S24 Ultra: **To text** (auto-cropped offline OCR with `ReadTextWorker`-grade preprocessing opening straight in Text view), **QR code** (live ZXing + decode from gallery picture, safe `QrParser`, Wi-Fi/Phone/Email/SMS/Geo/Contact/Plain text cards, persistent `QR history`), **ID card** (ISO ID-1 framing guide + tight card crop placed at real 85.6 × 54 mm size on one A4 page or two pages, auto-tagged `ID Card`), **Book** (live DocAligner edge detection + landscape-rotating spine guide with hysteresis smoothing, perspective warp, `CROP` & `ROTATE 90°`, 1:1 tap-or-drag fold split, LTR/RTL order), **Collage** (5 layouts, portrait/landscape, rounded corners, 5 background colours, spacing, and per-slot drag/zoom/rotate/fill-fit/swap/add/remove), `BackHandler` on all Scan tool screens, and upgraded `CropScreen` full-bleed direct corner tracking.
+
 ## 0.19.0-beta.1 (Block 19 — Scan Tools: To Text, QR Code, ID Card, Book, Collage)
 
 - Enabled all 5 camera modes (`Book · To Text · Docs · ID Card · QR Code`) and added all 5 Scan tiles (`ID card`, `Book`, `QR code`, `To text`, `Collage`) in Tools with exact `AllTools.html` SVG icons.

@@ -194,20 +194,21 @@ fun CameraScreen(
         val listener = object : OrientationEventListener(context) {
             override fun onOrientationChanged(orientation: Int) {
                 if (orientation == ORIENTATION_UNKNOWN) return
+                // ±15° hysteresis deadband around 45°/135°/225°/315° stops landscape/portrait flicker when tilted flat over a book
                 when {
-                    orientation >= 315 || orientation < 45 -> {
+                    orientation >= 330 || orientation < 30 -> {
                         surfaceRotation = Surface.ROTATION_0
                         targetIconRotation = 0f
                     }
-                    orientation in 45 until 135 -> {
+                    orientation in 60 until 120 -> {
                         surfaceRotation = Surface.ROTATION_270
                         targetIconRotation = -90f
                     }
-                    orientation in 135 until 225 -> {
+                    orientation in 150 until 210 -> {
                         surfaceRotation = Surface.ROTATION_180
                         targetIconRotation = 180f
                     }
-                    else -> {
+                    orientation in 240 until 300 -> {
                         surfaceRotation = Surface.ROTATION_90
                         targetIconRotation = 90f
                     }
@@ -574,8 +575,8 @@ fun CameraScreen(
                                         val prev = smoothedQuad!!
                                         val maxDelta = maxQuadDelta(prev, rawQuad)
                                         when {
-                                            // Deadband: ignore tiny sub-percent noise so outline stays rock-steady
-                                            maxDelta < 0.008f -> {
+                                            // Deadband: ignore tiny sub-percent noise (slightly wider in Book/landscape for steady spine tracking)
+                                            maxDelta < (if (activeMode == CameraScanMode.BOOK) 0.015f else 0.008f) -> {
                                                 pendingJumpQuad = null
                                                 prev
                                             }
@@ -584,7 +585,7 @@ fun CameraScreen(
                                                 val cand = pendingJumpQuad
                                                 if (cand != null && maxQuadDelta(cand, rawQuad) < 0.08f) {
                                                     pendingJumpQuad = null
-                                                    smoothQuad(prev, rawQuad, alpha = 0.40f)
+                                                    smoothQuad(prev, rawQuad, alpha = 0.35f)
                                                 } else {
                                                     pendingJumpQuad = rawQuad
                                                     prev
@@ -592,7 +593,11 @@ fun CameraScreen(
                                             }
                                             else -> {
                                                 pendingJumpQuad = null
-                                                val alpha = if (maxDelta > 0.04f) 0.36f else 0.22f
+                                                val alpha = when {
+                                                    activeMode == CameraScanMode.BOOK -> 0.18f
+                                                    maxDelta > 0.04f -> 0.36f
+                                                    else -> 0.22f
+                                                }
                                                 smoothQuad(prev, rawQuad, alpha = alpha)
                                             }
                                         }
