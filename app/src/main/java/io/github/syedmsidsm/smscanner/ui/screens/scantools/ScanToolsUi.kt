@@ -18,9 +18,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -629,7 +631,8 @@ fun BookSplitScreen(
         mutableStateOf(spreads.map { ScanToolsEngine.detectBookFoldFraction(it) })
     }
     var rightToLeft by remember { mutableStateOf(false) }
-    var boxWidthPx by remember { mutableFloatStateOf(1f) }
+    var isSaving by remember { mutableStateOf(false) }
+    var areaSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
 
     BackHandler(onBack = onBack)
 
@@ -665,7 +668,7 @@ fun BookSplitScreen(
                 text = stringResource(R.string.scan_book_rotate),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
                 modifier = Modifier
-                    .clickable {
+                    .clickable(enabled = !isSaving) {
                         val rotated = ScanToolsEngine.rotateBitmap90(spread)
                         workingSpreads = workingSpreads.toMutableList().also { it[currentIdx] = rotated }
                         folds = folds.toMutableList().also { it[currentIdx] = ScanToolsEngine.detectBookFoldFraction(rotated) }
@@ -687,41 +690,66 @@ fun BookSplitScreen(
         }
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
 
-        // Spread + draggable green fold line
+        // Full-fit spread + 1:1 tap-or-drag green fold line (works identically for landscape & portrait spreads)
         Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .background(Color(0xFF1F1C18))
-                .padding(16.dp),
+                .onSizeChanged { areaSize = it },
             contentAlignment = Alignment.Center,
         ) {
-            val ratio = (spread.width.toFloat() / spread.height.coerceAtLeast(1).toFloat()).coerceIn(0.5f, 2.2f)
+            val padPx = with(density) { 16.dp.toPx() }
+            val availW = (areaSize.width.toFloat() - 2f * padPx).coerceAtLeast(1f)
+            val availH = (areaSize.height.toFloat() - 2f * padPx).coerceAtLeast(1f)
+            val imgAspect = spread.width.toFloat() / spread.height.coerceAtLeast(1).toFloat()
+            val availAspect = availW / availH
+            val dispW: Float
+            val dispH: Float
+            if (imgAspect > availAspect) {
+                dispW = availW
+                dispH = availW / imgAspect
+            } else {
+                dispH = availH
+                dispW = availH * imgAspect
+            }
+            val leftOff = (areaSize.width.toFloat() - dispW) * 0.5f
+            val topOff = (areaSize.height.toFloat() - dispH) * 0.5f
+
             Box(
                 modifier = Modifier
-                    .aspectRatio(ratio)
-                    .onSizeChanged { boxWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                    .pointerInput(currentIdx, spread) {
-                        detectHorizontalDragGestures { change, dragAmount ->
-                            change.consume()
-                            val updated = (folds[currentIdx] + dragAmount / boxWidthPx).coerceIn(0.2f, 0.8f)
-                            folds = folds.toMutableList().also { it[currentIdx] = updated }
+                    .fillMaxSize()
+                    .pointerInput(currentIdx, spread, areaSize) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            fun setFoldFromX(px: Float) {
+                                val next = ((px - leftOff) / dispW.coerceAtLeast(1f)).coerceIn(0.15f, 0.85f)
+                                folds = folds.toMutableList().also { it[currentIdx] = next }
+                            }
+                            down.consume()
+                            setFoldFromX(down.position.x)
+                            drag(down.id) { change ->
+                                change.consume()
+                                setFoldFromX(change.position.x)
+                            }
                         }
                     },
             ) {
                 Image(
                     bitmap = spread.asImageBitmap(),
                     contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
-                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
                 )
-                // Dashed vertical green fold line
+                // Dashed vertical green fold line + border around spread
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val x = size.width * currentFold
+                    val foldX = leftOff + dispW * currentFold
                     drawLine(
                         color = ScanGreen,
-                        start = Offset(x, 0f),
-                        end = Offset(x, size.height),
+                        start = Offset(foldX, topOff),
+                        end = Offset(foldX, topOff + dispH),
                         strokeWidth = 3.dp.toPx(),
                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
                     )
@@ -730,8 +758,12 @@ fun BookSplitScreen(
                 val handleRadiusPx = with(density) { 18.dp.toPx() }
                 Box(
                     modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .offset { IntOffset((boxWidthPx * currentFold - handleRadiusPx).roundToInt(), 0) }
+                        .offset {
+                            IntOffset(
+                                (leftOff + dispW * currentFold - handleRadiusPx).roundToInt(),
+                                (topOff + dispH * 0.5f - handleRadiusPx).roundToInt(),
+                            )
+                        }
                         .size(36.dp)
                         .clip(CircleShape)
                         .background(ScanGreen),
@@ -739,19 +771,37 @@ fun BookSplitScreen(
                 ) {
                     BasicText("⋮⋮", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0A0A0A)))
                 }
-            }
-
-            // A & B page order badges
-            Row(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                val leftBadge = if (rightToLeft) "B" else "A"
-                val rightBadge = if (rightToLeft) "A" else "B"
-                Box(modifier = Modifier.size(28.dp).background(ScanGreen), contentAlignment = Alignment.Center) {
+                // Page A & B badges centered on the left and right halves of the spread
+                val badgeHalfPx = with(density) { 15.dp.toPx() }
+                val leftBadge = if (rightToLeft) "2" else "1"
+                val rightBadge = if (rightToLeft) "1" else "2"
+                val badgeY = (topOff + dispH - with(density) { 42.dp.toPx() }).roundToInt()
+                Box(
+                    modifier = Modifier
+                        .offset {
+                            IntOffset(
+                                (leftOff + dispW * currentFold * 0.5f - badgeHalfPx).roundToInt(),
+                                badgeY,
+                            )
+                        }
+                        .size(30.dp)
+                        .background(ScanGreen),
+                    contentAlignment = Alignment.Center,
+                ) {
                     BasicText(leftBadge, style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0A0A0A)))
                 }
-                Box(modifier = Modifier.size(28.dp).background(ScanGreen), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .offset {
+                            IntOffset(
+                                (leftOff + dispW * (currentFold + (1f - currentFold) * 0.5f) - badgeHalfPx).roundToInt(),
+                                badgeY,
+                            )
+                        }
+                        .size(30.dp)
+                        .background(ScanGreen),
+                    contentAlignment = Alignment.Center,
+                ) {
                     BasicText(rightBadge, style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0A0A0A)))
                 }
             }
@@ -775,12 +825,15 @@ fun BookSplitScreen(
                 .fillMaxWidth()
                 .height(54.dp)
                 .background(c.actionBar)
-                .clickable { onContinue(workingSpreads, folds, rightToLeft) },
+                .clickable(enabled = !isSaving) {
+                    isSaving = true
+                    onContinue(workingSpreads, folds, rightToLeft)
+                },
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicText(
-                text = "✓  ${stringResource(R.string.scan_book_continue, workingSpreads.size * 2)}",
+                text = if (isSaving) "…" else "✓  ${stringResource(R.string.scan_book_continue, workingSpreads.size * 2)}",
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ScanGreen),
             )
         }

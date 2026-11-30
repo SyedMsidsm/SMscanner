@@ -1022,17 +1022,40 @@ fun CameraScreen(
                         }
                     }
 
-                    // Dedicated vertical dashed centre spine guide for Book mode
+                    // Dedicated dashed centre spine guide for Book mode (rotates automatically when phone is held in landscape)
                     if (activeMode == CameraScanMode.BOOK) {
+                        val isLandscapeHeld = surfaceRotation == Surface.ROTATION_90 || surfaceRotation == Surface.ROTATION_270
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val cx = size.width * 0.5f
-                            drawLine(
-                                color = Color(0xFF33D69B),
-                                start = Offset(cx, 0f),
-                                end = Offset(cx, size.height),
-                                strokeWidth = 2.5.dp.toPx(),
-                                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f)),
+                            val padX = size.width * 0.05f
+                            val padY = size.height * 0.05f
+                            val boxW = size.width - 2f * padX
+                            val boxH = size.height - 2f * padY
+                            drawRect(
+                                color = Color(0x8033D69B),
+                                topLeft = Offset(padX, padY),
+                                size = androidx.compose.ui.geometry.Size(boxW, boxH),
+                                style = Stroke(width = 1.5.dp.toPx()),
                             )
+                            val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+                            if (isLandscapeHeld) {
+                                val cy = size.height * 0.5f
+                                drawLine(
+                                    color = Color(0xFF33D69B),
+                                    start = Offset(padX, cy),
+                                    end = Offset(size.width - padX, cy),
+                                    strokeWidth = 3.dp.toPx(),
+                                    pathEffect = dash,
+                                )
+                            } else {
+                                val cx = size.width * 0.5f
+                                drawLine(
+                                    color = Color(0xFF33D69B),
+                                    start = Offset(cx, padY),
+                                    end = Offset(cx, size.height - padY),
+                                    strokeWidth = 3.dp.toPx(),
+                                    pathEffect = dash,
+                                )
+                            }
                         }
                     }
 
