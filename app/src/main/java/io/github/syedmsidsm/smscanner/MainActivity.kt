@@ -381,12 +381,12 @@ class MainActivity : FragmentActivity() {
                             ).show()
                             return@launch
                         }
-                        translateOrigDoc = doc
-                        translateOrigPages = pages
                         translateSourceLang = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
                             .detectSourceLanguage(pages.map { it.ocrLangs }, combinedText)
                         translateTargetLang = null
                         translateMissingPacks = emptyList()
+                        translateOrigPages = pages
+                        translateOrigDoc = doc
                     }
                 }
 

@@ -70,27 +70,43 @@ fun TranslateToDialog(
             } else {
                 stringResource(R.string.translate_from_sub_many, sourceLang.displayName, pageCount)
             }
+            BasicText(
+                text = pagesText,
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = c.secondaryText),
+                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 6.dp),
+            )
+            // Explicit FROM language chips so user can see & switch source language in 1 tap
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        val list = TranslateLang.entries
-                        val next = list[(list.indexOf(sourceLang) + 1) % list.size]
-                        onSourceLangChange(next)
-                    }
-                    .padding(horizontal = 18.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                BasicText(
-                    text = pagesText,
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = c.secondaryText),
-                    modifier = Modifier.weight(1f),
-                )
-                BasicText(
-                    text = "CHANGE",
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = TranslateGreen),
-                )
+                for (lang in TranslateLang.entries) {
+                    val isSrc = lang == sourceLang
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .background(if (isSrc) Color(0xFF13261F) else Color.Transparent)
+                            .border(1.dp, if (isSrc) TranslateGreen else c.divider)
+                            .clickable { onSourceLangChange(lang) }
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = lang.displayName,
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontSize = 11.5.sp,
+                                fontWeight = if (isSrc) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSrc) TranslateGreen else c.secondaryText,
+                            ),
+                        )
+                    }
+                }
             }
+            Spacer(modifier = Modifier.height(6.dp))
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
 
             for (lang in TranslateLang.entries) {
                 val isSource = lang == sourceLang

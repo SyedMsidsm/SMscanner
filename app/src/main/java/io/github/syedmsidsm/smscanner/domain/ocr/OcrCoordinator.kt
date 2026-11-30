@@ -16,11 +16,9 @@ class OcrCoordinator(context: Context) {
 
     suspend fun recognize(bitmap: Bitmap, languages: Set<OcrLanguage>): OcrResult {
         val activeLangs = languages.ifEmpty { setOf(OcrLanguage.ENGLISH) }
-        if (activeLangs == setOf(OcrLanguage.ENGLISH)) {
-            val mlKit = latinProvider.createOrNull()
-            if (mlKit != null && mlKit.isReady(activeLangs)) {
-                return mlKit.recognize(bitmap, activeLangs)
-            }
+        val mlKit = if (OcrLanguage.ENGLISH in activeLangs) latinProvider.createOrNull() else null
+        if (activeLangs == setOf(OcrLanguage.ENGLISH) && mlKit != null && mlKit.isReady(activeLangs)) {
+            return mlKit.recognize(bitmap, activeLangs)
         }
         val tessRoot = modelStore.ensureModelsExtracted()
         val tess = TesseractOcrEngine(
@@ -28,6 +26,22 @@ class OcrCoordinator(context: Context) {
             displayName = "Tesseract 5 Fast",
             dataRoot = tessRoot,
         )
-        return tess.recognize(bitmap, activeLangs)
+        val tessRes = tess.recognize(bitmap, activeLangs)
+
+        // When English is enabled alongside Urdu/Arabic/Kannada, Tesseract multi-lang can hallucinate
+        // non-Latin glyphs on pure English pages. Cross-check with ML Kit Latin when available.
+        if (mlKit != null && mlKit.isReady(setOf(OcrLanguage.ENGLISH))) {
+            val nonLatinCount = tessRes.text.count { ch ->
+                ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' || ch in '\u0C80'..'\u0CFF'
+            }
+            val tessLatinCount = tessRes.text.count { it in 'A'..'Z' || it in 'a'..'z' }
+            if (tessLatinCount >= nonLatinCount) {
+                val mlRes = runCatching { mlKit.recognize(bitmap, setOf(OcrLanguage.ENGLISH)) }.getOrNull()
+                if (mlRes != null && mlRes.text.count { it in 'A'..'Z' || it in 'a'..'z' } >= tessLatinCount) {
+                    return mlRes
+                }
+            }
+        }
+        return tessRes
     }
 }
