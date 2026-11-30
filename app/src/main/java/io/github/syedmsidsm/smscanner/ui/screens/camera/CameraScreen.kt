@@ -135,10 +135,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+enum class CameraScanMode { BOOK, TO_TEXT, DOCS, ID_CARD, QR_CODE }
 
 private enum class FlashOption { AUTO, ON, OFF, TORCH }
 private enum class CameraMenu { FLASH, PHOTO_SIZE, FILTER, SETTINGS }
@@ -164,6 +167,11 @@ fun CameraScreen(
     onRetakeDone: (sessionId: String) -> Unit = {},
     onCancelRetake: (sessionId: String) -> Unit = {},
     sharedEdgeFinder: DocAlignerEdgeFinder? = null,
+    initialMode: CameraScanMode = CameraScanMode.DOCS,
+    onQrScanned: (raw: String, source: String) -> Unit = { _, _ -> },
+    onToTextCaptured: (photoFile: File) -> Unit = {},
+    onIdCardCaptured: (frontFile: File, backFile: File?) -> Unit = { _, _ -> },
+    onBookSpreadsCaptured: (spreadFiles: List<Pair<File, File>>) -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -186,20 +194,21 @@ fun CameraScreen(
         val listener = object : OrientationEventListener(context) {
             override fun onOrientationChanged(orientation: Int) {
                 if (orientation == ORIENTATION_UNKNOWN) return
+                // ±15° hysteresis deadband around 45°/135°/225°/315° stops landscape/portrait flicker when tilted flat over a book
                 when {
-                    orientation >= 315 || orientation < 45 -> {
+                    orientation >= 330 || orientation < 30 -> {
                         surfaceRotation = Surface.ROTATION_0
                         targetIconRotation = 0f
                     }
-                    orientation in 45 until 135 -> {
+                    orientation in 60 until 120 -> {
                         surfaceRotation = Surface.ROTATION_270
                         targetIconRotation = -90f
                     }
-                    orientation in 135 until 225 -> {
+                    orientation in 150 until 210 -> {
                         surfaceRotation = Surface.ROTATION_180
                         targetIconRotation = 180f
                     }
-                    else -> {
+                    orientation in 240 until 300 -> {
                         surfaceRotation = Surface.ROTATION_90
                         targetIconRotation = 90f
                     }
@@ -246,6 +255,11 @@ fun CameraScreen(
     var lastThumbBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var activeMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
+    var idCardFrontPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var qrFired by remember { mutableStateOf(false) }
+    var lastQrScanMs by remember { mutableLongStateOf(0L) }
+    var isReadingText by remember { mutableStateOf(false) }
 
     // Reload session whenever returning to Camera from CropScreen or ReviewScreen (activeSessionId survives back-stack disposal)
     LaunchedEffect(activeSessionId) {
@@ -278,6 +292,40 @@ fun CameraScreen(
 
     fun importUris(uris: List<Uri>) {
         if (uris.isEmpty()) return
+        if (activeMode == CameraScanMode.QR_CODE) {
+            scope.launch {
+                val uri = uris.first()
+                val decoded = withContext(Dispatchers.IO) {
+                    val tmp = File(context.cacheDir, "qr_import_${System.currentTimeMillis()}.jpg")
+                    try {
+                        if (ImageOrientation.copyUriToUprightJpeg(context.contentResolver, uri, tmp)) {
+                            val bmp = ImageOrientation.decodeThumbnail(tmp, 1400)
+                            bmp?.let {
+                                try {
+                                    io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder.decodeFromBitmap(it)
+                                } finally {
+                                    it.recycle()
+                                }
+                            }
+                        } else {
+                            null
+                        }
+                    } finally {
+                        tmp.delete()
+                    }
+                }
+                if (!decoded.isNullOrBlank()) {
+                    onQrScanned(decoded, "from a picture")
+                } else {
+                    android.widget.Toast.makeText(
+                        context,
+                        R.string.scan_qr_not_found,
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+            return
+        }
         scope.launch {
             isCapturing = true
             try {
@@ -491,6 +539,18 @@ fun CameraScreen(
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
+                                if (activeMode == CameraScanMode.QR_CODE) {
+                                    if (!qrFired && now - lastQrScanMs >= 220L) {
+                                        lastQrScanMs = now
+                                        val decoded = io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder
+                                            .decodeFromRgbaBuffer(plane.buffer, proxy.width, proxy.height, plane.rowStride)
+                                        if (!decoded.isNullOrBlank()) {
+                                            qrFired = true
+                                            ContextCompat.getMainExecutor(context).execute { onQrScanned(decoded, "camera") }
+                                        }
+                                    }
+                                    return@setAnalyzer
+                                }
                                 val quality = qualityAnalyzer.analyzeRgbaQuality(
                                     rgbaBuffer = plane.buffer,
                                     width = proxy.width,
@@ -515,8 +575,8 @@ fun CameraScreen(
                                         val prev = smoothedQuad!!
                                         val maxDelta = maxQuadDelta(prev, rawQuad)
                                         when {
-                                            // Deadband: ignore tiny sub-percent noise so outline stays rock-steady
-                                            maxDelta < 0.008f -> {
+                                            // Deadband: ignore tiny sub-percent noise (slightly wider in Book/landscape for steady spine tracking)
+                                            maxDelta < (if (activeMode == CameraScanMode.BOOK) 0.015f else 0.008f) -> {
                                                 pendingJumpQuad = null
                                                 prev
                                             }
@@ -525,7 +585,7 @@ fun CameraScreen(
                                                 val cand = pendingJumpQuad
                                                 if (cand != null && maxQuadDelta(cand, rawQuad) < 0.08f) {
                                                     pendingJumpQuad = null
-                                                    smoothQuad(prev, rawQuad, alpha = 0.40f)
+                                                    smoothQuad(prev, rawQuad, alpha = 0.35f)
                                                 } else {
                                                     pendingJumpQuad = rawQuad
                                                     prev
@@ -533,7 +593,11 @@ fun CameraScreen(
                                             }
                                             else -> {
                                                 pendingJumpQuad = null
-                                                val alpha = if (maxDelta > 0.04f) 0.36f else 0.22f
+                                                val alpha = when {
+                                                    activeMode == CameraScanMode.BOOK -> 0.18f
+                                                    maxDelta > 0.04f -> 0.36f
+                                                    else -> 0.22f
+                                                }
                                                 smoothQuad(prev, rawQuad, alpha = alpha)
                                             }
                                         }
@@ -554,7 +618,8 @@ fun CameraScreen(
                                     frameW = 1000,
                                     frameH = 1000,
                                     nowMs = now,
-                                    autoShutterEnabled = autoShutterLatest && !isCapturingLatest && openMenuLatest == null,
+                                    autoShutterEnabled = autoShutterLatest && !isCapturingLatest && openMenuLatest == null &&
+                                        (activeMode == CameraScanMode.DOCS || activeMode == CameraScanMode.TO_TEXT),
                                     quality = quality,
                                     confidence = edgeRes.confidence,
                                 )
@@ -623,6 +688,59 @@ fun CameraScreen(
                         scope.launch {
                             try {
                                 ImageOrientation.bakeUprightJpeg(destFile)
+                                if (activeMode == CameraScanMode.TO_TEXT) {
+                                    isReadingText = true
+                                    val (rawC, _, rawU) = withContext(Dispatchers.IO) {
+                                        detectNormalizedCorners(edgeFinder, destFile)
+                                    }
+                                    val useLive = (rawC == null || rawU) &&
+                                        liveQuadSnapshot != null &&
+                                        !CropGeometry.isCrossedOrInvalid(liveQuadSnapshot)
+                                    val quad = if (useLive) liveQuadSnapshot else CropGeometry.fromNormalizedList(rawC)
+                                    val ocrFile = if (quad != null && !CropGeometry.isCrossedOrInvalid(quad) && !CropGeometry.isFullPhoto(quad)) {
+                                        val warped = scanSessionStore.croppedPageFile(current.sessionId, pageId)
+                                        val ok = withContext(Dispatchers.IO) { PerspectiveWarper.warpToFile(destFile, warped, quad) }
+                                        if (ok) warped else destFile
+                                    } else {
+                                        destFile
+                                    }
+                                    onToTextCaptured(ocrFile)
+                                    return@launch
+                                }
+                                if (activeMode == CameraScanMode.ID_CARD) {
+                                    withContext(Dispatchers.IO) {
+                                        io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                            .cropIdCardToGuideFrame(destFile)
+                                    }
+                                    val prevFront = idCardFrontPath
+                                    if (prevFront == null) {
+                                        idCardFrontPath = destFile.absolutePath
+                                        android.widget.Toast.makeText(context, R.string.camera_id_front_captured, android.widget.Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        idCardFrontPath = null
+                                        onIdCardCaptured(File(prevFront), destFile)
+                                    }
+                                    return@launch
+                                }
+                                if (activeMode == CameraScanMode.BOOK) {
+                                    val (rawC, _, rawU) = withContext(Dispatchers.IO) {
+                                        detectNormalizedCorners(edgeFinder, destFile)
+                                    }
+                                    val rotatedLive = liveQuadSnapshot?.let { rotateQuadForSurfaceRotation(it, surfaceRotation) }
+                                    val useLive = (rawC == null || rawU) &&
+                                        rotatedLive != null &&
+                                        !CropGeometry.isCrossedOrInvalid(rotatedLive)
+                                    val quad = if (useLive) rotatedLive else CropGeometry.fromNormalizedList(rawC)
+                                    val spreadFile = if (quad != null && !CropGeometry.isCrossedOrInvalid(quad) && !CropGeometry.isFullPhoto(quad)) {
+                                        val warped = scanSessionStore.croppedPageFile(current.sessionId, pageId)
+                                        val ok = withContext(Dispatchers.IO) { PerspectiveWarper.warpToFile(destFile, warped, quad) }
+                                        if (ok) warped else destFile
+                                    } else {
+                                        destFile
+                                    }
+                                    onBookSpreadsCaptured(listOf(destFile to spreadFile))
+                                    return@launch
+                                }
                                 val (rawCorners, rawConf, rawUnsure) = withContext(Dispatchers.IO) {
                                     detectNormalizedCorners(edgeFinder, destFile)
                                 }
@@ -855,51 +973,133 @@ fun CameraScreen(
                         }
                     }
 
-                    // Live 120 Hz interpolated green page outline with FILL_CENTER aspect-ratio mapping (SPEC Block 3 step 5)
-                    liveQuad?.let { q ->
-                        val animSpec = tween<Offset>(durationMillis = 90)
-                        val animTl by animateOffsetAsState(Offset(q.tl.x, q.tl.y), animationSpec = animSpec, label = "tl")
-                        val animTr by animateOffsetAsState(Offset(q.tr.x, q.tr.y), animationSpec = animSpec, label = "tr")
-                        val animBr by animateOffsetAsState(Offset(q.br.x, q.br.y), animationSpec = animSpec, label = "br")
-                        val animBl by animateOffsetAsState(Offset(q.bl.x, q.bl.y), animationSpec = animSpec, label = "bl")
+                    // Live 120 Hz interpolated green page outline (Docs, To Text & Book modes)
+                    if (activeMode == CameraScanMode.DOCS || activeMode == CameraScanMode.TO_TEXT || activeMode == CameraScanMode.BOOK) {
+                        val isLandscapeHeld = surfaceRotation == Surface.ROTATION_90 || surfaceRotation == Surface.ROTATION_270
+                        liveQuad?.let { q ->
+                            val animSpec = tween<Offset>(durationMillis = 90)
+                            val animTl by animateOffsetAsState(Offset(q.tl.x, q.tl.y), animationSpec = animSpec, label = "tl")
+                            val animTr by animateOffsetAsState(Offset(q.tr.x, q.tr.y), animationSpec = animSpec, label = "tr")
+                            val animBr by animateOffsetAsState(Offset(q.br.x, q.br.y), animationSpec = animSpec, label = "br")
+                            val animBl by animateOffsetAsState(Offset(q.bl.x, q.bl.y), animationSpec = animSpec, label = "bl")
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val viewAspect = size.width / size.height.coerceAtLeast(1f)
+                                val frameAspect = liveFrameAspect.coerceAtLeast(0.1f)
+                                val scaleX: Float
+                                val scaleY: Float
+                                val offX: Float
+                                val offY: Float
+                                if (frameAspect > viewAspect) {
+                                    scaleY = size.height
+                                    scaleX = size.height * frameAspect
+                                    offX = (size.width - scaleX) * 0.5f
+                                    offY = 0f
+                                } else {
+                                    scaleX = size.width
+                                    scaleY = size.width / frameAspect
+                                    offX = 0f
+                                    offY = (size.height - scaleY) * 0.5f
+                                }
+                                fun mapPt(p: Offset) = Offset(offX + p.x * scaleX, offY + p.y * scaleY)
+                                val pts = listOf(mapPt(animTl), mapPt(animTr), mapPt(animBr), mapPt(animBl))
+                                val path = Path().apply {
+                                    moveTo(pts[0].x, pts[0].y)
+                                    lineTo(pts[1].x, pts[1].y)
+                                    lineTo(pts[2].x, pts[2].y)
+                                    lineTo(pts[3].x, pts[3].y)
+                                    close()
+                                }
+                                drawPath(path, color = Color(0x2633D69B))
+                                drawPath(
+                                    path,
+                                    color = Color(0xFF33D69B),
+                                    style = Stroke(width = 2.5.dp.toPx(), join = StrokeJoin.Round),
+                                )
+                                for (p in pts) {
+                                    drawCircle(color = Color(0xFF33D69B), radius = 4.5.dp.toPx(), center = p)
+                                }
+                                // In Book mode, draw the dashed green spine line right down the middle of the detected book quad
+                                if (activeMode == CameraScanMode.BOOK) {
+                                    val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+                                    val (s1, s2) = if (isLandscapeHeld) {
+                                        Offset((pts[0].x + pts[3].x) * 0.5f, (pts[0].y + pts[3].y) * 0.5f) to
+                                            Offset((pts[1].x + pts[2].x) * 0.5f, (pts[1].y + pts[2].y) * 0.5f)
+                                    } else {
+                                        Offset((pts[0].x + pts[1].x) * 0.5f, (pts[0].y + pts[1].y) * 0.5f) to
+                                            Offset((pts[3].x + pts[2].x) * 0.5f, (pts[3].y + pts[2].y) * 0.5f)
+                                    }
+                                    drawLine(
+                                        color = Color(0xFF33D69B),
+                                        start = s1,
+                                        end = s2,
+                                        strokeWidth = 3.dp.toPx(),
+                                        pathEffect = dash,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Dedicated framing guide for ID Card (ISO ID-1 85.6:54) with darkened mask
+                    if (activeMode == CameraScanMode.ID_CARD) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val viewAspect = size.width / size.height.coerceAtLeast(1f)
-                            val frameAspect = liveFrameAspect.coerceAtLeast(0.1f)
-                            val scaleX: Float
-                            val scaleY: Float
-                            val offX: Float
-                            val offY: Float
-                            if (frameAspect > viewAspect) {
-                                // Analysis frame is wider than viewfinder; FILL_CENTER crops left/right
-                                scaleY = size.height
-                                scaleX = size.height * frameAspect
-                                offX = (size.width - scaleX) * 0.5f
-                                offY = 0f
-                            } else {
-                                // Analysis frame is taller than viewfinder; FILL_CENTER crops top/bottom
-                                scaleX = size.width
-                                scaleY = size.width / frameAspect
-                                offX = 0f
-                                offY = (size.height - scaleY) * 0.5f
-                            }
-                            fun mapPt(p: Offset) = Offset(offX + p.x * scaleX, offY + p.y * scaleY)
-                            val pts = listOf(mapPt(animTl), mapPt(animTr), mapPt(animBr), mapPt(animBl))
-                            val path = Path().apply {
-                                moveTo(pts[0].x, pts[0].y)
-                                lineTo(pts[1].x, pts[1].y)
-                                lineTo(pts[2].x, pts[2].y)
-                                lineTo(pts[3].x, pts[3].y)
-                                close()
-                            }
-                            drawPath(path, color = Color(0x2633D69B))
-                            drawPath(
-                                path,
+                            val cardW = size.width * io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine.ID_CARD_GUIDE_WIDTH_FRAC
+                            val cardH = cardW / io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine.ID_CARD_ASPECT
+                            val left = (size.width - cardW) * 0.5f
+                            val top = (size.height - cardH) * 0.5f
+                            val mask = Color.Black.copy(alpha = 0.58f)
+                            drawRect(mask, Offset.Zero, androidx.compose.ui.geometry.Size(size.width, top))
+                            drawRect(mask, Offset(0f, top + cardH), androidx.compose.ui.geometry.Size(size.width, size.height - (top + cardH)))
+                            drawRect(mask, Offset(0f, top), androidx.compose.ui.geometry.Size(left, cardH))
+                            drawRect(mask, Offset(left + cardW, top), androidx.compose.ui.geometry.Size(size.width - (left + cardW), cardH))
+                            drawRect(
                                 color = Color(0xFF33D69B),
-                                style = Stroke(width = 2.5.dp.toPx(), join = StrokeJoin.Round),
+                                topLeft = Offset(left, top),
+                                size = androidx.compose.ui.geometry.Size(cardW, cardH),
+                                style = Stroke(width = 2.5.dp.toPx()),
                             )
-                            for (p in pts) {
-                                drawCircle(color = Color(0xFF33D69B), radius = 4.5.dp.toPx(), center = p)
+                        }
+                    }
+
+                    // Fallback dashed centre spine guide for Book mode when no book edges are locked yet
+                    if (activeMode == CameraScanMode.BOOK && liveQuad == null) {
+                        val isLandscapeHeld = surfaceRotation == Surface.ROTATION_90 || surfaceRotation == Surface.ROTATION_270
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+                            if (isLandscapeHeld) {
+                                val cy = size.height * 0.5f
+                                drawLine(
+                                    color = Color(0xB333D69B),
+                                    start = Offset(size.width * 0.06f, cy),
+                                    end = Offset(size.width * 0.94f, cy),
+                                    strokeWidth = 2.5.dp.toPx(),
+                                    pathEffect = dash,
+                                )
+                            } else {
+                                val cx = size.width * 0.5f
+                                drawLine(
+                                    color = Color(0xB333D69B),
+                                    start = Offset(cx, size.height * 0.06f),
+                                    end = Offset(cx, size.height * 0.94f),
+                                    strokeWidth = 2.5.dp.toPx(),
+                                    pathEffect = dash,
+                                )
                             }
+                        }
+                    }
+
+                    // Dedicated square viewfinder frame for QR Code mode
+                    if (activeMode == CameraScanMode.QR_CODE) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val boxSide = size.width * 0.64f
+                            val left = (size.width - boxSide) * 0.5f
+                            val top = (size.height - boxSide) * 0.5f
+                            drawRect(
+                                color = Color(0xFF33D69B),
+                                topLeft = Offset(left, top),
+                                size = androidx.compose.ui.geometry.Size(boxSide, boxSide),
+                                style = Stroke(width = 2.5.dp.toPx()),
+                            )
                         }
                     }
 
@@ -914,17 +1114,27 @@ fun CameraScreen(
                         }
                     }
 
-                    // Live guidance & quality hint pill (SPEC Block 3 step 8)
-                    val hintText = when (guidanceHint) {
-                        GuidanceHint.TOO_DARK -> stringResource(R.string.camera_hint_too_dark)
-                        GuidanceHint.GLARE -> stringResource(R.string.camera_hint_glare)
-                        GuidanceHint.BLURRY -> stringResource(R.string.camera_hint_blurry)
-                        GuidanceHint.SEARCHING -> stringResource(R.string.camera_hint_searching)
-                        GuidanceHint.MOVE_CLOSER -> stringResource(R.string.camera_hint_move_closer)
-                        GuidanceHint.MOVE_FARTHER -> stringResource(R.string.camera_hint_move_farther)
-                        GuidanceHint.HOLD_STILL -> stringResource(R.string.camera_hint_hold_still)
-                        GuidanceHint.CAPTURING -> stringResource(R.string.camera_hint_capturing)
-                        GuidanceHint.NONE -> null
+                    // Live guidance & quality hint pill (mode-specific for ID Card, Book, QR Code; Block 3 for Docs/To Text)
+                    val hintText = when {
+                        isReadingText -> stringResource(R.string.camera_hint_reading_text)
+                        activeMode == CameraScanMode.ID_CARD -> if (idCardFrontPath == null) {
+                            stringResource(R.string.camera_hint_id_front)
+                        } else {
+                            stringResource(R.string.camera_hint_id_back)
+                        }
+                        activeMode == CameraScanMode.BOOK -> stringResource(R.string.camera_hint_book_spine)
+                        activeMode == CameraScanMode.QR_CODE -> stringResource(R.string.camera_hint_qr_point)
+                        else -> when (guidanceHint) {
+                            GuidanceHint.TOO_DARK -> stringResource(R.string.camera_hint_too_dark)
+                            GuidanceHint.GLARE -> stringResource(R.string.camera_hint_glare)
+                            GuidanceHint.BLURRY -> stringResource(R.string.camera_hint_blurry)
+                            GuidanceHint.SEARCHING -> stringResource(R.string.camera_hint_searching)
+                            GuidanceHint.MOVE_CLOSER -> stringResource(R.string.camera_hint_move_closer)
+                            GuidanceHint.MOVE_FARTHER -> stringResource(R.string.camera_hint_move_farther)
+                            GuidanceHint.HOLD_STILL -> stringResource(R.string.camera_hint_hold_still)
+                            GuidanceHint.CAPTURING -> stringResource(R.string.camera_hint_capturing)
+                            GuidanceHint.NONE -> null
+                        }
                     }
                     if (hintText != null && openMenu == null) {
                         Box(
@@ -948,23 +1158,42 @@ fun CameraScreen(
                 }
             }
 
-            // Mode strip (36 dp): only Docs shown until other modes' blocks (SPEC Block 2 step 5)
-            Box(
+            // Mode strip (36 dp): all 5 modes active in Block 19 (Book · To Text · Docs · ID Card · QR Code)
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(36.dp)
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center,
+                    .background(Color.Black)
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(
-                    text = stringResource(R.string.camera_mode_docs),
-                    style = TextStyle(
-                        fontFamily = HoloFonts.Roboto,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        color = CameraActiveGreen,
-                    ),
+                val modes = listOf(
+                    CameraScanMode.BOOK to stringResource(R.string.camera_mode_book),
+                    CameraScanMode.TO_TEXT to stringResource(R.string.camera_mode_to_text),
+                    CameraScanMode.DOCS to stringResource(R.string.camera_mode_docs),
+                    CameraScanMode.ID_CARD to stringResource(R.string.camera_mode_id_card),
+                    CameraScanMode.QR_CODE to stringResource(R.string.camera_mode_qr_code),
                 )
+                for ((modeItem, label) in modes) {
+                    val isSel = activeMode == modeItem
+                    BasicText(
+                        text = label,
+                        style = TextStyle(
+                            fontFamily = HoloFonts.Roboto,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 13.sp,
+                            color = if (isSel) CameraActiveGreen else Color(0xFF8E8E8E),
+                        ),
+                        modifier = Modifier
+                            .clickable {
+                                activeMode = modeItem
+                                idCardFrontPath = null
+                                qrFired = false
+                            }
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                    )
+                }
             }
 
             // Bottom bar (84 dp): Box keeps the shutter dead-center regardless of left/right widths
@@ -1084,7 +1313,17 @@ fun CameraScreen(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .clickable(role = Role.Button) {
-                                session?.sessionId?.let(onOpenSessionPhotos)
+                                val s = session
+                                if (activeMode == CameraScanMode.BOOK && s != null && s.pages.isNotEmpty()) {
+                                    val files = s.pages.map { p ->
+                                        val orig = scanSessionStore.pageFile(s.sessionId, p.fileName)
+                                        val disp = scanSessionStore.pageFile(s.sessionId, p.croppedFileName ?: p.fileName)
+                                        orig to disp
+                                    }
+                                    onBookSpreadsCaptured(files)
+                                } else {
+                                    s?.sessionId?.let(onOpenSessionPhotos)
+                                }
                             },
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
@@ -1800,5 +2039,24 @@ private fun detectNormalizedCorners(
         return Triple(norm, res.confidence, res.isUnsure)
     } finally {
         bmp.recycle()
+    }
+}
+
+/**
+ * Rotates a normalized portrait preview [Quad] into the orientation of the upright baked JPEG
+ * when the phone is held sideways (landscape) or upside down.
+ */
+private fun rotateQuadForSurfaceRotation(q: Quad, surfaceRotation: Int): Quad {
+    fun rot(p: QuadPoint): QuadPoint = when (surfaceRotation) {
+        Surface.ROTATION_90 -> QuadPoint((1f - p.y).coerceIn(0f, 1f), p.x.coerceIn(0f, 1f))
+        Surface.ROTATION_270 -> QuadPoint(p.y.coerceIn(0f, 1f), (1f - p.x).coerceIn(0f, 1f))
+        Surface.ROTATION_180 -> QuadPoint((1f - p.x).coerceIn(0f, 1f), (1f - p.y).coerceIn(0f, 1f))
+        else -> p
+    }
+    return when (surfaceRotation) {
+        Surface.ROTATION_90 -> Quad(tl = rot(q.bl), tr = rot(q.tl), br = rot(q.tr), bl = rot(q.br))
+        Surface.ROTATION_270 -> Quad(tl = rot(q.tr), tr = rot(q.br), br = rot(q.bl), bl = rot(q.tl))
+        Surface.ROTATION_180 -> Quad(tl = rot(q.br), tr = rot(q.bl), br = rot(q.tl), bl = rot(q.tr))
+        else -> q
     }
 }

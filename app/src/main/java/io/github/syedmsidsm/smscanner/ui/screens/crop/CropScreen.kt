@@ -9,7 +9,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -192,97 +194,125 @@ fun CropScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Full-width photo area with 8 draggable handles + 2.6x magnifier
-            // Extra horizontal inset + systemGestureExclusion prevents Android's edge-back gesture from stealing side-handle drags
+            // Full-bleed touch container so touches above/outside the top corners still grab cleanly
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 14.dp)
                     .systemGestureExclusion()
                     .onSizeChanged { containerSize = it },
                 contentAlignment = Alignment.Center,
             ) {
                 val bmp = bitmap
                 if (bmp != null && containerSize.width > 0 && containerSize.height > 0) {
+                    val padH = with(density) { 24.dp.toPx() }
+                    val padV = with(density) { 22.dp.toPx() }
                     val imgAspect = bmp.width.toFloat() / bmp.height.coerceAtLeast(1).toFloat()
-                    val boxW = containerSize.width.toFloat()
-                    val boxH = containerSize.height.toFloat()
-                    val boxAspect = boxW / boxH.coerceAtLeast(1f)
+                    val availW = (containerSize.width.toFloat() - 2f * padH).coerceAtLeast(1f)
+                    val availH = (containerSize.height.toFloat() - 2f * padV).coerceAtLeast(1f)
+                    val availAspect = availW / availH
                     val dispW: Float
                     val dispH: Float
-                    if (imgAspect > boxAspect) {
-                        dispW = boxW
-                        dispH = boxW / imgAspect
+                    if (imgAspect > availAspect) {
+                        dispW = availW
+                        dispH = availW / imgAspect
                     } else {
-                        dispH = boxH
-                        dispW = boxH * imgAspect
+                        dispH = availH
+                        dispW = availH * imgAspect
                     }
-                    val leftOff = (boxW - dispW) * 0.5f
-                    val topOff = (boxH - dispH) * 0.5f
+                    val leftOff = (containerSize.width.toFloat() - dispW) * 0.5f
+                    val topOff = (containerSize.height.toFloat() - dispH) * 0.5f
 
-                    val hitRadiusPx = with(density) { 44.dp.toPx() }
+                    val hitRadiusPx = with(density) { 52.dp.toPx() }
+                    val cornerPriorityPx = with(density) { 28.dp.toPx() }
                     val snapRadiusNorm = (with(density) { 8.dp.toPx() } / min(dispW, dispH).coerceAtLeast(1f))
 
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .pointerInput(bmp, containerSize, detectedQuad) {
-                                detectDragGestures(
-                                    onDragStart = { start ->
-                                        // Find nearest of the 8 handles within hitRadiusPx
-                                        var bestHandle: CropHandle? = null
-                                        var bestDist = hitRadiusPx
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val start = down.position
+                                    val corners = listOf(CropHandle.TL, CropHandle.TR, CropHandle.BR, CropHandle.BL)
+                                    var bestHandle: CropHandle? = null
+                                    var bestDist = hitRadiusPx
+                                    // Give corners priority when finger lands close to a corner
+                                    for (h in corners) {
+                                        val pt = CropGeometry.handlePoint(currentQuad, h)
+                                        val d = hypot(start.x - (leftOff + pt.x * dispW), start.y - (topOff + pt.y * dispH))
+                                        if (d < bestDist && d <= cornerPriorityPx) {
+                                            bestDist = d
+                                            bestHandle = h
+                                        }
+                                    }
+                                    if (bestHandle == null) {
                                         for (h in CropHandle.entries) {
                                             val pt = CropGeometry.handlePoint(currentQuad, h)
-                                            val sx = leftOff + pt.x * dispW
-                                            val sy = topOff + pt.y * dispH
-                                            val d = hypot(start.x - sx, start.y - sy)
+                                            val d = hypot(start.x - (leftOff + pt.x * dispW), start.y - (topOff + pt.y * dispH))
                                             if (d < bestDist) {
                                                 bestDist = d
                                                 bestHandle = h
                                             }
                                         }
-                                        activeHandle = bestHandle
-                                    },
-                                    onDrag = { change, dragAmount ->
-                                        val h = activeHandle ?: return@detectDragGestures
+                                    }
+                                    val grabbed = bestHandle ?: return@awaitEachGesture
+                                    down.consume()
+                                    activeHandle = grabbed
+                                    val initPt = CropGeometry.handlePoint(currentQuad, grabbed)
+                                    val grabOffX = start.x - (leftOff + initPt.x * dispW)
+                                    val grabOffY = start.y - (topOff + initPt.y * dispH)
+                                    var prevPos = start
+
+                                    val completed = drag(down.id) { change ->
                                         change.consume()
-                                        val dx = dragAmount.x / dispW.coerceAtLeast(1f)
-                                        val dy = dragAmount.y / dispH.coerceAtLeast(1f)
-                                        // Follow finger 1:1 with zero stickiness during drag; snap cleanly on release
-                                        currentQuad = CropGeometry.dragHandle(
-                                            quad = currentQuad,
-                                            handle = h,
-                                            deltaX = dx,
-                                            deltaY = dy,
-                                            snapTarget = null,
-                                        )
-                                        autoCropOn = !CropGeometry.isFullPhoto(currentQuad)
-                                    },
-                                    onDragEnd = {
-                                        val h = activeHandle
-                                        if (h != null && detectedQuad != null) {
+                                        val pos = change.position
+                                        if (grabbed in corners) {
+                                            val nx = ((pos.x - grabOffX - leftOff) / dispW.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                                            val ny = ((pos.y - grabOffY - topOff) / dispH.coerceAtLeast(1f)).coerceIn(0f, 1f)
+                                            val np = io.github.syedmsidsm.smscanner.domain.scan.QuadPoint(nx, ny)
+                                            currentQuad = when (grabbed) {
+                                                CropHandle.TL -> currentQuad.copy(tl = np)
+                                                CropHandle.TR -> currentQuad.copy(tr = np)
+                                                CropHandle.BR -> currentQuad.copy(br = np)
+                                                CropHandle.BL -> currentQuad.copy(bl = np)
+                                                else -> currentQuad
+                                            }
+                                        } else {
+                                            val dx = (pos.x - prevPos.x) / dispW.coerceAtLeast(1f)
+                                            val dy = (pos.y - prevPos.y) / dispH.coerceAtLeast(1f)
                                             currentQuad = CropGeometry.dragHandle(
                                                 quad = currentQuad,
-                                                handle = h,
-                                                deltaX = 0f,
-                                                deltaY = 0f,
-                                                snapTarget = detectedQuad,
-                                                snapRadius = snapRadiusNorm,
+                                                handle = grabbed,
+                                                deltaX = dx,
+                                                deltaY = dy,
+                                                snapTarget = null,
                                             )
                                         }
-                                        activeHandle = null
-                                    },
-                                    onDragCancel = { activeHandle = null },
-                                )
+                                        prevPos = pos
+                                        autoCropOn = !CropGeometry.isFullPhoto(currentQuad)
+                                    }
+                                    if (completed && detectedQuad != null) {
+                                        currentQuad = CropGeometry.dragHandle(
+                                            quad = currentQuad,
+                                            handle = grabbed,
+                                            deltaX = 0f,
+                                            deltaY = 0f,
+                                            snapTarget = detectedQuad,
+                                            snapRadius = snapRadiusNorm,
+                                        )
+                                    }
+                                    activeHandle = null
+                                }
                             },
                     ) {
                         Image(
                             bitmap = bmp.asImageBitmap(),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 24.dp, vertical = 22.dp),
                         )
 
                         // Crop polygon & 8 handles
@@ -329,7 +359,12 @@ fun CropScreen(
                         val dragging = activeHandle
                         if (dragging != null) {
                             val pt = CropGeometry.handlePoint(currentQuad, dragging)
-                            val loupeAlignment = if (pt.x < 0.5f) Alignment.TopEnd else Alignment.TopStart
+                            val loupeAlignment = when {
+                                pt.y < 0.35f && pt.x < 0.5f -> Alignment.BottomEnd
+                                pt.y < 0.35f -> Alignment.BottomStart
+                                pt.x < 0.5f -> Alignment.TopEnd
+                                else -> Alignment.TopStart
+                            }
                             val imgBmp = remember(bmp) { bmp.asImageBitmap() }
                             Box(
                                 modifier = Modifier

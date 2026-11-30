@@ -133,6 +133,7 @@ fun DocumentScreen(
     onBack: () -> Unit,
     onAddPages: (docId: String) -> Unit,
     onEditDocument: (docId: String) -> Unit = {},
+    onOpenCollage: (docId: String) -> Unit = {},
     onOpenTextView: (docId: String) -> Unit = {},
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
 ) {
@@ -807,6 +808,22 @@ fun DocumentScreen(
                         enabled = localPages.isNotEmpty(),
                         onClick = { onEditDocument(docId) },
                         icon = { PencilIcon(tint = c.textStrong) },
+                    )
+                    DocBottomAction(
+                        label = stringResource(R.string.doc_action_collage),
+                        modifier = Modifier.weight(1f),
+                        enabled = localPages.size >= 2,
+                        onClick = { onOpenCollage(docId) },
+                        icon = {
+                            Canvas(modifier = Modifier.size(20.dp)) {
+                                val sw = 1.6.dp.toPx()
+                                val tint = if (localPages.size >= 2) c.textStrong else c.secondaryText
+                                drawRect(tint, Offset(2f, 2f), Size(size.width * 0.42f, size.height * 0.52f), style = Stroke(sw))
+                                drawRect(tint, Offset(size.width * 0.54f, 2f), Size(size.width * 0.42f, size.height * 0.34f), style = Stroke(sw))
+                                drawRect(tint, Offset(2f, size.height * 0.62f), Size(size.width * 0.42f, size.height * 0.34f), style = Stroke(sw))
+                                drawRect(tint, Offset(size.width * 0.54f, size.height * 0.44f), Size(size.width * 0.42f, size.height * 0.52f), style = Stroke(sw))
+                            }
+                        },
                     )
                     DocBottomAction(
                         label = stringResource(R.string.doc_more),

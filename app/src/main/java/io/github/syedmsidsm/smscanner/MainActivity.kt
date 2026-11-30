@@ -55,7 +55,13 @@ import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
 import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
 import io.github.syedmsidsm.smscanner.ui.screens.benchmark.BenchmarkScreen
+import io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode
 import io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScreen
+import io.github.syedmsidsm.smscanner.ui.screens.scantools.BookSplitScreen
+import io.github.syedmsidsm.smscanner.ui.screens.scantools.CollageScreen
+import io.github.syedmsidsm.smscanner.ui.screens.scantools.IdCardResultScreen
+import io.github.syedmsidsm.smscanner.ui.screens.scantools.QrHistoryScreen
+import io.github.syedmsidsm.smscanner.ui.screens.scantools.QrResultScreen
 import io.github.syedmsidsm.smscanner.ui.screens.camera.SessionPhotosScreen
 import io.github.syedmsidsm.smscanner.ui.screens.crop.CropScreen
 import io.github.syedmsidsm.smscanner.ui.screens.document.DocumentScreen
@@ -88,6 +94,7 @@ import io.github.syedmsidsm.smscanner.work.UpdateCheckWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class MainActivity : FragmentActivity() {
 
@@ -101,6 +108,12 @@ class MainActivity : FragmentActivity() {
     private val appLockRequired = mutableStateOf(true)
     private val pendingOpenDocumentId = mutableStateOf<String?>(null)
     private val pendingMergeDocIds = mutableStateOf<List<String>>(emptyList())
+    private val pendingCameraMode = mutableStateOf(CameraScanMode.DOCS)
+    private val activeQrRaw = mutableStateOf<String?>(null)
+    private val showQrHistoryOverlay = mutableStateOf(false)
+    private val activeIdCardFiles = mutableStateOf<Pair<java.io.File, java.io.File?>?>(null)
+    private val activeBookSpreads = mutableStateOf<List<android.graphics.Bitmap>?>(null)
+    private val activeCollageBitmaps = mutableStateOf<List<android.graphics.Bitmap>?>(null)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -275,6 +288,10 @@ class MainActivity : FragmentActivity() {
                 var pendingEditorResult by remember { mutableStateOf<PageEditorExternalResult?>(null) }
                 var editorResultSeq by remember { mutableIntStateOf(0) }
                 val editorTempSessions = remember { mutableListOf<String>() }
+                var activeBookOrigFiles by remember { mutableStateOf<List<File>>(emptyList()) }
+                var pendingBookCropSessionId by remember { mutableStateOf<String?>(null) }
+                var pendingBookCropIndex by remember { mutableIntStateOf(-1) }
+                var hiddenBookSpreadsForCrop by remember { mutableStateOf<List<android.graphics.Bitmap>?>(null) }
 
                 NavHost(
                     navController = navController,
@@ -447,7 +464,36 @@ class MainActivity : FragmentActivity() {
                                 pendingResumeSession = null
                                 pendingTargetDocId = null
                                 pendingReplaceDocPages = false
+                                pendingCameraMode.value = CameraScanMode.DOCS
                                 navController.navigate(ROUTE_CAMERA)
+                            },
+                            onOpenCameraWithMode = { mode ->
+                                pendingResumeSession = null
+                                pendingTargetDocId = null
+                                pendingReplaceDocPages = false
+                                pendingCameraMode.value = mode
+                                navController.navigate(ROUTE_CAMERA)
+                            },
+                            onOpenCollageGallery = { uris ->
+                                scope.launch {
+                                    val bmps = withContext(Dispatchers.IO) {
+                                        uris.mapNotNull { uri ->
+                                            val tmp = java.io.File(cacheDir, "col_${System.nanoTime()}.jpg")
+                                            try {
+                                                if (ImageOrientation.copyUriToUprightJpeg(contentResolver, uri, tmp)) {
+                                                    ImageOrientation.decodeThumbnail(tmp, 1200)
+                                                } else {
+                                                    null
+                                                }
+                                            } finally {
+                                                tmp.delete()
+                                            }
+                                        }
+                                    }
+                                    if (bmps.isNotEmpty()) {
+                                        activeCollageBitmaps.value = bmps
+                                    }
+                                }
                             },
                             onOpenDocument = { docId ->
                                 navController.navigate("document/$docId")
@@ -683,6 +729,38 @@ class MainActivity : FragmentActivity() {
                                     navController.navigate("review/$sid")
                                 }
                             },
+                            initialMode = pendingCameraMode.value,
+                            onQrScanned = { raw, src ->
+                                scope.launch(Dispatchers.IO) {
+                                    container.qrHistoryStore.record(raw, src)
+                                }
+                                activeQrRaw.value = raw
+                                navController.popBackStack()
+                            },
+                            onToTextCaptured = { photoFile ->
+                                scope.launch {
+                                    val newDocId = io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                        .saveToTextDocument(this@MainActivity, container, photoFile)
+                                    navController.popBackStack()
+                                    navController.navigate("text_view/$newDocId")
+                                }
+                            },
+                            onIdCardCaptured = { front, back ->
+                                activeIdCardFiles.value = front to back
+                                navController.popBackStack()
+                            },
+                            onBookSpreadsCaptured = { spreadPairs ->
+                                scope.launch {
+                                    val bmps = withContext(Dispatchers.IO) {
+                                        spreadPairs.mapNotNull { (_, disp) -> ImageOrientation.decodeThumbnail(disp, 1600) }
+                                    }
+                                    if (bmps.isNotEmpty()) {
+                                        activeBookOrigFiles = spreadPairs.map { it.first }
+                                        activeBookSpreads.value = bmps
+                                        navController.popBackStack()
+                                    }
+                                }
+                            },
                         )
                     }
                     composable(ROUTE_CROP) { entry ->
@@ -693,13 +771,44 @@ class MainActivity : FragmentActivity() {
                             pageId = pid,
                             cropScreenMode = state.settings.cropScreen,
                             scanSessionStore = container.scanSessionStore,
-                            onRetakeOrDiscard = { navController.popBackStack() },
+                            onRetakeOrDiscard = {
+                                if (pendingBookCropSessionId == sid) {
+                                    pendingBookCropSessionId = null
+                                    pendingBookCropIndex = -1
+                                    activeBookSpreads.value = hiddenBookSpreadsForCrop
+                                    hiddenBookSpreadsForCrop = null
+                                    scope.launch(Dispatchers.IO) { container.scanSessionStore.discardSession(sid) }
+                                }
+                                navController.popBackStack()
+                            },
                             onContinue = { openReview ->
                                 val wasRetake = pendingRetakePageId != null
                                 pendingRetakePageId = null
                                 val editorPageId = pendingEditorPageId
                                 val wasEditorRetake = pendingEditorIsRetake
-                                if (pendingEditorSessionId == sid && editorPageId != null) {
+                                if (pendingBookCropSessionId == sid) {
+                                    val cropIdx = pendingBookCropIndex
+                                    val prevSpreads = hiddenBookSpreadsForCrop.orEmpty()
+                                    pendingBookCropSessionId = null
+                                    pendingBookCropIndex = -1
+                                    hiddenBookSpreadsForCrop = null
+                                    scope.launch {
+                                        val croppedBmp = withContext(Dispatchers.IO) {
+                                            val loaded = container.scanSessionStore.loadSession(sid)
+                                            val p = loaded?.pages?.firstOrNull { it.id == pid } ?: loaded?.pages?.firstOrNull()
+                                            val f = p?.let { container.scanSessionStore.pageFile(sid, it.croppedFileName ?: it.fileName) }
+                                            val bmp = f?.let { ImageOrientation.decodeThumbnail(it, 1600) }
+                                            container.scanSessionStore.discardSession(sid)
+                                            bmp
+                                        }
+                                        val updated = prevSpreads.toMutableList()
+                                        if (croppedBmp != null && cropIdx in updated.indices) {
+                                            updated[cropIdx] = croppedBmp
+                                        }
+                                        activeBookSpreads.value = updated.ifEmpty { null }
+                                        navController.popBackStack()
+                                    }
+                                } else if (pendingEditorSessionId == sid && editorPageId != null) {
                                     pendingEditorSessionId = null
                                     pendingEditorPageId = null
                                     pendingEditorIsRetake = false
@@ -816,6 +925,18 @@ class MainActivity : FragmentActivity() {
                             },
                             onEditDocument = { targetId ->
                                 navController.navigate("page_editor/$targetId")
+                            },
+                            onOpenCollage = { targetId ->
+                                scope.launch {
+                                    val bmps = withContext(Dispatchers.IO) {
+                                        container.database.pageDao().getPages(targetId).take(6).mapNotNull { p ->
+                                            ImageOrientation.decodeThumbnail(container.fileStore.resolve(p.renderedPath), 1200)
+                                        }
+                                    }
+                                    if (bmps.isNotEmpty()) {
+                                        activeCollageBitmaps.value = bmps
+                                    }
+                                }
                             },
                             onOpenTextView = { targetId ->
                                 navController.navigate("text_view/$targetId")
@@ -1045,6 +1166,196 @@ class MainActivity : FragmentActivity() {
                         onCancelDocUnlock = {
                             pendingLockedDoc = null
                             pendingUnlockAction = null
+                        },
+                    )
+                }
+
+                // Block 19 Scan tools result overlays (QR Result, QR History, ID Card, Book Split, Collage)
+                var qrHistoryVersion by remember { mutableIntStateOf(0) }
+                val qrHistoryList = remember(qrHistoryVersion, showQrHistoryOverlay.value, activeQrRaw.value) {
+                    container.qrHistoryStore.list()
+                }
+
+                if (showQrHistoryOverlay.value) {
+                    QrHistoryScreen(
+                        entries = qrHistoryList,
+                        onBack = { showQrHistoryOverlay.value = false },
+                        onOpenEntry = { entry ->
+                            showQrHistoryOverlay.value = false
+                            activeQrRaw.value = entry.raw
+                        },
+                        onDeleteEntry = { id ->
+                            container.qrHistoryStore.delete(id)
+                            qrHistoryVersion++
+                        },
+                        onClearAll = {
+                            container.qrHistoryStore.clearAll()
+                            qrHistoryVersion++
+                        },
+                    )
+                } else if (activeQrRaw.value != null) {
+                    QrResultScreen(
+                        rawContent = activeQrRaw.value!!,
+                        historyCount = qrHistoryList.size,
+                        onBack = { activeQrRaw.value = null },
+                        onScanAnother = {
+                            activeQrRaw.value = null
+                            pendingCameraMode.value = CameraScanMode.QR_CODE
+                            navController.navigate(ROUTE_CAMERA)
+                        },
+                        onOpenHistory = { showQrHistoryOverlay.value = true },
+                    )
+                }
+
+                val idFiles = activeIdCardFiles.value
+                if (idFiles != null) {
+                    val frontBmp = remember(idFiles.first) { ImageOrientation.decodeThumbnail(idFiles.first, 1400) }
+                    val backBmp = remember(idFiles.second) { idFiles.second?.let { ImageOrientation.decodeThumbnail(it, 1400) } }
+                    if (frontBmp != null) {
+                        IdCardResultScreen(
+                            frontBitmap = frontBmp,
+                            backBitmap = backBmp,
+                            onBack = { activeIdCardFiles.value = null },
+                            onRetakeBack = {
+                                activeIdCardFiles.value = null
+                                pendingCameraMode.value = CameraScanMode.ID_CARD
+                                navController.navigate(ROUTE_CAMERA)
+                            },
+                            onSave = { onePage ->
+                                scope.launch {
+                                    val bmps = if (onePage) {
+                                        listOf(
+                                            io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                                .renderIdCardOnePageA4(frontBmp, backBmp),
+                                        )
+                                    } else {
+                                        listOfNotNull(frontBmp, backBmp)
+                                    }
+                                    val dateStr = java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.US).format(java.util.Date())
+                                    val docId = io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                        .saveBitmapsAsDocument(
+                                            context = this@MainActivity,
+                                            container = container,
+                                            bitmaps = bmps,
+                                            docName = "ID Card $dateStr",
+                                            kind = "ID_CARD",
+                                            autoTagName = "ID Card",
+                                        )
+                                    activeIdCardFiles.value = null
+                                    navController.navigate("document/$docId")
+                                }
+                            },
+                        )
+                    }
+                }
+
+                val bookSpreads = activeBookSpreads.value
+                if (bookSpreads != null && bookSpreads.isNotEmpty()) {
+                    BookSplitScreen(
+                        spreads = bookSpreads,
+                        onBack = {
+                            activeBookSpreads.value = null
+                            activeBookOrigFiles = emptyList()
+                        },
+                        onCropSpread = { idx, currentBmp ->
+                            scope.launch {
+                                val (sid, pid) = withContext(Dispatchers.IO) {
+                                    val tempSession = container.scanSessionStore.createNewSession()
+                                    val (pageId, destFile) = container.scanSessionStore.newPageFile(tempSession.sessionId)
+                                    val origFile = activeBookOrigFiles.getOrNull(idx)
+                                    if (origFile != null && origFile.exists()) {
+                                        origFile.copyTo(destFile, overwrite = true)
+                                    } else {
+                                        java.io.FileOutputStream(destFile).use {
+                                            currentBmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, it)
+                                        }
+                                    }
+                                    val edgeRes = ImageOrientation.decodeThumbnail(destFile, 1000)?.let { thumb ->
+                                        try {
+                                            val r = container.edgeFinder.findEdges(thumb, workLongSide = 1000)
+                                            val q = r.quad
+                                            if (q != null) {
+                                                val w = thumb.width.toFloat().coerceAtLeast(1f)
+                                                val h = thumb.height.toFloat().coerceAtLeast(1f)
+                                                listOf(
+                                                    (q.tl.x / w).coerceIn(0f, 1f), (q.tl.y / h).coerceIn(0f, 1f),
+                                                    (q.tr.x / w).coerceIn(0f, 1f), (q.tr.y / h).coerceIn(0f, 1f),
+                                                    (q.br.x / w).coerceIn(0f, 1f), (q.br.y / h).coerceIn(0f, 1f),
+                                                    (q.bl.x / w).coerceIn(0f, 1f), (q.bl.y / h).coerceIn(0f, 1f),
+                                                )
+                                            } else {
+                                                null
+                                            }
+                                        } finally {
+                                            thumb.recycle()
+                                        }
+                                    }
+                                    container.scanSessionStore.addPage(
+                                        tempSession,
+                                        io.github.syedmsidsm.smscanner.data.files.ScanSessionPage(
+                                            id = pageId,
+                                            fileName = destFile.name,
+                                            capturedAt = System.currentTimeMillis(),
+                                            blurry = false,
+                                            corners = edgeRes,
+                                            edgeConfidence = if (edgeRes != null) 0.9f else 0f,
+                                            unsure = edgeRes == null,
+                                        ),
+                                    )
+                                    tempSession.sessionId to pageId
+                                }
+                                hiddenBookSpreadsForCrop = bookSpreads
+                                pendingBookCropSessionId = sid
+                                pendingBookCropIndex = idx
+                                activeBookSpreads.value = null
+                                navController.navigate("crop/$sid/$pid")
+                            }
+                        },
+                        onContinue = { adjustedSpreads, folds, rtl ->
+                            scope.launch {
+                                val pages = withContext(Dispatchers.IO) {
+                                    adjustedSpreads.flatMapIndexed { idx, spread ->
+                                        val (p1, p2) = io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                            .splitBookSpread(spread, folds.getOrElse(idx) { 0.5f }, rtl)
+                                        listOf(p1, p2)
+                                    }
+                                }
+                                val dateStr = java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.US).format(java.util.Date())
+                                val docId = io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                    .saveBitmapsAsDocument(
+                                        context = this@MainActivity,
+                                        container = container,
+                                        bitmaps = pages,
+                                        docName = "Book $dateStr",
+                                        kind = "BOOK",
+                                    )
+                                activeBookSpreads.value = null
+                                navController.navigate("document/$docId")
+                            }
+                        },
+                    )
+                }
+
+                val collageBmps = activeCollageBitmaps.value
+                if (collageBmps != null && collageBmps.isNotEmpty()) {
+                    CollageScreen(
+                        initialBitmaps = collageBmps,
+                        onBack = { activeCollageBitmaps.value = null },
+                        onMakeCollage = { renderedBmp, pageSize ->
+                            scope.launch {
+                                val dateStr = java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.US).format(java.util.Date())
+                                val docId = io.github.syedmsidsm.smscanner.domain.scantools.ScanToolsEngine
+                                    .saveBitmapsAsDocument(
+                                        context = this@MainActivity,
+                                        container = container,
+                                        bitmaps = listOf(renderedBmp),
+                                        docName = "Collage $dateStr",
+                                        kind = "COLLAGE",
+                                        pageSizeOverride = pageSize,
+                                    )
+                                activeCollageBitmaps.value = null
+                                navController.navigate("document/$docId")
+                            }
                         },
                     )
                 }

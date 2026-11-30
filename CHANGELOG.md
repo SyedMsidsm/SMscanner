@@ -2,6 +2,19 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.19.0 (Block 19 — Scan Tools: To Text, QR Code, ID Card, Book, Collage)
+
+- Closed Block 19 (19.1–19.5) after owner verification on Samsung Galaxy S24 Ultra: **To text** (auto-cropped offline OCR with `ReadTextWorker`-grade preprocessing opening straight in Text view), **QR code** (live ZXing + decode from gallery picture, safe `QrParser`, Wi-Fi/Phone/Email/SMS/Geo/Contact/Plain text cards, persistent `QR history`), **ID card** (ISO ID-1 framing guide + tight card crop placed at real 85.6 × 54 mm size on one A4 page or two pages, auto-tagged `ID Card`), **Book** (live DocAligner edge detection + landscape-rotating spine guide with hysteresis smoothing, perspective warp, `CROP` & `ROTATE 90°`, 1:1 tap-or-drag fold split, LTR/RTL order), **Collage** (5 layouts, portrait/landscape, rounded corners, 5 background colours, spacing, and per-slot drag/zoom/rotate/fill-fit/swap/add/remove), `BackHandler` on all Scan tool screens, and upgraded `CropScreen` full-bleed direct corner tracking.
+
+## 0.19.0-beta.1 (Block 19 — Scan Tools: To Text, QR Code, ID Card, Book, Collage)
+
+- Enabled all 5 camera modes (`Book · To Text · Docs · ID Card · QR Code`) and added all 5 Scan tiles (`ID card`, `Book`, `QR code`, `To text`, `Collage`) in Tools with exact `AllTools.html` SVG icons.
+- **19.1 To text:** captures a photo, reads text offline with `OcrCoordinator`, saves a `TEXT` document, and opens `TextViewScreen` directly.
+- **19.2 QR code:** live ZXing (`com.google.zxing:core:3.5.3`, Apache-2.0, works on both GitHub & F-Droid) decoding + read from gallery picture; safe `QrParser` (only `http://`, `https://`, `www.` become links), full-address link warning, hidden Wi-Fi password with `SHOW`, and persistent `QR history`.
+- **19.3 ID card:** front & back capture rendered at real ISO ID-1 size (**85.6 × 54 mm**) on one A4 page (or two pages), auto-tagged **`ID Card`**.
+- **19.4 Book:** automatic vertical fold detection with draggable green fold line and `LEFT TO RIGHT | RIGHT TO LEFT` page ordering.
+- **19.5 Collage:** 5 layouts (`2 stacked`, `2 side by side`, `4`, `6`, `1 big, 2 small`), `NONE | THIN | WIDE` spacing, tap-to-swap, page size picker — available in Tools and on `DocumentScreen`'s bottom bar (`Block19ScanToolsTest`).
+
 ## 0.18.0 (Block 18 — Organize Tools: Split, Remove, Extract, Organize, Rotate)
 
 - Closed Block 18 (18.1–18.5) after owner verification on Samsung Galaxy S24 Ultra: **Split** (ranges with red `"Pages go from 1 to N"` validation, every N pages, every page, live numbered `RESULT` list, *"Keep the original"*), **Remove pages** & **Extract pages** (3-column selectable grid with select-all and last-page guard), **Organize pages** (drag-to-reorder, `ROTATE · BLANK PAGE · DUPLICATE · DELETE`, discard guard), and **Rotate** (`ALL PAGES` / `CHOSEN PAGES` with clipped 90°/270° preview, `LEFT 90° | RIGHT 90° | 180°`, lossless phone-PDF rotation attribute), exact `AllTools.html` SVG icons, collision-safe `Documents/SMscanner` saving + one-tap **`+ ADD TO SMSCANNER`**, and `Block18OrganizeToolsTest`.
