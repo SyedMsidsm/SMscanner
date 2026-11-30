@@ -718,7 +718,22 @@ fun CameraScreen(
                                     return@launch
                                 }
                                 if (activeMode == CameraScanMode.BOOK) {
-                                    onBookSpreadsCaptured(listOf(destFile))
+                                    val (rawC, _, rawU) = withContext(Dispatchers.IO) {
+                                        detectNormalizedCorners(edgeFinder, destFile)
+                                    }
+                                    val useLive = (rawC == null || rawU) &&
+                                        surfaceRotation == Surface.ROTATION_0 &&
+                                        liveQuadSnapshot != null &&
+                                        !CropGeometry.isCrossedOrInvalid(liveQuadSnapshot)
+                                    val quad = if (useLive) liveQuadSnapshot else CropGeometry.fromNormalizedList(rawC)
+                                    val spreadFile = if (quad != null && !CropGeometry.isCrossedOrInvalid(quad) && !CropGeometry.isFullPhoto(quad)) {
+                                        val warped = scanSessionStore.croppedPageFile(current.sessionId, pageId)
+                                        val ok = withContext(Dispatchers.IO) { PerspectiveWarper.warpToFile(destFile, warped, quad) }
+                                        if (ok) warped else destFile
+                                    } else {
+                                        destFile
+                                    }
+                                    onBookSpreadsCaptured(listOf(spreadFile))
                                     return@launch
                                 }
                                 val (rawCorners, rawConf, rawUnsure) = withContext(Dispatchers.IO) {
@@ -953,8 +968,9 @@ fun CameraScreen(
                         }
                     }
 
-                    // Live 120 Hz interpolated green page outline (Docs & To Text modes only)
-                    if (activeMode == CameraScanMode.DOCS || activeMode == CameraScanMode.TO_TEXT) {
+                    // Live 120 Hz interpolated green page outline (Docs, To Text & Book modes)
+                    if (activeMode == CameraScanMode.DOCS || activeMode == CameraScanMode.TO_TEXT || activeMode == CameraScanMode.BOOK) {
+                        val isLandscapeHeld = surfaceRotation == Surface.ROTATION_90 || surfaceRotation == Surface.ROTATION_270
                         liveQuad?.let { q ->
                             val animSpec = tween<Offset>(durationMillis = 90)
                             val animTl by animateOffsetAsState(Offset(q.tl.x, q.tl.y), animationSpec = animSpec, label = "tl")
@@ -997,6 +1013,24 @@ fun CameraScreen(
                                 for (p in pts) {
                                     drawCircle(color = Color(0xFF33D69B), radius = 4.5.dp.toPx(), center = p)
                                 }
+                                // In Book mode, draw the dashed green spine line right down the middle of the detected book quad
+                                if (activeMode == CameraScanMode.BOOK) {
+                                    val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+                                    val (s1, s2) = if (isLandscapeHeld) {
+                                        Offset((pts[0].x + pts[3].x) * 0.5f, (pts[0].y + pts[3].y) * 0.5f) to
+                                            Offset((pts[1].x + pts[2].x) * 0.5f, (pts[1].y + pts[2].y) * 0.5f)
+                                    } else {
+                                        Offset((pts[0].x + pts[1].x) * 0.5f, (pts[0].y + pts[1].y) * 0.5f) to
+                                            Offset((pts[3].x + pts[2].x) * 0.5f, (pts[3].y + pts[2].y) * 0.5f)
+                                    }
+                                    drawLine(
+                                        color = Color(0xFF33D69B),
+                                        start = s1,
+                                        end = s2,
+                                        strokeWidth = 3.dp.toPx(),
+                                        pathEffect = dash,
+                                    )
+                                }
                             }
                         }
                     }
@@ -1022,37 +1056,27 @@ fun CameraScreen(
                         }
                     }
 
-                    // Dedicated dashed centre spine guide for Book mode (rotates automatically when phone is held in landscape)
-                    if (activeMode == CameraScanMode.BOOK) {
+                    // Fallback dashed centre spine guide for Book mode when no book edges are locked yet
+                    if (activeMode == CameraScanMode.BOOK && liveQuad == null) {
                         val isLandscapeHeld = surfaceRotation == Surface.ROTATION_90 || surfaceRotation == Surface.ROTATION_270
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val padX = size.width * 0.05f
-                            val padY = size.height * 0.05f
-                            val boxW = size.width - 2f * padX
-                            val boxH = size.height - 2f * padY
-                            drawRect(
-                                color = Color(0x8033D69B),
-                                topLeft = Offset(padX, padY),
-                                size = androidx.compose.ui.geometry.Size(boxW, boxH),
-                                style = Stroke(width = 1.5.dp.toPx()),
-                            )
                             val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
                             if (isLandscapeHeld) {
                                 val cy = size.height * 0.5f
                                 drawLine(
-                                    color = Color(0xFF33D69B),
-                                    start = Offset(padX, cy),
-                                    end = Offset(size.width - padX, cy),
-                                    strokeWidth = 3.dp.toPx(),
+                                    color = Color(0xB333D69B),
+                                    start = Offset(size.width * 0.06f, cy),
+                                    end = Offset(size.width * 0.94f, cy),
+                                    strokeWidth = 2.5.dp.toPx(),
                                     pathEffect = dash,
                                 )
                             } else {
                                 val cx = size.width * 0.5f
                                 drawLine(
-                                    color = Color(0xFF33D69B),
-                                    start = Offset(cx, padY),
-                                    end = Offset(cx, size.height - padY),
-                                    strokeWidth = 3.dp.toPx(),
+                                    color = Color(0xB333D69B),
+                                    start = Offset(cx, size.height * 0.06f),
+                                    end = Offset(cx, size.height * 0.94f),
+                                    strokeWidth = 2.5.dp.toPx(),
                                     pathEffect = dash,
                                 )
                             }
