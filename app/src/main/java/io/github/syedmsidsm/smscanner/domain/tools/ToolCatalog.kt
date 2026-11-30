@@ -18,6 +18,7 @@ object ToolCatalog {
         CONVERT_FROM_PDF,
         OPTIMIZE,
         SECURITY,
+        MORE,
     }
 
     enum class ToolId {
@@ -34,6 +35,7 @@ object ToolCatalog {
         ORGANIZE_PAGES,
         ROTATE,
         EDIT_PDF,
+        TRANSLATE,
     }
 
     data class ToolSpec(
@@ -139,11 +141,19 @@ object ToolCatalog {
                 "text", "draw", "highlight", "watermark", "pages", "annotate", "pdf",
             ),
         ),
+        ToolSpec(
+            id = ToolId.TRANSLATE,
+            section = ToolSection.MORE,
+            name = "Translate",
+            sectionLabel = "More",
+            keywords = listOf("translate", "translation", "language", "english", "arabic", "urdu", "kannada"),
+        ),
     )
 
     /** Returns only sections that have at least one built tool, in board order. */
-    fun visibleSections(): List<Pair<ToolSection, List<ToolSpec>>> {
-        val grouped = builtTools.groupBy { it.section }
+    fun visibleSections(includeTranslate: Boolean = true): List<Pair<ToolSection, List<ToolSpec>>> {
+        val allowed = if (includeTranslate) builtTools else builtTools.filterNot { it.id == ToolId.TRANSLATE }
+        val grouped = allowed.groupBy { it.section }
         return ToolSection.entries.mapNotNull { sec ->
             val items = grouped[sec]
             if (items.isNullOrEmpty()) null else sec to items
@@ -154,11 +164,12 @@ object ToolCatalog {
      * Searches built tools by display name, section label, and user synonym keywords
      * (e.g. "combine" -> Merge). Every whitespace-separated token must match.
      */
-    fun search(rawQuery: String): List<ToolSpec> {
+    fun search(rawQuery: String, includeTranslate: Boolean = true): List<ToolSpec> {
+        val pool = if (includeTranslate) builtTools else builtTools.filterNot { it.id == ToolId.TRANSLATE }
         val q = rawQuery.trim().lowercase(Locale.ROOT)
-        if (q.isEmpty()) return builtTools
+        if (q.isEmpty()) return pool
         val tokens = q.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        return builtTools.filter { tool ->
+        return pool.filter { tool ->
             val haystackName = tool.name.lowercase(Locale.ROOT)
             val haystackSection = tool.sectionLabel.lowercase(Locale.ROOT)
             tokens.all { token ->

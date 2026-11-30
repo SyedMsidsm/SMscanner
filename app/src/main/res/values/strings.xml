@@ -896,4 +896,40 @@
     <string name="scan_collage_landscape">LANDSCAPE</string>
     <string name="scan_collage_portrait">PORTRAIT</string>
     <string name="scan_collage_rounded">ROUNDED</string>
+
+    <!-- Block 20: Translate (GitHub version) -->
+    <string name="tools_sec_more">MORE</string>
+    <string name="translate_pick_doc_title">Translate</string>
+    <string name="translate_pick_doc_sub">Choose a document to translate on this phone</string>
+    <string name="translate_to_title">Translate to</string>
+    <string name="translate_action">TRANSLATE</string>
+    <string name="translate_from_sub_one">From %1$s, read from the page · 1 page</string>
+    <string name="translate_from_sub_many">From %1$s, read from the pages · %2$d pages</string>
+    <string name="translate_already_in">The document is already in %1$s</string>
+    <string name="translate_dl_title">Download %1$s?</string>
+    <string name="translate_dl_body1">To translate %1$s, SMscanner needs the %1$s language pack. It\'s about %2$d MB and downloads once.</string>
+    <string name="translate_dl_body2">After that, translating works without the internet, and your text never leaves the phone.</string>
+    <string name="translate_dl_wifi_note">Downloads only on Wi-Fi (changeable in Settings › Online &amp; updates).</string>
+    <string name="translate_dl_action">DOWNLOAD</string>
+    <string name="translate_downloading_btn">DOWNLOADING…</string>
+    <string name="translate_dl_failed">Could not download language pack. Check your connection (or Wi-Fi setting).</string>
+    <string name="translate_progress_title">Translating</string>
+    <string name="translate_progress_page">Page %1$d of %2$d</string>
+    <string name="translate_progress_offline_note">Runs on this phone. Nothing is sent anywhere.</string>
+    <string name="translate_result_title">Translation</string>
+    <string name="translate_banner_direct">Translated from %1$s on this phone. It may contain mistakes.</string>
+    <string name="translate_banner_via_en">Translated from %1$s via English on this phone. It may contain mistakes.</string>
+    <string name="translate_original_btn">ORIGINAL</string>
+    <string name="translate_no_text_toast">No read text yet — open the document to read its text first.</string>
+    <string name="translate_failed_toast">Could not translate this document.</string>
+    <string name="translate_working">Working…</string>
+    <string name="settings_translate_sec">TRANSLATE</string>
+    <string name="settings_translate_langs_title">Languages on this phone</string>
+    <string name="settings_translate_langs_none">None downloaded yet. Tap to add one.</string>
+    <string name="settings_translate_langs_some">%1$s · %2$d MB. Tap to add or remove one.</string>
+    <string name="settings_translate_pack_installed">Downloaded · ~%1$d MB</string>
+    <string name="settings_translate_pack_not_installed">Not downloaded · ~%1$d MB</string>
+    <string name="settings_translate_remove">REMOVE</string>
+    <string name="settings_translate_wifi_only">Download languages only on Wi-Fi</string>
+    <string name="settings_translate_wifi_only_sub">Each is about 30 MB, downloaded once. Translating itself works offline.</string>
 </resources>

@@ -293,6 +293,103 @@ class MainActivity : FragmentActivity() {
                 var pendingBookCropIndex by remember { mutableIntStateOf(-1) }
                 var hiddenBookSpreadsForCrop by remember { mutableStateOf<List<android.graphics.Bitmap>?>(null) }
 
+                // Block 20 Translate flow state (GitHub flavor only)
+                var translateOrigDoc by remember { mutableStateOf<io.github.syedmsidsm.smscanner.data.db.DocumentEntity?>(null) }
+                var translateOrigPages by remember { mutableStateOf<List<io.github.syedmsidsm.smscanner.data.db.PageEntity>>(emptyList()) }
+                var translateSourceLang by remember { mutableStateOf(io.github.syedmsidsm.smscanner.domain.translate.TranslateLang.ENGLISH) }
+                var translateTargetLang by remember { mutableStateOf<io.github.syedmsidsm.smscanner.domain.translate.TranslateLang?>(null) }
+                var translateMissingPacks by remember { mutableStateOf<List<io.github.syedmsidsm.smscanner.domain.translate.TranslateLang>>(emptyList()) }
+                var translateDownloadingPacks by remember { mutableStateOf(false) }
+                var translateRunning by remember { mutableStateOf(false) }
+                var translateDonePages by remember { mutableIntStateOf(0) }
+                var translateJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+                fun clearTranslateState() {
+                    translateJob?.cancel()
+                    translateJob = null
+                    translateRunning = false
+                    translateDownloadingPacks = false
+                    translateMissingPacks = emptyList()
+                    translateTargetLang = null
+                    translateOrigDoc = null
+                    translateOrigPages = emptyList()
+                }
+
+                fun runTranslationNow(
+                    origDoc: io.github.syedmsidsm.smscanner.data.db.DocumentEntity,
+                    origPages: List<io.github.syedmsidsm.smscanner.data.db.PageEntity>,
+                    srcLang: io.github.syedmsidsm.smscanner.domain.translate.TranslateLang,
+                    dstLang: io.github.syedmsidsm.smscanner.domain.translate.TranslateLang,
+                ) {
+                    translateRunning = true
+                    translateDonePages = 0
+                    translateJob = scope.launch {
+                        try {
+                            val res = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine.translatePages(
+                                pages = origPages.map { it.ocrText.orEmpty() },
+                                source = srcLang,
+                                target = dstLang,
+                                translator = container.translator,
+                                onProgress = { done, _ -> translateDonePages = done },
+                            )
+                            res.fold(
+                                onSuccess = { translatedList ->
+                                    val newDocId = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                                        .saveTranslationDocument(
+                                            context = this@MainActivity,
+                                            container = container,
+                                            origDoc = origDoc,
+                                            origPages = origPages,
+                                            translatedTexts = translatedList,
+                                            sourceLang = srcLang,
+                                            targetLang = dstLang,
+                                        )
+                                    clearTranslateState()
+                                    navController.navigate("text_view/$newDocId")
+                                },
+                                onFailure = {
+                                    clearTranslateState()
+                                    android.widget.Toast.makeText(
+                                        this@MainActivity,
+                                        R.string.translate_failed_toast,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                },
+                            )
+                        } catch (_: kotlinx.coroutines.CancellationException) {
+                            clearTranslateState()
+                        }
+                    }
+                }
+
+                fun startTranslateForDoc(docId: String) {
+                    if (!container.translator.isAvailable) return
+                    scope.launch {
+                        val loaded = withContext(Dispatchers.IO) {
+                            val d = container.database.documentDao().getById(docId)
+                            val ps = if (d != null) container.database.pageDao().getPages(docId) else emptyList()
+                            d to ps
+                        }
+                        val doc = loaded.first ?: return@launch
+                        val pages = loaded.second
+                        val combinedText = pages.joinToString("\n") { it.ocrText.orEmpty() }
+                        if (combinedText.isBlank()) {
+                            android.widget.Toast.makeText(
+                                this@MainActivity,
+                                R.string.translate_no_text_toast,
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                            return@launch
+                        }
+                        translateOrigDoc = doc
+                        translateOrigPages = pages
+                        translateSourceLang = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                            .detectSourceLanguage(pages.map { it.ocrLangs }, combinedText)
+                        translateTargetLang = null
+                        translateMissingPacks = emptyList()
+                    }
+                }
+
                 NavHost(
                     navController = navController,
                     startDestination = startDestination,
@@ -495,6 +592,9 @@ class MainActivity : FragmentActivity() {
                                     }
                                 }
                             },
+                            onTranslateDocument = { docId ->
+                                startTranslateForDoc(docId)
+                            },
                             onOpenDocument = { docId ->
                                 navController.navigate("document/$docId")
                             },
@@ -523,6 +623,7 @@ class MainActivity : FragmentActivity() {
                             settings = state.settings,
                             settingsRepository = container.settingsRepository,
                             updateChecker = container.updateChecker,
+                            translator = container.translator,
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -1044,6 +1145,9 @@ class MainActivity : FragmentActivity() {
                             settings = state.settings,
                             documentRepository = container.documentRepository,
                             fileStore = container.fileStore,
+                            canTranslate = container.translator.isAvailable,
+                            onTranslateDocument = { targetId -> startTranslateForDoc(targetId) },
+                            onOpenOriginalDocument = { origId -> navController.navigate("text_view/$origId") },
                             onBack = { navController.popBackStack() },
                             onOpenPageViewer = { targetId, pageIndex ->
                                 navController.navigate("page_viewer/$targetId/$pageIndex")
@@ -1355,6 +1459,71 @@ class MainActivity : FragmentActivity() {
                                     )
                                 activeCollageBitmaps.value = null
                                 navController.navigate("document/$docId")
+                            }
+                        },
+                    )
+                }
+
+                // Block 20 Translate dialogs (Translate to -> Download pack -> Translating progress)
+                val tDoc = translateOrigDoc
+                val tTarget = translateTargetLang
+                if (tDoc != null && translateRunning && tTarget != null) {
+                    io.github.syedmsidsm.smscanner.ui.screens.translate.TranslatingProgressDialog(
+                        sourceLang = translateSourceLang,
+                        targetLang = tTarget,
+                        donePages = translateDonePages,
+                        totalPages = translateOrigPages.size,
+                        onCancel = { clearTranslateState() },
+                    )
+                } else if (tDoc != null && translateMissingPacks.isNotEmpty() && tTarget != null) {
+                    io.github.syedmsidsm.smscanner.ui.screens.translate.DownloadLanguagePackDialog(
+                        missingLanguages = translateMissingPacks,
+                        wifiOnly = state.settings.translateWifiOnly,
+                        isDownloading = translateDownloadingPacks,
+                        onDismiss = { clearTranslateState() },
+                        onConfirmDownload = {
+                            translateDownloadingPacks = true
+                            val packsToGet = translateMissingPacks
+                            scope.launch {
+                                var allOk = true
+                                for (lang in packsToGet) {
+                                    val r = container.translator.downloadLanguage(lang, wifiOnly = state.settings.translateWifiOnly)
+                                    if (r.isFailure) {
+                                        allOk = false
+                                        break
+                                    }
+                                }
+                                translateDownloadingPacks = false
+                                if (allOk) {
+                                    translateMissingPacks = emptyList()
+                                    runTranslationNow(tDoc, translateOrigPages, translateSourceLang, tTarget)
+                                } else {
+                                    android.widget.Toast.makeText(
+                                        this@MainActivity,
+                                        R.string.translate_dl_failed,
+                                        android.widget.Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
+                        },
+                    )
+                } else if (tDoc != null) {
+                    io.github.syedmsidsm.smscanner.ui.screens.translate.TranslateToDialog(
+                        sourceLang = translateSourceLang,
+                        pageCount = translateOrigPages.size,
+                        onDismiss = { clearTranslateState() },
+                        onTranslate = { chosenTarget ->
+                            translateTargetLang = chosenTarget
+                            scope.launch {
+                                val downloaded = container.translator.downloadedLanguages()
+                                val missing = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                                    .requiredPacks(translateSourceLang, chosenTarget)
+                                    .filterNot { it in downloaded }
+                                if (missing.isNotEmpty()) {
+                                    translateMissingPacks = missing
+                                } else {
+                                    runTranslationNow(tDoc, translateOrigPages, translateSourceLang, chosenTarget)
+                                }
                             }
                         },
                     )

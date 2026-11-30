@@ -96,6 +96,7 @@ private val ToolsDanger = Color(0xFFFF4444)
 private enum class ActiveToolFlow {
     NONE,
     PICK_FOR_EDIT,
+    PICK_FOR_TRANSLATE,
     MERGE_SOURCE_DIALOG,
     MERGE_PICK_DOCS,
     MERGE_ORDER_DOCS,
@@ -117,6 +118,7 @@ fun ToolsScreen(
     onOpenCamera: () -> Unit,
     onOpenCameraWithMode: (io.github.syedmsidsm.smscanner.ui.screens.camera.CameraScanMode) -> Unit = { onOpenCamera() },
     onOpenCollageGallery: (List<android.net.Uri>) -> Unit = {},
+    onTranslateDocument: (String) -> Unit = {},
     onOpenDocument: (String) -> Unit,
     onOpenPageEditor: (String) -> Unit,
 ) {
@@ -283,6 +285,10 @@ fun ToolsScreen(
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_EDIT
             }
+            ToolCatalog.ToolId.TRANSLATE -> {
+                pickedDocIds = emptyList()
+                flow = ActiveToolFlow.PICK_FOR_TRANSLATE
+            }
             ToolCatalog.ToolId.MERGE -> {
                 pickedDocIds = emptyList()
                 activeOrgTool = null
@@ -305,6 +311,23 @@ fun ToolsScreen(
 
     // Full-screen sub-flows
     when (flow) {
+        ActiveToolFlow.PICK_FOR_TRANSLATE -> {
+            ToolPickDocsScreen(
+                docs = allDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = emptyList(),
+                minSelection = 1,
+                singlePick = true,
+                onToggleDoc = { docId ->
+                    flow = ActiveToolFlow.NONE
+                    onTranslateDocument(docId)
+                },
+                onCancel = { flow = ActiveToolFlow.NONE },
+                onNext = {},
+            )
+            return
+        }
         ActiveToolFlow.PICK_FOR_EDIT -> {
             ToolPickDocsScreen(
                 docs = allDocs,
@@ -861,8 +884,11 @@ fun ToolsScreen(
 
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
 
+            val includeTranslate = container.translator.isAvailable
             if (searchMode) {
-                val results = remember(searchQuery) { ToolCatalog.search(searchQuery) }
+                val results = remember(searchQuery, includeTranslate) {
+                    ToolCatalog.search(searchQuery, includeTranslate = includeTranslate)
+                }
                 BasicText(
                     text = if (results.size == 1) {
                         stringResource(R.string.tools_search_count_one)
@@ -910,7 +936,7 @@ fun ToolsScreen(
                 }
             } else {
                 // Board 1: Built-only sections, 4 square tiles across
-                val sections = remember { ToolCatalog.visibleSections() }
+                val sections = remember(includeTranslate) { ToolCatalog.visibleSections(includeTranslate = includeTranslate) }
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -1715,6 +1741,8 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
             "M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5"
         ToolCatalog.ToolId.EDIT_PDF ->
             "M13 3 H5 V21 H11 M13 3 L17 7 V9.5 M14.5 20.5 L14 22 L15.5 21.5 L21.5 15.5 L20 14 Z"
+        ToolCatalog.ToolId.TRANSLATE ->
+            "M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"
     }
     val parsedPath = remember(svgPathData) {
         androidx.compose.ui.graphics.vector.PathParser().parsePathString(svgPathData).toPath()
@@ -1744,6 +1772,7 @@ private fun sectionHeaderText(section: ToolCatalog.ToolSection): String = when (
     ToolCatalog.ToolSection.SCAN -> stringResource(R.string.tools_sec_scan)
     ToolCatalog.ToolSection.ORGANIZE -> stringResource(R.string.tools_sec_organize)
     ToolCatalog.ToolSection.EDIT -> stringResource(R.string.tools_sec_edit)
+    ToolCatalog.ToolSection.MORE -> stringResource(R.string.tools_sec_more)
     else -> section.name
 }
 

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 19 — Scan tools (19.1–19.5) (✅ closed as `v0.19.0`; waiting for owner to say when to start Block 20)
-- **Current step:** Waiting for `"start block 20"`
-- **Last test version:** `v0.19.0` (Block 19 — Scan tools)
+- **Current block:** Block 20 — Translate (🧪 waiting for the owner's test on `v0.20.0-beta.1`)
+- **Current step:** Verified all tests, release lint, GitHub & F-Droid R8 release builds, and `FDROID_CLEAN`; waiting for phone connection to install and run owner test
+- **Last test version:** `v0.20.0-beta.1` (Block 20 — Translate)
 
 ## Owner's phone
 
@@ -44,7 +44,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 17 | Tools tab and Merge | ✅ | 2026-11-30 | works fine |
 | 18 | Organize tools — 18.1 to 18.5 | ✅ | 2026-11-30 | everything works |
 | 19 | Scan tools — 19.1 to 19.5 | ✅ | 2026-11-30 | everything works |
-| 20 | Translate | ⬜ | | |
+| 20 | Translate | 🧪 | | |
 | 21 | Convert to PDF — 21.1 to 21.5 | ⬜ | | |
 | 22 | Convert from PDF — 22.1 to 22.6 | ⬜ | | |
 | 23 | Edit tools — 23.1 to 23.4 | ⬜ | | |
@@ -484,6 +484,27 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`52.02 MB`)
 - `assembleFdroidRelease`: **PASS** (`42.69 MB`, `FDROID_CLEAN=PASS`)
 - Owner tested on Samsung Galaxy S24 Ultra and confirmed **"everything works"** (with final ±15° landscape hysteresis + Book EMA smoothing installed).
+
+### Block 20 — Translate (GitHub version)
+
+**Design checklist (SPEC 0.3, step 3 — Tools Board 3, Settings Board 8, 08 Boards 12–14, SPEC 17.14):**
+
+- **Flavor isolation (SPEC 5.4):**
+  - [x] `DocumentTranslator` interface in `src/main`; `FlavorTranslator` in `src/github` backed by `com.google.mlkit:translate:17.0.3` (`githubImplementation` only); `FlavorTranslator` in `src/fdroid` returns `isAvailable = false` with zero Google deps
+  - [x] **Tools › More › Translate** (exact `#tTranslate` SVG path from `AllTools.html`), **Text view › TRANSLATE**, and **Settings › Online & updates › TRANSLATE** are shown on GitHub and completely hidden on F-Droid
+- **Language packs & Settings (Tools Board 3, Settings Board 8):**
+  - [x] First-time download confirmation dialog (`Download %1$s?`, ~30 MB once, offline after, `CANCEL | DOWNLOAD`) respecting `Download languages only on Wi-Fi`
+  - [x] Settings › Online & updates › **TRANSLATE**: `Languages on this phone` (lists installed packs & approximate MB, tap to download/remove) + `Download languages only on Wi-Fi` checkbox
+- **Translate flow & result (08 Boards 12–14):**
+  - [x] **Translate to** dialog (Board 12): `English`, `Arabic العربية`, `Urdu اردو`, `Kannada ಕನ್ನಡ` with source language auto-detected and greyed out (`The document is already in …`), `CANCEL | TRANSLATE`
+  - [x] **Translating** progress dialog (Board 13): `Page X of N`, green bar, `Source → Target` + `%`, `"Runs on this phone. Nothing is sent anywhere."`, `CANCEL`
+  - [x] **Translation result** in `TextViewScreen` (Board 14): new `TEXT` document linked to original (original untouched), title `Translation` + `<Original> · <Target>`, green banner `"Translated from <Source> [via English ]on this phone. It may contain mistakes."` + **`ORIGINAL`** button, plus `COPY ALL · SHARE · SAVE AS` (`.txt`/`.docx`)
+
+**Verification (`v0.20.0-beta.1`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (93/93 tests including `Block20TranslateTest`)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.39 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.72 MB`, `FDROID_CLEAN=PASS`)
 
 ## Log
 
