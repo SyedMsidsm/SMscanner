@@ -53,6 +53,15 @@ class Block20TranslateTest {
             TranslateLang.KANNADA,
             TranslationEngine.detectSourceLanguage(listOf("kn"), "ಇದು ಅಂಗಡಿ ಸಂಖ್ಯೆ 14 ರ ಬಾಡಿಗೆ ಒಪ್ಪಂದವಾಗಿದೆ."),
         )
+        // English doc even with Urdu in ocrLangs or short text or minor OCR noise must still detect as English
+        assertEquals(
+            TranslateLang.ENGLISH,
+            TranslationEngine.detectSourceLanguage(listOf("ur,en"), "Hello"),
+        )
+        assertEquals(
+            TranslateLang.ENGLISH,
+            TranslationEngine.detectSourceLanguage(listOf("ur,en"), "Invoice total 250 dinars paid in full کرایہ"),
+        )
     }
 
     @Test

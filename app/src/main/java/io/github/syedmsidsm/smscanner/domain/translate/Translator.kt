@@ -98,10 +98,10 @@ object TranslationEngine {
         }.distinct()
 
     /**
-     * Detects the dominant language of a document from its page `ocrLangs` and text script.
+     * Detects the dominant language of a document from its text script (strict majority wins),
+     * falling back to page `ocrLangs` only when no script letters are present.
      */
     fun detectSourceLanguage(ocrLangsList: List<String?>, sampleText: String): TranslateLang {
-        // 1. Script inspection on actual text is the most reliable signal when OCR ran in multiple languages
         var kannada = 0
         var arabicScript = 0
         var urduSpecific = 0
@@ -118,19 +118,27 @@ object TranslationEngine {
             }
         }
         val total = kannada + arabicScript + latin
-        if (total >= 8) {
-            if (kannada * 3 >= total) return TranslateLang.KANNADA
-            if (arabicScript * 3 >= total) {
-                if (urduSpecific > 0) return TranslateLang.URDU
-                // Disambiguate Arabic vs Urdu using page ocrLangs if no Urdu-only letter appeared
-                val langsFlat = ocrLangsList.filterNotNull().joinToString(",").lowercase()
-                if ("urd" in langsFlat || "ur" in langsFlat.split(",")) return TranslateLang.URDU
-                return TranslateLang.ARABIC
+        if (total > 0) {
+            return when {
+                latin >= arabicScript && latin >= kannada -> TranslateLang.ENGLISH
+                kannada >= arabicScript -> TranslateLang.KANNADA
+                else -> {
+                    if (urduSpecific > 0) {
+                        TranslateLang.URDU
+                    } else {
+                        val langsFlat = ocrLangsList.filterNotNull().joinToString(",").lowercase()
+                        val tokens = langsFlat.split(',', ' ').map { it.trim() }
+                        if ("ur" in tokens || "urd" in tokens || "urdu" in tokens) {
+                            TranslateLang.URDU
+                        } else {
+                            TranslateLang.ARABIC
+                        }
+                    }
+                }
             }
-            if (latin * 2 >= total) return TranslateLang.ENGLISH
         }
 
-        // 2. Fallback to the first recognized language code in page ocrLangs
+        // Fallback to the first recognized language code in page ocrLangs when text has no script letters
         for (raw in ocrLangsList) {
             val tokens = raw.orEmpty().split(',')
             for (t in tokens) {

@@ -1511,6 +1511,7 @@ class MainActivity : FragmentActivity() {
                     io.github.syedmsidsm.smscanner.ui.screens.translate.TranslateToDialog(
                         sourceLang = translateSourceLang,
                         pageCount = translateOrigPages.size,
+                        onSourceLangChange = { translateSourceLang = it },
                         onDismiss = { clearTranslateState() },
                         onTranslate = { chosenTarget ->
                             translateTargetLang = chosenTarget

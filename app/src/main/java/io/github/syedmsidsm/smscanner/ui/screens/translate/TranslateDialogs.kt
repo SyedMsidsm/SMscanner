@@ -47,14 +47,14 @@ private val TranslateGreen = Color(0xFF33D69B)
 fun TranslateToDialog(
     sourceLang: TranslateLang,
     pageCount: Int,
+    onSourceLangChange: (TranslateLang) -> Unit = {},
     onDismiss: () -> Unit,
     onTranslate: (targetLang: TranslateLang) -> Unit,
 ) {
     val c = HoloTheme.colors
-    val initialTarget = remember(sourceLang) {
-        if (sourceLang == TranslateLang.ENGLISH) TranslateLang.URDU else TranslateLang.ENGLISH
+    var selected by remember(sourceLang) {
+        mutableStateOf(if (sourceLang == TranslateLang.ENGLISH) TranslateLang.URDU else TranslateLang.ENGLISH)
     }
-    var selected by remember(sourceLang) { mutableStateOf(initialTarget) }
 
     HoloDialog(
         title = stringResource(R.string.translate_to_title),
@@ -70,11 +70,27 @@ fun TranslateToDialog(
             } else {
                 stringResource(R.string.translate_from_sub_many, sourceLang.displayName, pageCount)
             }
-            BasicText(
-                text = pagesText,
-                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = c.secondaryText),
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val list = TranslateLang.entries
+                        val next = list[(list.indexOf(sourceLang) + 1) % list.size]
+                        onSourceLangChange(next)
+                    }
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicText(
+                    text = pagesText,
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, color = c.secondaryText),
+                    modifier = Modifier.weight(1f),
+                )
+                BasicText(
+                    text = "CHANGE",
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = TranslateGreen),
+                )
+            }
 
             for (lang in TranslateLang.entries) {
                 val isSource = lang == sourceLang
