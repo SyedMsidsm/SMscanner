@@ -1487,25 +1487,30 @@ class MainActivity : FragmentActivity() {
                         onConfirmDownload = {
                             translateDownloadingPacks = true
                             val packsToGet = translateMissingPacks
-                            scope.launch {
-                                var allOk = true
-                                for (lang in packsToGet) {
-                                    val r = container.translator.downloadLanguage(lang, wifiOnly = state.settings.translateWifiOnly)
-                                    if (r.isFailure) {
-                                        allOk = false
-                                        break
+                            translateJob?.cancel()
+                            translateJob = scope.launch {
+                                try {
+                                    var allOk = true
+                                    for (lang in packsToGet) {
+                                        val r = container.translator.downloadLanguage(lang, wifiOnly = state.settings.translateWifiOnly)
+                                        if (r.isFailure) {
+                                            allOk = false
+                                            break
+                                        }
                                     }
-                                }
-                                translateDownloadingPacks = false
-                                if (allOk) {
-                                    translateMissingPacks = emptyList()
-                                    runTranslationNow(tDoc, translateOrigPages, translateSourceLang, tTarget)
-                                } else {
-                                    android.widget.Toast.makeText(
-                                        this@MainActivity,
-                                        R.string.translate_dl_failed,
-                                        android.widget.Toast.LENGTH_LONG,
-                                    ).show()
+                                    translateDownloadingPacks = false
+                                    if (allOk) {
+                                        translateMissingPacks = emptyList()
+                                        runTranslationNow(tDoc, translateOrigPages, translateSourceLang, tTarget)
+                                    } else {
+                                        android.widget.Toast.makeText(
+                                            this@MainActivity,
+                                            R.string.translate_dl_failed,
+                                            android.widget.Toast.LENGTH_LONG,
+                                        ).show()
+                                    }
+                                } catch (_: kotlinx.coroutines.CancellationException) {
+                                    translateDownloadingPacks = false
                                 }
                             }
                         },

@@ -11,6 +11,7 @@ import com.google.mlkit.nl.translate.TranslateRemoteModel
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -50,7 +51,9 @@ class FlavorTranslator(private val appContext: Context) : DocumentTranslator {
         val conditions = DownloadConditions.Builder().apply {
             if (wifiOnly) requireWifi()
         }.build()
-        modelManager.download(model, conditions).awaitResult()
+        withTimeout(60_000L) {
+            modelManager.download(model, conditions).awaitResult()
+        }
         Unit
     }
 
