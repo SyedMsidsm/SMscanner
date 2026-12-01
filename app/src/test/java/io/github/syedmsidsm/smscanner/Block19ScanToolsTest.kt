@@ -80,7 +80,7 @@ class Block19ScanToolsTest {
     fun toolCatalogIncludesAllFiveScanTools() {
         assertEquals(listOf(ToolCatalog.ToolId.QR_CODE), ToolCatalog.search("barcode").map { it.id })
         assertEquals(listOf(ToolCatalog.ToolId.ID_CARD), ToolCatalog.search("passport").map { it.id })
-        assertEquals(listOf(ToolCatalog.ToolId.BOOK), ToolCatalog.search("spread").map { it.id })
+        assertEquals(listOf(ToolCatalog.ToolId.BOOK), ToolCatalog.search("open book").map { it.id })
         assertEquals(listOf(ToolCatalog.ToolId.TO_TEXT), ToolCatalog.search("ocr").map { it.id })
         assertEquals(listOf(ToolCatalog.ToolId.COLLAGE), ToolCatalog.search("collage").map { it.id })
     }

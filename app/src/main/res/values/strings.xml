@@ -933,4 +933,40 @@
     <string name="settings_translate_remove">REMOVE</string>
     <string name="settings_translate_wifi_only">Download languages only on Wi-Fi</string>
     <string name="settings_translate_wifi_only_sub">Each is about 30 MB, downloaded once. Translating itself works offline.</string>
+
+    <!-- Block 21: Convert to PDF (Pictures, Word, Excel, PowerPoint, Web page) -->
+    <string name="tools_sec_convert_to_pdf">CONVERT TO PDF</string>
+    <string name="conv_sec_file">FILE</string>
+    <string name="conv_sec_pages">PAGES</string>
+    <string name="conv_change_file">CHANGE</string>
+    <string name="conv_working">CONVERTING…</string>
+    <string name="conv_convert_btn">CONVERT TO PDF</string>
+    <string name="conv_failed_toast">Could not convert that file to PDF.</string>
+    <string name="conv_pic_title">Pictures to PDF</string>
+    <string name="conv_pic_count">%1$d pictures</string>
+    <string name="conv_pic_hint">Tap two pictures to swap order. Long-press to remove one. Each picture becomes one page.</string>
+    <string name="conv_pic_size_same">Same as the picture</string>
+    <string name="conv_pic_margins">Margins</string>
+    <string name="conv_margin_small">Small</string>
+    <string name="conv_margin_big">Big</string>
+    <string name="conv_pic_read_text">Read the text</string>
+    <string name="conv_pic_read_text_sub">Makes the PDF searchable</string>
+    <string name="conv_pic_make_btn">MAKE PDF · %1$d PAGES</string>
+    <string name="conv_word_title">Word to PDF</string>
+    <string name="conv_excel_title">Excel to PDF</string>
+    <string name="conv_ppt_title">PowerPoint to PDF</string>
+    <string name="conv_excel_orientation">Orientation</string>
+    <string name="conv_excel_orient_auto">Automatic · landscape for wide sheets</string>
+    <string name="conv_excel_fit_width">Fit each sheet to the page width</string>
+    <string name="conv_excel_fit_width_sub">Text gets smaller on very wide sheets</string>
+    <string name="conv_excel_sheets">Sheets</string>
+    <string name="conv_excel_all_sheets">All %1$d sheets</string>
+    <string name="conv_word_note">Kept: paragraphs, headings, bold, italic, underline, lists, tables, embedded pictures and right-to-left text. Not kept: macros, tracked changes and complex floating layouts.</string>
+    <string name="conv_excel_note">Kept: text, numbers, tables, bold and right-to-left text. Not kept: charts, macros and live formulas (their saved results are kept).</string>
+    <string name="conv_ppt_note">One slide per page (notes not included). Kept: slide titles, text boxes, simple tables, embedded pictures and right-to-left text. Not kept: animations, transitions and complex visual effects.</string>
+    <string name="conv_web_title">Web page to PDF</string>
+    <string name="conv_web_address_label">Web address</string>
+    <string name="conv_web_bg_images">Background colours and pictures</string>
+    <string name="conv_web_note">Loading the page uses the internet. Nothing else is sent.</string>
+    <string name="conv_web_save_btn">SAVE AS PDF</string>
 </resources>

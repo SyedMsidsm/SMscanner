@@ -38,7 +38,7 @@ class Block17ToolsMergeTest {
         val camera = ToolCatalog.search("camera")
         assertEquals(listOf(ToolCatalog.ToolId.SCAN_TO_PDF), camera.map { it.id })
 
-        assertTrue(ToolCatalog.search("excel spreadsheet").isEmpty())
+        assertTrue(ToolCatalog.search("video editor").isEmpty())
     }
 
     @Test

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 20 — Translate (✅ closed as `v0.20.0`; waiting for owner to say when to start Block 21)
-- **Current step:** Waiting for `"start block 21"`
-- **Last test version:** `v0.20.0` (Block 20 — Translate)
+- **Current block:** Block 21 — Convert to PDF (21.1 Pictures to PDF · 21.2 Word to PDF · 21.3 Excel to PDF · 21.4 PowerPoint to PDF · 21.5 Web page to PDF) (`🧪 waiting for the owner's test`)
+- **Current step:** Installed `v0.21.0-beta.1` on S24 Ultra; waiting for owner to test Block 21 (21.1–21.5)
+- **Last test version:** `v0.21.0-beta.1` (Block 21 — Convert to PDF)
 
 ## Owner's phone
 
@@ -45,7 +45,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 18 | Organize tools — 18.1 to 18.5 | ✅ | 2026-11-30 | everything works |
 | 19 | Scan tools — 19.1 to 19.5 | ✅ | 2026-11-30 | everything works |
 | 20 | Translate | ✅ | 2026-12-01 | now works |
-| 21 | Convert to PDF — 21.1 to 21.5 | ⬜ | | |
+| 21 | Convert to PDF — 21.1 to 21.5 | 🧪 | | |
 | 22 | Convert from PDF — 22.1 to 22.6 | ⬜ | | |
 | 23 | Edit tools — 23.1 to 23.4 | ⬜ | | |
 | 24 | Optimize tools — 24.1 to 24.3 | ⬜ | | |
@@ -506,6 +506,36 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.40 MB`)
 - `assembleFdroidRelease`: **PASS** (`42.72 MB`, `FDROID_CLEAN=PASS`)
 - Owner tested on Samsung Galaxy S24 Ultra and confirmed **"now works"**.
+
+### Block 21 — Convert to PDF (21.1–21.5)
+
+**Design checklist (SPEC 0.3, step 3 — 08 Boards 15–17, `AllTools.html`, SPEC S2/S3/S4):**
+
+- **21.1 Pictures to PDF (Board 15):**
+  - [x] **Tools › Convert to PDF › Pictures to PDF** (exact `#tPage` + green `JPG` badge icon)
+  - [x] Pick photos from phone (Photo Picker), reorder (`‹` / `›`), add more, remove
+  - [x] Page size (`A4`, `Letter`, `Auto`), Margins (`None`, `Small`, `Big`), optional `"Read text (searchable PDF)"` checkbox
+  - [x] Saves crisp PDF to `Documents/SMscanner/` and adds to SMscanner with Done dialog (`SHARE | OPEN`)
+- **21.2 Word to PDF (Board 16):**
+  - [x] **Tools › Convert to PDF › Word to PDF** (`.docx`, exact `#tPage` + green `DOC` badge icon)
+  - [x] `SafeOfficeZip` + `DocxToHtml` (S2/S3/S4 hardened: max 100k entries, 50 MB XML / 200 MB image cap, rejects `..`, refuses `<!DOCTYPE`, escapes HTML)
+  - [x] Preserves paragraphs, headings, bold/italic/underline/font sizes, lists, tables, embedded images, and Arabic/Urdu RTL direction
+  - [x] Off-screen S4-hardened `WebView` (`javaScriptEnabled = false`, `allowFileAccess = false`, `allowContentAccess = false`) → vector PDF
+- **21.3 Excel to PDF (Board 16):**
+  - [x] **Tools › Convert to PDF › Excel to PDF** (`.xlsx`, exact `#tPage` + green `XLS` badge icon)
+  - [x] `XlsxToHtml` sheet list + per-sheet selection chips, `Auto` / `Portrait` / `Landscape` orientation (>6 columns auto-landscape), `"Fit columns to page width"` toggle, cached formula values, RTL support
+- **21.4 PowerPoint to PDF (Board 16):**
+  - [x] **Tools › Convert to PDF › PowerPoint to PDF** (`.pptx`, exact `#tPage` + green `PPT` badge icon)
+  - [x] `PptxToHtml` slide ordering, titles/text boxes, simple tables, embedded pictures, one landscape slide per page
+- **21.5 Web page to PDF (Board 17, GitHub only):**
+  - [x] **Tools › Convert to PDF › Web page to PDF** (exact `#tPage` + green `HTML` badge icon; hidden on F-Droid so F-Droid keeps zero `INTERNET` permission)
+  - [x] Address box (`http://` / `https://` only; `file://`, `content://`, `javascript:` rejected), live preview WebView (`allowFileAccess = false`), `"Include background images"` checkbox, `SAVE PDF`
+
+**Verification (`v0.21.0-beta.1`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (99/99 tests including `Block21ConvertToPdfTest` S2/S3/S4 & converter tests)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.45 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.77 MB`, `FDROID_CLEAN=PASS`)
 
 ## Log
 

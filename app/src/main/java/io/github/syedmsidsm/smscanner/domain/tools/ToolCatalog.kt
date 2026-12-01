@@ -28,6 +28,11 @@ object ToolCatalog {
         QR_CODE,
         TO_TEXT,
         COLLAGE,
+        PICTURES_TO_PDF,
+        WORD_TO_PDF,
+        EXCEL_TO_PDF,
+        POWERPOINT_TO_PDF,
+        WEB_TO_PDF,
         MERGE,
         SPLIT,
         REMOVE_PAGES,
@@ -88,6 +93,41 @@ object ToolCatalog {
             name = "Collage",
             sectionLabel = "Scan",
             keywords = listOf("collage", "grid", "multiple", "pictures", "layout", "photos", "sheet"),
+        ),
+        ToolSpec(
+            id = ToolId.PICTURES_TO_PDF,
+            section = ToolSection.CONVERT_TO_PDF,
+            name = "Pictures to PDF",
+            sectionLabel = "Convert to PDF",
+            keywords = listOf("pictures", "images", "photos", "jpg", "png", "gallery", "pdf", "convert"),
+        ),
+        ToolSpec(
+            id = ToolId.WORD_TO_PDF,
+            section = ToolSection.CONVERT_TO_PDF,
+            name = "Word to PDF",
+            sectionLabel = "Convert to PDF",
+            keywords = listOf("word", "docx", "doc", "office", "pdf", "convert"),
+        ),
+        ToolSpec(
+            id = ToolId.EXCEL_TO_PDF,
+            section = ToolSection.CONVERT_TO_PDF,
+            name = "Excel to PDF",
+            sectionLabel = "Convert to PDF",
+            keywords = listOf("excel", "xlsx", "xls", "spreadsheet", "table", "sheets", "pdf", "convert"),
+        ),
+        ToolSpec(
+            id = ToolId.POWERPOINT_TO_PDF,
+            section = ToolSection.CONVERT_TO_PDF,
+            name = "PowerPoint to PDF",
+            sectionLabel = "Convert to PDF",
+            keywords = listOf("powerpoint", "pptx", "ppt", "slides", "presentation", "pdf", "convert"),
+        ),
+        ToolSpec(
+            id = ToolId.WEB_TO_PDF,
+            section = ToolSection.CONVERT_TO_PDF,
+            name = "Web page to PDF",
+            sectionLabel = "Convert to PDF",
+            keywords = listOf("web", "webpage", "html", "url", "website", "article", "browser", "pdf", "convert"),
         ),
         ToolSpec(
             id = ToolId.MERGE,
@@ -151,8 +191,14 @@ object ToolCatalog {
     )
 
     /** Returns only sections that have at least one built tool, in board order. */
-    fun visibleSections(includeTranslate: Boolean = true): List<Pair<ToolSection, List<ToolSpec>>> {
-        val allowed = if (includeTranslate) builtTools else builtTools.filterNot { it.id == ToolId.TRANSLATE }
+    fun visibleSections(
+        includeTranslate: Boolean = true,
+        includeWebToPdf: Boolean = true,
+    ): List<Pair<ToolSection, List<ToolSpec>>> {
+        val allowed = builtTools.filter {
+            (includeTranslate || it.id != ToolId.TRANSLATE) &&
+                (includeWebToPdf || it.id != ToolId.WEB_TO_PDF)
+        }
         val grouped = allowed.groupBy { it.section }
         return ToolSection.entries.mapNotNull { sec ->
             val items = grouped[sec]
@@ -164,8 +210,15 @@ object ToolCatalog {
      * Searches built tools by display name, section label, and user synonym keywords
      * (e.g. "combine" -> Merge). Every whitespace-separated token must match.
      */
-    fun search(rawQuery: String, includeTranslate: Boolean = true): List<ToolSpec> {
-        val pool = if (includeTranslate) builtTools else builtTools.filterNot { it.id == ToolId.TRANSLATE }
+    fun search(
+        rawQuery: String,
+        includeTranslate: Boolean = true,
+        includeWebToPdf: Boolean = true,
+    ): List<ToolSpec> {
+        val pool = builtTools.filter {
+            (includeTranslate || it.id != ToolId.TRANSLATE) &&
+                (includeWebToPdf || it.id != ToolId.WEB_TO_PDF)
+        }
         val q = rawQuery.trim().lowercase(Locale.ROOT)
         if (q.isEmpty()) return pool
         val tokens = q.split(Regex("\\s+")).filter { it.isNotEmpty() }
