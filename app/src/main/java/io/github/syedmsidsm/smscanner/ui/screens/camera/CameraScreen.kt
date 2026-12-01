@@ -256,10 +256,19 @@ fun CameraScreen(
     var isCapturing by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     var activeMode by rememberSaveable(initialMode) { mutableStateOf(initialMode) }
+    val activeModeRef = remember { java.util.concurrent.atomic.AtomicReference(activeMode) }
+    activeModeRef.set(activeMode)
     var idCardFrontPath by rememberSaveable { mutableStateOf<String?>(null) }
-    var qrFired by remember { mutableStateOf(false) }
+    val qrFiredRef = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     var lastQrScanMs by remember { mutableLongStateOf(0L) }
     var isReadingText by remember { mutableStateOf(false) }
+
+    LaunchedEffect(activeMode) {
+        qrFiredRef.set(false)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        qrFiredRef.set(false)
+    }
 
     // Reload session whenever returning to Camera from CropScreen or ReviewScreen (activeSessionId survives back-stack disposal)
     LaunchedEffect(activeSessionId) {
@@ -539,13 +548,12 @@ fun CameraScreen(
                             lastAnalyzeMs = now
                             val plane = proxy.planes.firstOrNull()
                             if (plane != null) {
-                                if (activeMode == CameraScanMode.QR_CODE) {
-                                    if (!qrFired && now - lastQrScanMs >= 220L) {
+                                if (activeModeRef.get() == CameraScanMode.QR_CODE) {
+                                    if (!qrFiredRef.get() && now - lastQrScanMs >= 160L) {
                                         lastQrScanMs = now
                                         val decoded = io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder
                                             .decodeFromRgbaBuffer(plane.buffer, proxy.width, proxy.height, plane.rowStride)
-                                        if (!decoded.isNullOrBlank()) {
-                                            qrFired = true
+                                        if (!decoded.isNullOrBlank() && qrFiredRef.compareAndSet(false, true)) {
                                             ContextCompat.getMainExecutor(context).execute { onQrScanned(decoded, "camera") }
                                         }
                                     }
@@ -688,6 +696,24 @@ fun CameraScreen(
                         scope.launch {
                             try {
                                 ImageOrientation.bakeUprightJpeg(destFile)
+                                if (activeMode == CameraScanMode.QR_CODE) {
+                                    val decoded = withContext(Dispatchers.IO) {
+                                        val bmp = ImageOrientation.decodeThumbnail(destFile, 1400)
+                                        try {
+                                            bmp?.let { io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder.decodeFromBitmap(it) }
+                                        } finally {
+                                            bmp?.recycle()
+                                            destFile.delete()
+                                        }
+                                    }
+                                    if (!decoded.isNullOrBlank()) {
+                                        qrFiredRef.set(true)
+                                        onQrScanned(decoded, "camera")
+                                    } else {
+                                        android.widget.Toast.makeText(context, R.string.scan_qr_not_found, android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                                    return@launch
+                                }
                                 if (activeMode == CameraScanMode.TO_TEXT) {
                                     isReadingText = true
                                     val (rawC, _, rawU) = withContext(Dispatchers.IO) {
@@ -1189,7 +1215,7 @@ fun CameraScreen(
                             .clickable {
                                 activeMode = modeItem
                                 idCardFrontPath = null
-                                qrFired = false
+                                qrFiredRef.set(false)
                             }
                             .padding(horizontal = 6.dp, vertical = 6.dp),
                     )

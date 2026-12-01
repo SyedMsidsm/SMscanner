@@ -2,6 +2,16 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.20.0 (Block 20 — Translate, GitHub version)
+
+- Closed Block 20 after owner verification on Samsung Galaxy S24 Ultra: **Translate** behind the flavor-isolated `DocumentTranslator` interface (ML Kit on-device translation in the GitHub build, completely hidden in the F-Droid build `FDROID_CLEAN`), strict-majority source language detection + explicit `FROM` language chips, first-time ~30 MB pack download dialog with `"Also download over mobile data"` toggle, 60 s timeout + stale Wi-Fi job cleanup + clean `CANCEL`, page-by-page offline translation (with English pivot between non-English languages), direct Text view opening for translated `TEXT` docs with Board 14's green banner + **`ORIGINAL`** button, **Settings › Online & updates › TRANSLATE** pack manager, ML Kit Latin English OCR cross-check in `OcrCoordinator`, and upgraded QR code scanning (inverted/global binarizer, center-crop retry, shutter fallback).
+
+## 0.20.0-beta.1 (Block 20 — Translate, GitHub version)
+
+- Added **Translate** behind the flavor-isolated `DocumentTranslator` interface (SPEC 5.4): ML Kit on-device translation (`com.google.mlkit:translate:17.0.3`) in the GitHub build, completely hidden in the F-Droid build (`FDROID_CLEAN`).
+- **Tools › More › Translate** (with exact `AllTools.html` icon) and **Text view › TRANSLATE**: picks target language (`English`, `Arabic العربية`, `Urdu اردو`, `Kannada ಕನ್ನಡ` with source language greyed out), asks before first-time ~30 MB language pack download (respecting Wi-Fi-only setting), translates page by page offline with Cancel, and opens the new linked `TEXT` document with Board 14's green banner and **`ORIGINAL`** button.
+- **Settings › Online & updates › TRANSLATE** (GitHub build only): manage downloaded language packs (`Languages on this phone` with Add/Remove) and toggle `Download languages only on Wi-Fi`.
+
 ## 0.19.0 (Block 19 — Scan Tools: To Text, QR Code, ID Card, Book, Collage)
 
 - Closed Block 19 (19.1–19.5) after owner verification on Samsung Galaxy S24 Ultra: **To text** (auto-cropped offline OCR with `ReadTextWorker`-grade preprocessing opening straight in Text view), **QR code** (live ZXing + decode from gallery picture, safe `QrParser`, Wi-Fi/Phone/Email/SMS/Geo/Contact/Plain text cards, persistent `QR history`), **ID card** (ISO ID-1 framing guide + tight card crop placed at real 85.6 × 54 mm size on one A4 page or two pages, auto-tagged `ID Card`), **Book** (live DocAligner edge detection + landscape-rotating spine guide with hysteresis smoothing, perspective warp, `CROP` & `ROTATE 90°`, 1:1 tap-or-drag fold split, LTR/RTL order), **Collage** (5 layouts, portrait/landscape, rounded corners, 5 background colours, spacing, and per-slot drag/zoom/rotate/fill-fit/swap/add/remove), `BackHandler` on all Scan tool screens, and upgraded `CropScreen` full-bleed direct corner tracking.

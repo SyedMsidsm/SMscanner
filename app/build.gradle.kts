@@ -208,6 +208,9 @@ dependencies {
     implementation(libs.pdfbox.android)
     implementation(libs.zxing.core)
 
+    // Block 20 On-device translation (GitHub flavor only; F-Droid stays 100% Google-free)
+    "githubImplementation"(libs.mlkit.translate)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

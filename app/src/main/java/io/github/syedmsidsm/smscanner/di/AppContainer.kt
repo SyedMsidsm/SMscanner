@@ -16,6 +16,8 @@ import io.github.syedmsidsm.smscanner.domain.scan.FlavorGoogleScanner
 import io.github.syedmsidsm.smscanner.domain.scan.GoogleScanner
 import io.github.syedmsidsm.smscanner.domain.security.AppLockStore
 import io.github.syedmsidsm.smscanner.domain.security.CrashReportStore
+import io.github.syedmsidsm.smscanner.domain.translate.DocumentTranslator
+import io.github.syedmsidsm.smscanner.domain.translate.FlavorTranslator
 import io.github.syedmsidsm.smscanner.domain.update.FlavorUpdateChecker
 import io.github.syedmsidsm.smscanner.domain.update.UpdateChecker
 
@@ -43,6 +45,7 @@ class AppContainer(context: Context) {
     }
     val googleScanner: GoogleScanner by lazy { FlavorGoogleScanner() }
     val updateChecker: UpdateChecker by lazy { FlavorUpdateChecker(appContext) }
+    val translator: DocumentTranslator by lazy { FlavorTranslator(appContext) }
     val qrHistoryStore: io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore by lazy {
         io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore(appContext.filesDir)
     }

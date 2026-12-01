@@ -245,6 +245,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.LAST_UPDATE_CHECK_AT] = atMs }
     }
 
+    suspend fun setTranslateWifiOnly(wifiOnly: Boolean) {
+        dataStore.edit { it[Keys.TRANSLATE_WIFI_ONLY] = wifiOnly }
+    }
+
     suspend fun setOfferScreenshots(enabled: Boolean) {
         dataStore.edit { it[Keys.OFFER_SCREENSHOTS] = enabled }
     }

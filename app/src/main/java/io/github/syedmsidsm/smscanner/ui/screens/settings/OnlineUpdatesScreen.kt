@@ -48,9 +48,12 @@ import io.github.syedmsidsm.smscanner.BuildConfig
 import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.data.settings.AppSettings
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
+import io.github.syedmsidsm.smscanner.domain.translate.DocumentTranslator
+import io.github.syedmsidsm.smscanner.domain.translate.TranslateLang
 import io.github.syedmsidsm.smscanner.domain.update.ReleaseCandidate
 import io.github.syedmsidsm.smscanner.domain.update.UpdateChecker
 import io.github.syedmsidsm.smscanner.domain.update.UpdateVerifyResult
+import io.github.syedmsidsm.smscanner.ui.screens.translate.ManageTranslateLanguagesDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -74,6 +77,7 @@ fun OnlineUpdatesScreen(
     settings: AppSettings,
     settingsRepository: SettingsRepository,
     updateChecker: UpdateChecker,
+    translator: DocumentTranslator? = null,
     autoCheckOnOpen: Boolean = false,
     onBack: () -> Unit,
 ) {
@@ -89,6 +93,15 @@ fun OnlineUpdatesScreen(
     var totalBytes by remember { mutableLongStateOf(0L) }
     var failedCandidate by remember { mutableStateOf<ReleaseCandidate?>(null) }
     var pendingInstallApk by remember { mutableStateOf<File?>(null) }
+    var downloadedLangs by remember { mutableStateOf<Set<TranslateLang>>(emptySet()) }
+    var showManageLangsDialog by remember { mutableStateOf(false) }
+    var busyLang by remember { mutableStateOf<TranslateLang?>(null) }
+
+    LaunchedEffect(translator) {
+        if (translator?.isAvailable == true) {
+            downloadedLangs = translator.downloadedLanguages()
+        }
+    }
 
     val upToDateMsg = stringResource(R.string.update_up_to_date)
 
@@ -285,7 +298,90 @@ fun OnlineUpdatesScreen(
                 )
             }
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+
+            // TRANSLATE section (Settings Board 8 — GitHub flavor only)
+            if (translator?.isAvailable == true) {
+                HoloSectionHeader(title = stringResource(R.string.settings_translate_sec))
+                val langsSummary = if (downloadedLangs.isEmpty()) {
+                    stringResource(R.string.settings_translate_langs_none)
+                } else {
+                    val names = TranslateLang.entries.filter { it in downloadedLangs }.joinToString(", ") { it.displayName }
+                    val mb = downloadedLangs.sumOf { it.approxMb }
+                    stringResource(R.string.settings_translate_langs_some, names, mb)
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { showManageLangsDialog = true }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.settings_translate_langs_title),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    BasicText(
+                        text = langsSummary,
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
+                    )
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Checkbox) {
+                            scope.launch { settingsRepository.setTranslateWifiOnly(!settings.translateWifiOnly) }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 14.dp)) {
+                        BasicText(
+                            text = stringResource(R.string.settings_translate_wifi_only),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        BasicText(
+                            text = stringResource(R.string.settings_translate_wifi_only_sub),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, lineHeight = 18.sp, color = c.secondaryText),
+                        )
+                    }
+                    HoloCheckbox(
+                        checked = settings.translateWifiOnly,
+                        onCheckedChange = { scope.launch { settingsRepository.setTranslateWifiOnly(it) } },
+                    )
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+            }
         }
+    }
+
+    if (showManageLangsDialog && translator?.isAvailable == true) {
+        ManageTranslateLanguagesDialog(
+            downloaded = downloadedLangs,
+            busyLang = busyLang,
+            onDownload = { lang ->
+                busyLang = lang
+                scope.launch {
+                    val res = translator.downloadLanguage(lang, wifiOnly = settings.translateWifiOnly)
+                    downloadedLangs = translator.downloadedLanguages()
+                    busyLang = null
+                    if (res.isFailure) {
+                        Toast.makeText(context, R.string.translate_dl_failed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+            onRemove = { lang ->
+                busyLang = lang
+                scope.launch {
+                    translator.removeLanguage(lang)
+                    downloadedLangs = translator.downloadedLanguages()
+                    busyLang = null
+                }
+            },
+            onDismiss = { showManageLangsDialog = false },
+        )
     }
 
     // 1. New version dialog (Settings Board 9)

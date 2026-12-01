@@ -83,6 +83,7 @@ import io.github.syedmsidsm.smscanner.domain.ocr.ReadingOrderFormatter
 import io.github.syedmsidsm.smscanner.domain.ocr.StoredOcrWord
 import io.github.syedmsidsm.smscanner.domain.office.DocxExporter
 import io.github.syedmsidsm.smscanner.domain.search.SearchNormalizer
+import io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -113,6 +114,9 @@ fun TextViewScreen(
     settings: AppSettings,
     documentRepository: DocumentRepository,
     fileStore: FileStore,
+    canTranslate: Boolean = false,
+    onTranslateDocument: (docId: String) -> Unit = {},
+    onOpenOriginalDocument: (origDocId: String) -> Unit = {},
     onBack: () -> Unit,
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
 ) {
@@ -283,11 +287,26 @@ fun TextViewScreen(
                 ) {
                     BasicText("←", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 22.sp, color = c.textStrong))
                 }
-                BasicText(
-                    text = stringResource(R.string.text_view_title),
-                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Light, fontSize = 20.sp, color = c.textStrong),
-                )
+                val translationMeta = remember(doc?.sourceName) {
+                    TranslationEngine.parseTranslationMeta(doc?.sourceName)
+                }
+                Column(modifier = Modifier.weight(1f).padding(horizontal = 6.dp)) {
+                    BasicText(
+                        text = if (translationMeta != null) {
+                            stringResource(R.string.translate_result_title)
+                        } else {
+                            stringResource(R.string.text_view_title)
+                        },
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Light, fontSize = 20.sp, color = c.textStrong),
+                    )
+                    if (translationMeta != null) {
+                        BasicText(
+                            text = "${translationMeta.origName} · ${translationMeta.targetLang.displayName}",
+                            maxLines = 1,
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.5.sp, color = c.secondaryText),
+                        )
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .size(44.dp)
@@ -299,20 +318,71 @@ fun TextViewScreen(
                 ) {
                     FindIcon(tint = if (isFindOpen) c.accent else c.textStrong)
                 }
-                Box(
-                    modifier = Modifier
-                        .height(40.dp)
-                        .clickable(role = Role.Button) { showReadInDialog = true }
-                        .padding(horizontal = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText(
-                        text = stringResource(R.string.text_read_in),
-                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = c.accent),
-                    )
+                if (canTranslate && translationMeta == null) {
+                    Box(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .clickable(role = Role.Button) { onTranslateDocument(docId) }
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.translate_action),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = c.accent),
+                        )
+                    }
+                }
+                if (translationMeta == null) {
+                    Box(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .clickable(role = Role.Button) { showReadInDialog = true }
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.text_read_in),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = c.accent),
+                        )
+                    }
                 }
             }
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
+
+            // Board 14: Translation banner with ORIGINAL button
+            val bannerMeta = remember(doc?.sourceName) { TranslationEngine.parseTranslationMeta(doc?.sourceName) }
+            if (bannerMeta != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(if (c.isDark) Color(0xFF12241D) else Color(0xFFE6F6EE))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = "文A",
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.accent),
+                        modifier = Modifier.padding(end = 10.dp),
+                    )
+                    BasicText(
+                        text = if (bannerMeta.viaEnglish) {
+                            stringResource(R.string.translate_banner_via_en, bannerMeta.sourceLang.displayName)
+                        } else {
+                            stringResource(R.string.translate_banner_direct, bannerMeta.sourceLang.displayName)
+                        },
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, lineHeight = 17.sp, color = c.textStrong),
+                        modifier = Modifier.weight(1f),
+                    )
+                    BasicText(
+                        text = stringResource(R.string.translate_original_btn),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = c.accent),
+                        modifier = Modifier
+                            .clickable(role = Role.Button) { onOpenOriginalDocument(bannerMeta.origDocId) }
+                            .padding(start = 10.dp, top = 6.dp, bottom = 6.dp),
+                    )
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+            }
 
             // Find bar (board 4)
             if (isFindOpen) {
@@ -461,30 +531,32 @@ fun TextViewScreen(
                                     color = c.accent,
                                 ),
                             )
-                            Box(
-                                modifier = Modifier
-                                    .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
-                                    .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                            ) {
-                                BasicText(
-                                    text = stringResource(R.string.text_view_page_btn),
-                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
-                                )
+                            if (bannerMeta == null) {
+                                Box(
+                                    modifier = Modifier
+                                        .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
+                                        .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
+                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                ) {
+                                    BasicText(
+                                        text = stringResource(R.string.text_view_page_btn),
+                                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
+                                        .clickable(role = Role.Button) { lensPageTarget = page }
+                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                ) {
+                                    BasicText(
+                                        text = stringResource(R.string.text_lens_btn),
+                                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
                             }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
-                                    .clickable(role = Role.Button) { lensPageTarget = page }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                            ) {
-                                BasicText(
-                                    text = stringResource(R.string.text_lens_btn),
-                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
                                     .background(c.accent.copy(alpha = 0.16f), RoundedCornerShape(3.dp))
