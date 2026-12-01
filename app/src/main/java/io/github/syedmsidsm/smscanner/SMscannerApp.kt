@@ -1,6 +1,7 @@
 package io.github.syedmsidsm.smscanner
 
 import android.app.Application
+import android.webkit.WebView
 import androidx.camera.lifecycle.ProcessCameraProvider
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import io.github.syedmsidsm.smscanner.di.AppContainer
@@ -18,6 +19,8 @@ class SMscannerApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Allow multi-page WebView-to-PDF rendering without viewport clipping (Block 21)
+        runCatching { WebView.enableSlowWholeDocumentDraw() }
         PDFBoxResourceLoader.init(applicationContext)
         container = AppContainer(this)
         container.crashReportStore.installUncaughtExceptionHandler()

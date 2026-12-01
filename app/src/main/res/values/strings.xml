@@ -969,4 +969,16 @@
     <string name="conv_web_bg_images">Background colours and pictures</string>
     <string name="conv_web_note">Loading the page uses the internet. Nothing else is sent.</string>
     <string name="conv_web_save_btn">SAVE AS PDF</string>
+    <string name="conv_web_placeholder">Paste or type a website (e.g. wikipedia.org)</string>
+    <string name="conv_web_paste">PASTE</string>
+    <string name="conv_web_go">GO</string>
+    <string name="conv_web_invalid_url">Enter a valid web address (e.g. wikipedia.org)</string>
+    <string name="conv_web_clipboard_empty">Nothing copied in clipboard yet</string>
+    <string name="conv_web_paste_full">PASTE COPIED LINK</string>
+    <string name="conv_web_load_btn">LOAD WEB PAGE</string>
+    <string name="conv_web_edit_btn">EDIT</string>
+    <string name="conv_web_loading">Loading web page…</string>
+    <string name="conv_web_empty_hint">Paste or type any web address above (for example, bbc.com or wikipedia.org), tap GO to preview it here, then tap SAVE AS PDF.</string>
+    <string name="scan_qr_from_photo">FROM PHOTO</string>
+    <string name="scan_qr_from_file">FROM FILE / PDF</string>
 </resources>

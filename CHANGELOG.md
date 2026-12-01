@@ -2,6 +2,11 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.21.0 (Block 21 — Convert to PDF: Pictures, Word, Excel, PowerPoint, Web page)
+
+- Closed Block 21 (21.1–21.5) after owner verification on Samsung Galaxy S24 Ultra: **Pictures to PDF** (Photo Picker, reorder/remove, A4/Letter/Auto, None/Small/Big margins, optional searchable OCR), **Word to PDF** (`.docx`), **Excel to PDF** (`.xlsx` with sheet selector, auto-landscape, fit-to-width), **PowerPoint to PDF** (`.pptx`, crisp 1-slide-per-page landscape), and **Web page to PDF** (GitHub flavor only so F-Droid stays zero-`INTERNET`, zero-focus-conflict URL entry with `PASTE COPIED LINK` & `LOAD WEB PAGE`, sticky-header cleanup, and `Background colours and pictures` toggle).
+- Also fixed sharp page-grid thumbnails across Document & Home screens (`960 px` / `640 px` / `720 px`), matched the Tools camera FAB icon identically to Docs, added **`FROM PHOTO`** & **`FROM FILE / PDF`** QR scanning directly on the QR camera screen, and upgraded `OcrCoordinator` so English pages aren't misread as Urdu when multiple OCR languages are enabled.
+
 ## 0.21.0-beta.1 (Block 21 — Convert to PDF: Pictures, Word, Excel, PowerPoint, Web page)
 
 - Added **CONVERT TO PDF** section in Tools with exact `AllTools.html` page-badge icons (`JPG`, `DOC`, `XLS`, `PPT`, `HTML`; `Web page to PDF` is GitHub-only so F-Droid keeps zero `INTERNET` permission).

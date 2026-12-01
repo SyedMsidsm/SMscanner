@@ -49,22 +49,25 @@ object PptxToHtml {
             <head>
             <meta charset="utf-8">
             <style>
-              @page { size: A4 landscape; margin: 10mm; }
-              body { font-family: sans-serif; color: #111; margin: 0; padding: 0; background: #fff; }
+              @page { size: A4 landscape; margin: 0; }
+              html, body { font-family: sans-serif; color: #111; margin: 0; padding: 0; background: #fff; width: 1123px; }
               .slide {
                 box-sizing: border-box;
-                padding: 24px 32px;
-                min-height: 500px;
-                border-bottom: 1px solid #ddd;
+                width: 1123px;
+                height: 794px;
+                max-height: 794px;
+                overflow: hidden;
+                padding: 36px 48px;
+                background: #fff;
                 page-break-after: always;
               }
-              .slide:last-child { page-break-after: auto; border-bottom: none; }
-              .slide-num { font-size: 9pt; color: #777; margin-bottom: 10px; }
-              .slide-title { font-size: 20pt; font-weight: bold; margin: 0 0 12px 0; color: #111; }
-              .slide-p { font-size: 12pt; line-height: 1.45; margin: 0 0 8px 0; }
-              table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-              td { border: 1px solid #888; padding: 5px 8px; font-size: 10.5pt; }
-              img { max-width: 92%; max-height: 360px; display: block; margin: 10px auto; }
+              .slide:last-child { page-break-after: auto; }
+              .slide-num { font-size: 11px; color: #777; margin-bottom: 12px; }
+              .slide-title { font-size: 28px; font-weight: bold; margin: 0 0 16px 0; color: #111; line-height: 1.25; }
+              .slide-p { font-size: 17px; line-height: 1.45; margin: 0 0 10px 0; }
+              table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+              td { border: 1px solid #888; padding: 6px 10px; font-size: 14px; }
+              img { max-width: 90%; max-height: 460px; display: block; margin: 12px auto; object-fit: contain; }
             </style>
             </head>
             <body>
@@ -146,6 +149,19 @@ object PptxToHtml {
                 val line = extractParagraphHtml(pElem)
                 if (line.isBlank()) continue
                 val cssClass = if (isTitle || (!firstTextSeen && pIdx == 0)) "slide-title" else "slide-p"
+                firstTextSeen = true
+                sb.append("  <div class=\"$cssClass\" dir=\"auto\">$line</div>\n")
+            }
+        }
+
+        // Fallback: if slide had text outside <p:sp> (e.g. SmartArt / graphicFrame), grab <a:p> blocks
+        if (!firstTextSeen) {
+            val allParas = doc.getElementsByTagNameNS("*", "p")
+            for (pIdx in 0 until allParas.length) {
+                val pElem = allParas.item(pIdx) as? Element ?: continue
+                val line = extractParagraphHtml(pElem)
+                if (line.isBlank()) continue
+                val cssClass = if (!firstTextSeen) "slide-title" else "slide-p"
                 firstTextSeen = true
                 sb.append("  <div class=\"$cssClass\" dir=\"auto\">$line</div>\n")
             }

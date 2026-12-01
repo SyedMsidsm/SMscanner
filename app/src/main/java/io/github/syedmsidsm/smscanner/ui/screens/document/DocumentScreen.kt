@@ -213,12 +213,12 @@ fun DocumentScreen(
             thumbStamps.remove(it)
         }
         for (p in localPages) {
-            val tf = fileStore.resolve(p.thumbPath)
-            val src = if (tf.exists()) tf else fileStore.resolve(p.renderedPath)
+            val rf = fileStore.resolve(p.renderedPath)
+            val src = if (rf.exists()) rf else fileStore.resolve(p.thumbPath)
             val stamp = src.lastModified()
             if (thumbCache.containsKey(p.id) && thumbStamps[p.id] == stamp) continue
             val bmp = withContext(Dispatchers.IO) {
-                ImageOrientation.decodeThumbnail(src, maxSidePx = 420)
+                ImageOrientation.decodeThumbnail(src, maxSidePx = 960)
             }
             if (bmp != null) {
                 thumbCache[p.id] = bmp

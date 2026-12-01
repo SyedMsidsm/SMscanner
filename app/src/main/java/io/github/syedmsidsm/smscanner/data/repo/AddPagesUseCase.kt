@@ -277,12 +277,12 @@ class AddPagesUseCase(
 
     private fun writeThumbnail(renderedFile: File, thumbFile: File) {
         thumbFile.parentFile?.mkdirs()
-        val bmp = ImageOrientation.decodeThumbnail(renderedFile, maxSidePx = 360)
+        val bmp = ImageOrientation.decodeThumbnail(renderedFile, maxSidePx = 720)
         if (bmp != null) {
             val tmp = File(thumbFile.parentFile, "${thumbFile.name}.tmp")
             try {
                 tmp.outputStream().use { out ->
-                    bmp.compress(Bitmap.CompressFormat.JPEG, 80, out)
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
                 }
                 if (!tmp.renameTo(thumbFile)) {
                     tmp.copyTo(thumbFile, overwrite = true)

@@ -308,7 +308,7 @@ fun CameraScreen(
                     val tmp = File(context.cacheDir, "qr_import_${System.currentTimeMillis()}.jpg")
                     try {
                         if (ImageOrientation.copyUriToUprightJpeg(context.contentResolver, uri, tmp)) {
-                            val bmp = ImageOrientation.decodeThumbnail(tmp, 1400)
+                            val bmp = ImageOrientation.decodeThumbnail(tmp, 2000)
                             bmp?.let {
                                 try {
                                     io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder.decodeFromBitmap(it)
@@ -384,15 +384,60 @@ fun CameraScreen(
             mime == "application/pdf" || uri.toString().endsWith(".pdf", ignoreCase = true)
         }
         if (firstPdf != null) {
-            val viewIntent = Intent(
-                context,
-                io.github.syedmsidsm.smscanner.ui.screens.viewer.FileViewerActivity::class.java,
-            ).apply {
-                action = Intent.ACTION_VIEW
-                setDataAndType(firstPdf, "application/pdf")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (activeMode == CameraScanMode.QR_CODE) {
+                scope.launch {
+                    val decoded = withContext(Dispatchers.IO) {
+                        val tmpPdf = File(context.cacheDir, "qr_pdf_${System.currentTimeMillis()}.pdf")
+                        try {
+                            context.contentResolver.openInputStream(firstPdf)?.use { input ->
+                                tmpPdf.outputStream().use { out -> input.copyTo(out) }
+                            }
+                            if (!tmpPdf.exists() || tmpPdf.length() == 0L) return@withContext null
+                            android.os.ParcelFileDescriptor.open(tmpPdf, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                                android.graphics.pdf.PdfRenderer(pfd).use { renderer ->
+                                    val count = renderer.pageCount.coerceAtMost(5)
+                                    for (i in 0 until count) {
+                                        renderer.openPage(i).use { page ->
+                                            val scale = (2000f / maxOf(page.width, page.height).coerceAtLeast(1)).coerceIn(1f, 3f)
+                                            val bw = (page.width * scale).roundToInt().coerceAtLeast(200)
+                                            val bh = (page.height * scale).roundToInt().coerceAtLeast(200)
+                                            val bmp = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888)
+                                            try {
+                                                android.graphics.Canvas(bmp).drawColor(android.graphics.Color.WHITE)
+                                                page.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                                val hit = io.github.syedmsidsm.smscanner.domain.scantools.QrDecoder.decodeFromBitmap(bmp)
+                                                if (!hit.isNullOrBlank()) return@withContext hit
+                                            } finally {
+                                                bmp.recycle()
+                                            }
+                                        }
+                                    }
+                                    null
+                                }
+                            }
+                        } catch (_: Exception) {
+                            null
+                        } finally {
+                            tmpPdf.delete()
+                        }
+                    }
+                    if (!decoded.isNullOrBlank()) {
+                        onQrScanned(decoded, "from a PDF")
+                    } else {
+                        android.widget.Toast.makeText(context, R.string.scan_qr_not_found, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                val viewIntent = Intent(
+                    context,
+                    io.github.syedmsidsm.smscanner.ui.screens.viewer.FileViewerActivity::class.java,
+                ).apply {
+                    action = Intent.ACTION_VIEW
+                    setDataAndType(firstPdf, "application/pdf")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(viewIntent)
             }
-            context.startActivity(viewIntent)
         } else {
             importUris(uris)
         }
@@ -1162,6 +1207,56 @@ fun CameraScreen(
                             GuidanceHint.NONE -> null
                         }
                     }
+                    if (activeMode == CameraScanMode.QR_CODE && openMenu == null) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 52.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(16.dp))
+                                    .border(1.dp, CameraActiveGreen, RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        galleryPicker.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                        )
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.scan_qr_from_photo),
+                                    style = TextStyle(
+                                        fontFamily = HoloFonts.Roboto,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = CameraActiveGreen,
+                                    ),
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(16.dp))
+                                    .border(1.dp, CameraActiveGreen, RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        filesPicker.launch(arrayOf("image/*", "application/pdf"))
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                            ) {
+                                BasicText(
+                                    text = stringResource(R.string.scan_qr_from_file),
+                                    style = TextStyle(
+                                        fontFamily = HoloFonts.Roboto,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = CameraActiveGreen,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+
                     if (hintText != null && openMenu == null) {
                         Box(
                             modifier = Modifier

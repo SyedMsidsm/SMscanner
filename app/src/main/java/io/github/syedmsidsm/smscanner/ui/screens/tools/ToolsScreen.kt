@@ -246,14 +246,20 @@ fun ToolsScreen(
         val mimes = when (kind) {
             io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.WORD -> arrayOf(
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/msword",
+                "application/zip",
                 "application/octet-stream",
             )
             io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.EXCEL -> arrayOf(
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "application/vnd.ms-excel",
+                "application/zip",
                 "application/octet-stream",
             )
             io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.POWERPOINT -> arrayOf(
                 "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                "application/vnd.ms-powerpoint",
+                "application/zip",
                 "application/octet-stream",
             )
         }
@@ -1162,38 +1168,29 @@ fun ToolsScreen(
             }
         }
 
-        // Center green Camera FAB matching HomeScreen
+        // Center green Camera FAB matching HomeScreen identically
         if (!searchMode) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 18.dp)
-                    .size(60.dp)
+                    .padding(bottom = 26.dp)
+                    .size(64.dp)
                     .clip(CircleShape)
-                    .background(ToolsGreen)
+                    .background(c.cameraButton)
                     .clickable(onClick = onOpenCamera),
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(modifier = Modifier.size(26.dp)) {
-                    val w = size.width
-                    val h = size.height
+                Canvas(modifier = Modifier.size(30.dp)) {
+                    val stroke = Stroke(width = 2.2.dp.toPx())
                     drawRoundRect(
                         color = Color.White,
-                        topLeft = Offset(w * 0.08f, h * 0.24f),
-                        size = Size(w * 0.84f, h * 0.62f),
-                        cornerRadius = CornerRadius(3.dp.toPx()),
+                        topLeft = Offset(2.dp.toPx(), 7.dp.toPx()),
+                        size = Size(size.width - 4.dp.toPx(), size.height - 11.dp.toPx()),
+                        cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                        style = stroke,
                     )
-                    drawRoundRect(
-                        color = Color.White,
-                        topLeft = Offset(w * 0.30f, h * 0.12f),
-                        size = Size(w * 0.40f, h * 0.16f),
-                        cornerRadius = CornerRadius(2.dp.toPx()),
-                    )
-                    drawCircle(
-                        color = ToolsGreen,
-                        radius = w * 0.17f,
-                        center = Offset(w * 0.50f, h * 0.55f),
-                    )
+                    drawCircle(Color.White, 5.5.dp.toPx(), Offset(size.width / 2f, size.height * 0.56f), style = stroke)
+                    drawRect(Color.White, Offset(size.width * 0.34f, 3.dp.toPx()), Size(size.width * 0.32f, 4.dp.toPx()))
                 }
             }
         }

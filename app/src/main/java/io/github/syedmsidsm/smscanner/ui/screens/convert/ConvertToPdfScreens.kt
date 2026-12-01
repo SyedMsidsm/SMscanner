@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,15 +50,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -573,9 +582,11 @@ fun OfficeToPdfScreen(
                             Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                         }
                     } catch (e: UnsafeOfficeFileException) {
+                        android.util.Log.e("ConvertToPdf", "Unsafe office file", e)
                         isConverting = false
                         Toast.makeText(context, e.message ?: "File refused for safety", Toast.LENGTH_LONG).show()
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        android.util.Log.e("ConvertToPdf", "Office conversion failed", e)
                         isConverting = false
                         Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
@@ -676,29 +687,81 @@ fun WebToPdfScreen(
     val context = LocalContext.current
     val c = HoloTheme.colors
     val scope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
 
-    var addressInput by remember { mutableStateOf("https://") }
+    var addressInput by remember { mutableStateOf("") }
     var loadedUrl by remember { mutableStateOf<String?>(null) }
+    var isEditingUrl by remember { mutableStateOf(true) }
     var pageTitle by remember { mutableStateOf("") }
     var pageSize by remember { mutableStateOf(PageSize.A4) }
     var includeImages by remember { mutableStateOf(true) }
     var showPageSizeDialog by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
+    var isLoadingPage by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
-    BackHandler(onBack = onBack)
+    BackHandler {
+        if (isEditingUrl && loadedUrl != null) {
+            keyboard?.hide()
+            isEditingUrl = false
+        } else {
+            onBack()
+        }
+    }
 
-    // Debounce URL typing by 1 second before loading preview (SPEC 17.14)
-    LaunchedEffect(addressInput, includeImages) {
-        delay(950)
-        val valid = SafeOfficeZip.normalizeHttpUrl(addressInput)
-        if (valid != null && valid != loadedUrl) {
-            loadedUrl = valid
-            webViewRef?.let { wv ->
-                HtmlPdfPrinter.applyS4Settings(wv, allowJavaScript = true, loadImages = includeImages)
-                wv.loadUrl(valid)
+    // Request keyboard focus cleanly ONLY when in pure-Compose editing mode (zero WebView mounted!)
+    LaunchedEffect(isEditingUrl) {
+        if (isEditingUrl) {
+            delay(120L)
+            runCatching { focusRequester.requestFocus() }
+            keyboard?.show()
+        }
+    }
+
+    fun readClipboardUrl(): String? {
+        val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+        val clip = cm?.primaryClip ?: return null
+        for (i in 0 until clip.itemCount) {
+            val item = clip.getItemAt(i) ?: continue
+            val candidates = listOfNotNull(
+                item.text?.toString(),
+                item.uri?.toString(),
+                runCatching { item.coerceToText(context)?.toString() }.getOrNull(),
+            )
+            for (raw in candidates) {
+                val t = raw.trim()
+                if (t.isNotEmpty()) return t
             }
         }
+        return null
+    }
+
+    fun resolveInputToSafeUrl(raw: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        // Extract first http/https link if copied alongside extra text
+        val match = Regex("https?://\\S+", RegexOption.IGNORE_CASE).find(trimmed)
+        val candidate = match?.value?.trimEnd('.', ',', ')', ']', '"', '\'') ?: trimmed
+        SafeOfficeZip.normalizeHttpUrl(candidate)?.let { return it }
+        // Reject any explicit non-http/https scheme (file:, content:, javascript:, etc. — SPEC S4)
+        if (candidate.contains(':')) return null
+        // Plain word or search query without dots (e.g. "wikipedia" or "sustainable living") -> DuckDuckGo https search
+        val encoded = java.net.URLEncoder.encode(candidate, "UTF-8")
+        return "https://duckduckgo.com/?q=$encoded"
+    }
+
+    fun submitAddress(raw: String) {
+        val valid = resolveInputToSafeUrl(raw)
+        if (valid == null) {
+            Toast.makeText(context, R.string.conv_web_invalid_url, Toast.LENGTH_SHORT).show()
+            return
+        }
+        keyboard?.hide()
+        addressInput = valid
+        loadedUrl = valid
+        isLoadingPage = true
+        isEditingUrl = false
     }
 
     Column(
@@ -710,62 +773,239 @@ fun WebToPdfScreen(
     ) {
         ConvertTopBar(title = stringResource(R.string.conv_web_title), subtitle = null, onBack = onBack)
 
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-            BasicText(
-                text = stringResource(R.string.conv_web_address_label),
-                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            BasicTextField(
-                value = addressInput,
-                onValueChange = { addressInput = it },
-                singleLine = true,
-                cursorBrush = SolidColor(ConvertGreen),
-                textStyle = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 16.sp, color = c.textStrong),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            )
-            Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(ConvertGreen))
-        }
-
-        // Live WebView preview (S4 hardened: file/content access off, http/https only)
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .background(if (c.isDark) Color(0xFF141414) else Color(0xFFEAEAEA))
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
+        if (isEditingUrl || loadedUrl == null) {
+            // PURE COMPOSE URL ENTRY VIEW (NO WebView in hierarchy -> 100% reliable typing, long-press Paste & Samsung Clipboard!)
+            Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.White)
-                    .border(1.dp, c.divider),
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { ctx ->
-                        WebView(ctx).apply {
-                            HtmlPdfPrinter.applyS4Settings(this, allowJavaScript = true, loadImages = includeImages)
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                                    val url = request?.url?.toString().orEmpty()
-                                    // Block non-http/https redirects (SPEC S4)
-                                    return SafeOfficeZip.normalizeHttpUrl(url) == null
-                                }
+                BasicText(
+                    text = stringResource(R.string.conv_web_address_label),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .background(if (c.isDark) Color(0xFF1C1C1C) else Color(0xFFF5F5F5), RoundedCornerShape(4.dp))
+                        .border(2.dp, ConvertGreen, RoundedCornerShape(4.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (addressInput.isEmpty()) {
+                            BasicText(
+                                text = stringResource(R.string.conv_web_placeholder),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 16.sp, color = c.secondaryText),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        BasicTextField(
+                            value = addressInput,
+                            onValueChange = { addressInput = it },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Uri,
+                                imeAction = ImeAction.Go,
+                            ),
+                            keyboardActions = KeyboardActions(
+                                onGo = { submitAddress(addressInput) },
+                            ),
+                            cursorBrush = SolidColor(ConvertGreen),
+                            textStyle = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 16.5.sp, color = c.textStrong),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                        )
+                    }
+                    if (addressInput.isNotEmpty()) {
+                        BasicText(
+                            text = "✕",
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 16.sp, color = c.secondaryText),
+                            modifier = Modifier
+                                .clickable { addressInput = "" }
+                                .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                        )
+                    }
+                }
 
-                                override fun onPageFinished(view: WebView?, url: String?) {
-                                    pageTitle = view?.title.orEmpty()
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp)
+                            .background(if (c.isDark) Color(0xFF222222) else Color(0xFFE8E8E8), RoundedCornerShape(4.dp))
+                            .border(1.dp, ConvertGreen, RoundedCornerShape(4.dp))
+                            .clickable {
+                                val clip = readClipboardUrl()
+                                if (!clip.isNullOrEmpty()) {
+                                    submitAddress(clip)
+                                } else {
+                                    Toast.makeText(context, R.string.conv_web_clipboard_empty, Toast.LENGTH_SHORT).show()
                                 }
                             }
-                            webViewRef = this
-                        }
-                    },
-                    update = { wv ->
-                        wv.settings.loadsImagesAutomatically = includeImages
-                        wv.settings.blockNetworkImage = !includeImages
-                    },
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.conv_web_paste_full),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 44.dp)
+                            .background(
+                                if (addressInput.isNotBlank()) ConvertGreen else (if (c.isDark) Color(0xFF2A2A2A) else Color(0xFFD6D6D6)),
+                                RoundedCornerShape(4.dp),
+                            )
+                            .clickable(enabled = addressInput.isNotBlank()) {
+                                submitAddress(addressInput)
+                            }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.conv_web_load_btn),
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (addressInput.isNotBlank()) Color(0xFF0A0A0A) else c.secondaryText,
+                            ),
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+                BasicText(
+                    text = stringResource(R.string.conv_web_empty_hint),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, lineHeight = 20.sp, color = c.secondaryText),
                 )
+            }
+        } else {
+            // LIVE WEB PREVIEW VIEW (Board 17 Holo address bar + interactive preview + Save as PDF)
+            val currentUrl = loadedUrl.orEmpty()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        webViewRef = null
+                        isEditingUrl = true
+                    }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                BasicText(
+                    text = stringResource(R.string.conv_web_address_label),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = currentUrl,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.textStrong),
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    BasicText(
+                        text = stringResource(R.string.conv_web_edit_btn),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
+                        modifier = Modifier
+                            .clickable {
+                                webViewRef = null
+                                isEditingUrl = true
+                            }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                    )
+                    BasicText(
+                        text = "↻",
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
+                        modifier = Modifier
+                            .clickable {
+                                isLoadingPage = true
+                                webViewRef?.reload()
+                            }
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(ConvertGreen))
+                if (isLoadingPage) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    BasicText(
+                        text = stringResource(R.string.conv_web_loading),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 11.5.sp, color = ConvertGreen),
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .background(if (c.isDark) Color(0xFF141414) else Color(0xFFEAEAEA))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White)
+                        .border(1.dp, c.divider),
+                ) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { ctx ->
+                            WebView(ctx).apply {
+                                HtmlPdfPrinter.applyS4Settings(this, allowJavaScript = true, loadImages = includeImages)
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                                        val nextUrl = request?.url?.toString().orEmpty()
+                                        val safe = SafeOfficeZip.normalizeHttpUrl(nextUrl)
+                                        if (safe == null) return true // Block non-http/https (SPEC S4)
+                                        loadedUrl = safe
+                                        addressInput = safe
+                                        return false
+                                    }
+
+                                    override fun onPageFinished(view: WebView?, url: String?) {
+                                        isLoadingPage = false
+                                        pageTitle = view?.title.orEmpty()
+                                        if (!url.isNullOrBlank() && SafeOfficeZip.normalizeHttpUrl(url) != null) {
+                                            loadedUrl = url
+                                            addressInput = url
+                                        }
+                                    }
+                                }
+                                webViewRef = this
+                                loadUrl(currentUrl)
+                            }
+                        },
+                        update = { wv ->
+                            wv.settings.loadsImagesAutomatically = includeImages
+                            wv.settings.blockNetworkImage = !includeImages
+                        },
+                    )
+                }
             }
         }
 
@@ -779,7 +1019,10 @@ fun WebToPdfScreen(
                 .fillMaxWidth()
                 .clickable(role = Role.Checkbox) {
                     includeImages = !includeImages
-                    loadedUrl?.let { webViewRef?.reload() }
+                    webViewRef?.let { wv ->
+                        HtmlPdfPrinter.applyS4Settings(wv, allowJavaScript = true, loadImages = includeImages)
+                        loadedUrl?.let { wv.reload() }
+                    }
                 }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -793,7 +1036,10 @@ fun WebToPdfScreen(
                 checked = includeImages,
                 onCheckedChange = {
                     includeImages = it
-                    loadedUrl?.let { webViewRef?.reload() }
+                    webViewRef?.let { wv ->
+                        HtmlPdfPrinter.applyS4Settings(wv, allowJavaScript = true, loadImages = includeImages)
+                        loadedUrl?.let { wv.reload() }
+                    }
                 },
             )
         }
@@ -806,14 +1052,20 @@ fun WebToPdfScreen(
 
         ConvertBottomButton(
             label = if (isSaving) stringResource(R.string.conv_working) else "✓  ${stringResource(R.string.conv_web_save_btn)}",
-            enabled = loadedUrl != null && !isSaving,
+            enabled = loadedUrl != null && !isEditingUrl && !isSaving,
             onClick = {
                 val wv = webViewRef ?: return@ConvertBottomButton
                 isSaving = true
                 scope.launch {
                     val tmpPdf = File(context.cacheDir, "web_conv_${System.nanoTime()}.pdf")
                     try {
-                        val ok = HtmlPdfPrinter.renderLiveWebViewToPdfFile(wv, tmpPdf, pageSize, landscape = false)
+                        val ok = HtmlPdfPrinter.renderLiveWebViewToPdfFile(
+                            webView = wv,
+                            outFile = tmpPdf,
+                            pageSize = pageSize,
+                            landscape = false,
+                            includeBackgrounds = includeImages,
+                        )
                         val docName = pageTitle.ifBlank {
                             loadedUrl?.removePrefix("https://")?.removePrefix("http://")?.substringBefore('/') ?: "Web page"
                         }.take(48)
@@ -828,6 +1080,10 @@ fun WebToPdfScreen(
                         } else {
                             Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                         }
+                    } catch (e: Exception) {
+                        android.util.Log.e("ConvertToPdf", "Web to PDF failed", e)
+                        isSaving = false
+                        Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
                         tmpPdf.delete()
                     }

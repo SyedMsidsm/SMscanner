@@ -17,9 +17,15 @@ class OcrCoordinator(context: Context) {
     suspend fun recognize(bitmap: Bitmap, languages: Set<OcrLanguage>): OcrResult {
         val activeLangs = languages.ifEmpty { setOf(OcrLanguage.ENGLISH) }
         val mlKit = if (OcrLanguage.ENGLISH in activeLangs) latinProvider.createOrNull() else null
-        if (activeLangs == setOf(OcrLanguage.ENGLISH) && mlKit != null && mlKit.isReady(activeLangs)) {
-            return mlKit.recognize(bitmap, activeLangs)
+        val mlRes = if (mlKit != null && mlKit.isReady(setOf(OcrLanguage.ENGLISH))) {
+            runCatching { mlKit.recognize(bitmap, setOf(OcrLanguage.ENGLISH)) }.getOrNull()
+        } else {
+            null
         }
+        if (activeLangs == setOf(OcrLanguage.ENGLISH) && mlRes != null) {
+            return mlRes
+        }
+
         val tessRoot = modelStore.ensureModelsExtracted()
         val tess = TesseractOcrEngine(
             id = "tesseract-fast",
@@ -29,19 +35,33 @@ class OcrCoordinator(context: Context) {
         val tessRes = tess.recognize(bitmap, activeLangs)
 
         // When English is enabled alongside Urdu/Arabic/Kannada, Tesseract multi-lang can hallucinate
-        // non-Latin glyphs on pure English pages. Cross-check with ML Kit Latin when available.
-        if (mlKit != null && mlKit.isReady(setOf(OcrLanguage.ENGLISH))) {
-            val nonLatinCount = tessRes.text.count { ch ->
-                ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' || ch in '\u0C80'..'\u0CFF'
-            }
-            val tessLatinCount = tessRes.text.count { it in 'A'..'Z' || it in 'a'..'z' }
-            if (tessLatinCount >= nonLatinCount) {
-                val mlRes = runCatching { mlKit.recognize(bitmap, setOf(OcrLanguage.ENGLISH)) }.getOrNull()
-                if (mlRes != null && mlRes.text.count { it in 'A'..'Z' || it in 'a'..'z' } >= tessLatinCount) {
-                    return mlRes
-                }
-            }
+        // low-confidence Urdu/Arabic glyphs on pure English pages. Always cross-check against ML Kit Latin.
+        if (mlRes != null && shouldPreferMlKitEnglish(mlRes, tessRes)) {
+            return mlRes
         }
         return tessRes
+    }
+
+    companion object {
+        internal fun shouldPreferMlKitEnglish(mlRes: OcrResult, tessRes: OcrResult): Boolean {
+            val mlLatinLetters = mlRes.text.count { it in 'A'..'Z' || it in 'a'..'z' }
+            val mlRealWords = mlRes.words.count { w ->
+                val letters = w.text.count { it in 'A'..'Z' || it in 'a'..'z' }
+                letters >= 3 && w.confidence >= 0.65f
+            }
+            if (mlLatinLetters < 8 || mlRealWords < 2) return false
+
+            val nonLatinChars = tessRes.text.count { ch ->
+                ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' || ch in '\u0C80'..'\u0CFF'
+            }
+            val nonLatinWords = tessRes.words.filter { w ->
+                w.text.any { ch -> ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' || ch in '\u0C80'..'\u0CFF' }
+            }
+            val nonLatinConf = if (nonLatinWords.isEmpty()) 0f else nonLatinWords.map { it.confidence }.average().toFloat()
+
+            // Keep Tesseract only when it found substantial, high-confidence non-Latin text
+            val genuineHeavyNonLatin = nonLatinChars >= 25 && nonLatinConf >= 0.75f && nonLatinChars > mlLatinLetters
+            return !genuineHeavyNonLatin
+        }
     }
 }

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 21 — Convert to PDF (21.1 Pictures to PDF · 21.2 Word to PDF · 21.3 Excel to PDF · 21.4 PowerPoint to PDF · 21.5 Web page to PDF) (`🧪 waiting for the owner's test`)
-- **Current step:** Installed `v0.21.0-beta.1` on S24 Ultra; waiting for owner to test Block 21 (21.1–21.5)
-- **Last test version:** `v0.21.0-beta.1` (Block 21 — Convert to PDF)
+- **Current block:** Block 21 — Convert to PDF (✅ closed as `v0.21.0`; waiting for owner to say when to start Block 22)
+- **Current step:** Waiting for `"start block 22"`
+- **Last test version:** `v0.21.0` (Block 21 — Convert to PDF)
 
 ## Owner's phone
 
@@ -45,7 +45,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 18 | Organize tools — 18.1 to 18.5 | ✅ | 2026-11-30 | everything works |
 | 19 | Scan tools — 19.1 to 19.5 | ✅ | 2026-11-30 | everything works |
 | 20 | Translate | ✅ | 2026-12-01 | now works |
-| 21 | Convert to PDF — 21.1 to 21.5 | 🧪 | | |
+| 21 | Convert to PDF — 21.1 to 21.5 | ✅ | 2026-12-01 | now it works |
 | 22 | Convert from PDF — 22.1 to 22.6 | ⬜ | | |
 | 23 | Edit tools — 23.1 to 23.4 | ⬜ | | |
 | 24 | Optimize tools — 24.1 to 24.3 | ⬜ | | |
@@ -531,11 +531,12 @@ Each block adds its own section here when it starts: the checklist of elements f
   - [x] **Tools › Convert to PDF › Web page to PDF** (exact `#tPage` + green `HTML` badge icon; hidden on F-Droid so F-Droid keeps zero `INTERNET` permission)
   - [x] Address box (`http://` / `https://` only; `file://`, `content://`, `javascript:` rejected), live preview WebView (`allowFileAccess = false`), `"Include background images"` checkbox, `SAVE PDF`
 
-**Verification (`v0.21.0-beta.1`):**
-- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (99/99 tests including `Block21ConvertToPdfTest` S2/S3/S4 & converter tests)
+**Verification (`v0.21.0`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (100/100 tests including `Block21ConvertToPdfTest` S2/S3/S4, Office converters, F-Droid visibility, and `OcrCoordinator` English/Urdu cross-check)
 - `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
-- `assembleGithubRelease`: **PASS** (`64.45 MB`)
-- `assembleFdroidRelease`: **PASS** (`42.77 MB`, `FDROID_CLEAN=PASS`)
+- `assembleGithubRelease`: **PASS** (`64.46 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.79 MB`, `FDROID_CLEAN=PASS`)
+- Owner tested on Samsung Galaxy S24 Ultra and confirmed **"now it works"**.
 
 ## Log
 
@@ -574,3 +575,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-11-30 | Closed Block 18 (`v0.18.0`). Built **Organize tools 18.1–18.5** (`OrganizeOps`, `OrganizeEngine`, `OrganizeToolsUi`, `Block18OrganizeToolsTest`): Split (ranges with red `"Pages go from 1 to N"` validation, every N, every page, live `RESULT` list), Remove pages, Extract pages, Organize pages (drag-to-reorder, `ROTATE · BLANK PAGE · DUPLICATE · DELETE`), and Rotate (`ALL`/`CHOSEN PAGES`, `LEFT 90° | RIGHT 90° | 180°`, lossless phone-PDF rotation attribute), exact `AllTools.html` SVG icons, collision-safe `Documents/SMscanner` saving + one-tap `+ ADD TO SMSCANNER` (51.86 MB GitHub / 42.52 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-18-organize-tools` into `main` and tagged `v0.18.0`. Waiting for owner to say when to start Block 19. |
 | 2026-11-30 | Closed Block 19 (`v0.19.0`). Built **Scan tools 19.1–19.5** (`QrParser`, `QrDecoder`, `QrHistoryStore`, `ScanToolsEngine`, `ScanToolsUi`, `Block19ScanToolsTest`): **To text** (auto-cropped offline OCR with `ReadTextWorker`-grade preprocessing opening straight in Text view), **QR code** (live ZXing 3.5.3 + decode from gallery picture, safe `QrParser`, Wi-Fi/Phone/Email/SMS/Geo/Contact/Plain text cards, persistent `QR history`), **ID card** (ISO ID-1 framing guide + tight card crop placed at real 85.6 × 54 mm size on one A4 page or two pages, auto-tagged `ID Card`), **Book** (live DocAligner edge detection + landscape-rotating spine guide with ±15° hysteresis smoothing, perspective warp, `CROP` & `ROTATE 90°`, 1:1 tap-or-drag fold split, LTR/RTL order), **Collage** (5 layouts, portrait/landscape, rounded corners, 5 background colours, spacing, per-slot drag/zoom/rotate/fill-fit/swap/add/remove, plus Document bottom-bar button), `BackHandler` on all Scan tool screens, and upgraded `CropScreen` full-bleed direct corner tracking (52.02 MB GitHub / 42.69 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-19-scan-tools` into `main` and tagged `v0.19.0`. Waiting for owner to say when to start Block 20. |
 | 2026-12-01 | Closed Block 20 (`v0.20.0`). Built **Translate** (`Translator`, `FlavorTranslator` GitHub ML Kit / F-Droid stub, `TranslateDialogs`, `Block20TranslateTest`): **Tools › More › Translate** (exact `AllTools.html` icon) and **Text view › TRANSLATE** (both hidden on F-Droid), strict-majority source detection + explicit 1-tap `FROM` language chips, first-time ~30 MB language pack download dialog with `"Also download over mobile data"` toggle, stale Wi-Fi job cleanup + 60 s timeout + clean `CANCEL`, page-by-page offline translation (with English pivot between non-English languages), direct Text view opening for translated `TEXT` docs with Board 14's green banner + **`ORIGINAL`** button, **Settings › Online & updates › TRANSLATE** pack manager, ML Kit Latin English cross-check in `OcrCoordinator`, and upgraded QR code scanning (64.40 MB GitHub / 42.72 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("now works"). Merged `block-20-translate` into `main` and tagged `v0.20.0`. Waiting for owner to say when to start Block 21. |
+| 2026-12-01 | Closed Block 21 (`v0.21.0`). Built **Convert to PDF 21.1–21.5** (`SafeOfficeZip`, `DocxToHtml`, `XlsxToHtml`, `PptxToHtml`, `HtmlPdfPrinter`, `PicturesToPdfEngine`, `ConvertToPdfScreens`, `Block21ConvertToPdfTest`): **Pictures to PDF** (Photo Picker, reorder/remove, A4/Letter/Auto, None/Small/Big margins, optional searchable OCR), **Word to PDF** (`.docx`), **Excel to PDF** (`.xlsx` with sheet chips, auto-landscape, fit-to-width), **PowerPoint to PDF** (`.pptx`, crisp 1-slide-per-page landscape), and **Web page to PDF** (GitHub only so F-Droid keeps zero `INTERNET`, zero-focus-conflict pure-Compose URL entry with `PASTE COPIED LINK` & `LOAD WEB PAGE`, sticky-header cleanup, `Background colours and pictures` toggle). Also fixed high-res page-grid thumbnails (`DocumentScreen` 960 px / `HomeScreen` 640 px / saved 720 px), matched the Tools camera FAB identically to Docs, added `FROM PHOTO` and `FROM FILE / PDF` QR scanning on the QR camera screen, and upgraded `OcrCoordinator` English/Urdu cross-check (64.46 MB GitHub / 42.79 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("now it works"). Merged `block-21-convert-to-pdf` into `main` and tagged `v0.21.0`. Waiting for owner to say when to start Block 22. |

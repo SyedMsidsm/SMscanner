@@ -208,4 +208,51 @@ class Block21ConvertToPdfTest {
         assertFalse(ToolCatalog.ToolId.WEB_TO_PDF in fdIds)
         assertTrue(ToolCatalog.ToolId.WEB_TO_PDF in ghIds)
     }
+
+    @Test
+    fun ocrCoordinatorPrefersMlKitEnglishOverHallucinatedUrdu() {
+        val mlEnglish = io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+            text = "Sustainable Living simple everyday choices",
+            words = listOf("Sustainable", "Living", "simple", "everyday", "choices").map {
+                io.github.syedmsidsm.smscanner.domain.ocr.OcrWord(it, 0, 0, 10, 10, 0.94f)
+            },
+            durationMs = 40L,
+            peakMemoryMb = 10.0,
+        )
+        val tessHallucinatedUrdu = io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+            text = "سسٹین ایبل لیونگ سمپل ایوری ڈے چوائسز مزید الفاظ",
+            words = listOf("سسٹین", "ایبل", "لیونگ", "سمپل", "ایوری").map {
+                io.github.syedmsidsm.smscanner.domain.ocr.OcrWord(it, 0, 0, 10, 10, 0.48f)
+            },
+            durationMs = 200L,
+            peakMemoryMb = 20.0,
+        )
+        assertTrue(
+            io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.shouldPreferMlKitEnglish(
+                mlEnglish,
+                tessHallucinatedUrdu,
+            ),
+        )
+
+        val mlOnUrduPage = io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+            text = "a 1",
+            words = listOf(io.github.syedmsidsm.smscanner.domain.ocr.OcrWord("a", 0, 0, 5, 5, 0.4f)),
+            durationMs = 30L,
+            peakMemoryMb = 10.0,
+        )
+        val tessGenuineUrdu = io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+            text = "یہ ایک اردو دستاویز ہے جس میں صاف متن لکھا گیا ہے",
+            words = listOf("یہ", "ایک", "اردو", "دستاویز", "صاف", "متن").map {
+                io.github.syedmsidsm.smscanner.domain.ocr.OcrWord(it, 0, 0, 10, 10, 0.88f)
+            },
+            durationMs = 200L,
+            peakMemoryMb = 20.0,
+        )
+        assertFalse(
+            io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.shouldPreferMlKitEnglish(
+                mlOnUrduPage,
+                tessGenuineUrdu,
+            ),
+        )
+    }
 }
