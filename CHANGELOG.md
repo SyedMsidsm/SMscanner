@@ -2,6 +2,18 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.21.0 (Block 21 — Convert to PDF: Pictures, Word, Excel, PowerPoint, Web page)
+
+- Closed Block 21 (21.1–21.5) after owner verification on Samsung Galaxy S24 Ultra: **Pictures to PDF** (Photo Picker, reorder/remove, A4/Letter/Auto, None/Small/Big margins, optional searchable OCR), **Word to PDF** (`.docx`), **Excel to PDF** (`.xlsx` with sheet selector, auto-landscape, fit-to-width), **PowerPoint to PDF** (`.pptx`, crisp 1-slide-per-page landscape), and **Web page to PDF** (GitHub flavor only so F-Droid stays zero-`INTERNET`, zero-focus-conflict URL entry with `PASTE COPIED LINK` & `LOAD WEB PAGE`, sticky-header cleanup, and `Background colours and pictures` toggle).
+- Also fixed sharp page-grid thumbnails across Document & Home screens (`960 px` / `640 px` / `720 px`), matched the Tools camera FAB icon identically to Docs, added **`FROM PHOTO`** & **`FROM FILE / PDF`** QR scanning directly on the QR camera screen, and upgraded `OcrCoordinator` so English pages aren't misread as Urdu when multiple OCR languages are enabled.
+
+## 0.21.0-beta.1 (Block 21 — Convert to PDF: Pictures, Word, Excel, PowerPoint, Web page)
+
+- Added **CONVERT TO PDF** section in Tools with exact `AllTools.html` page-badge icons (`JPG`, `DOC`, `XLS`, `PPT`, `HTML`; `Web page to PDF` is GitHub-only so F-Droid keeps zero `INTERNET` permission).
+- **21.1 Pictures to PDF:** Photo Picker (no permission needed), numbered 3-column grid (tap-to-swap, long-press to remove, `+ ADD`), A4 / Letter / Same-as-picture, None / Small / Big margins, optional `Read the text` searchable PDF.
+- **21.2 Word to PDF (`.docx`), 21.3 Excel to PDF (`.xlsx`), 21.4 PowerPoint to PDF (`.pptx`):** Our own S2/S3/S4-hardened parsers (`SafeOfficeZip`, `DocxToHtml`, `XlsxToHtml`, `PptxToHtml` — zero Apache POI, refuses zip bombs & `<!DOCTYPE` entity bombs, escapes HTML) rendered via off-screen JavaScript-off WebView to crisp vector PDF.
+- **21.5 Web page to PDF:** `http`/`https`-only debounced live preview (S4 hardened: file/content access off) saved directly to PDF (`Block21ConvertToPdfTest`).
+
 ## 0.20.0 (Block 20 — Translate, GitHub version)
 
 - Closed Block 20 after owner verification on Samsung Galaxy S24 Ultra: **Translate** behind the flavor-isolated `DocumentTranslator` interface (ML Kit on-device translation in the GitHub build, completely hidden in the F-Droid build `FDROID_CLEAN`), strict-majority source language detection + explicit `FROM` language chips, first-time ~30 MB pack download dialog with `"Also download over mobile data"` toggle, 60 s timeout + stale Wi-Fi job cleanup + clean `CANCEL`, page-by-page offline translation (with English pivot between non-English languages), direct Text view opening for translated `TEXT` docs with Board 14's green banner + **`ORIGINAL`** button, **Settings › Online & updates › TRANSLATE** pack manager, ML Kit Latin English OCR cross-check in `OcrCoordinator`, and upgraded QR code scanning (inverted/global binarizer, center-crop retry, shutter fallback).

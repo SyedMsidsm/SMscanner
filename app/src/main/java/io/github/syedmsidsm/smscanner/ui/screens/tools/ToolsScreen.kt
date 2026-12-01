@@ -97,6 +97,9 @@ private enum class ActiveToolFlow {
     NONE,
     PICK_FOR_EDIT,
     PICK_FOR_TRANSLATE,
+    PICTURES_TO_PDF,
+    OFFICE_TO_PDF,
+    WEB_TO_PDF,
     MERGE_SOURCE_DIALOG,
     MERGE_PICK_DOCS,
     MERGE_ORDER_DOCS,
@@ -196,6 +199,73 @@ fun ToolsScreen(
         }
     }
 
+    // Block 21 Convert-to-PDF state & pickers
+    val appSettings by container.settingsRepository.settings.collectAsStateWithLifecycle(
+        initialValue = io.github.syedmsidsm.smscanner.data.settings.AppSettings(),
+    )
+    var pic2PdfUris by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
+    var officeKind by remember { mutableStateOf(io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.WORD) }
+    var officeUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var officeName by remember { mutableStateOf("") }
+    var officeSize by remember { mutableStateOf(0L) }
+
+    val picturesToPdfPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            pic2PdfUris = uris
+            flow = ActiveToolFlow.PICTURES_TO_PDF
+        }
+    }
+
+    val officeFilePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            var displayName = "Document"
+            var sizeBytes = 0L
+            runCatching {
+                context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIdx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                        val sizeIdx = cursor.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                        if (nameIdx >= 0) displayName = cursor.getString(nameIdx) ?: displayName
+                        if (sizeIdx >= 0) sizeBytes = cursor.getLong(sizeIdx)
+                    }
+                }
+            }
+            officeUri = uri
+            officeName = displayName
+            officeSize = sizeBytes
+            flow = ActiveToolFlow.OFFICE_TO_PDF
+        }
+    }
+
+    fun launchOfficePicker(kind: io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind) {
+        officeKind = kind
+        val mimes = when (kind) {
+            io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.WORD -> arrayOf(
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/msword",
+                "application/zip",
+                "application/octet-stream",
+            )
+            io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.EXCEL -> arrayOf(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "application/vnd.ms-excel",
+                "application/zip",
+                "application/octet-stream",
+            )
+            io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.POWERPOINT -> arrayOf(
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                "application/vnd.ms-powerpoint",
+                "application/zip",
+                "application/octet-stream",
+            )
+        }
+        officeFilePicker.launch(mimes)
+    }
+
     // Load page thumbnails lazily when entering an Organize tool screen
     LaunchedEffect(flow, orgDocId, orgPhonePdf) {
         if (flow != ActiveToolFlow.ORGANIZE_WORK) return@LaunchedEffect
@@ -281,6 +351,15 @@ fun ToolsScreen(
             ToolCatalog.ToolId.COLLAGE -> collageGalleryPicker.launch(
                 androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
             )
+            ToolCatalog.ToolId.PICTURES_TO_PDF -> picturesToPdfPicker.launch(
+                androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+            ToolCatalog.ToolId.WORD_TO_PDF -> launchOfficePicker(io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.WORD)
+            ToolCatalog.ToolId.EXCEL_TO_PDF -> launchOfficePicker(io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.EXCEL)
+            ToolCatalog.ToolId.POWERPOINT_TO_PDF -> launchOfficePicker(io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeFileKind.POWERPOINT)
+            ToolCatalog.ToolId.WEB_TO_PDF -> {
+                flow = ActiveToolFlow.WEB_TO_PDF
+            }
             ToolCatalog.ToolId.EDIT_PDF -> {
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_EDIT
@@ -311,6 +390,49 @@ fun ToolsScreen(
 
     // Full-screen sub-flows
     when (flow) {
+        ActiveToolFlow.PICTURES_TO_PDF -> {
+            io.github.syedmsidsm.smscanner.ui.screens.convert.PicturesToPdfScreen(
+                initialUris = pic2PdfUris,
+                defaultReadText = appSettings.readText,
+                container = container,
+                onBack = { flow = ActiveToolFlow.NONE },
+                onCreatedDoc = { docId ->
+                    flow = ActiveToolFlow.NONE
+                    onOpenDocument(docId)
+                },
+            )
+            return
+        }
+        ActiveToolFlow.OFFICE_TO_PDF -> {
+            val chosenUri = officeUri
+            if (chosenUri != null) {
+                io.github.syedmsidsm.smscanner.ui.screens.convert.OfficeToPdfScreen(
+                    kind = officeKind,
+                    initialUri = chosenUri,
+                    initialFileName = officeName,
+                    initialSizeBytes = officeSize,
+                    container = container,
+                    onBack = { flow = ActiveToolFlow.NONE },
+                    onChangeFile = { launchOfficePicker(officeKind) },
+                    onCreatedDoc = { docId ->
+                        flow = ActiveToolFlow.NONE
+                        onOpenDocument(docId)
+                    },
+                )
+                return
+            }
+        }
+        ActiveToolFlow.WEB_TO_PDF -> {
+            io.github.syedmsidsm.smscanner.ui.screens.convert.WebToPdfScreen(
+                container = container,
+                onBack = { flow = ActiveToolFlow.NONE },
+                onCreatedDoc = { docId ->
+                    flow = ActiveToolFlow.NONE
+                    onOpenDocument(docId)
+                },
+            )
+            return
+        }
         ActiveToolFlow.PICK_FOR_TRANSLATE -> {
             ToolPickDocsScreen(
                 docs = allDocs,
@@ -885,9 +1007,10 @@ fun ToolsScreen(
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.actionBarEdge))
 
             val includeTranslate = container.translator.isAvailable
+            val includeWebToPdf = container.updateChecker.isSupported
             if (searchMode) {
-                val results = remember(searchQuery, includeTranslate) {
-                    ToolCatalog.search(searchQuery, includeTranslate = includeTranslate)
+                val results = remember(searchQuery, includeTranslate, includeWebToPdf) {
+                    ToolCatalog.search(searchQuery, includeTranslate = includeTranslate, includeWebToPdf = includeWebToPdf)
                 }
                 BasicText(
                     text = if (results.size == 1) {
@@ -936,7 +1059,9 @@ fun ToolsScreen(
                 }
             } else {
                 // Board 1: Built-only sections, 4 square tiles across
-                val sections = remember(includeTranslate) { ToolCatalog.visibleSections(includeTranslate = includeTranslate) }
+                val sections = remember(includeTranslate, includeWebToPdf) {
+                    ToolCatalog.visibleSections(includeTranslate = includeTranslate, includeWebToPdf = includeWebToPdf)
+                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -1043,38 +1168,29 @@ fun ToolsScreen(
             }
         }
 
-        // Center green Camera FAB matching HomeScreen
+        // Center green Camera FAB matching HomeScreen identically
         if (!searchMode) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 18.dp)
-                    .size(60.dp)
+                    .padding(bottom = 26.dp)
+                    .size(64.dp)
                     .clip(CircleShape)
-                    .background(ToolsGreen)
+                    .background(c.cameraButton)
                     .clickable(onClick = onOpenCamera),
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(modifier = Modifier.size(26.dp)) {
-                    val w = size.width
-                    val h = size.height
+                Canvas(modifier = Modifier.size(30.dp)) {
+                    val stroke = Stroke(width = 2.2.dp.toPx())
                     drawRoundRect(
                         color = Color.White,
-                        topLeft = Offset(w * 0.08f, h * 0.24f),
-                        size = Size(w * 0.84f, h * 0.62f),
-                        cornerRadius = CornerRadius(3.dp.toPx()),
+                        topLeft = Offset(2.dp.toPx(), 7.dp.toPx()),
+                        size = Size(size.width - 4.dp.toPx(), size.height - 11.dp.toPx()),
+                        cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                        style = stroke,
                     )
-                    drawRoundRect(
-                        color = Color.White,
-                        topLeft = Offset(w * 0.30f, h * 0.12f),
-                        size = Size(w * 0.40f, h * 0.16f),
-                        cornerRadius = CornerRadius(2.dp.toPx()),
-                    )
-                    drawCircle(
-                        color = ToolsGreen,
-                        radius = w * 0.17f,
-                        center = Offset(w * 0.50f, h * 0.55f),
-                    )
+                    drawCircle(Color.White, 5.5.dp.toPx(), Offset(size.width / 2f, size.height * 0.56f), style = stroke)
+                    drawRect(Color.White, Offset(size.width * 0.34f, 3.dp.toPx()), Size(size.width * 0.32f, 4.dp.toPx()))
                 }
             }
         }
@@ -1713,6 +1829,55 @@ private fun ToolSquareTile(
 
 @Composable
 private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier) {
+    // Convert-to-PDF tools use #tPage + green format badge (exact AllTools.html design)
+    val pageBadge = when (toolId) {
+        ToolCatalog.ToolId.PICTURES_TO_PDF -> "JPG"
+        ToolCatalog.ToolId.WORD_TO_PDF -> "DOC"
+        ToolCatalog.ToolId.EXCEL_TO_PDF -> "XLS"
+        ToolCatalog.ToolId.POWERPOINT_TO_PDF -> "PPT"
+        ToolCatalog.ToolId.WEB_TO_PDF -> "HTML"
+        else -> null
+    }
+    if (pageBadge != null) {
+        val pagePath = remember {
+            androidx.compose.ui.graphics.vector.PathParser()
+                .parsePathString("M6 2.5 H14 L19 7.5 V21.5 H6 Z M14 2.5 V7.5 H19")
+                .toPath()
+        }
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val scaleX = size.width / 24f
+                val scaleY = size.height / 24f
+                withTransform({ scale(scaleX, scaleY, pivot = Offset.Zero) }) {
+                    drawPath(
+                        path = pagePath,
+                        color = ToolsGreen,
+                        style = Stroke(width = 1.7f, join = androidx.compose.ui.graphics.StrokeJoin.Round),
+                    )
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 3.dp)
+                    .background(ToolsGreen)
+                    .padding(horizontal = 3.dp, vertical = 0.5.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = pageBadge,
+                    style = TextStyle(
+                        fontFamily = HoloFonts.Roboto,
+                        fontSize = if (pageBadge.length > 3) 6.5.sp else 7.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF06281C),
+                    ),
+                )
+            }
+        }
+        return
+    }
+
     // Exact 24x24 SVG paths from docs/design/tools/boards/AllTools.html
     val svgPathData = when (toolId) {
         ToolCatalog.ToolId.SCAN_TO_PDF ->
@@ -1743,6 +1908,7 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
             "M13 3 H5 V21 H11 M13 3 L17 7 V9.5 M14.5 20.5 L14 22 L15.5 21.5 L21.5 15.5 L20 14 Z"
         ToolCatalog.ToolId.TRANSLATE ->
             "M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"
+        else -> ""
     }
     val parsedPath = remember(svgPathData) {
         androidx.compose.ui.graphics.vector.PathParser().parsePathString(svgPathData).toPath()
@@ -1770,6 +1936,7 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
 @Composable
 private fun sectionHeaderText(section: ToolCatalog.ToolSection): String = when (section) {
     ToolCatalog.ToolSection.SCAN -> stringResource(R.string.tools_sec_scan)
+    ToolCatalog.ToolSection.CONVERT_TO_PDF -> stringResource(R.string.tools_sec_convert_to_pdf)
     ToolCatalog.ToolSection.ORGANIZE -> stringResource(R.string.tools_sec_organize)
     ToolCatalog.ToolSection.EDIT -> stringResource(R.string.tools_sec_edit)
     ToolCatalog.ToolSection.MORE -> stringResource(R.string.tools_sec_more)

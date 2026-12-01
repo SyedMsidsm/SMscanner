@@ -296,8 +296,9 @@ fun HomeScreen(
             val key = "${d.id}_$coverId"
             if (coverCache.containsKey(key)) continue
             val bmp = withContext(Dispatchers.IO) {
-                val tf = fileStore.resolve(fileStore.thumbRelPath(d.id, coverId))
-                if (tf.exists()) ImageOrientation.decodeThumbnail(tf, maxSidePx = 280) else null
+                val rf = fileStore.resolve(fileStore.renderedRelPath(d.id, coverId))
+                val src = if (rf.exists()) rf else fileStore.resolve(fileStore.thumbRelPath(d.id, coverId))
+                if (src.exists()) ImageOrientation.decodeThumbnail(src, maxSidePx = 640) else null
             }
             if (bmp != null) coverCache[key] = bmp
         }

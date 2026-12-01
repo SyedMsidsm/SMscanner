@@ -604,7 +604,7 @@ class DocumentRepository(
             android.graphics.BitmapFactory.decodeFile(renderedFile.absolutePath, bounds)
             val wPx = if (bounds.outWidth > 0) bounds.outWidth else old.widthPx
             val hPx = if (bounds.outHeight > 0) bounds.outHeight else old.heightPx
-            val thumbBmp = io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(renderedFile, 480)
+            val thumbBmp = io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(renderedFile, 720)
             if (thumbBmp != null) {
                 try {
                     val tmpThumb = File(thumbFile.parentFile, "${thumbFile.name}.tmp")
@@ -734,7 +734,7 @@ class DocumentRepository(
 
             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             android.graphics.BitmapFactory.decodeFile(renderedDst.absolutePath, bounds)
-            val thumbBmp = io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(renderedDst, 480)
+            val thumbBmp = io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(renderedDst, 720)
             if (thumbBmp != null) {
                 try {
                     thumbDst.outputStream().use { thumbBmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, it) }
