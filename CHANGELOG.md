@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.20.0 (Block 20 — Translate, GitHub version)
+
+- Closed Block 20 after owner verification on Samsung Galaxy S24 Ultra: **Translate** behind the flavor-isolated `DocumentTranslator` interface (ML Kit on-device translation in the GitHub build, completely hidden in the F-Droid build `FDROID_CLEAN`), strict-majority source language detection + explicit `FROM` language chips, first-time ~30 MB pack download dialog with `"Also download over mobile data"` toggle, 60 s timeout + stale Wi-Fi job cleanup + clean `CANCEL`, page-by-page offline translation (with English pivot between non-English languages), direct Text view opening for translated `TEXT` docs with Board 14's green banner + **`ORIGINAL`** button, **Settings › Online & updates › TRANSLATE** pack manager, ML Kit Latin English OCR cross-check in `OcrCoordinator`, and upgraded QR code scanning (inverted/global binarizer, center-crop retry, shutter fallback).
+
 ## 0.20.0-beta.1 (Block 20 — Translate, GitHub version)
 
 - Added **Translate** behind the flavor-isolated `DocumentTranslator` interface (SPEC 5.4): ML Kit on-device translation (`com.google.mlkit:translate:17.0.3`) in the GitHub build, completely hidden in the F-Droid build (`FDROID_CLEAN`).
