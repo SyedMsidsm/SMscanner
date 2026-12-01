@@ -491,7 +491,18 @@ class MainActivity : FragmentActivity() {
                                 }
                             },
                             onOpenDocument = { docId ->
-                                navController.navigate("document/$docId")
+                                scope.launch {
+                                    val isTranslation = withContext(Dispatchers.IO) {
+                                        val d = container.database.documentDao().getById(docId)
+                                        io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                                            .parseTranslationMeta(d?.sourceName) != null
+                                    }
+                                    if (isTranslation) {
+                                        navController.navigate("text_view/$docId")
+                                    } else {
+                                        navController.navigate("document/$docId")
+                                    }
+                                }
                             },
                             onOpenManageTags = {
                                 navController.navigate(ROUTE_MANAGE_TAGS)
@@ -596,7 +607,18 @@ class MainActivity : FragmentActivity() {
                                 startTranslateForDoc(docId)
                             },
                             onOpenDocument = { docId ->
-                                navController.navigate("document/$docId")
+                                scope.launch {
+                                    val isTranslation = withContext(Dispatchers.IO) {
+                                        val d = container.database.documentDao().getById(docId)
+                                        io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                                            .parseTranslationMeta(d?.sourceName) != null
+                                    }
+                                    if (isTranslation) {
+                                        navController.navigate("text_view/$docId")
+                                    } else {
+                                        navController.navigate("document/$docId")
+                                    }
+                                }
                             },
                             onOpenPageEditor = { docId ->
                                 navController.navigate("page_editor/$docId")

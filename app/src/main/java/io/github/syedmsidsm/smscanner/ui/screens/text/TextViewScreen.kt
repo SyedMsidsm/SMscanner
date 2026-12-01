@@ -531,30 +531,32 @@ fun TextViewScreen(
                                     color = c.accent,
                                 ),
                             )
-                            Box(
-                                modifier = Modifier
-                                    .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
-                                    .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                            ) {
-                                BasicText(
-                                    text = stringResource(R.string.text_view_page_btn),
-                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
-                                )
+                            if (bannerMeta == null) {
+                                Box(
+                                    modifier = Modifier
+                                        .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
+                                        .clickable(role = Role.Button) { onOpenPageViewer(docId, idx) }
+                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                ) {
+                                    BasicText(
+                                        text = stringResource(R.string.text_view_page_btn),
+                                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
+                                        .clickable(role = Role.Button) { lensPageTarget = page }
+                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                ) {
+                                    BasicText(
+                                        text = stringResource(R.string.text_lens_btn),
+                                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
                             }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .border(1.dp, Color(0xFF3E3E3E), RoundedCornerShape(3.dp))
-                                    .clickable(role = Role.Button) { lensPageTarget = page }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp),
-                            ) {
-                                BasicText(
-                                    text = stringResource(R.string.text_lens_btn),
-                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 11.sp, color = c.text),
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
                             Box(
                                 modifier = Modifier
                                     .background(c.accent.copy(alpha = 0.16f), RoundedCornerShape(3.dp))
