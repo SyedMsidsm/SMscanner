@@ -470,6 +470,19 @@ fun OfficeToPdfScreen(
                     )
                 }
                 BasicText(
+                    text = stringResource(R.string.convfrom_view_btn),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
+                    modifier = Modifier
+                        .clickable(enabled = !isConverting) {
+                            val viewIntent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                                setDataAndType(initialUri, context.contentResolver.getType(initialUri) ?: "*/*")
+                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            runCatching { context.startActivity(viewIntent) }
+                        }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                )
+                BasicText(
                     text = stringResource(R.string.conv_change_file),
                     style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = ConvertGreen),
                     modifier = Modifier.clickable(enabled = !isConverting, onClick = onChangeFile).padding(6.dp),

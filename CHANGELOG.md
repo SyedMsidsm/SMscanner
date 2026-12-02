@@ -2,6 +2,22 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.22.0 (Block 22 — Convert from PDF: JPG, Word, Excel, PowerPoint, Markdown, PDF/A)
+
+- Closed Block 22 (22.1–22.6) after owner verification on Samsung Galaxy S24 Ultra: **PDF to JPG** (Standard/High quality, Gallery or Share), **PDF to Markdown** (headings, lists, monospace preview, `.md`), **PDF to Word** (pure-Kotlin `.docx`, Editable text or Text over picture, RTL support), **PDF to Excel** (geometric table detector, numeric preservation, one table per `.xlsx` sheet), **PDF to PowerPoint** (strict ECMA-376 `.pptx`, 16:9 or 4:3, full-slide image + optional editable text boxes), and **PDF to PDF/A** (unencrypted PDF/A-2b with embedded Roboto TrueType subset, ICC sRGB `OutputIntent`, and `pdfaid:part=2`/`conformance=B` XMP metadata).
+- Added converted files directly to the **Docs** tab (with tap-to-open and `OPEN FILE` on the done dialog), added a pre-conversion **`VIEW`** document preview across Convert-from-PDF and Office-to-PDF screens, and added color-coded left-side file-type badges (`PDF`, `PDF/A`, `DOC`, `XLS`, `PPT`, `MD`, `TXT`, `JPG`) on every document in List and Grid views.
+- Hardened offline OCR language detection across `OcrCoordinator`, `ReadTextWorker`, `ScanToolsEngine`, `Translator`, `TextViewScreen`, and `MainActivity` so English pages are never misread as Urdu/Arabic (even when English is unticked in Settings or multiple languages are enabled), previously garbled pages self-heal automatically, and imported/converted PDFs never get stuck on `"Reading"`.
+
+## 0.22.0-beta.1 (Block 22 — Convert from PDF: JPG, Word, Excel, PowerPoint, Markdown, PDF/A)
+
+- Added **CONVERT FROM PDF** section in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` page-badge icons (`DOC`, `XLS`, `PPT`, `JPG`, `MD`, `PDF/A`).
+- **22.1 PDF to JPG:** export all or chosen pages at `Standard` or `High` quality directly to Gallery (`Pictures › SMscanner`) or Share.
+- **22.2 PDF to Markdown:** infers headings (`#`, `##`), bullet/numbered lists, and paragraphs with live monospace preview and UTF-8 `.md` export.
+- **22.3 PDF to Word:** pure-Kotlin `.docx` writer with **Editable text** (headings, lists, simple Word tables, Arabic/Urdu RTL) or **Text over the page picture**.
+- **22.4 PDF to Excel:** geometric table detector with live `TABLES FOUND` preview, numeric preservation (`t="n"`), one table per `.xlsx` sheet, and honest `"No tables were found in this PDF."` guard.
+- **22.5 PDF to PowerPoint:** one slide per page (16:9 widescreen or 4:3 standard) with full-slide page image and optional editable text boxes.
+- **22.6 PDF to PDF/A:** builds unencrypted PDF 1.7 **PDF/A-2b** archives with embedded Roboto TrueType font subset, ICC v2.4.0 sRGB `OutputIntent`, and valid `pdfaid:part=2` / `conformance=B` XMP metadata (`Block22ConvertFromPdfTest`).
+
 ## 0.21.0 (Block 21 — Convert to PDF: Pictures, Word, Excel, PowerPoint, Web page)
 
 - Closed Block 21 (21.1–21.5) after owner verification on Samsung Galaxy S24 Ultra: **Pictures to PDF** (Photo Picker, reorder/remove, A4/Letter/Auto, None/Small/Big margins, optional searchable OCR), **Word to PDF** (`.docx`), **Excel to PDF** (`.xlsx` with sheet selector, auto-landscape, fit-to-width), **PowerPoint to PDF** (`.pptx`, crisp 1-slide-per-page landscape), and **Web page to PDF** (GitHub flavor only so F-Droid stays zero-`INTERNET`, zero-focus-conflict URL entry with `PASTE COPIED LINK` & `LOAD WEB PAGE`, sticky-header cleanup, and `Background colours and pictures` toggle).

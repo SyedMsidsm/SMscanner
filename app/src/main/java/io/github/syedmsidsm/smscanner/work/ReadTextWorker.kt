@@ -33,6 +33,7 @@ class ReadTextWorker(
         val docId = inputData.getString(KEY_DOC_ID) ?: return Result.failure()
         if (!SafePaths.isValidUuidV4(docId)) return Result.failure()
         val forceReread = inputData.getBoolean(KEY_FORCE_REREAD, false)
+        val ignoreSetting = inputData.getBoolean(KEY_IGNORE_SETTING, false)
         val langCodesRaw = inputData.getString(KEY_LANG_CODES)
 
         val app = applicationContext as? SMscannerApp ?: return Result.failure()
@@ -43,7 +44,7 @@ class ReadTextWorker(
         if (doc.deletedAt != null) return Result.success()
 
         val settings = container.settingsRepository.settings.first()
-        if (!forceReread && !settings.readText) return Result.success()
+        if (!forceReread && !ignoreSetting && !settings.readText) return Result.success()
 
         val languages: Set<OcrLanguage> = langCodesRaw
             ?.split(",")
@@ -106,7 +107,9 @@ class ReadTextWorker(
                         ""
                     }
                 }
-                pageDao.updateOcr(page.id, formatted, langSpec, "DONE", wordsRel)
+                val detectedLang = io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+                    .detectStoredLangCode(formatted, languages)
+                pageDao.updateOcr(page.id, formatted, detectedLang, "DONE", wordsRel)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 pageDao.updateOcr(page.id, page.ocrText, langSpec, "FAILED", page.ocrWordsPath)
@@ -153,6 +156,7 @@ class ReadTextWorker(
     companion object {
         const val KEY_DOC_ID = "doc_id"
         const val KEY_FORCE_REREAD = "force_reread"
+        const val KEY_IGNORE_SETTING = "ignore_setting"
         const val KEY_LANG_CODES = "lang_codes"
 
         fun workName(docId: String): String = "read_text_$docId"
@@ -162,11 +166,14 @@ class ReadTextWorker(
             docId: String,
             forceReread: Boolean = false,
             languages: Set<OcrLanguage>? = null,
+            keepExisting: Boolean = false,
+            ignoreSetting: Boolean = false,
         ) {
             if (!SafePaths.isValidUuidV4(docId)) return
             val data = Data.Builder()
                 .putString(KEY_DOC_ID, docId)
                 .putBoolean(KEY_FORCE_REREAD, forceReread)
+                .putBoolean(KEY_IGNORE_SETTING, ignoreSetting)
                 .apply {
                     if (!languages.isNullOrEmpty()) {
                         putString(KEY_LANG_CODES, languages.joinToString(",") { it.code })
@@ -176,8 +183,9 @@ class ReadTextWorker(
             val req = OneTimeWorkRequestBuilder<ReadTextWorker>()
                 .setInputData(data)
                 .build()
+            val policy = if (keepExisting) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE
             WorkManager.getInstance(context.applicationContext)
-                .enqueueUniqueWork(workName(docId), ExistingWorkPolicy.REPLACE, req)
+                .enqueueUniqueWork(workName(docId), policy, req)
         }
 
         fun cancel(context: Context, docId: String) {

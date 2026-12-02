@@ -696,7 +696,16 @@ fun HomeScreen(
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize(),
                                         )
+                                    } else {
+                                        DocTypePlaceholderIcon(doc = doc, size = 28.dp)
                                     }
+                                    DocTypeBadge(
+                                        doc = doc,
+                                        compact = true,
+                                        modifier = Modifier
+                                            .align(Alignment.TopStart)
+                                            .padding(2.dp),
+                                    )
                                     if (doc.locked != 0) {
                                         Box(
                                             modifier = Modifier
@@ -825,7 +834,16 @@ fun HomeScreen(
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize(),
                                         )
+                                    } else {
+                                        DocTypePlaceholderIcon(doc = doc, size = 44.dp)
                                     }
+                                    DocTypeBadge(
+                                        doc = doc,
+                                        compact = false,
+                                        modifier = Modifier
+                                            .align(Alignment.TopStart)
+                                            .padding(6.dp),
+                                    )
                                     if (doc.locked != 0 && !isSelectMode) {
                                         Box(
                                             modifier = Modifier
@@ -1833,5 +1851,109 @@ private fun FloatingScreenshotCard(
                 }
             }
         }
+    }
+}
+
+internal data class DocTypeBadgeSpec(
+    val label: String,
+    val bgColor: Color,
+)
+
+internal fun resolveDocTypeBadge(doc: DocumentEntity): DocTypeBadgeSpec {
+    if (doc.kind == "EXPORT_FILE") {
+        val ext = doc.sourceName.orEmpty()
+            .split('|')
+            .getOrNull(1)
+            ?.takeIf { it.isNotBlank() }
+            ?: doc.name.substringAfterLast('.', "")
+        return when (ext.lowercase(Locale.ROOT)) {
+            "docx", "doc" -> DocTypeBadgeSpec("DOC", Color(0xFF2B6CB0))
+            "xlsx", "xls" -> DocTypeBadgeSpec("XLS", Color(0xFF217346))
+            "pptx", "ppt" -> DocTypeBadgeSpec("PPT", Color(0xFFD24726))
+            "md" -> DocTypeBadgeSpec("MD", Color(0xFF00838F))
+            "jpg", "jpeg", "png", "webp" -> DocTypeBadgeSpec("JPG", Color(0xFFD97706))
+            "txt" -> DocTypeBadgeSpec("TXT", Color(0xFF00897B))
+            "pdf" -> DocTypeBadgeSpec("PDF", Color(0xFFC62828))
+            else -> DocTypeBadgeSpec(ext.uppercase(Locale.ROOT).take(4).ifBlank { "FILE" }, Color(0xFF546E7A))
+        }
+    }
+    if (doc.kind == "TEXT") {
+        return DocTypeBadgeSpec("TXT", Color(0xFF00897B))
+    }
+    if (doc.kind == "IMPORT_PDF" && doc.name.contains("PDFA", ignoreCase = true)) {
+        return DocTypeBadgeSpec("PDF/A", Color(0xFF8E24AA))
+    }
+    return DocTypeBadgeSpec("PDF", Color(0xFFC62828))
+}
+
+@Composable
+private fun DocTypeBadge(
+    doc: DocumentEntity,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val spec = remember(doc.kind, doc.name, doc.sourceName) { resolveDocTypeBadge(doc) }
+    Row(
+        modifier = modifier
+            .background(spec.bgColor, RoundedCornerShape(2.dp))
+            .border(0.75.dp, Color(0x66000000), RoundedCornerShape(2.dp))
+            .padding(
+                horizontal = if (compact) 3.dp else 5.dp,
+                vertical = if (compact) 1.5.dp else 2.5.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 3.dp),
+    ) {
+        // Tiny folded-page glyph beside the format label
+        Canvas(modifier = Modifier.size(width = if (compact) 7.dp else 9.dp, height = if (compact) 8.5.dp else 11.dp)) {
+            val w = size.width
+            val h = size.height
+            val fold = w * 0.36f
+            val path = Path().apply {
+                moveTo(0f, 0f)
+                lineTo(w - fold, 0f)
+                lineTo(w, fold)
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(path, color = Color.White, style = Stroke(width = (if (compact) 1.dp else 1.2.dp).toPx()))
+        }
+        BasicText(
+            text = spec.label,
+            maxLines = 1,
+            style = TextStyle(
+                fontFamily = HoloFonts.Roboto,
+                fontWeight = FontWeight.Bold,
+                fontSize = if (compact) 7.5.sp else 9.5.sp,
+                letterSpacing = 0.2.sp,
+                color = Color.White,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun DocTypePlaceholderIcon(
+    doc: DocumentEntity,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val spec = remember(doc.kind, doc.name, doc.sourceName) { resolveDocTypeBadge(doc) }
+    Canvas(modifier = Modifier.size(size)) {
+        val w = this.size.width * 0.72f
+        val h = this.size.height * 0.88f
+        val left = (this.size.width - w) / 2f
+        val top = (this.size.height - h) / 2f
+        val fold = w * 0.28f
+        val path = Path().apply {
+            moveTo(left, top)
+            lineTo(left + w - fold, top)
+            lineTo(left + w, top + fold)
+            lineTo(left + w, top + h)
+            lineTo(left, top + h)
+            close()
+        }
+        drawPath(path, color = spec.bgColor.copy(alpha = 0.22f))
+        drawPath(path, color = spec.bgColor, style = Stroke(width = 1.6.dp.toPx()))
     }
 }

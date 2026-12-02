@@ -783,6 +783,7 @@ class DocumentRepository(
             database.documentDao().upsertSearchIndex(searchRowId, SearchNormalizer.normalize(cleanName), "")
         }
         PdfRebuildWorker.enqueue(appContext, newDocId)
+        io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(appContext, newDocId, keepExisting = true)
         io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(appContext, newDocId)
         newDocId
     }
