@@ -210,4 +210,93 @@ class Block22ConvertFromPdfTest {
         assertTrue(ToolCatalog.ToolId.PDF_TO_MARKDOWN in fdIds)
         assertTrue(ToolCatalog.ToolId.PDF_TO_PDFA in fdIds)
     }
+
+    @Test
+    fun hallucinatedOcrDetectorFlagsTesseractUrduGarbageAndPreservesRealText() {
+        assertTrue(io.github.syedmsidsm.smscanner.domain.convertfrom.PdfPageExtractor.looksLikeHallucinatedOcr("۱۷۸۷۲۸۲۱۳۱۷ ۲٢۵٥٥٠٢ ۷ھ 3۷ل ۴۷"))
+        assertTrue(io.github.syedmsidsm.smscanner.domain.convertfrom.PdfPageExtractor.looksLikeHallucinatedOcr("1 لے . مہ 6۶ \")5 2 سس"))
+        // Real S24 Ultra Tesseract ara+urd hallucination on English pages
+        assertTrue(io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr(
+            "5110م انعدا (نهقع7 أععزممم علا ۴۲۵۳۲۰) (لدءممہ+م أععزه)م عطا ۷۶۲۳ وہ310 0ع0همامن 3001",
+        ))
+        assertTrue(io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr(
+            "0۸۸۸۲6۸1077 121511110115 01\" 1101113010061 ۵ ۲۸96106561116 ملام ات5618",
+        ))
+        assertFalse(io.github.syedmsidsm.smscanner.domain.convertfrom.PdfPageExtractor.looksLikeHallucinatedOcr("Sustainable Living simple everyday choices"))
+        assertFalse(io.github.syedmsidsm.smscanner.domain.convertfrom.PdfPageExtractor.looksLikeHallucinatedOcr("یہ ایک اردو دستاویز ہے جس میں صاف متن لکھا گیا ہے"))
+        assertFalse(io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr(
+            "نیسو اپ اپ ادائیگی کے ذریعے بنایا پروسیسنگ فیس کی تفصیلات طالب علم کی ٹیم کے پروجیکٹ",
+        ))
+        assertFalse(io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr(
+            "هذا عقد إيجار بين المالك والمستأجر في السوق الرئيسي للعام القادم",
+        ))
+    }
+
+    @Test
+    fun ocrCoordinatorPrefersEnglishOverHallucinatedArabicUrduAndPreservesGenuineNonLatin() {
+        fun word(t: String, conf: Float) = io.github.syedmsidsm.smscanner.domain.ocr.OcrWord(t, 0, 0, 50, 20, conf)
+        fun res(words: List<io.github.syedmsidsm.smscanner.domain.ocr.OcrWord>) =
+            io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+                text = words.joinToString(" ") { it.text },
+                words = words,
+                durationMs = 10L,
+                peakMemoryMb = 1.0,
+            )
+
+        val goodEn = res(listOf(
+            word("Declaration", 0.92f), word("and", 0.95f), word("Endorsement", 0.90f),
+            word("Project", 0.93f), word("Proposal", 0.91f), word("Institute", 0.89f),
+        ))
+        // Even with several high-conf 3-letter Arabic false positives amid mixed-digit garbage, English MUST win
+        val badArUr = res(listOf(
+            word("5110م", 0.29f), word("انعدا", 0.26f), word("(نهقع7", 0.15f), word("عطا", 0.85f),
+            word("برط", 0.75f), word("لعمواد", 0.60f), word("ملام", 0.84f), word("وہ310", 0.38f),
+            word("0ع0همامن", 0.40f), word("۴۲۵۳۲۰)", 0.29f), word("أععزه)م", 0.10f), word("۷۶۲۳", 0.60f),
+            word("5۹۲۸7۴", 0.35f), word("۲00۱61", 0.41f), word("ات5618", 0.33f), word("6٥۱1", 0.28f),
+        ))
+        assertTrue(io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.shouldPreferMlKitEnglish(goodEn, badArUr))
+
+        // Genuine Urdu page (even with a 2-word English header) MUST keep Urdu
+        val tinyEnHeader = res(listOf(word("Page", 0.90f), word("Header", 0.88f)))
+        val realUrdu = res(listOf(
+            word("پروسیسنگ", 0.76f), word("فیس", 0.82f), word("تفصیلات", 0.74f),
+            word("طالب", 0.79f), word("علم", 0.81f), word("پروجیکٹ", 0.72f),
+            word("قیمت", 0.75f), word("صفحہ", 0.78f), word("شامل", 0.80f), word("کریں", 0.77f),
+        ))
+        assertFalse(io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.shouldPreferMlKitEnglish(tinyEnHeader, realUrdu))
+
+        // Stored language reflects actual detected script, NOT unchecked/stale settings
+        val arUrSet = setOf(
+            io.github.syedmsidsm.smscanner.data.settings.OcrLanguage.ARABIC,
+            io.github.syedmsidsm.smscanner.data.settings.OcrLanguage.URDU,
+        )
+        assertEquals("en", io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.detectStoredLangCode(goodEn.text, arUrSet))
+        assertEquals("ur", io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.detectStoredLangCode(realUrdu.text, arUrSet))
+        assertEquals("kn", io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.detectStoredLangCode("ಇದು ಕನ್ನಡ ದಾಖಲೆ", arUrSet))
+
+        // Arabic-Indic digits must not tip Translator source language detection away from English
+        assertEquals(
+            io.github.syedmsidsm.smscanner.domain.translate.TranslateLang.ENGLISH,
+            io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine.detectSourceLanguage(
+                listOf("ar,ur"),
+                "Invoice ۱۲۳۴۵۶۷۸۹۰ total paid",
+            ),
+        )
+    }
+
+    @Test
+    fun homeDocTypeBadgeDistinguishesPdfDocXlsPptMdTxtAndPdfa() {
+        fun doc(name: String, kind: String, sourceName: String? = null) =
+            io.github.syedmsidsm.smscanner.data.db.DocumentEntity(
+                id = "id", searchRowId = 1L, name = name, kind = kind,
+                createdAt = 0L, updatedAt = 0L, pageCount = 1, coverPageId = null, pageSize = "A4", sourceName = sourceName,
+            )
+        assertEquals("PDF", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Scan", "SCAN")).label)
+        assertEquals("PDF/A", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Report_PDFA", "IMPORT_PDF")).label)
+        assertEquals("DOC", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Notes.docx", "EXPORT_FILE", "application/vnd.openxmlformats|docx")).label)
+        assertEquals("XLS", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Budget.xlsx", "EXPORT_FILE", "application/vnd.ms-excel|xlsx")).label)
+        assertEquals("PPT", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Deck.pptx", "EXPORT_FILE", "application/vnd.ms-powerpoint|pptx")).label)
+        assertEquals("MD", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Readme.md", "EXPORT_FILE", "text/markdown|md")).label)
+        assertEquals("TXT", io.github.syedmsidsm.smscanner.ui.screens.home.resolveDocTypeBadge(doc("Extracted", "TEXT")).label)
+    }
 }

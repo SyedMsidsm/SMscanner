@@ -103,7 +103,7 @@ object PdfPageExtractor {
         runOcrIfMissing: Boolean = true,
     ): List<ExtractedPage> = withContext(Dispatchers.IO) {
         when (source) {
-            is ConvertFromSource.SmscannerDoc -> extractFromSmscannerDoc(container, source, selectedPages, runOcrIfMissing)
+            is ConvertFromSource.SmscannerDoc -> extractFromSmscannerDoc(context, container, source, selectedPages, runOcrIfMissing)
             is ConvertFromSource.PhonePdf -> extractFromPhonePdf(context, container, source, selectedPages, runOcrIfMissing)
         }
     }
@@ -149,11 +149,36 @@ object PdfPageExtractor {
     }
 
     private suspend fun extractFromSmscannerDoc(
+        context: Context,
         container: AppContainer,
         source: ConvertFromSource.SmscannerDoc,
         selectedPages: Set<Int>,
         runOcrIfMissing: Boolean,
     ): List<ExtractedPage> {
+        // 1. For imported/converted PDFs (kind == IMPORT_PDF), prefer the crisp native embedded text layer
+        // inside fileStore.pdfFile(docId) before falling back to OCR, so text is 100% exact and never garbled!
+        val docEntity = container.database.documentDao().getById(source.docId)
+        val storedPdf = container.fileStore.pdfFile(source.docId)
+        if (docEntity?.kind == "IMPORT_PDF" && storedPdf.exists() && storedPdf.length() > 0L) {
+            val nativePages = runCatching {
+                extractFromPhonePdf(
+                    context = context,
+                    container = container,
+                    source = ConvertFromSource.PhonePdf(
+                        pdfFile = storedPdf,
+                        displayName = source.displayName,
+                        pageCount = source.pageCount,
+                        sizeBytes = storedPdf.length(),
+                    ),
+                    selectedPages = selectedPages,
+                    runOcrIfMissing = false,
+                )
+            }.getOrNull()
+            if (nativePages != null && nativePages.any { it.plainText.isNotBlank() && !looksLikeHallucinatedOcr(it.plainText) }) {
+                return nativePages
+            }
+        }
+
         val pages = container.database.pageDao().getPages(source.docId)
         val settings = container.settingsRepository.settings.first()
         val result = ArrayList<ExtractedPage>()
@@ -176,17 +201,21 @@ object PdfPageExtractor {
             var pageH = (ocrData?.imageHeight ?: page.heightPx).coerceAtLeast(100).toFloat()
             var plainText = page.ocrText.orEmpty().trim()
 
-            if (plainText.isEmpty() && words.isEmpty() && runOcrIfMissing) {
+            // Re-run OCR if text is missing OR looks like stale Tesseract Arabic/Urdu digit hallucination
+            val needsFreshOcr = (plainText.isEmpty() && words.isEmpty()) || looksLikeHallucinatedOcr(plainText)
+            if (needsFreshOcr && runOcrIfMissing) {
                 val rf = container.fileStore.resolve(page.renderedPath)
                 val bmp = if (rf.exists()) ImageOrientation.decodeThumbnail(rf, 2000) else null
                 if (bmp != null) {
                     try {
                         pageW = bmp.width.toFloat()
                         pageH = bmp.height.toFloat()
+                        // Always include English in cross-check so English scans never turn into Urdu garbage
+                        val langs = settings.ocrLanguages + io.github.syedmsidsm.smscanner.data.settings.OcrLanguage.ENGLISH
                         val res = runCatching {
-                            container.ocrCoordinator.recognize(bmp, settings.ocrLanguages)
+                            container.ocrCoordinator.recognize(bmp, langs)
                         }.getOrNull()
-                        if (res != null) {
+                        if (res != null && res.text.isNotBlank()) {
                             plainText = res.text.trim()
                             words = res.words.map { w ->
                                 ExtractedWord(
@@ -226,6 +255,10 @@ object PdfPageExtractor {
         }
         return result
     }
+
+    /** Delegates to [io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr]. */
+    internal fun looksLikeHallucinatedOcr(text: String): Boolean =
+        io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr(text)
 
     private suspend fun extractFromPhonePdf(
         context: Context,
@@ -509,6 +542,112 @@ object PdfPageExtractor {
 
     fun copyToShareCache(container: AppContainer, srcFile: File, displayName: String): File =
         container.fileStore.copyToShareCache(srcFile, displayName)
+
+    /**
+     * Registers an exported Office/Markdown file (.docx, .xlsx, .pptx, .md) in SMscanner's DOCS tab
+     * (kind = "EXPORT_FILE") so it appears right at the top of Docs with a crisp preview thumbnail
+     * and opens directly when tapped.
+     */
+    suspend fun registerExportedFileInDocs(
+        container: AppContainer,
+        source: ConvertFromSource,
+        exportedFile: File,
+        displayName: String,
+        mimeType: String,
+        pageCount: Int,
+        markdownText: String? = null,
+    ): String = withContext(Dispatchers.IO) {
+        val docId = java.util.UUID.randomUUID().toString()
+        val pageId = java.util.UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val docDir = container.fileStore.docDir(docId)
+        val ext = displayName.substringAfterLast('.', "bin").lowercase(java.util.Locale.ROOT)
+        val storedFile = io.github.syedmsidsm.smscanner.data.files.SafePaths.child(docDir, "export.$ext")
+        exportedFile.copyTo(storedFile, overwrite = true)
+
+        // Generate cover thumbnail from page 1 of the source document so the Docs card has a crisp preview
+        val thumbRel = container.fileStore.thumbRelPath(docId, pageId)
+        val renderedRel = container.fileStore.renderedRelPath(docId, pageId)
+        val srcRel = container.fileStore.srcRelPath(docId, pageId)
+        var wPx = 595
+        var hPx = 842
+        val coverBmp = renderPageBitmap(container, source, 0, maxSidePx = 720)
+        if (coverBmp != null) {
+            try {
+                wPx = coverBmp.width
+                hPx = coverBmp.height
+                val thumbFile = container.fileStore.resolve(thumbRel)
+                val renderedFile = container.fileStore.resolve(renderedRel)
+                thumbFile.parentFile?.mkdirs()
+                renderedFile.parentFile?.mkdirs()
+                FileOutputStream(thumbFile).use { coverBmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                thumbFile.copyTo(renderedFile, overwrite = true)
+            } finally {
+                coverBmp.recycle()
+            }
+        }
+
+        val searchRowId = container.database.documentDao().nextSearchRowId()
+        val docEntity = io.github.syedmsidsm.smscanner.data.db.DocumentEntity(
+            id = docId,
+            searchRowId = searchRowId,
+            name = displayName,
+            kind = "EXPORT_FILE",
+            createdAt = now,
+            updatedAt = now,
+            pageCount = pageCount.coerceAtLeast(1),
+            coverPageId = pageId,
+            pageSize = "A4",
+            sourceName = "$mimeType|$ext",
+        )
+        val pageEntity = io.github.syedmsidsm.smscanner.data.db.PageEntity(
+            id = pageId,
+            documentId = docId,
+            position = 0,
+            sourcePath = srcRel,
+            renderedPath = renderedRel,
+            thumbPath = thumbRel,
+            widthPx = wPx,
+            heightPx = hPx,
+            ocrText = markdownText,
+            ocrStatus = if (markdownText != null) "DONE" else "NONE",
+            createdAt = now,
+        )
+        container.database.documentDao().upsert(docEntity)
+        container.database.pageDao().insertAll(listOf(pageEntity))
+        container.documentRepository.rebuildSearchIndex(docId)
+        docId
+    }
+
+    /** Opens a stored EXPORT_FILE document via Android ACTION_VIEW (or Share chooser if no app handles it). */
+    fun openExportedDocInExternalApp(
+        context: Context,
+        container: AppContainer,
+        doc: io.github.syedmsidsm.smscanner.data.db.DocumentEntity,
+    ): Boolean {
+        val parts = doc.sourceName.orEmpty().split('|')
+        val mime = parts.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "*/*"
+        val ext = parts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: doc.name.substringAfterLast('.', "bin")
+        val stored = io.github.syedmsidsm.smscanner.data.files.SafePaths.child(container.fileStore.docDir(doc.id), "export.$ext")
+        if (!stored.exists()) return false
+        val shareCopy = container.fileStore.copyToShareCache(stored, doc.name)
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", shareCopy)
+        val viewIntent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mime)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        return runCatching {
+            context.startActivity(viewIntent)
+            true
+        }.getOrElse {
+            val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = mime
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            runCatching { context.startActivity(android.content.Intent.createChooser(shareIntent, null)); true }.getOrDefault(false)
+        }
+    }
 
     fun escapeXml(s: String): String = buildString(s.length) {
         for (ch in s) {

@@ -407,10 +407,12 @@ object ScanToolsEngine {
                             ""
                         }
                     }
+                    val detectedLang = io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+                        .detectStoredLangCode(formatted, langs)
                     container.database.pageDao().updateOcr(
                         pageId = page.id,
                         text = formatted,
-                        langs = langSpec,
+                        langs = detectedLang,
                         status = "DONE",
                         wordsPath = wordsRel,
                     )

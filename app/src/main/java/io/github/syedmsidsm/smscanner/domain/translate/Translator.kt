@@ -108,12 +108,15 @@ object TranslationEngine {
         var latin = 0
         for (ch in sampleText) {
             when {
-                ch in '\u0C80'..'\u0CFF' -> kannada++
+                ch in '\u0C80'..'\u0CFF' && ch.isLetter() -> kannada++
                 ch in URDU_SPECIFIC_CHARS -> {
                     urduSpecific++
                     arabicScript++
                 }
-                ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' -> arabicScript++
+                ch.isLetter() &&
+                    ch.code !in 0x0660..0x0669 &&
+                    ch.code !in 0x06F0..0x06F9 &&
+                    (ch in '\u0600'..'\u06FF' || ch in '\u0750'..'\u077F' || ch in '\u08A0'..'\u08FF') -> arabicScript++
                 ch in 'A'..'Z' || ch in 'a'..'z' -> latin++
             }
         }

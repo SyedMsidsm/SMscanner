@@ -995,6 +995,9 @@
     <string name="convfrom_failed_toast">Could not convert this file.</string>
     <string name="convfrom_done_title">File ready</string>
     <string name="convfrom_saved_in">Saved in %1$s</string>
+    <string name="convfrom_open_file">OPEN FILE</string>
+    <string name="convfrom_view_btn">VIEW</string>
+    <string name="convfrom_preview_page">Page %1$d of %2$d</string>
     <string name="convfrom_save_another_copy">SAVE A COPY TO ANOTHER FOLDER…</string>
     <string name="convfrom_saved_copy_toast">Copy saved.</string>
     <string name="convfrom_pages_row">Pages</string>

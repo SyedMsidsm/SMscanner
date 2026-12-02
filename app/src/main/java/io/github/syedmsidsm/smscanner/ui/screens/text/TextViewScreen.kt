@@ -138,10 +138,26 @@ fun TextViewScreen(
         }
     }
 
-    // Trigger OCR automatically if pages haven't been read yet
-    LaunchedEffect(docId, pages.size) {
-        if (pages.isNotEmpty() && pages.all { it.ocrStatus == "NONE" }) {
-            ReadTextWorker.enqueue(context, docId)
+    // Trigger OCR automatically for NONE or stuck PENDING pages, or self-heal stale hallucinated OCR once
+    var kickOffTriggered by remember(docId) { mutableStateOf(false) }
+    var autoHealTriggered by remember(docId) { mutableStateOf(false) }
+    LaunchedEffect(docId, pages) {
+        if (pages.isEmpty()) return@LaunchedEffect
+        val isTranslation = TranslationEngine.parseTranslationMeta(doc?.sourceName) != null
+        if (!isTranslation && !kickOffTriggered && pages.any { it.ocrStatus == "NONE" || it.ocrStatus == "PENDING" }) {
+            kickOffTriggered = true
+            ReadTextWorker.enqueue(context, docId, keepExisting = true, ignoreSetting = true)
+        } else if (
+            !isTranslation &&
+            !autoHealTriggered &&
+            pages.none { it.ocrStatus == "PENDING" } &&
+            pages.any {
+                it.ocrStatus == "DONE" &&
+                    io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.looksLikeHallucinatedOcr(it.ocrText.orEmpty())
+            }
+        ) {
+            autoHealTriggered = true
+            ReadTextWorker.enqueue(context, docId, forceReread = true, ignoreSetting = true)
         }
     }
 

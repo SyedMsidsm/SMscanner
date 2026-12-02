@@ -92,6 +92,7 @@ import io.github.syedmsidsm.smscanner.ui.screens.tools.ToolsScreen
 import io.github.syedmsidsm.smscanner.ui.screens.welcome.WelcomeScreen
 import io.github.syedmsidsm.smscanner.work.UpdateCheckWorker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -371,7 +372,49 @@ class MainActivity : FragmentActivity() {
                             d to ps
                         }
                         val doc = loaded.first ?: return@launch
-                        val pages = loaded.second
+                        var pages = loaded.second
+                        val isTranslation = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                            .parseTranslationMeta(doc.sourceName) != null
+                        // Self-heal stale hallucinated OCR before detecting source language
+                        if (!isTranslation && pages.any {
+                                io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+                                    .looksLikeHallucinatedOcr(it.ocrText.orEmpty())
+                            }
+                        ) {
+                            pages = withContext(Dispatchers.IO) {
+                                val settings = container.settingsRepository.settings.first()
+                                val langs = settings.ocrLanguages.ifEmpty {
+                                    setOf(io.github.syedmsidsm.smscanner.data.settings.OcrLanguage.ENGLISH)
+                                }
+                                val pageDao = container.database.pageDao()
+                                for (p in pages) {
+                                    if (!io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+                                            .looksLikeHallucinatedOcr(p.ocrText.orEmpty())
+                                    ) continue
+                                    val rf = container.fileStore.resolve(p.renderedPath)
+                                    val bmp = if (rf.exists()) {
+                                        io.github.syedmsidsm.smscanner.domain.scan.ImageOrientation.decodeThumbnail(rf, 2000)
+                                    } else {
+                                        null
+                                    }
+                                    if (bmp != null) {
+                                        try {
+                                            val res = runCatching { container.ocrCoordinator.recognize(bmp, langs) }.getOrNull()
+                                            if (res != null && res.text.isNotBlank()) {
+                                                val clean = res.text.trim()
+                                                val detLang = io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+                                                    .detectStoredLangCode(clean, langs)
+                                                pageDao.updateOcr(p.id, clean, detLang, "DONE", p.ocrWordsPath)
+                                            }
+                                        } finally {
+                                            bmp.recycle()
+                                        }
+                                    }
+                                }
+                                container.documentRepository.rebuildSearchIndex(docId)
+                                pageDao.getPages(docId)
+                            }
+                        }
                         val combinedText = pages.joinToString("\n") { it.ocrText.orEmpty() }
                         if (combinedText.isBlank()) {
                             android.widget.Toast.makeText(
@@ -492,11 +535,21 @@ class MainActivity : FragmentActivity() {
                             },
                             onOpenDocument = { docId ->
                                 scope.launch {
-                                    val isTranslation = withContext(Dispatchers.IO) {
-                                        val d = container.database.documentDao().getById(docId)
-                                        io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
-                                            .parseTranslationMeta(d?.sourceName) != null
+                                    val doc = withContext(Dispatchers.IO) {
+                                        container.database.documentDao().getById(docId)
                                     }
+                                    if (doc?.kind == "EXPORT_FILE") {
+                                        val mime = doc.sourceName.orEmpty().substringBefore('|')
+                                        if (mime == "text/markdown") {
+                                            navController.navigate("text_view/$docId")
+                                        } else {
+                                            io.github.syedmsidsm.smscanner.domain.convertfrom.PdfPageExtractor
+                                                .openExportedDocInExternalApp(this@MainActivity, container, doc)
+                                        }
+                                        return@launch
+                                    }
+                                    val isTranslation = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                                        .parseTranslationMeta(doc?.sourceName) != null
                                     if (isTranslation) {
                                         navController.navigate("text_view/$docId")
                                     } else {
@@ -608,11 +661,21 @@ class MainActivity : FragmentActivity() {
                             },
                             onOpenDocument = { docId ->
                                 scope.launch {
-                                    val isTranslation = withContext(Dispatchers.IO) {
-                                        val d = container.database.documentDao().getById(docId)
-                                        io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
-                                            .parseTranslationMeta(d?.sourceName) != null
+                                    val doc = withContext(Dispatchers.IO) {
+                                        container.database.documentDao().getById(docId)
                                     }
+                                    if (doc?.kind == "EXPORT_FILE") {
+                                        val mime = doc.sourceName.orEmpty().substringBefore('|')
+                                        if (mime == "text/markdown") {
+                                            navController.navigate("text_view/$docId")
+                                        } else {
+                                            io.github.syedmsidsm.smscanner.domain.convertfrom.PdfPageExtractor
+                                                .openExportedDocInExternalApp(this@MainActivity, container, doc)
+                                        }
+                                        return@launch
+                                    }
+                                    val isTranslation = io.github.syedmsidsm.smscanner.domain.translate.TranslationEngine
+                                        .parseTranslationMeta(doc?.sourceName) != null
                                     if (isTranslation) {
                                         navController.navigate("text_view/$docId")
                                     } else {

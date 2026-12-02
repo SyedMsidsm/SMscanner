@@ -5,10 +5,13 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -101,13 +106,109 @@ fun ConvertFromPdfScreen(
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
 ) {
+    var showPreview by remember(source) { mutableStateOf(false) }
+
+    if (showPreview) {
+        SourcePagePreviewOverlay(
+            source = source,
+            container = container,
+            onClose = { showPreview = false },
+        )
+        return
+    }
+
+    val openPreview = { showPreview = true }
     when (kind) {
-        ConvertFromKind.JPG -> PdfToJpgScreen(source, container, onBack, onChangeSource)
-        ConvertFromKind.WORD -> PdfToWordScreen(source, container, onBack, onChangeSource)
-        ConvertFromKind.EXCEL -> PdfToExcelScreen(source, container, onBack, onChangeSource)
-        ConvertFromKind.POWERPOINT -> PdfToPptxScreen(source, container, onBack, onChangeSource)
-        ConvertFromKind.MARKDOWN -> PdfToMarkdownScreen(source, container, onBack, onChangeSource)
-        ConvertFromKind.PDFA -> PdfToPdfaScreen(source, container, onBack, onChangeSource)
+        ConvertFromKind.JPG -> PdfToJpgScreen(source, container, onBack, onChangeSource, openPreview)
+        ConvertFromKind.WORD -> PdfToWordScreen(source, container, onBack, onChangeSource, openPreview)
+        ConvertFromKind.EXCEL -> PdfToExcelScreen(source, container, onBack, onChangeSource, openPreview)
+        ConvertFromKind.POWERPOINT -> PdfToPptxScreen(source, container, onBack, onChangeSource, openPreview)
+        ConvertFromKind.MARKDOWN -> PdfToMarkdownScreen(source, container, onBack, onChangeSource, openPreview)
+        ConvertFromKind.PDFA -> PdfToPdfaScreen(source, container, onBack, onChangeSource, openPreview)
+    }
+}
+
+@Composable
+private fun SourcePagePreviewOverlay(
+    source: ConvertFromSource,
+    container: AppContainer,
+    onClose: () -> Unit,
+) {
+    val c = HoloTheme.colors
+    val count = source.pageCount.coerceAtLeast(1)
+    val pagerState = rememberPagerState(pageCount = { count })
+    val bitmaps = remember(source) { androidx.compose.runtime.mutableStateMapOf<Int, android.graphics.Bitmap?>() }
+
+    BackHandler(onBack = onClose)
+
+    LaunchedEffect(source, pagerState.currentPage) {
+        val cur = pagerState.currentPage
+        for (idx in (cur - 1).coerceAtLeast(0)..(cur + 1).coerceAtMost(count - 1)) {
+            if (!bitmaps.containsKey(idx)) {
+                bitmaps[idx] = PdfPageExtractor.renderPageBitmap(container, source, idx, maxSidePx = 1800)
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .background(c.actionBar)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(44.dp).clickable(role = Role.Button, onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText("‹", style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 26.sp, color = Color.White))
+            }
+            Column(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
+                BasicText(
+                    text = source.displayName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Light, fontSize = 18.sp, color = Color.White),
+                )
+                BasicText(
+                    text = stringResource(R.string.convfrom_preview_page, pagerState.currentPage + 1, count),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = FromPdfGreen),
+                )
+            }
+        }
+
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        ) { pageIdx ->
+            val bmp = bitmaps[pageIdx]
+            Box(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize().background(Color.White),
+                    )
+                } else {
+                    BasicText(
+                        text = stringResource(R.string.convfrom_md_loading),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color(0xFFAAAAAA)),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -118,6 +219,7 @@ private fun PdfToJpgScreen(
     container: AppContainer,
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
+    onViewSource: () -> Unit,
 ) {
     val context = LocalContext.current
     val c = HoloTheme.colors
@@ -148,7 +250,7 @@ private fun PdfToJpgScreen(
         FromPdfTopBar(title = stringResource(R.string.convfrom_jpg_title), onBack = onBack)
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            FromPdfDocumentHeader(source = source, enabled = !isWorking, onChange = onChangeSource)
+            FromPdfDocumentHeader(source = source, enabled = !isWorking, onView = onViewSource, onChange = onChangeSource)
 
             HoloSectionHeader(title = stringResource(R.string.conv_sec_pages))
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -259,6 +361,7 @@ private fun PdfToWordScreen(
     container: AppContainer,
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
+    onViewSource: () -> Unit,
 ) {
     val context = LocalContext.current
     val c = HoloTheme.colors
@@ -280,7 +383,7 @@ private fun PdfToWordScreen(
         FromPdfTopBar(title = stringResource(R.string.convfrom_word_title), onBack = onBack)
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            FromPdfDocumentHeader(source = source, enabled = !isWorking, onChange = onChangeSource)
+            FromPdfDocumentHeader(source = source, enabled = !isWorking, onView = onViewSource, onChange = onChangeSource)
 
             HoloSectionHeader(title = stringResource(R.string.convfrom_sec_layout))
             FromPdfRadioRow(
@@ -323,8 +426,16 @@ private fun PdfToWordScreen(
                         val shareCopy = withContext(Dispatchers.IO) {
                             PdfPageExtractor.copyToShareCache(container, tmp, savedName)
                         }
+                        PdfPageExtractor.registerExportedFileInDocs(
+                            container = container,
+                            source = source,
+                            exportedFile = tmp,
+                            displayName = savedName,
+                            mimeType = mime,
+                            pageCount = source.pageCount,
+                        )
                         isWorking = false
-                        outcome = ExportedFileOutcome(savedName, "Documents › SMscanner", shareCopy, mime)
+                        outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
                         android.util.Log.e("ConvertFromPdf", "PDF to Word failed", e)
                         isWorking = false
@@ -352,6 +463,7 @@ private fun PdfToExcelScreen(
     container: AppContainer,
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
+    onViewSource: () -> Unit,
 ) {
     val context = LocalContext.current
     val c = HoloTheme.colors
@@ -385,7 +497,7 @@ private fun PdfToExcelScreen(
         FromPdfTopBar(title = stringResource(R.string.convfrom_excel_title), onBack = onBack)
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            FromPdfDocumentHeader(source = source, enabled = !isWorking, onChange = onChangeSource)
+            FromPdfDocumentHeader(source = source, enabled = !isWorking, onView = onViewSource, onChange = onChangeSource)
 
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
@@ -474,8 +586,16 @@ private fun PdfToExcelScreen(
                         val shareCopy = withContext(Dispatchers.IO) {
                             PdfPageExtractor.copyToShareCache(container, tmp, savedName)
                         }
+                        PdfPageExtractor.registerExportedFileInDocs(
+                            container = container,
+                            source = source,
+                            exportedFile = tmp,
+                            displayName = savedName,
+                            mimeType = mime,
+                            pageCount = source.pageCount,
+                        )
                         isWorking = false
-                        outcome = ExportedFileOutcome(savedName, "Documents › SMscanner", shareCopy, mime)
+                        outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
                         android.util.Log.e("ConvertFromPdf", "PDF to Excel failed", e)
                         isWorking = false
@@ -560,6 +680,7 @@ private fun PdfToPptxScreen(
     container: AppContainer,
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
+    onViewSource: () -> Unit,
 ) {
     val context = LocalContext.current
     val c = HoloTheme.colors
@@ -583,7 +704,7 @@ private fun PdfToPptxScreen(
         FromPdfTopBar(title = stringResource(R.string.convfrom_ppt_title), onBack = onBack)
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            FromPdfDocumentHeader(source = source, enabled = !isWorking, onChange = onChangeSource)
+            FromPdfDocumentHeader(source = source, enabled = !isWorking, onView = onViewSource, onChange = onChangeSource)
 
             HoloSectionHeader(title = stringResource(R.string.convfrom_sec_slides))
             FromPdfRadioRow(
@@ -640,8 +761,16 @@ private fun PdfToPptxScreen(
                         val shareCopy = withContext(Dispatchers.IO) {
                             PdfPageExtractor.copyToShareCache(container, tmp, savedName)
                         }
+                        PdfPageExtractor.registerExportedFileInDocs(
+                            container = container,
+                            source = source,
+                            exportedFile = tmp,
+                            displayName = savedName,
+                            mimeType = mime,
+                            pageCount = source.pageCount,
+                        )
                         isWorking = false
-                        outcome = ExportedFileOutcome(savedName, "Documents › SMscanner", shareCopy, mime)
+                        outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
                         android.util.Log.e("ConvertFromPdf", "PDF to PowerPoint failed", e)
                         isWorking = false
@@ -689,6 +818,7 @@ private fun PdfToMarkdownScreen(
     container: AppContainer,
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
+    onViewSource: () -> Unit,
 ) {
     val context = LocalContext.current
     val c = HoloTheme.colors
@@ -722,7 +852,7 @@ private fun PdfToMarkdownScreen(
         FromPdfTopBar(title = stringResource(R.string.convfrom_md_title), onBack = onBack)
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            FromPdfDocumentHeader(source = source, enabled = !isWorking, onChange = onChangeSource)
+            FromPdfDocumentHeader(source = source, enabled = !isWorking, onView = onViewSource, onChange = onChangeSource)
 
             HoloSectionHeader(title = stringResource(R.string.convfrom_sec_preview))
             Box(
@@ -783,8 +913,18 @@ private fun PdfToMarkdownScreen(
                         val shareCopy = withContext(Dispatchers.IO) {
                             PdfPageExtractor.copyToShareCache(container, tmp, savedName)
                         }
+                        val mdContent = withContext(Dispatchers.IO) { tmp.readText(Charsets.UTF_8) }
+                        PdfPageExtractor.registerExportedFileInDocs(
+                            container = container,
+                            source = source,
+                            exportedFile = tmp,
+                            displayName = savedName,
+                            mimeType = mime,
+                            pageCount = extractedPages.size.coerceAtLeast(1),
+                            markdownText = mdContent,
+                        )
                         isWorking = false
-                        outcome = ExportedFileOutcome(savedName, "Documents › SMscanner", shareCopy, mime)
+                        outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
                         android.util.Log.e("ConvertFromPdf", "PDF to Markdown failed", e)
                         isWorking = false
@@ -817,6 +957,7 @@ private fun PdfToPdfaScreen(
     container: AppContainer,
     onBack: () -> Unit,
     onChangeSource: () -> Unit,
+    onViewSource: () -> Unit,
 ) {
     val context = LocalContext.current
     val c = HoloTheme.colors
@@ -837,7 +978,7 @@ private fun PdfToPdfaScreen(
         FromPdfTopBar(title = stringResource(R.string.convfrom_pdfa_title), onBack = onBack)
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            FromPdfDocumentHeader(source = source, enabled = !isWorking, onChange = onChangeSource)
+            FromPdfDocumentHeader(source = source, enabled = !isWorking, onView = onViewSource, onChange = onChangeSource)
 
             BasicText(
                 text = stringResource(R.string.convfrom_pdfa_intro),
@@ -891,8 +1032,16 @@ private fun PdfToPdfaScreen(
                         val shareCopy = withContext(Dispatchers.IO) {
                             PdfPageExtractor.copyToShareCache(container, tmp, savedName)
                         }
+                        io.github.syedmsidsm.smscanner.domain.office.HtmlPdfPrinter.importGeneratedPdfAsDocument(
+                            context = context,
+                            container = container,
+                            pdfFile = tmp,
+                            docName = base,
+                            pageSize = io.github.syedmsidsm.smscanner.data.settings.PageSize.A4,
+                            runOcr = false,
+                        )
                         isWorking = false
-                        outcome = ExportedFileOutcome(savedName, "Documents › SMscanner", shareCopy, mime)
+                        outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
                         android.util.Log.e("ConvertFromPdf", "PDF to PDF/A failed", e)
                         isWorking = false
@@ -961,6 +1110,13 @@ private fun ExportDoneDialog(
             )
             Spacer(modifier = Modifier.height(12.dp))
             BasicText(
+                text = stringResource(R.string.convfrom_open_file),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FromPdfGreen),
+                modifier = Modifier
+                    .clickable { openFileExternally(context, outcome.shareFile, outcome.mimeType) }
+                    .padding(vertical = 6.dp),
+            )
+            BasicText(
                 text = stringResource(R.string.convfrom_save_another_copy),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = FromPdfGreen),
                 modifier = Modifier
@@ -968,6 +1124,18 @@ private fun ExportDoneDialog(
                     .padding(vertical = 6.dp),
             )
         }
+    }
+}
+
+private fun openFileExternally(context: android.content.Context, file: File, mimeType: String) {
+    val authority = "${context.packageName}.fileprovider"
+    val uri = FileProvider.getUriForFile(context, authority, file)
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, mimeType)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching { context.startActivity(intent) }.onFailure {
+        shareFiles(context, listOf(file), mimeType)
     }
 }
 
@@ -1022,6 +1190,7 @@ private fun FromPdfTopBar(title: String, onBack: () -> Unit) {
 private fun FromPdfDocumentHeader(
     source: ConvertFromSource,
     enabled: Boolean,
+    onView: () -> Unit,
     onChange: () -> Unit,
 ) {
     val c = HoloTheme.colors
@@ -1039,7 +1208,10 @@ private fun FromPdfDocumentHeader(
 
     HoloSectionHeader(title = stringResource(R.string.convfrom_sec_document))
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onView)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Mini document card icon matching Boards 18–23
@@ -1072,9 +1244,14 @@ private fun FromPdfDocumentHeader(
             )
         }
         BasicText(
+            text = stringResource(R.string.convfrom_view_btn),
+            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = FromPdfGreen),
+            modifier = Modifier.clickable(enabled = enabled, onClick = onView).padding(horizontal = 8.dp, vertical = 6.dp),
+        )
+        BasicText(
             text = stringResource(R.string.conv_change_file),
             style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = FromPdfGreen),
-            modifier = Modifier.clickable(enabled = enabled, onClick = onChange).padding(6.dp),
+            modifier = Modifier.clickable(enabled = enabled, onClick = onChange).padding(horizontal = 6.dp, vertical = 6.dp),
         )
     }
     Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))

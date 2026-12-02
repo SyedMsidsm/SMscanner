@@ -2,6 +2,12 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.22.0 (Block 22 — Convert from PDF: JPG, Word, Excel, PowerPoint, Markdown, PDF/A)
+
+- Closed Block 22 (22.1–22.6) after owner verification on Samsung Galaxy S24 Ultra: **PDF to JPG** (Standard/High quality, Gallery or Share), **PDF to Markdown** (headings, lists, monospace preview, `.md`), **PDF to Word** (pure-Kotlin `.docx`, Editable text or Text over picture, RTL support), **PDF to Excel** (geometric table detector, numeric preservation, one table per `.xlsx` sheet), **PDF to PowerPoint** (strict ECMA-376 `.pptx`, 16:9 or 4:3, full-slide image + optional editable text boxes), and **PDF to PDF/A** (unencrypted PDF/A-2b with embedded Roboto TrueType subset, ICC sRGB `OutputIntent`, and `pdfaid:part=2`/`conformance=B` XMP metadata).
+- Added converted files directly to the **Docs** tab (with tap-to-open and `OPEN FILE` on the done dialog), added a pre-conversion **`VIEW`** document preview across Convert-from-PDF and Office-to-PDF screens, and added color-coded left-side file-type badges (`PDF`, `PDF/A`, `DOC`, `XLS`, `PPT`, `MD`, `TXT`, `JPG`) on every document in List and Grid views.
+- Hardened offline OCR language detection across `OcrCoordinator`, `ReadTextWorker`, `ScanToolsEngine`, `Translator`, `TextViewScreen`, and `MainActivity` so English pages are never misread as Urdu/Arabic (even when English is unticked in Settings or multiple languages are enabled), previously garbled pages self-heal automatically, and imported/converted PDFs never get stuck on `"Reading"`.
+
 ## 0.22.0-beta.1 (Block 22 — Convert from PDF: JPG, Word, Excel, PowerPoint, Markdown, PDF/A)
 
 - Added **CONVERT FROM PDF** section in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` page-badge icons (`DOC`, `XLS`, `PPT`, `JPG`, `MD`, `PDF/A`).
