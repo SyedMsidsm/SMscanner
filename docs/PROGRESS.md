@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 21 — Convert to PDF (✅ closed as `v0.21.0`; waiting for owner to say when to start Block 22)
-- **Current step:** Waiting for `"start block 22"`
-- **Last test version:** `v0.21.0` (Block 21 — Convert to PDF)
+- **Current block:** Block 22 — Convert from PDF (22.1 PDF to JPG · 22.2 PDF to Markdown · 22.3 PDF to Word · 22.4 PDF to Excel · 22.5 PDF to PowerPoint · 22.6 PDF to PDF/A) (`🧪 waiting for the owner's test`)
+- **Current step:** Waiting for owner to test Block 22 (`v0.22.0-beta.1`) on S24 Ultra
+- **Last test version:** `v0.22.0-beta.1` (Block 22 — Convert from PDF)
 
 ## Owner's phone
 
@@ -46,7 +46,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 19 | Scan tools — 19.1 to 19.5 | ✅ | 2026-11-30 | everything works |
 | 20 | Translate | ✅ | 2026-12-01 | now works |
 | 21 | Convert to PDF — 21.1 to 21.5 | ✅ | 2026-12-01 | now it works |
-| 22 | Convert from PDF — 22.1 to 22.6 | ⬜ | | |
+| 22 | Convert from PDF — 22.1 to 22.6 | 🧪 | | |
 | 23 | Edit tools — 23.1 to 23.4 | ⬜ | | |
 | 24 | Optimize tools — 24.1 to 24.3 | ⬜ | | |
 | 25 | Security tools — 25.1 to 25.5 | ⬜ | | |
@@ -537,6 +537,35 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.46 MB`)
 - `assembleFdroidRelease`: **PASS** (`42.79 MB`, `FDROID_CLEAN=PASS`)
 - Owner tested on Samsung Galaxy S24 Ultra and confirmed **"now it works"**.
+
+### Block 22 — Convert from PDF (22.1–22.6)
+
+**Design checklist (SPEC 0.3, step 3 — 08 Boards 18–23, `AllTools.html`):**
+
+- **22.1 PDF to JPG (Board 18):**
+  - [x] **Tools › Convert from PDF › PDF to JPG** (exact `#tPage` + green `JPG` badge icon)
+  - [x] `ALL N PAGES | CHOSEN PAGES`, `Standard` (1654 px, Q82) / `High` (2480 px, Q94), `Gallery` (`Pictures › SMscanner`) / `Share` (`ACTION_SEND_MULTIPLE`)
+- **22.2 PDF to Markdown (Board 22):**
+  - [x] **Tools › Convert from PDF › PDF to Markdown** (exact `#tPage` + green `MD` badge icon)
+  - [x] Infers `#` / `##` headings, bullet & numbered lists, and paragraphs; live monospace `PREVIEW` box + `Pages` selector + UTF-8 `.md` export
+- **22.3 PDF to Word (Board 19):**
+  - [x] **Tools › Convert from PDF › PDF to Word** (exact `#tPage` + green `DOC` badge icon)
+  - [x] Pure-Kotlin `.docx` writer (`Editable text` with headings, lists, simple Word tables, Arabic/Urdu `<w:bidi/>` RTL; `Text over the page picture` with behind-doc JPEG + copyable text)
+- **22.4 PDF to Excel (Board 20):**
+  - [x] **Tools › Convert from PDF › PDF to Excel** (exact `#tPage` + green `XLS` badge icon)
+  - [x] Geometric multi-column table detector from text PDFs and OCR word boxes, live `TABLES FOUND` grid preview, numeric preservation (`t="n"`), one table per `.xlsx` sheet, and `"No tables were found in this PDF."` disabled guard
+- **22.5 PDF to PowerPoint (Board 21):**
+  - [x] **Tools › Convert from PDF › PDF to PowerPoint** (exact `#tPage` + green `PPT` badge icon)
+  - [x] One slide per page with full-slide aspect-fitted JPEG, optional `Add text boxes`, and `16:9 widescreen` / `4:3 standard` slide size
+- **22.6 PDF to PDF/A (Board 23):**
+  - [x] **Tools › Convert from PDF › PDF to PDF/A** (exact `#tPage` + green `PDF/A` badge icon)
+  - [x] `CHECKS` list (`Fonts built in`, `Colour profile`, `No password`, `Level: PDF/A-2b`), builds unencrypted PDF 1.7 with embedded Roboto TrueType subset, ICC v2.4.0 sRGB `OutputIntent`, and valid `pdfaid:part=2` / `conformance=B` XMP metadata
+
+**Verification (`v0.22.0-beta.1`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (107/107 tests including `Block22ConvertFromPdfTest` round-trips & ICC/PDF/A-2b validation)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.54 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.86 MB`, `FDROID_CLEAN=PASS`)
 
 ## Log
 

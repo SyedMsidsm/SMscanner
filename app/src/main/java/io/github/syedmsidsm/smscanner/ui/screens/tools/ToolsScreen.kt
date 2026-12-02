@@ -100,6 +100,9 @@ private enum class ActiveToolFlow {
     PICTURES_TO_PDF,
     OFFICE_TO_PDF,
     WEB_TO_PDF,
+    CONVERT_FROM_SOURCE_DIALOG,
+    CONVERT_FROM_PICK_DOC,
+    CONVERT_FROM_WORK,
     MERGE_SOURCE_DIALOG,
     MERGE_PICK_DOCS,
     MERGE_ORDER_DOCS,
@@ -166,6 +169,10 @@ fun ToolsScreen(
     var orgPhonePdf by remember { mutableStateOf<MergeEngine.StagedPhonePdf?>(null) }
     var orgThumbs by remember { mutableStateOf<Map<Int, android.graphics.Bitmap?>>(emptyMap()) }
 
+    // Block 22 Convert-from-PDF state (JPG, Word, Excel, PowerPoint, Markdown, PDF/A)
+    var activeConvertFromKind by remember { mutableStateOf<io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind?>(null) }
+    var convertFromSource by remember { mutableStateOf<io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource?>(null) }
+
     val singlePhonePdfPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -173,10 +180,21 @@ fun ToolsScreen(
         scope.launch {
             when (val probe = MergeEngine.stageAndProbePhonePdf(context, uri, phoneStagingDir)) {
                 is MergeEngine.PhonePdfProbeResult.Ready -> {
-                    orgDocId = null
-                    orgPhonePdf = probe.pdf
-                    orgThumbs = emptyMap()
-                    flow = ActiveToolFlow.ORGANIZE_WORK
+                    val cfKind = activeConvertFromKind
+                    if (cfKind != null) {
+                        convertFromSource = io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource.PhonePdf(
+                            pdfFile = probe.pdf.unlockedFile,
+                            displayName = probe.pdf.displayName,
+                            pageCount = probe.pdf.pageCount,
+                            sizeBytes = probe.pdf.sizeBytes,
+                        )
+                        flow = ActiveToolFlow.CONVERT_FROM_WORK
+                    } else {
+                        orgDocId = null
+                        orgPhonePdf = probe.pdf
+                        orgThumbs = emptyMap()
+                        flow = ActiveToolFlow.ORGANIZE_WORK
+                    }
                 }
                 is MergeEngine.PhonePdfProbeResult.PasswordRequired -> {
                     pendingLockedPdf = probe
@@ -360,6 +378,36 @@ fun ToolsScreen(
             ToolCatalog.ToolId.WEB_TO_PDF -> {
                 flow = ActiveToolFlow.WEB_TO_PDF
             }
+            ToolCatalog.ToolId.PDF_TO_JPG -> {
+                activeOrgTool = null
+                activeConvertFromKind = io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.JPG
+                flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.PDF_TO_WORD -> {
+                activeOrgTool = null
+                activeConvertFromKind = io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.WORD
+                flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.PDF_TO_EXCEL -> {
+                activeOrgTool = null
+                activeConvertFromKind = io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.EXCEL
+                flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.PDF_TO_POWERPOINT -> {
+                activeOrgTool = null
+                activeConvertFromKind = io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.POWERPOINT
+                flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.PDF_TO_MARKDOWN -> {
+                activeOrgTool = null
+                activeConvertFromKind = io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.MARKDOWN
+                flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.PDF_TO_PDFA -> {
+                activeOrgTool = null
+                activeConvertFromKind = io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.PDFA
+                flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+            }
             ToolCatalog.ToolId.EDIT_PDF -> {
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_EDIT
@@ -432,6 +480,53 @@ fun ToolsScreen(
                 },
             )
             return
+        }
+        ActiveToolFlow.CONVERT_FROM_PICK_DOC -> {
+            ToolPickDocsScreen(
+                docs = allDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = emptyList(),
+                minSelection = 1,
+                singlePick = true,
+                onToggleDoc = { docId ->
+                    val doc = allDocs.firstOrNull { it.id == docId }
+                    if (doc != null) {
+                        val pdfFile = container.fileStore.pdfFile(docId)
+                        val sizeBytes = if (pdfFile.exists()) pdfFile.length() else 0L
+                        convertFromSource = io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource.SmscannerDoc(
+                            docId = doc.id,
+                            displayName = doc.name,
+                            pageCount = doc.pageCount.coerceAtLeast(1),
+                            sizeBytes = sizeBytes,
+                        )
+                        flow = ActiveToolFlow.CONVERT_FROM_WORK
+                    }
+                },
+                onCancel = { flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG },
+                onNext = {},
+            )
+            return
+        }
+        ActiveToolFlow.CONVERT_FROM_WORK -> {
+            val cfKind = activeConvertFromKind
+            val cfSrc = convertFromSource
+            if (cfKind != null && cfSrc != null) {
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromPdfScreen(
+                    kind = cfKind,
+                    source = cfSrc,
+                    container = container,
+                    onBack = {
+                        activeConvertFromKind = null
+                        convertFromSource = null
+                        flow = ActiveToolFlow.NONE
+                    },
+                    onChangeSource = {
+                        flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
+                    },
+                )
+                return
+            }
         }
         ActiveToolFlow.PICK_FOR_TRANSLATE -> {
             ToolPickDocsScreen(
@@ -1223,6 +1318,32 @@ fun ToolsScreen(
                 onDismiss = { flow = ActiveToolFlow.NONE },
                 onPickSmscanner = { flow = ActiveToolFlow.ORGANIZE_PICK_DOC },
                 onPickPhonePdfs = {
+                    activeConvertFromKind = null
+                    flow = ActiveToolFlow.NONE
+                    singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                },
+            )
+        }
+
+        if (flow == ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG) {
+            val cfTitle = when (activeConvertFromKind) {
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.JPG -> stringResource(R.string.convfrom_jpg_title)
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.WORD -> stringResource(R.string.convfrom_word_title)
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.EXCEL -> stringResource(R.string.convfrom_excel_title)
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.POWERPOINT -> stringResource(R.string.convfrom_ppt_title)
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.MARKDOWN -> stringResource(R.string.convfrom_md_title)
+                io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind.PDFA -> stringResource(R.string.convfrom_pdfa_title)
+                null -> stringResource(R.string.tools_title)
+            }
+            ToolSourceDialog(
+                title = cfTitle,
+                onDismiss = {
+                    activeConvertFromKind = null
+                    flow = ActiveToolFlow.NONE
+                },
+                onPickSmscanner = { flow = ActiveToolFlow.CONVERT_FROM_PICK_DOC },
+                onPickPhonePdfs = {
+                    activeOrgTool = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
@@ -1268,7 +1389,15 @@ fun ToolsScreen(
                                 pendingLockedPdf = null
                                 pendingLockPassword = ""
                                 pendingLockError = false
-                                if (activeOrgTool != null) {
+                                if (activeConvertFromKind != null) {
+                                    convertFromSource = io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource.PhonePdf(
+                                        pdfFile = res.pdf.unlockedFile,
+                                        displayName = res.pdf.displayName,
+                                        pageCount = res.pdf.pageCount,
+                                        sizeBytes = res.pdf.sizeBytes,
+                                    )
+                                    flow = ActiveToolFlow.CONVERT_FROM_WORK
+                                } else if (activeOrgTool != null) {
                                     orgDocId = null
                                     orgPhonePdf = res.pdf
                                     orgThumbs = emptyMap()
@@ -1836,6 +1965,12 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
         ToolCatalog.ToolId.EXCEL_TO_PDF -> "XLS"
         ToolCatalog.ToolId.POWERPOINT_TO_PDF -> "PPT"
         ToolCatalog.ToolId.WEB_TO_PDF -> "HTML"
+        ToolCatalog.ToolId.PDF_TO_WORD -> "DOC"
+        ToolCatalog.ToolId.PDF_TO_EXCEL -> "XLS"
+        ToolCatalog.ToolId.PDF_TO_POWERPOINT -> "PPT"
+        ToolCatalog.ToolId.PDF_TO_JPG -> "JPG"
+        ToolCatalog.ToolId.PDF_TO_MARKDOWN -> "MD"
+        ToolCatalog.ToolId.PDF_TO_PDFA -> "PDF/A"
         else -> null
     }
     if (pageBadge != null) {
@@ -1937,6 +2072,7 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
 private fun sectionHeaderText(section: ToolCatalog.ToolSection): String = when (section) {
     ToolCatalog.ToolSection.SCAN -> stringResource(R.string.tools_sec_scan)
     ToolCatalog.ToolSection.CONVERT_TO_PDF -> stringResource(R.string.tools_sec_convert_to_pdf)
+    ToolCatalog.ToolSection.CONVERT_FROM_PDF -> stringResource(R.string.tools_sec_convert_from_pdf)
     ToolCatalog.ToolSection.ORGANIZE -> stringResource(R.string.tools_sec_organize)
     ToolCatalog.ToolSection.EDIT -> stringResource(R.string.tools_sec_edit)
     ToolCatalog.ToolSection.MORE -> stringResource(R.string.tools_sec_more)
