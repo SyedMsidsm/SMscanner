@@ -124,6 +124,16 @@ android {
         includeInBundle = false
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.all { test ->
+            val flavor = if (test.name.contains("Fdroid", ignoreCase = true)) "fdroidDebug" else "githubDebug"
+            val mergeTask = "merge${flavor.replaceFirstChar { it.uppercase() }}Assets"
+            test.dependsOn(mergeTask)
+            test.classpath += files(layout.buildDirectory.dir("intermediates/assets/$flavor/$mergeTask"))
+        }
+    }
+
     packaging {
         jniLibs {
             useLegacyPackaging = true

@@ -33,7 +33,7 @@ class Block17ToolsMergeTest {
         assertEquals(listOf(ToolCatalog.ToolId.MERGE), join.map { it.id })
 
         val watermark = ToolCatalog.search("watermark")
-        assertEquals(listOf(ToolCatalog.ToolId.EDIT_PDF), watermark.map { it.id })
+        assertEquals(listOf(ToolCatalog.ToolId.EDIT_PDF, ToolCatalog.ToolId.WATERMARK), watermark.map { it.id })
 
         val camera = ToolCatalog.search("camera")
         assertEquals(listOf(ToolCatalog.ToolId.SCAN_TO_PDF), camera.map { it.id })

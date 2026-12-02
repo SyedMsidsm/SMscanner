@@ -2,6 +2,14 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.23.0-beta.1 (Block 23 — Edit tools: Page numbers, Watermark, Crop pages, Forms)
+
+- Added all 4 Block 23 Edit tools under **EDIT** in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` icons:
+- **23.1 Page numbers:** live page preview, 6 positions (`Top left`, `Top`, `Top right`, `Bottom left`, `Bottom`, `Bottom right`), 3 formats (`1`, `Page 1 of N`, `1 / N`), custom `Start at` number, `Skip the first page`, `Arabic-Indic digits` (`١ ٢ ٣`), and `8–20 pt` font size.
+- **23.2 Watermark:** batch watermark 1 or several SMscanner documents or phone PDFs at once (`+ ADD` to batch more), `TEXT` or `PICTURE` (via Photo Picker with adjustable picture size `20–90%`), `Strength` (`5–60%`), `DIAGONAL` or `STRAIGHT`, and `All pages` or chosen page ranges.
+- **23.3 Crop pages:** interactive page preview with darkened exterior and 8 draggable green handles + interior drag, `< 1 / N >` pager, `ALL PAGES` or `THIS PAGE`, `RESET`, and lossless PDF `CropBox` editing with zero re-encoding.
+- **23.4 Forms:** inspects PDF AcroForm fields (`TEXT`, `CHECKBOX`, `RADIO`, `CHOICE`), highlights tappable fields right on the page, provides `FIELD X OF Y` editor with `‹ ›` field stepping and optional `Flatten when saving`, and shows a clear message when a PDF has no form fields (`Block23EditToolsTest`).
+
 ## 0.22.0 (Block 22 — Convert from PDF: JPG, Word, Excel, PowerPoint, Markdown, PDF/A)
 
 - Closed Block 22 (22.1–22.6) after owner verification on Samsung Galaxy S24 Ultra: **PDF to JPG** (Standard/High quality, Gallery or Share), **PDF to Markdown** (headings, lists, monospace preview, `.md`), **PDF to Word** (pure-Kotlin `.docx`, Editable text or Text over picture, RTL support), **PDF to Excel** (geometric table detector, numeric preservation, one table per `.xlsx` sheet), **PDF to PowerPoint** (strict ECMA-376 `.pptx`, 16:9 or 4:3, full-slide image + optional editable text boxes), and **PDF to PDF/A** (unencrypted PDF/A-2b with embedded Roboto TrueType subset, ICC sRGB `OutputIntent`, and `pdfaid:part=2`/`conformance=B` XMP metadata).

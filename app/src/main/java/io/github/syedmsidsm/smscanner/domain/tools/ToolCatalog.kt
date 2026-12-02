@@ -46,6 +46,10 @@ object ToolCatalog {
         ORGANIZE_PAGES,
         ROTATE,
         EDIT_PDF,
+        PAGE_NUMBERS,
+        WATERMARK,
+        CROP_PAGES,
+        FORMS,
         TRANSLATE,
     }
 
@@ -228,6 +232,34 @@ object ToolCatalog {
                 "edit", "crop", "rotate", "filter", "adjust", "sign", "signature",
                 "text", "draw", "highlight", "watermark", "pages", "annotate", "pdf",
             ),
+        ),
+        ToolSpec(
+            id = ToolId.PAGE_NUMBERS,
+            section = ToolSection.EDIT,
+            name = "Page numbers",
+            sectionLabel = "Edit",
+            keywords = listOf("page", "numbers", "number", "numbering", "footer", "header", "count", "arabic", "digits", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.WATERMARK,
+            section = ToolSection.EDIT,
+            name = "Watermark",
+            sectionLabel = "Edit",
+            keywords = listOf("watermark", "stamp", "copy", "draft", "confidential", "logo", "overlay", "batch", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.CROP_PAGES,
+            section = ToolSection.EDIT,
+            name = "Crop pages",
+            sectionLabel = "Edit",
+            keywords = listOf("crop", "margins", "trim", "border", "whitespace", "cut", "pages", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.FORMS,
+            section = ToolSection.EDIT,
+            name = "Forms",
+            sectionLabel = "Edit",
+            keywords = listOf("forms", "form", "fill", "fields", "acroform", "checkbox", "flatten", "application", "pdf"),
         ),
         ToolSpec(
             id = ToolId.TRANSLATE,
