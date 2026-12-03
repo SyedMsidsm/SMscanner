@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 22 — Convert from PDF (`✅ done`, closed `v0.22.0`)
-- **Current step:** Waiting for owner to say when to start Block 23 (Edit tools — 23.1 to 23.4)
-- **Last test version:** `v0.22.0` (Block 22 — Convert from PDF)
+- **Current block:** Block 23 — Edit tools (`✅ done`, closed `v0.23.0`)
+- **Current step:** Waiting for owner to say when to start Block 24 (Optimize tools — 24.1 to 24.3)
+- **Last test version:** `v0.23.0` (Block 23 — Edit tools)
 
 ## Owner's phone
 
@@ -47,7 +47,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 20 | Translate | ✅ | 2026-12-01 | now works |
 | 21 | Convert to PDF — 21.1 to 21.5 | ✅ | 2026-12-01 | now it works |
 | 22 | Convert from PDF — 22.1 to 22.6 | ✅ | 2026-12-02 | everything works continue |
-| 23 | Edit tools — 23.1 to 23.4 | ⬜ | | |
+| 23 | Edit tools — 23.1 to 23.4 | ✅ | 2026-12-03 | workss |
 | 24 | Optimize tools — 24.1 to 24.3 | ⬜ | | |
 | 25 | Security tools — 25.1 to 25.5 | ⬜ | | |
 | 26 | Copy to Google Drive | ⬜ | | |
@@ -567,6 +567,29 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.56 MB`)
 - `assembleFdroidRelease`: **PASS** (`42.87 MB`, `FDROID_CLEAN=PASS`)
 
+### Block 23 — Edit tools (23.1–23.4)
+
+**Design checklist (SPEC 0.3, step 3 — 08 Boards 24–27, `AllTools.html`):**
+
+- **23.1 Page numbers (Board 24):**
+  - [x] **Tools › Edit › Page numbers** (`tNumbers` icon), live updating page preview
+  - [x] 6 positions (`Top left`, `Top`, `Top right`, `Bottom left`, `Bottom`, `Bottom right`), 3 formats (`1`, `Page 1 of N`, `1 / N`), `Start at`, `Skip the first page`, `Arabic-Indic digits` (`١ ٢ ٣`), `Size` (`8–20 pt`)
+- **23.2 Watermark (Board 25):**
+  - [x] **Tools › Edit › Watermark** (`tWater` icon), supports batching 1 or several SMscanner docs or phone PDFs at once (`+ ADD`)
+  - [x] `TEXT` or `PICTURE` (Photo Picker + adjustable picture size `20–90%`), `Strength` (`5–60%`), `DIAGONAL` or `STRAIGHT`, `Pages` (`All pages` or chosen page ranges), live preview
+- **23.3 Crop pages (Board 26):**
+  - [x] **Tools › Edit › Crop pages** (`tCrop` icon), `✕ CANCEL | ✓ CROP` bar, darkened exterior with 8 draggable green handles + interior drag, `‹ 1 / N ›` pager, `ALL PAGES | THIS PAGE`, `RESET`
+  - [x] Lossless PDF `CropBox` editing (no re-encoding, honors `/Rotate`)
+- **23.4 Forms (Board 27):**
+  - [x] **Tools › Edit › Forms** (`tForms` icon), `✕ CANCEL | ✓ SAVE` bar, inspects AcroForm fields (`TEXT`, `CHECKBOX`, `RADIO`, `CHOICE`)
+  - [x] Highlighted tappable fields on page, `FIELD X OF Y` editor with `‹ ›` navigation, `Flatten when saving` checkbox, and `"This PDF has no form fields. To write on it, use Edit PDF › Text."` empty guard
+
+**Verification (`v0.23.0`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (115/115 tests including `Block23EditToolsTest` PdfBox round-trips for all 4 tools)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.65 MB`)
+- `assembleFdroidRelease`: **PASS** (`42.97 MB`, `FDROID_CLEAN=PASS`)
+
 ## Log
 
 | Date | What happened |
@@ -606,3 +629,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-01 | Closed Block 20 (`v0.20.0`). Built **Translate** (`Translator`, `FlavorTranslator` GitHub ML Kit / F-Droid stub, `TranslateDialogs`, `Block20TranslateTest`): **Tools › More › Translate** (exact `AllTools.html` icon) and **Text view › TRANSLATE** (both hidden on F-Droid), strict-majority source detection + explicit 1-tap `FROM` language chips, first-time ~30 MB language pack download dialog with `"Also download over mobile data"` toggle, stale Wi-Fi job cleanup + 60 s timeout + clean `CANCEL`, page-by-page offline translation (with English pivot between non-English languages), direct Text view opening for translated `TEXT` docs with Board 14's green banner + **`ORIGINAL`** button, **Settings › Online & updates › TRANSLATE** pack manager, ML Kit Latin English cross-check in `OcrCoordinator`, and upgraded QR code scanning (64.40 MB GitHub / 42.72 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("now works"). Merged `block-20-translate` into `main` and tagged `v0.20.0`. Waiting for owner to say when to start Block 21. |
 | 2026-12-01 | Closed Block 21 (`v0.21.0`). Built **Convert to PDF 21.1–21.5** (`SafeOfficeZip`, `DocxToHtml`, `XlsxToHtml`, `PptxToHtml`, `HtmlPdfPrinter`, `PicturesToPdfEngine`, `ConvertToPdfScreens`, `Block21ConvertToPdfTest`): **Pictures to PDF** (Photo Picker, reorder/remove, A4/Letter/Auto, None/Small/Big margins, optional searchable OCR), **Word to PDF** (`.docx`), **Excel to PDF** (`.xlsx` with sheet chips, auto-landscape, fit-to-width), **PowerPoint to PDF** (`.pptx`, crisp 1-slide-per-page landscape), and **Web page to PDF** (GitHub only so F-Droid keeps zero `INTERNET`, zero-focus-conflict pure-Compose URL entry with `PASTE COPIED LINK` & `LOAD WEB PAGE`, sticky-header cleanup, `Background colours and pictures` toggle). Also fixed high-res page-grid thumbnails (`DocumentScreen` 960 px / `HomeScreen` 640 px / saved 720 px), matched the Tools camera FAB identically to Docs, added `FROM PHOTO` and `FROM FILE / PDF` QR scanning on the QR camera screen, and upgraded `OcrCoordinator` English/Urdu cross-check (64.46 MB GitHub / 42.79 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("now it works"). Merged `block-21-convert-to-pdf` into `main` and tagged `v0.21.0`. Waiting for owner to say when to start Block 22. |
 | 2026-12-02 | Closed Block 22 (`v0.22.0`). Built **Convert from PDF 22.1–22.6** (`PdfPageExtractor`, `PdfToJpgConverter`, `PdfToMarkdownConverter`, `PdfToWordConverter`, `PdfToExcelConverter`, `PdfToPptxConverter`, `PdfToPdfaConverter`, `ConvertFromPdfScreens`, `Block22ConvertFromPdfTest`): **PDF to JPG** (Standard/High, Gallery/Share), **PDF to Markdown** (headings/lists/live preview), **PDF to Word** (pure-Kotlin `.docx`, Editable text & Text over picture, RTL), **PDF to Excel** (geometric table detector, `.xlsx`), **PDF to PowerPoint** (strict ECMA-376 `.pptx`, 16:9 & 4:3, full-slide JPEG + optional editable text boxes), and **PDF to PDF/A** (PDF/A-2b with embedded Roboto TTF subset, ICC sRGB `OutputIntent`, and `pdfaid` XMP metadata). Added exported files directly to Docs tab (`EXPORT_FILE`), pre-conversion `VIEW` page preview, color-coded left-side file-type badges (`PDF`, `PDF/A`, `DOC`, `XLS`, `PPT`, `MD`, `TXT`, `JPG`) on Home List & Grid views, universal English OCR cross-check + auto-heal across `OcrCoordinator`/`ReadTextWorker`/`ScanToolsEngine`/`Translator`/`TextViewScreen`/`MainActivity`, and fixed stuck `"Reading"` state for `PENDING` imported PDFs (110/110 tests, 64.56 MB GitHub / 42.87 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works continue"). Merged `block-22-convert-from-pdf` into `main` and tagged `v0.22.0`. Waiting for owner to say when to start Block 23. |
+| 2026-12-03 | Closed Block 23 (`v0.23.0`). Built **Edit tools 23.1–23.4** (`PageNumbersEngine`, `WatermarkToolEngine`, `CropPagesEngine`, `PdfFormEngine`, `EditToolsRunner`, `EditToolsScreens`, `Block23EditToolsTest`): **Page numbers** (live preview, 6 positions, 3 formats, custom start number, skip first page, Arabic-Indic digits `١ ٢ ٣`, 8–20 pt), **Watermark** (batch 1 or several SMscanner docs or phone PDFs with in-place `+ ADD` & removable document preview chips, `TEXT` or `PICTURE` via Photo Picker with strength 5–60% & picture size 20–90%, diagonal/straight, all or chosen pages), **Crop pages** (8 draggable green handles + interior drag, darkened exterior, `ALL PAGES`/`THIS PAGE`, `RESET`, lossless PDF `CropBox` with zero re-encoding), and **Forms** (PdfBox AcroForm inspection & filling for text, checkboxes, radio buttons, and choices with tappable page highlights, `‹ ›` field navigation, optional `Flatten when saving`, and honest no-fields message). All 4 tools wired under **Tools › Edit** with exact `AllTools.html` icons on both GitHub & F-Droid (115/115 tests, 64.65 MB GitHub / 42.97 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("workss"). Merged `block-23-edit-tools` into `main` and tagged `v0.23.0`. Waiting for owner to say when to start Block 24. |

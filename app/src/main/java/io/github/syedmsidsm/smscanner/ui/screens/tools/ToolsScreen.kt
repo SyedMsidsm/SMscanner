@@ -110,6 +110,9 @@ private enum class ActiveToolFlow {
     ORGANIZE_SOURCE_DIALOG,
     ORGANIZE_PICK_DOC,
     ORGANIZE_WORK,
+    EDIT_TOOL_SOURCE_DIALOG,
+    EDIT_TOOL_PICK_DOCS,
+    EDIT_TOOL_WORK,
 }
 
 /**
@@ -173,6 +176,49 @@ fun ToolsScreen(
     var activeConvertFromKind by remember { mutableStateOf<io.github.syedmsidsm.smscanner.ui.screens.convert.ConvertFromKind?>(null) }
     var convertFromSource by remember { mutableStateOf<io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource?>(null) }
 
+    // Block 23 Edit tools state (Page numbers, Watermark, Crop pages, Forms)
+    var activeEditTool by remember { mutableStateOf<io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind?>(null) }
+    var editToolSources by remember { mutableStateOf<List<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource>>(emptyList()) }
+    var editToolAppendMode by remember { mutableStateOf(false) }
+
+    val editToolMultiPdfPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        scope.launch {
+            val loaded = ArrayList<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource>()
+            var locked: MergeEngine.PhonePdfProbeResult.PasswordRequired? = null
+            for (u in uris) {
+                when (val probe = MergeEngine.stageAndProbePhonePdf(context, u, phoneStagingDir)) {
+                    is MergeEngine.PhonePdfProbeResult.Ready -> {
+                        loaded.add(
+                            io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                                pdfFile = probe.pdf.unlockedFile,
+                                displayName = probe.pdf.displayName,
+                                pageCount = probe.pdf.pageCount,
+                            ),
+                        )
+                    }
+                    is MergeEngine.PhonePdfProbeResult.PasswordRequired -> {
+                        if (locked == null) locked = probe
+                    }
+                    is MergeEngine.PhonePdfProbeResult.Failed -> {
+                        mergeErrorMsg = probe.reason
+                    }
+                    MergeEngine.PhonePdfProbeResult.WrongPassword -> Unit
+                }
+            }
+            if (loaded.isNotEmpty()) {
+                editToolSources = if (editToolAppendMode) editToolSources + loaded else loaded
+                editToolAppendMode = false
+                flow = ActiveToolFlow.EDIT_TOOL_WORK
+            }
+            if (locked != null) {
+                pendingLockedPdf = locked
+            }
+        }
+    }
+
     val singlePhonePdfPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -181,7 +227,17 @@ fun ToolsScreen(
             when (val probe = MergeEngine.stageAndProbePhonePdf(context, uri, phoneStagingDir)) {
                 is MergeEngine.PhonePdfProbeResult.Ready -> {
                     val cfKind = activeConvertFromKind
-                    if (cfKind != null) {
+                    val editKind = activeEditTool
+                    if (editKind != null) {
+                        val src = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                            pdfFile = probe.pdf.unlockedFile,
+                            displayName = probe.pdf.displayName,
+                            pageCount = probe.pdf.pageCount,
+                        )
+                        editToolSources = if (editToolAppendMode) editToolSources + src else listOf(src)
+                        editToolAppendMode = false
+                        flow = ActiveToolFlow.EDIT_TOOL_WORK
+                    } else if (cfKind != null) {
                         convertFromSource = io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource.PhonePdf(
                             pdfFile = probe.pdf.unlockedFile,
                             displayName = probe.pdf.displayName,
@@ -412,6 +468,38 @@ fun ToolsScreen(
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_EDIT
             }
+            ToolCatalog.ToolId.PAGE_NUMBERS -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.PAGE_NUMBERS
+                editToolSources = emptyList()
+                editToolAppendMode = false
+                flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.WATERMARK -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK
+                editToolSources = emptyList()
+                editToolAppendMode = false
+                flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.CROP_PAGES -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.CROP_PAGES
+                editToolSources = emptyList()
+                editToolAppendMode = false
+                flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.FORMS -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.FORMS
+                editToolSources = emptyList()
+                editToolAppendMode = false
+                flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
+            }
             ToolCatalog.ToolId.TRANSLATE -> {
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_TRANSLATE
@@ -525,6 +613,119 @@ fun ToolsScreen(
                         flow = ActiveToolFlow.CONVERT_FROM_SOURCE_DIALOG
                     },
                 )
+                return
+            }
+        }
+        ActiveToolFlow.EDIT_TOOL_PICK_DOCS -> {
+            val editKind = activeEditTool
+            val isMulti = editKind == io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK
+            val pdfEligibleDocs = remember(allDocs) { allDocs.filter { it.kind != "EXPORT_FILE" } }
+            ToolPickDocsScreen(
+                docs = pdfEligibleDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = if (isMulti) pickedDocIds else emptyList(),
+                minSelection = 1,
+                singlePick = !isMulti,
+                onToggleDoc = { docId ->
+                    if (isMulti) {
+                        pickedDocIds = if (docId in pickedDocIds) pickedDocIds - docId else pickedDocIds + docId
+                    } else {
+                        val doc = pdfEligibleDocs.firstOrNull { it.id == docId }
+                        if (doc != null) {
+                            editToolSources = listOf(
+                                io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc(
+                                    docId = doc.id,
+                                    displayName = doc.name,
+                                    pageCount = doc.pageCount.coerceAtLeast(1),
+                                ),
+                            )
+                            flow = ActiveToolFlow.EDIT_TOOL_WORK
+                        }
+                    }
+                },
+                onCancel = {
+                    if (editToolAppendMode && editToolSources.isNotEmpty()) {
+                        editToolAppendMode = false
+                        flow = ActiveToolFlow.EDIT_TOOL_WORK
+                    } else {
+                        flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
+                    }
+                },
+                onNext = {
+                    val chosen = pickedDocIds.mapNotNull { id ->
+                        pdfEligibleDocs.firstOrNull { it.id == id }?.let { doc ->
+                            io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc(
+                                docId = doc.id,
+                                displayName = doc.name,
+                                pageCount = doc.pageCount.coerceAtLeast(1),
+                            )
+                        }
+                    }
+                    if (chosen.isNotEmpty()) {
+                        editToolSources = if (editToolAppendMode) {
+                            val existingIds = editToolSources
+                                .filterIsInstance<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc>()
+                                .map { it.docId }.toSet()
+                            editToolSources + chosen.filter { it.docId !in existingIds }
+                        } else {
+                            chosen
+                        }
+                        editToolAppendMode = false
+                        flow = ActiveToolFlow.EDIT_TOOL_WORK
+                    }
+                },
+            )
+            return
+        }
+        ActiveToolFlow.EDIT_TOOL_WORK -> {
+            val editKind = activeEditTool
+            val firstSrc = editToolSources.firstOrNull()
+            if (editKind != null && firstSrc != null) {
+                val closeEditTool = {
+                    activeEditTool = null
+                    editToolSources = emptyList()
+                    editToolAppendMode = false
+                    flow = ActiveToolFlow.NONE
+                }
+                when (editKind) {
+                    io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.PAGE_NUMBERS -> {
+                        io.github.syedmsidsm.smscanner.ui.screens.edittools.PageNumbersToolScreen(
+                            source = firstSrc,
+                            container = container,
+                            onBack = closeEditTool,
+                            onOpenDocument = onOpenDocument,
+                        )
+                    }
+                    io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK -> {
+                        io.github.syedmsidsm.smscanner.ui.screens.edittools.WatermarkToolScreen(
+                            sources = editToolSources,
+                            allDocs = allDocs,
+                            coverThumbs = coverThumbs,
+                            phoneStagingDir = phoneStagingDir,
+                            container = container,
+                            onBack = closeEditTool,
+                            onOpenDocument = onOpenDocument,
+                        )
+                    }
+                    io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.CROP_PAGES -> {
+                        io.github.syedmsidsm.smscanner.ui.screens.edittools.CropPagesToolScreen(
+                            source = firstSrc,
+                            container = container,
+                            onBack = closeEditTool,
+                            onOpenDocument = onOpenDocument,
+                        )
+                    }
+                    io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.FORMS -> {
+                        io.github.syedmsidsm.smscanner.ui.screens.edittools.FormsToolScreen(
+                            source = firstSrc,
+                            container = container,
+                            onOpenPageEditor = onOpenPageEditor,
+                            onBack = closeEditTool,
+                            onOpenDocument = onOpenDocument,
+                        )
+                    }
+                }
                 return
             }
         }
@@ -1319,6 +1520,7 @@ fun ToolsScreen(
                 onPickSmscanner = { flow = ActiveToolFlow.ORGANIZE_PICK_DOC },
                 onPickPhonePdfs = {
                     activeConvertFromKind = null
+                    activeEditTool = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
@@ -1344,8 +1546,46 @@ fun ToolsScreen(
                 onPickSmscanner = { flow = ActiveToolFlow.CONVERT_FROM_PICK_DOC },
                 onPickPhonePdfs = {
                     activeOrgTool = null
+                    activeEditTool = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                },
+            )
+        }
+
+        if (flow == ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG) {
+            val editKind = activeEditTool
+            val editTitle = when (editKind) {
+                io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.PAGE_NUMBERS -> stringResource(R.string.edit_pn_title)
+                io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK -> stringResource(R.string.edit_wm_title)
+                io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.CROP_PAGES -> stringResource(R.string.edit_crop_title)
+                io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.FORMS -> stringResource(R.string.edit_forms_title)
+                null -> stringResource(R.string.tools_title)
+            }
+            ToolSourceDialog(
+                title = editTitle,
+                onDismiss = {
+                    if (editToolAppendMode && editToolSources.isNotEmpty()) {
+                        editToolAppendMode = false
+                        flow = ActiveToolFlow.EDIT_TOOL_WORK
+                    } else {
+                        activeEditTool = null
+                        flow = ActiveToolFlow.NONE
+                    }
+                },
+                onPickSmscanner = {
+                    pickedDocIds = emptyList()
+                    flow = ActiveToolFlow.EDIT_TOOL_PICK_DOCS
+                },
+                onPickPhonePdfs = {
+                    activeOrgTool = null
+                    activeConvertFromKind = null
+                    flow = ActiveToolFlow.NONE
+                    if (editKind == io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK) {
+                        editToolMultiPdfPicker.launch(arrayOf("application/pdf"))
+                    } else {
+                        singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                    }
                 },
             )
         }
@@ -1389,7 +1629,16 @@ fun ToolsScreen(
                                 pendingLockedPdf = null
                                 pendingLockPassword = ""
                                 pendingLockError = false
-                                if (activeConvertFromKind != null) {
+                                if (activeEditTool != null) {
+                                    val src = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                                        pdfFile = res.pdf.unlockedFile,
+                                        displayName = res.pdf.displayName,
+                                        pageCount = res.pdf.pageCount,
+                                    )
+                                    editToolSources = if (editToolAppendMode) editToolSources + src else listOf(src)
+                                    editToolAppendMode = false
+                                    flow = ActiveToolFlow.EDIT_TOOL_WORK
+                                } else if (activeConvertFromKind != null) {
                                     convertFromSource = io.github.syedmsidsm.smscanner.domain.convertfrom.ConvertFromSource.PhonePdf(
                                         pdfFile = res.pdf.unlockedFile,
                                         displayName = res.pdf.displayName,
@@ -2041,6 +2290,14 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
             "M19.5 12 A7.5 7.5 0 1 1 16.8 6.2 M19.5 3.5 V7.5 H15.5"
         ToolCatalog.ToolId.EDIT_PDF ->
             "M13 3 H5 V21 H11 M13 3 L17 7 V9.5 M14.5 20.5 L14 22 L15.5 21.5 L21.5 15.5 L20 14 Z"
+        ToolCatalog.ToolId.PAGE_NUMBERS ->
+            "M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M9 10.5 H16 M9 13.5 H16 M10.5 17.2 H14.5"
+        ToolCatalog.ToolId.WATERMARK ->
+            "M12 3.5 C12 3.5 6 10.5 6 14.5 A6 6 0 0 0 18 14.5 C18 10.5 12 3.5 12 3.5 Z M9.5 15 A2.5 2.5 0 0 0 12 17.5"
+        ToolCatalog.ToolId.CROP_PAGES ->
+            "M7 2.5 V17 H21.5 M2.5 7 H17 V21.5"
+        ToolCatalog.ToolId.FORMS ->
+            "M4 3.5 H20 V20.5 H4 Z M7 7.5 H9.5 V10 H7 Z M12 8.75 H17 M7 13.5 H9.5 V16 H7 Z M12 14.75 H17"
         ToolCatalog.ToolId.TRANSLATE ->
             "M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"
         else -> ""
