@@ -79,6 +79,7 @@ fun OnlineUpdatesScreen(
     updateChecker: UpdateChecker,
     translator: DocumentTranslator? = null,
     autoCheckOnOpen: Boolean = false,
+    onOpenBackupSettings: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val c = HoloTheme.colors
@@ -294,6 +295,34 @@ fun OnlineUpdatesScreen(
                 Spacer(modifier = Modifier.height(3.dp))
                 BasicText(
                     text = checkSummary,
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
+                )
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+
+            // BACKUP section (Settings Board 8 — GitHub flavor only)
+            HoloSectionHeader(title = stringResource(R.string.online_sec_backup))
+            val driveSummary = when {
+                settings.driveCopy && !settings.driveAccountEmail.isNullOrBlank() ->
+                    stringResource(R.string.online_drive_on_email, settings.driveAccountEmail)
+                settings.driveCopy ->
+                    stringResource(R.string.online_drive_on_no_email)
+                else ->
+                    stringResource(R.string.online_drive_off)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button, onClick = onOpenBackupSettings)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                BasicText(
+                    text = stringResource(R.string.drive_copy_title),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                BasicText(
+                    text = driveSummary,
                     style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
                 )
             }

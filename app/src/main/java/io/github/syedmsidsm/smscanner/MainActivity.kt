@@ -569,6 +569,26 @@ class MainActivity : FragmentActivity() {
                             onFixAutoBackup = {
                                 navController.navigate(ROUTE_SETTINGS_AUTO_BACKUP)
                             },
+                            onRetryDriveCopy = {
+                                scope.launch {
+                                    container.settingsRepository.clearDriveCopyFailure()
+                                    if (state.settings.driveCopy) {
+                                        io.github.syedmsidsm.smscanner.work.DriveCopyWorker.enqueueUpload(
+                                            context = applicationContext,
+                                            backupUri = null,
+                                            fileName = null,
+                                            wifiOnly = state.settings.driveWifiOnly,
+                                        )
+                                        android.widget.Toast.makeText(
+                                            this@MainActivity,
+                                            getString(R.string.drive_upload_queued),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else {
+                                        navController.navigate(ROUTE_SETTINGS_BACKUP)
+                                    }
+                                }
+                            },
                             onToggleDocumentLock = { targetDoc ->
                                 if (!lockState.hasPin) {
                                     setPinIsChanging = false
@@ -709,6 +729,7 @@ class MainActivity : FragmentActivity() {
                             settingsRepository = container.settingsRepository,
                             updateChecker = container.updateChecker,
                             translator = container.translator,
+                            onOpenBackupSettings = { navController.navigate(ROUTE_SETTINGS_BACKUP) },
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -762,6 +783,7 @@ class MainActivity : FragmentActivity() {
                             settings = state.settings,
                             settingsRepository = container.settingsRepository,
                             backupManager = container.backupManager,
+                            driveCopy = container.driveCopy,
                             onBack = { navController.popBackStack() },
                             onOpenAutoBackup = { navController.navigate(ROUTE_SETTINGS_AUTO_BACKUP) },
                         )

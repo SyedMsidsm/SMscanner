@@ -71,6 +71,14 @@ class AutoBackupWorker(
             if (settings.autoBackupKeep > 0) {
                 pruneOldAutomaticBackups(treeUri, treeDocId, keep = settings.autoBackupKeep)
             }
+            if (container.driveCopy.isSupported && settings.driveCopy) {
+                DriveCopyWorker.enqueueUpload(
+                    context = applicationContext,
+                    backupUri = childUri,
+                    fileName = fileName,
+                    wifiOnly = settings.driveWifiOnly,
+                )
+            }
             Result.success()
         } catch (e: CancellationException) {
             throw e

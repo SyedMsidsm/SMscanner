@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — SMscanner</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0c0c0c; color: #f2f2f2; margin: 0; line-height: 1.6; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+    h1, h2 { color: #33d69b; font-weight: 500; }
+    a { color: #33d69b; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { border: 1px solid #2e2e2e; padding: 10px; text-align: left; vertical-align: top; }
+    th { background: #181818; color: #33d69b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — SMscanner</h1>
+    <p><strong>Plain-English summary:</strong> SMscanner keeps your scans and documents on your phone. It has <strong>no ads</strong>, <strong>no analytics</strong>, <strong>no tracking</strong>, <strong>no crash-reporting SDK</strong>, and <strong>no SMscanner account</strong>.</p>
+
+    <h2>What stays on your phone</h2>
+    <ul>
+      <li>All scanned pages, rendered images, PDFs, tags, extracted text, signatures, and workflows are stored in SMscanner's private app storage on your phone.</li>
+      <li>Your PIN and recovery code (when App lock is enabled) are hashed on the phone and never leave the phone or enter backups.</li>
+      <li>If you tap <strong>SEND</strong> on the opt-in crash report dialog after a crash, Android's share sheet opens with a plain-text technical report (stack trace, phone model, Android version, app version — never document names, page text, PINs, or account names). You see the full text and choose whether to send it.</li>
+    </ul>
+
+    <h2>What uses the internet (the complete list)</h2>
+    <p>SMscanner works offline by default. Nothing goes over the internet except these six features, only when enabled or triggered by you:</p>
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>What is sent / fetched</th><th>When</th><th>Version</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>New-version check</strong></td><td>A request to GitHub's public releases list (<code>api.github.com/repos/SyedMsidsm/SMscanner/releases</code>). No personal data.</td><td>Once a day, if switched on</td><td>GitHub only</td></tr>
+        <tr><td><strong>Downloading an update</strong></td><td>Downloads the new APK and <code>SHA256SUMS</code> from GitHub Releases.</td><td>Only when you tap <strong>DOWNLOAD</strong></td><td>GitHub only</td></tr>
+        <tr><td><strong>Copy to Google Drive</strong></td><td>Uploads your <code>.smbackup</code> file to an <code>SMscanner</code> folder in your own Google Drive using only the <code>drive.file</code> scope (SMscanner can see only files it created). OAuth tokens are never stored by SMscanner.</td><td>After automatic backup, if switched on</td><td>GitHub only</td></tr>
+        <tr><td><strong>Translate language packs</strong></td><td>One-time download of the language model from Google for on-device translation.</td><td>First time you translate a language</td><td>GitHub only</td></tr>
+        <tr><td><strong>Web page to PDF</strong></td><td>Fetches the web address you typed in.</td><td>Only when you use that tool</td><td>GitHub only</td></tr>
+        <tr><td><strong>Sharing</strong></td><td>Sends whatever file or text you chose, through the app you pick.</td><td>Only when you tap <strong>Share</strong></td><td>Both</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Google API User Data Policy</h2>
+    <p>SMscanner's use of Google Drive API data adheres to the Google API Services User Data Policy, including the Limited Use requirements. Access is strictly limited to the non-sensitive <code>https://www.googleapis.com/auth/drive.file</code> scope so SMscanner can upload and manage only its own <code>.smbackup</code> backup files in your personal Drive. You can revoke access at any time by switching off <strong>Copy to Google Drive</strong> in SMscanner's Backup &amp; restore settings or in your Google Account security settings.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or privacy concerns can be raised on the GitHub repository: <a href="https://github.com/SyedMsidsm/SMscanner">https://github.com/SyedMsidsm/SMscanner</a></p>
+    <p><a href="./">&larr; Back to SMscanner homepage</a></p>
+  </main>
+</body>
+</html>

@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 25 — Security tools (`✅ done`, closed `v0.25.0`)
-- **Current step:** Waiting for owner to say when to start Block 26 (Copy to Google Drive)
-- **Last test version:** `v0.25.0` (Block 25 — Security tools)
+- **Current block:** Block 26 — Copy to Google Drive (`🧪 waiting for the owner's test`, `v0.26.0-beta.1`)
+- **Current step:** Waiting for owner items O26.1–O26.3 and verification on Samsung Galaxy S24 Ultra before closing Block 26 as `v0.26.0`
+- **Last test version:** `v0.26.0-beta.1` (Block 26 — Copy to Google Drive)
 
 ## Owner's phone
 
@@ -50,7 +50,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 23 | Edit tools — 23.1 to 23.4 | ✅ | 2026-12-03 | workss |
 | 24 | Optimize tools — 24.1 to 24.3 | ✅ | 2026-12-03 | everything works |
 | 25 | Security tools — 25.1 to 25.5 | ✅ | 2026-12-03 | ok everything works |
-| 26 | Copy to Google Drive | ⬜ | | |
+| 26 | Copy to Google Drive | 🧪 | | |
 | 27 | Workflows | ⬜ | | |
 | 28 | Version 1.0 | ⬜ | | |
 
@@ -636,6 +636,30 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.79 MB`)
 - `assembleFdroidRelease`: **PASS** (`43.11 MB`, `FDROID_CLEAN=PASS`)
 
+### Block 26 — Copy to Google Drive (GitHub version)
+
+**Design checklist (SPEC 0.3, step 3 — Settings Boards 7–8, 07 Boards 34–35, section 17.13):**
+
+- **Settings › Backup & restore › GOOGLE DRIVE (Settings Board 7, GitHub flavor only):**
+  - [x] Hidden completely in F-Droid flavor (`DriveCopy.isSupported == false`)
+  - [x] `GOOGLE DRIVE` section between `BACK UP` and `RESTORE`: `Copy to Google Drive` switch, `Google account` row (display email or `"Not signed in"`), `Upload` row (`"Only on Wi-Fi · keep the last 3 backups"` + configurable Wi-Fi-only, keep count `1/3/5/10/All`, and `UPLOAD NOW`)
+- **Settings › Online & updates › BACKUP (Settings Board 8, GitHub flavor only):**
+  - [x] `BACKUP` section between `UPDATES` and `TRANSLATE`: `Copy to Google Drive` row showing status/email and jumping to Backup & restore
+- **Everyday dialogs & Home banner (07 Boards 34–35 & section 17.13):**
+  - [x] Turning ON shows Board 34 `"Copy backups to Google Drive"` explanation dialog (`CANCEL | SIGN IN`) -> opens Google Identity Services account picker & `drive.file`-only consent screen
+  - [x] Turning OFF shows Board 35 `"Stop copying to Google Drive?"` dialog (`CANCEL | STOP`) -> cancels uploads, revokes token server-side at Google & clears Play services cache, signs out, leaves existing Drive files untouched
+  - [x] Home red banner `"Copy to Google Drive failed. Tap to try again."` shown after 3 failures (or revoked auth), tapping retries upload
+- **Backend & security (S10, S15):**
+  - [x] Pure-HTTPS `DriveRestClient` (strict `www.googleapis.com` / `oauth2.googleapis.com` allowlist), 2 MB chunked resumable upload surviving network drops via `308 Resume Incomplete` offset recovery, `"SMscanner"` folder creation/reuse, regex-guarded keep-last-N pruning
+  - [x] Static GitHub Pages homepage & privacy policy (`docs/index.html`, `docs/privacy.html`) for O26.1
+  - [x] S15 security review documented in [`docs/security/block-26.md`](security/block-26.md)
+
+**Verification (`v0.26.0-beta.1`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (128/128 tests including `Block26GoogleDriveTest` live HTTP resumable drop-recovery, folder creation, regex-safe pruning, and HTTPS/scope guards)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.86 MB`)
+- `assembleFdroidRelease`: **PASS** (`43.13 MB`, `FDROID_CLEAN=PASS`)
+
 ## Log
 
 | Date | What happened |
@@ -678,3 +702,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-03 | Closed Block 23 (`v0.23.0`). Built **Edit tools 23.1–23.4** (`PageNumbersEngine`, `WatermarkToolEngine`, `CropPagesEngine`, `PdfFormEngine`, `EditToolsRunner`, `EditToolsScreens`, `Block23EditToolsTest`): **Page numbers** (live preview, 6 positions, 3 formats, custom start number, skip first page, Arabic-Indic digits `١ ٢ ٣`, 8–20 pt), **Watermark** (batch 1 or several SMscanner docs or phone PDFs with in-place `+ ADD` & removable document preview chips, `TEXT` or `PICTURE` via Photo Picker with strength 5–60% & picture size 20–90%, diagonal/straight, all or chosen pages), **Crop pages** (8 draggable green handles + interior drag, darkened exterior, `ALL PAGES`/`THIS PAGE`, `RESET`, lossless PDF `CropBox` with zero re-encoding), and **Forms** (PdfBox AcroForm inspection & filling for text, checkboxes, radio buttons, and choices with tappable page highlights, `‹ ›` field navigation, optional `Flatten when saving`, and honest no-fields message). All 4 tools wired under **Tools › Edit** with exact `AllTools.html` icons on both GitHub & F-Droid (115/115 tests, 64.65 MB GitHub / 42.97 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("workss"). Merged `block-23-edit-tools` into `main` and tagged `v0.23.0`. Waiting for owner to say when to start Block 24. |
 | 2026-12-03 | Closed Block 24 (`v0.24.0`). Built **Optimize tools 24.1–24.3** (`PdfCompressEngine`, `PdfRepairEngine`, `MakeSearchableEngine`, `OptimizeToolScreens`, `Block24OptimizeToolsTest`) under **Tools › Optimize** (and **Document › More › Compress**): **Compress** (4 presets with real embedded-image estimates, vector-text preservation, iterative target ladder, never larger than original), **Repair** (3-stage lenient PdfBox / `PdfRenderer` / raw-JPEG recovery never altering the damaged original, **Repaired** dialog reporting recovered & unrecoverable pages), and **Make searchable** (automatic per-document language detection, offline OCR invisible text layer honoring crop/rotation, skipping pages that already have embedded text). Also fixed stuck `"Reading text…"` on imported PDFs (immediate embedded-text import in `HtmlPdfPrinter`, `DocumentScreen` `PENDING` self-heal, `ReadTextWorker` `IMPORT_PDF` protection) and tightened `OcrCoordinator` against non-Latin-only hallucinations over clean English text (120/120 tests, 64.71 MB GitHub / 43.03 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-24-optimize-tools` into `main` and tagged `v0.24.0`. Waiting for owner to say when to start Block 25. |
 | 2026-12-03 | Closed Block 25 (`v0.25.0`). Built **Security tools 25.1–25.5** (`PdfSignEngine`, `PdfSecurityEngine`, `PdfRedactEngine`, `PdfCompareEngine`, `SecurityToolScreens`, `Block25SecurityToolsTest`) under **Tools › Security**: **Sign** (reused Block 15.3 signature panel & pad over phone PDFs without importing first, upgraded with full HSV color spectrum beside quick Black/Blue ink swatches), **Protect** (AES-256 encryption with distinct random owner password enforcing Block printing / Block copying text, never storing passwords, also listed in SMscanner Docs with locked-PDF thumbnail & PDF viewer chooser), **Unlock** (picks protected PDFs from SMscanner Docs or phone storage, password validation, password-free copy), **Redact** (`MARK TEXT` whole-word snap + `DRAW BOX`, permanent confirm dialog, raster-burned black boxes destroying underlying text/pixels with zero leaked bytes), and **Compare** (side-by-side page previews with Amber/Red/Green highlights, numbered change list, `< PREVIOUS | NEXT CHANGE >`). Refined Optimize/Security icons (`Repair`, `Make searchable`, `Protect`, `Unlock`) to crisp deterministic curves/circles (125/125 tests, 64.79 MB GitHub / 43.11 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works"). Merged `block-25-security-tools` into `main` and tagged `v0.25.0`. Waiting for owner to say when to start Block 26. |
+| 2026-12-03 | Built Block 26 (`v0.26.0-beta.1`, branch `block-26-google-drive`): **Copy to Google Drive** (`DriveCopy`, `DriveRestClient`, GitHub `FlavorDriveCopy` with Google Identity Services `play-services-auth:21.3.0` + `drive.file` scope only, F-Droid no-op stub, `DriveCopyWorker` chained from `AutoBackupWorker`, Settings Boards 7–8 + 07 Boards 34–35 dialogs, Home retry banner, `docs/index.html` & `docs/privacy.html`, `docs/security/block-26.md`, `Block26GoogleDriveTest`). Verified 128/128 unit tests, 0 lint errors, 64.86 MB GitHub / 43.13 MB F-Droid `FDROID_CLEAN`. Pushed branch and installed debug APK on S24 Ultra; waiting on owner items O26.1–O26.3 and owner testing. |

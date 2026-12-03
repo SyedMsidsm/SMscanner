@@ -61,8 +61,12 @@ data class AppSettings(
     val lastBackupSizeBytes: Long = 0L,
     val autoBackupFailed: Boolean = false,
     val driveCopy: Boolean = false,
+    val driveAccountEmail: String? = null,
     val driveWifiOnly: Boolean = true,
     val driveKeepLast: Int = 3,
+    val driveFailedCount: Int = 0,
+    val driveCopyFailed: Boolean = false,
+    val driveLastUploadedAt: Long = 0L,
     // App lock
     val lockOn: Boolean = false,
     val fingerprint: Boolean = true,

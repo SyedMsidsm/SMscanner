@@ -1266,4 +1266,40 @@
     <string name="sec_compare_no_changes_page">No changes on this page. Use Previous / Next change to jump.</string>
     <string name="sec_compare_prev">PREVIOUS</string>
     <string name="sec_compare_next">NEXT CHANGE</string>
+
+    <!-- Block 26: Copy to Google Drive (GitHub version only; Settings Boards 7–8, 07 Boards 34–35) -->
+    <string name="drive_sec_header">GOOGLE DRIVE</string>
+    <string name="drive_copy_title">Copy to Google Drive</string>
+    <string name="drive_copy_sub">Uploads each automatic backup. SMscanner sees only its own files there.</string>
+    <string name="drive_account_title">Google account</string>
+    <string name="drive_account_none">Not signed in</string>
+    <string name="drive_account_signed_in">Signed in</string>
+    <string name="drive_upload_title">Upload</string>
+    <string name="drive_upload_sub_wifi_keep">Only on Wi-Fi · keep the last %1$d backups</string>
+    <string name="drive_upload_sub_wifi_all">Only on Wi-Fi · keep all backups</string>
+    <string name="drive_upload_sub_any_keep">Wi-Fi or mobile data · keep the last %1$d backups</string>
+    <string name="drive_upload_sub_any_all">Wi-Fi or mobile data · keep all backups</string>
+    <string name="drive_explain_title">Copy backups to Google Drive</string>
+    <string name="drive_explain_lead">After each automatic backup, SMscanner uploads the file to an “SMscanner” folder in your own Google Drive.</string>
+    <string name="drive_explain_body">You sign in with Google once. SMscanner can see only the files it puts there, nothing else in your Drive. Uploads use the internet, on Wi-Fi only unless you change it, and the last 3 backups are kept.</string>
+    <string name="drive_sign_in_btn">SIGN IN</string>
+    <string name="drive_stop_title">Stop copying to Google Drive?</string>
+    <string name="drive_stop_body">Backups already in your Drive stay there. SMscanner signs out and no longer has access.</string>
+    <string name="drive_stop_btn">STOP</string>
+    <string name="drive_upload_dialog_title">Google Drive upload</string>
+    <string name="drive_upload_wifi_only">Upload only on Wi-Fi</string>
+    <string name="drive_upload_keep_label">Keep in Google Drive</string>
+    <string name="drive_keep_all">Keep all backups</string>
+    <string name="drive_keep_last_n">Last %1$d backups</string>
+    <string name="drive_upload_now_btn">UPLOAD NOW</string>
+    <string name="drive_upload_queued">Uploading latest backup to Google Drive…</string>
+    <string name="drive_signed_in_toast">Connected to Google Drive.</string>
+    <string name="drive_stopped_toast">Stopped copying to Google Drive and revoked access.</string>
+    <string name="drive_failed_notif_title">Copy to Google Drive failed</string>
+    <string name="drive_failed_banner">Copy to Google Drive failed. Tap to try again.</string>
+    <string name="drive_failed_retry">TRY AGAIN</string>
+    <string name="online_sec_backup">BACKUP</string>
+    <string name="online_drive_on_email">On · %1$s · change it in Backup &amp; restore</string>
+    <string name="online_drive_on_no_email">On · change it in Backup &amp; restore</string>
+    <string name="online_drive_off">Off · change it in Backup &amp; restore</string>
 </resources>
