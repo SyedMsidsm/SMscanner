@@ -2,6 +2,11 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.25.0 (Block 25 — Security tools: Sign, Protect, Unlock, Redact, Compare)
+
+- Closed Block 25 (25.1–25.5) after owner verification on Samsung Galaxy S24 Ultra: **Sign** (reuses Block 15.3 signature panel & pad over phone PDFs without importing first, upgraded with full HSV color spectrum beside quick Black/Blue ink swatches), **Protect** (AES-256 PDF password protection with Block printing & Block copying text enforced via a distinct random owner password, registered directly in SMscanner's Docs list with a locked-PDF cover thumbnail and PDF chooser), **Unlock** (picks protected PDFs from SMscanner Docs or phone storage, validates password, saves password-free copy), **Redact** (`MARK TEXT` whole-word snap + `DRAW BOX` with permanent confirm dialog and pixel-burned rasterization destroying underlying text & pixels), and **Compare** (side-by-side Amber/Red/Green highlights, numbered change list, `< PREVIOUS | NEXT CHANGE >`).
+- Refined **Tools › OPTIMIZE** and **SECURITY** icons (**Repair** wrench, **Make searchable** magnifier, **Protect**, **Unlock**) to crisp deterministic curves/circles.
+
 ## 0.25.0-beta.1 (Block 25 — Security tools: Sign, Protect, Unlock, Redact, Compare)
 
 - Added all 5 Block 25 Security tools under **SECURITY** in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` icons (`tSign`, `tProtect`, `tUnlock`, `tRedact`, `tCompare`):
