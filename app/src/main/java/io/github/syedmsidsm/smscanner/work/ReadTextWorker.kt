@@ -121,8 +121,9 @@ class ReadTextWorker(
             container.documentRepository.rebuildSearchIndex(docId)
         }
 
-        // Rebuild PDF now that OCR word boxes exist so the PDF becomes searchable
-        if (settings.searchablePdf) {
+        // Rebuild PDF now that OCR word boxes exist so scanned PDFs become searchable
+        // (never overwrite an IMPORT_PDF that already carries its own vector/compressed/repaired PDF)
+        if (settings.searchablePdf && doc.kind != "IMPORT_PDF") {
             PdfRebuildWorker.enqueue(applicationContext, docId)
         }
         return Result.success()

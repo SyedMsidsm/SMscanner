@@ -55,6 +55,30 @@ class OcrCoordinator(context: Context) {
         return tessRes
     }
 
+    /**
+     * Auto-detects the actual language(s) present on a page bitmap (used to pre-select accurate
+     * languages in Make searchable instead of blindly showing Settings languages like [ar, ur] on an English PDF).
+     */
+    suspend fun detectDocumentLanguages(
+        bitmap: Bitmap,
+        fallbackLangs: Set<OcrLanguage>,
+    ): Set<OcrLanguage> {
+        val probeLangs = fallbackLangs.ifEmpty { setOf(OcrLanguage.ENGLISH) } + OcrLanguage.ENGLISH
+        var res = runCatching { recognize(bitmap, probeLangs) }.getOrNull()
+        if ((res?.text?.count { it.isLetter() } ?: 0) < 4 && probeLangs.size < OcrLanguage.entries.size) {
+            res = runCatching { recognize(bitmap, OcrLanguage.entries.toSet()) }.getOrNull() ?: res
+        }
+        val text = res?.text.orEmpty()
+        if (text.count { it.isLetter() } < 4) {
+            return fallbackLangs.ifEmpty { setOf(OcrLanguage.ENGLISH) }
+        }
+        val codes = detectStoredLangCode(text, OcrLanguage.entries.toSet())
+            .split(",")
+            .mapNotNull { code -> OcrLanguage.entries.firstOrNull { it.code == code.trim() } }
+            .toSet()
+        return codes.ifEmpty { setOf(OcrLanguage.ENGLISH) }
+    }
+
     companion object {
         private val URDU_SPECIFIC_CHARS = setOf(
             '\u0679', '\u0688', '\u0691', '\u06BA', '\u06D2', '\u06BE', '\u06AF', '\u067E', '\u0686', '\u0698', '\u06C1',
@@ -114,17 +138,23 @@ class OcrCoordinator(context: Context) {
             if (tessRes.words.isEmpty()) return true
 
             val cleanNl = tessRes.words.filter { isCleanNonLatinWord(it) }
+            val tessCleanLatin = tessRes.words.filter { isCleanLatinWord(it) }
             val cleanNlConf = if (cleanNl.isEmpty()) 0f else cleanNl.map { it.confidence }.average().toFloat()
             val overallTessConf = tessRes.words.map { it.confidence }.average().toFloat()
             val cleanRatio = cleanNl.size.toFloat() / tessRes.words.size.coerceAtLeast(1)
 
-            // Keep Tesseract ONLY when it found genuinely clean, high-purity non-Latin words
-            // (either dominating the page, or a true clean bilingual page) — never low-purity hallucination.
+            // Keep Tesseract ONLY when it found genuinely clean, high-purity non-Latin words:
+            // - either non-Latin words actually outnumber clean English words (true Arabic/Urdu/Kannada page), OR
+            // - true bilingual page where Tesseract ALSO preserved clean English words (never ara+urd-only hallucination over English).
+            val minBilingualLatin = (mlCleanWords.size * 0.35f).toInt().coerceAtLeast(2)
             val genuineNonLatin = cleanNl.size >= 4 &&
                 cleanNlConf >= 0.62f &&
                 overallTessConf >= 0.52f &&
                 cleanRatio >= 0.25f &&
-                (cleanNl.size > mlCleanWords.size || (cleanNl.size >= 8 && cleanRatio >= 0.35f && cleanNlConf >= 0.70f))
+                (
+                    cleanNl.size > mlCleanWords.size ||
+                        (tessCleanLatin.size >= minBilingualLatin && cleanNl.size >= 6 && cleanRatio >= 0.30f && cleanNlConf >= 0.68f)
+                )
             return !genuineNonLatin
         }
 

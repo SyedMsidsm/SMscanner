@@ -133,6 +133,7 @@ fun DocumentScreen(
     onBack: () -> Unit,
     onAddPages: (docId: String) -> Unit,
     onEditDocument: (docId: String) -> Unit = {},
+    onOpenDocument: (docId: String) -> Unit = {},
     onOpenCollage: (docId: String) -> Unit = {},
     onOpenTextView: (docId: String) -> Unit = {},
     onOpenPageViewer: (docId: String, pageIndex: Int) -> Unit,
@@ -167,6 +168,7 @@ fun DocumentScreen(
     var showShareDialog by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
     var showSelectMoreMenu by remember { mutableStateOf(false) }
+    var showCompressOverlay by remember { mutableStateOf(false) }
     var showPageSizeDialog by remember { mutableStateOf(false) }
     var transferMode by remember { mutableStateOf<TransferMode?>(null) }
     var otherDocs by remember { mutableStateOf<List<DocumentEntity>>(emptyList()) }
@@ -435,6 +437,18 @@ fun DocumentScreen(
             val pendingOcrCount = localPages.count { it.ocrStatus == "PENDING" }
             var sawOcrRunning by remember(docId) { mutableStateOf(false) }
             var showTextReadyBanner by remember(docId) { mutableStateOf(false) }
+            var kickedPendingOcr by remember(docId) { mutableStateOf(false) }
+            LaunchedEffect(docId, pendingOcrCount) {
+                if (pendingOcrCount > 0 && !kickedPendingOcr) {
+                    kickedPendingOcr = true
+                    io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(
+                        context = context,
+                        docId = docId,
+                        keepExisting = true,
+                        ignoreSetting = true,
+                    )
+                }
+            }
             LaunchedEffect(pendingOcrCount, localPages.size, isDraggingAny) {
                 if (isDraggingAny) return@LaunchedEffect
                 if (pendingOcrCount > 0) {
@@ -952,6 +966,11 @@ fun DocumentScreen(
                         }
                     }
                     HoloPopupDivider()
+                    HoloPopupRow(stringResource(R.string.doc_more_compress)) {
+                        showMoreMenu = false
+                        showCompressOverlay = true
+                    }
+                    HoloPopupDivider()
                     HoloPopupRow(stringResource(R.string.doc_more_page_size)) {
                         showMoreMenu = false
                         showPageSizeDialog = true
@@ -965,6 +984,27 @@ fun DocumentScreen(
                         }
                     }
                 }
+            }
+        }
+
+        if (showCompressOverlay) {
+            val appContainer = (context.applicationContext as? io.github.syedmsidsm.smscanner.SMscannerApp)?.container
+            val currentDoc = doc
+            if (appContainer != null && currentDoc != null) {
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.CompressToolScreen(
+                    source = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc(
+                        docId = currentDoc.id,
+                        displayName = currentDoc.name,
+                        pageCount = localPages.size.coerceAtLeast(1),
+                    ),
+                    container = appContainer,
+                    onChangeSource = { showCompressOverlay = false },
+                    onBack = { showCompressOverlay = false },
+                    onOpenDocument = { newId ->
+                        showCompressOverlay = false
+                        onOpenDocument(newId)
+                    },
+                )
             }
         }
 

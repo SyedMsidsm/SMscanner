@@ -1134,4 +1134,67 @@
     <string name="edit_form_type_hint">Type answer…</string>
     <string name="edit_form_flatten">Flatten when saving</string>
     <string name="edit_form_flatten_sub">The answers become part of the page and can\'t be edited later</string>
+
+    <!-- Block 24: Optimize tools (Compress, Repair, Make searchable) -->
+    <string name="tools_sec_optimize">OPTIMIZE</string>
+    <string name="doc_more_compress">Compress</string>
+    <string name="opt_sec_document">DOCUMENT</string>
+    <string name="opt_sec_file">FILE</string>
+    <string name="opt_sec_size">SIZE</string>
+    <string name="opt_sec_languages">LANGUAGES ON THESE PAGES</string>
+    <string name="opt_change">CHANGE</string>
+    <string name="opt_cancel">CANCEL</string>
+    <string name="opt_share">SHARE</string>
+    <string name="opt_open">OPEN</string>
+    <string name="opt_done">DONE</string>
+    <string name="opt_working_page">Page %1$d of %2$d</string>
+    <string name="opt_failed">Could not finish optimizing this PDF.</string>
+
+    <!-- 24.1 Compress -->
+    <string name="opt_compress_title">Compress</string>
+    <string name="opt_compress_doc_sub">%1$d pages · %2$s</string>
+    <string name="opt_compress_doc_sub_one">1 page · %1$s</string>
+    <string name="opt_compress_smallest">Smallest</string>
+    <string name="opt_compress_smallest_sub">About %1$s · pictures noticeably softer</string>
+    <string name="opt_compress_balanced">Balanced</string>
+    <string name="opt_compress_balanced_sub">About %1$s · good for most uses</string>
+    <string name="opt_compress_under_5">Under 5 MB</string>
+    <string name="opt_compress_under_5_sub">For email · about %1$s</string>
+    <string name="opt_compress_under_2">Under 2 MB</string>
+    <string name="opt_compress_under_2_sub">For upload forms · about %1$s</string>
+    <string name="opt_compress_note">Text stays sharp; only pictures get smaller. The original isn\'t changed.</string>
+    <string name="opt_compress_btn">COMPRESS · %1$s → ABOUT %2$s</string>
+    <string name="opt_compress_working_title">Compressing PDF</string>
+    <string name="opt_compress_done_title">Compressed</string>
+    <string name="opt_compress_done_body">%1$s → %2$s</string>
+    <string name="opt_compress_target_missed">The smallest it could get was %1$s. The compressed copy is saved and kept.</string>
+    <string name="opt_compress_saved_in">Saved as “%1$s” in %2$s.</string>
+
+    <!-- 24.2 Repair PDF -->
+    <string name="opt_repair_title">Repair PDF</string>
+    <string name="opt_repair_file_sub_broken">%1$s · couldn\'t be opened</string>
+    <string name="opt_repair_file_sub_ok">%1$s · ready to rebuild</string>
+    <string name="opt_repair_body">SMscanner tries to rebuild the file\'s structure and save a clean copy. The damaged file isn\'t changed.</string>
+    <string name="opt_repair_btn">REPAIR</string>
+    <string name="opt_repair_working_title">Repairing PDF</string>
+    <string name="opt_repair_done_title">Repaired</string>
+    <string name="opt_repair_recovered_all">All %1$d pages were recovered.</string>
+    <string name="opt_repair_recovered_all_one">1 of 1 page was recovered.</string>
+    <string name="opt_repair_recovered_partial">%1$d of %2$d pages were recovered.</string>
+    <string name="opt_repair_done_detail">%1$s The repaired copy is “%2$s”, saved in %3$s.</string>
+    <string name="opt_repair_done_detail_clean">The repaired copy is “%1$s”, saved in %2$s.</string>
+    <string name="opt_repair_failed_body">This file was too damaged to recover any pages. The original file wasn\'t changed.</string>
+
+    <!-- 24.3 Make searchable -->
+    <string name="opt_searchable_title">Make searchable</string>
+    <string name="opt_searchable_note">Pages that already have text are skipped. The pictures don\'t change; invisible text is added so the PDF can be searched and copied.</string>
+    <string name="opt_searchable_btn_one">MAKE SEARCHABLE · 1 PAGE</string>
+    <string name="opt_searchable_btn_many">MAKE SEARCHABLE · %1$d PAGES</string>
+    <string name="opt_searchable_working_title">Reading pages</string>
+    <string name="opt_searchable_done_title">Searchable PDF ready</string>
+    <string name="opt_searchable_done_added_one">Added searchable text to 1 page.</string>
+    <string name="opt_searchable_done_added_many">Added searchable text to %1$d pages.</string>
+    <string name="opt_searchable_done_all_skipped">All pages already had searchable text.</string>
+    <string name="opt_searchable_skipped_one">1 page already had text and was skipped.</string>
+    <string name="opt_searchable_skipped_many">%1$d pages already had text and were skipped.</string>
 </resources>

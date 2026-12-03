@@ -2,6 +2,18 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.24.0 (Block 24 — Optimize tools: Compress, Repair, Make searchable)
+
+- Closed Block 24 (24.1–24.3) after owner verification on Samsung Galaxy S24 Ultra: **Compress** (also reachable from **Document › More › Compress**, real image-based size estimates across `Smallest`, `Balanced`, `Under 5 MB`, `Under 2 MB`, crisp vector text preservation, iterative quality/resolution ladder, never larger than original), **Repair** (3-stage lenient PdfBox → `PdfRenderer` → raw JPEG recovery never touching the damaged original, **Repaired** dialog reporting recovered & unrecoverable pages), and **Make searchable** (automatic per-document language detection, skips pages that already have embedded text, embeds invisible word-positioned OCR text layer honoring crop and rotation).
+- Hardened imported PDF text handling and OCR language accuracy: `HtmlPdfPrinter.importGeneratedPdfAsDocument` populates embedded PDF text immediately as `DONE` and enqueues `ReadTextWorker` for image-only pages; `DocumentScreen` self-heals stuck `PENDING` pages; `ReadTextWorker` preserves `IMPORT_PDF` files without overwriting them; and `OcrCoordinator` rejects non-Latin-only hallucinations over clean English text.
+
+## 0.24.0-beta.1 (Block 24 — Optimize tools: Compress, Repair, Make searchable)
+
+- Added all 3 Block 24 Optimize tools under **OPTIMIZE** in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` icons (`tCompress`, `tRepair`, `tOcr`):
+- **24.1 Compress:** also reachable from **Document › More › Compress**; analyzes embedded PDF images to show real estimated sizes across 4 presets (`Smallest`, `Balanced`, `Under 5 MB`, `Under 2 MB`), re-encodes embedded pictures while keeping vector text sharp, uses an iterative quality/resolution ladder for size targets, and guarantees the output is never larger than the original.
+- **24.2 Repair:** 3-stage lenient PDF recovery (lenient PdfBox rebuild → Android `PdfRenderer` page rescue → raw embedded JPEG stream salvage) that never modifies the damaged original, reports recovered and unrecoverable page numbers in the **Repaired** dialog, and shows a clear failure dialog if nothing can be saved.
+- **24.3 Make searchable:** runs offline OCR on image-only PDFs using the selected reading languages, automatically skips pages that already have embedded text (reporting how many were skipped), and writes an invisible word-positioned text layer honoring page crop and rotation so text is searchable and copyable in any PDF viewer (`Block24OptimizeToolsTest`).
+
 ## 0.23.0 (Block 23 — Edit tools: Page numbers, Watermark, Crop pages, Forms)
 
 - Closed Block 23 (23.1–23.4) after owner verification on Samsung Galaxy S24 Ultra: **Page numbers** (6 positions, 3 formats, start number, skip first page, Arabic-Indic digits, 8–20 pt, live preview), **Watermark** (batch 1 or several SMscanner docs & phone PDFs with in-place `+ ADD` & removable document preview chips, `TEXT` or `PICTURE` with strength 5–60% & picture size 20–90%, diagonal/straight, all or chosen pages), **Crop pages** (8 draggable handles, darkened exterior, `ALL PAGES`/`THIS PAGE`, `RESET`, lossless PDF `CropBox` with zero re-encoding), and **Forms** (PdfBox AcroForm inspection & filling for text, checkboxes, radio buttons, and choices with tappable page highlights, `‹ ›` field stepping, optional `Flatten when saving`, and honest no-fields message).

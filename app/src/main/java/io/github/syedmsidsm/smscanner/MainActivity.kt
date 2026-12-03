@@ -1112,6 +1112,9 @@ class MainActivity : FragmentActivity() {
                             onEditDocument = { targetId ->
                                 navController.navigate("page_editor/$targetId")
                             },
+                            onOpenDocument = { targetId ->
+                                navController.navigate("document/$targetId")
+                            },
                             onOpenCollage = { targetId ->
                                 scope.launch {
                                     val bmps = withContext(Dispatchers.IO) {

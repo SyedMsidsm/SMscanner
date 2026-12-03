@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 23 — Edit tools (`✅ done`, closed `v0.23.0`)
-- **Current step:** Waiting for owner to say when to start Block 24 (Optimize tools — 24.1 to 24.3)
-- **Last test version:** `v0.23.0` (Block 23 — Edit tools)
+- **Current block:** Block 24 — Optimize tools (`✅ done`, closed `v0.24.0`)
+- **Current step:** Waiting for owner to say when to start Block 25 (Security tools — 25.1 to 25.5)
+- **Last test version:** `v0.24.0` (Block 24 — Optimize tools)
 
 ## Owner's phone
 
@@ -48,7 +48,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 21 | Convert to PDF — 21.1 to 21.5 | ✅ | 2026-12-01 | now it works |
 | 22 | Convert from PDF — 22.1 to 22.6 | ✅ | 2026-12-02 | everything works continue |
 | 23 | Edit tools — 23.1 to 23.4 | ✅ | 2026-12-03 | workss |
-| 24 | Optimize tools — 24.1 to 24.3 | ⬜ | | |
+| 24 | Optimize tools — 24.1 to 24.3 | ✅ | 2026-12-03 | everything works |
 | 25 | Security tools — 25.1 to 25.5 | ⬜ | | |
 | 26 | Copy to Google Drive | ⬜ | | |
 | 27 | Workflows | ⬜ | | |
@@ -590,6 +590,28 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.65 MB`)
 - `assembleFdroidRelease`: **PASS** (`42.97 MB`, `FDROID_CLEAN=PASS`)
 
+### Block 24 — Optimize tools (24.1–24.3)
+
+**Design checklist (SPEC 0.3, step 3 — 08 Boards 28–31, `AllTools.html`):**
+
+- **24.1 Compress (Board 28):**
+  - [x] **Tools › Optimize › Compress** (`tCompress` icon) and **Document › More › Compress** (SPEC line 1160)
+  - [x] Chosen file header (`name · pages · size`), 4 radio presets (`Smallest`, `Balanced`, `Under 5 MB`, `Under 2 MB`) with real image-based estimated sizes, live progress with Cancel, Share & Open
+  - [x] Re-encodes embedded `PDImageXObject` pictures while keeping vector text sharp, iterative quality→resolution target ladder for 5 MB / 2 MB targets, never larger than original
+- **24.2 Repair (Boards 29–30):**
+  - [x] **Tools › Optimize › Repair** (`tRepair` icon), accepts damaged PDFs via raw copy without pre-validation failure, explains what Repair does without touching the damaged original
+  - [x] 3-stage lenient recovery: lenient PdfBox rebuild → Android `PdfRenderer` raster rescue → raw embedded JPEG salvage
+  - [x] **Repaired** dialog (Board 30) showing recovered count, unrecoverable page numbers (if any), and `SHARE | OPEN`; clear failure dialog when nothing is recoverable
+- **24.3 Make searchable (Board 31):**
+  - [x] **Tools › Optimize › Make searchable** (`tOcr` icon), chosen file header, selectable `LANGUAGES` checklist (`English`, `Arabic العربية`, `Urdu اردو`, `Kannada ಕನ್ನಡ`) seeded from Settings, `Note: Pages that already have text are skipped`
+  - [x] Offline OCR via `OcrCoordinator` with invisible `RenderingMode.NEITHER` word-positioned text layer honoring `cropBox` & `/Rotate`; reports newly OCR'd vs skipped pages
+
+**Verification (`v0.24.0`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (120/120 tests including `Block24OptimizeToolsTest` for `PdfCompressEngine`, `PdfRepairEngine`, `MakeSearchableEngine`, `ToolCatalog`, and `OcrCoordinator` hallucination guard)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.71 MB`)
+- `assembleFdroidRelease`: **PASS** (`43.03 MB`, `FDROID_CLEAN=PASS`)
+
 ## Log
 
 | Date | What happened |
@@ -630,3 +652,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-01 | Closed Block 21 (`v0.21.0`). Built **Convert to PDF 21.1–21.5** (`SafeOfficeZip`, `DocxToHtml`, `XlsxToHtml`, `PptxToHtml`, `HtmlPdfPrinter`, `PicturesToPdfEngine`, `ConvertToPdfScreens`, `Block21ConvertToPdfTest`): **Pictures to PDF** (Photo Picker, reorder/remove, A4/Letter/Auto, None/Small/Big margins, optional searchable OCR), **Word to PDF** (`.docx`), **Excel to PDF** (`.xlsx` with sheet chips, auto-landscape, fit-to-width), **PowerPoint to PDF** (`.pptx`, crisp 1-slide-per-page landscape), and **Web page to PDF** (GitHub only so F-Droid keeps zero `INTERNET`, zero-focus-conflict pure-Compose URL entry with `PASTE COPIED LINK` & `LOAD WEB PAGE`, sticky-header cleanup, `Background colours and pictures` toggle). Also fixed high-res page-grid thumbnails (`DocumentScreen` 960 px / `HomeScreen` 640 px / saved 720 px), matched the Tools camera FAB identically to Docs, added `FROM PHOTO` and `FROM FILE / PDF` QR scanning on the QR camera screen, and upgraded `OcrCoordinator` English/Urdu cross-check (64.46 MB GitHub / 42.79 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("now it works"). Merged `block-21-convert-to-pdf` into `main` and tagged `v0.21.0`. Waiting for owner to say when to start Block 22. |
 | 2026-12-02 | Closed Block 22 (`v0.22.0`). Built **Convert from PDF 22.1–22.6** (`PdfPageExtractor`, `PdfToJpgConverter`, `PdfToMarkdownConverter`, `PdfToWordConverter`, `PdfToExcelConverter`, `PdfToPptxConverter`, `PdfToPdfaConverter`, `ConvertFromPdfScreens`, `Block22ConvertFromPdfTest`): **PDF to JPG** (Standard/High, Gallery/Share), **PDF to Markdown** (headings/lists/live preview), **PDF to Word** (pure-Kotlin `.docx`, Editable text & Text over picture, RTL), **PDF to Excel** (geometric table detector, `.xlsx`), **PDF to PowerPoint** (strict ECMA-376 `.pptx`, 16:9 & 4:3, full-slide JPEG + optional editable text boxes), and **PDF to PDF/A** (PDF/A-2b with embedded Roboto TTF subset, ICC sRGB `OutputIntent`, and `pdfaid` XMP metadata). Added exported files directly to Docs tab (`EXPORT_FILE`), pre-conversion `VIEW` page preview, color-coded left-side file-type badges (`PDF`, `PDF/A`, `DOC`, `XLS`, `PPT`, `MD`, `TXT`, `JPG`) on Home List & Grid views, universal English OCR cross-check + auto-heal across `OcrCoordinator`/`ReadTextWorker`/`ScanToolsEngine`/`Translator`/`TextViewScreen`/`MainActivity`, and fixed stuck `"Reading"` state for `PENDING` imported PDFs (110/110 tests, 64.56 MB GitHub / 42.87 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works continue"). Merged `block-22-convert-from-pdf` into `main` and tagged `v0.22.0`. Waiting for owner to say when to start Block 23. |
 | 2026-12-03 | Closed Block 23 (`v0.23.0`). Built **Edit tools 23.1–23.4** (`PageNumbersEngine`, `WatermarkToolEngine`, `CropPagesEngine`, `PdfFormEngine`, `EditToolsRunner`, `EditToolsScreens`, `Block23EditToolsTest`): **Page numbers** (live preview, 6 positions, 3 formats, custom start number, skip first page, Arabic-Indic digits `١ ٢ ٣`, 8–20 pt), **Watermark** (batch 1 or several SMscanner docs or phone PDFs with in-place `+ ADD` & removable document preview chips, `TEXT` or `PICTURE` via Photo Picker with strength 5–60% & picture size 20–90%, diagonal/straight, all or chosen pages), **Crop pages** (8 draggable green handles + interior drag, darkened exterior, `ALL PAGES`/`THIS PAGE`, `RESET`, lossless PDF `CropBox` with zero re-encoding), and **Forms** (PdfBox AcroForm inspection & filling for text, checkboxes, radio buttons, and choices with tappable page highlights, `‹ ›` field navigation, optional `Flatten when saving`, and honest no-fields message). All 4 tools wired under **Tools › Edit** with exact `AllTools.html` icons on both GitHub & F-Droid (115/115 tests, 64.65 MB GitHub / 42.97 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("workss"). Merged `block-23-edit-tools` into `main` and tagged `v0.23.0`. Waiting for owner to say when to start Block 24. |
+| 2026-12-03 | Closed Block 24 (`v0.24.0`). Built **Optimize tools 24.1–24.3** (`PdfCompressEngine`, `PdfRepairEngine`, `MakeSearchableEngine`, `OptimizeToolScreens`, `Block24OptimizeToolsTest`) under **Tools › Optimize** (and **Document › More › Compress**): **Compress** (4 presets with real embedded-image estimates, vector-text preservation, iterative target ladder, never larger than original), **Repair** (3-stage lenient PdfBox / `PdfRenderer` / raw-JPEG recovery never altering the damaged original, **Repaired** dialog reporting recovered & unrecoverable pages), and **Make searchable** (automatic per-document language detection, offline OCR invisible text layer honoring crop/rotation, skipping pages that already have embedded text). Also fixed stuck `"Reading text…"` on imported PDFs (immediate embedded-text import in `HtmlPdfPrinter`, `DocumentScreen` `PENDING` self-heal, `ReadTextWorker` `IMPORT_PDF` protection) and tightened `OcrCoordinator` against non-Latin-only hallucinations over clean English text (120/120 tests, 64.71 MB GitHub / 43.03 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-24-optimize-tools` into `main` and tagged `v0.24.0`. Waiting for owner to say when to start Block 25. |
