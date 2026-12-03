@@ -50,6 +50,9 @@ object ToolCatalog {
         WATERMARK,
         CROP_PAGES,
         FORMS,
+        COMPRESS,
+        REPAIR,
+        MAKE_SEARCHABLE,
         TRANSLATE,
     }
 
@@ -260,6 +263,27 @@ object ToolCatalog {
             name = "Forms",
             sectionLabel = "Edit",
             keywords = listOf("forms", "form", "fill", "fields", "acroform", "checkbox", "flatten", "application", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.COMPRESS,
+            section = ToolSection.OPTIMIZE,
+            name = "Compress",
+            sectionLabel = "Optimize",
+            keywords = listOf("compress", "shrink", "smaller", "size", "mb", "email", "reduce", "optimize", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.REPAIR,
+            section = ToolSection.OPTIMIZE,
+            name = "Repair",
+            sectionLabel = "Optimize",
+            keywords = listOf("repair", "fix", "damaged", "corrupt", "broken", "recover", "rebuild", "optimize", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.MAKE_SEARCHABLE,
+            section = ToolSection.OPTIMIZE,
+            name = "Make searchable",
+            sectionLabel = "Optimize",
+            keywords = listOf("searchable", "ocr", "text", "invisible", "find", "copy", "scan", "optimize", "pdf"),
         ),
         ToolSpec(
             id = ToolId.TRANSLATE,

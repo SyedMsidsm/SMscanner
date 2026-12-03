@@ -113,6 +113,9 @@ private enum class ActiveToolFlow {
     EDIT_TOOL_SOURCE_DIALOG,
     EDIT_TOOL_PICK_DOCS,
     EDIT_TOOL_WORK,
+    OPTIMIZE_SOURCE_DIALOG,
+    OPTIMIZE_PICK_DOC,
+    OPTIMIZE_WORK,
 }
 
 /**
@@ -181,6 +184,59 @@ fun ToolsScreen(
     var editToolSources by remember { mutableStateOf<List<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource>>(emptyList()) }
     var editToolAppendMode by remember { mutableStateOf(false) }
 
+    // Block 24 Optimize tools state (Compress, Repair, Make searchable)
+    var activeOptKind by remember { mutableStateOf<io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind?>(null) }
+    var optSource by remember { mutableStateOf<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource?>(null) }
+    var repairStagedFile by remember { mutableStateOf<File?>(null) }
+    var repairDisplayName by remember { mutableStateOf("") }
+    var repairSizeBytes by remember { mutableStateOf(0L) }
+    var repairFailedOpen by remember { mutableStateOf(true) }
+
+    // Raw PDF picker for Repair PDF: copies even broken/corrupted PDFs without failing pre-validation
+    val repairRawPdfPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val staged = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                var name = "Document.pdf"
+                runCatching {
+                    context.contentResolver.query(uri, null, null, null, null)?.use { c ->
+                        if (c.moveToFirst()) {
+                            val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                            if (idx >= 0) name = c.getString(idx) ?: name
+                        }
+                    }
+                }
+                phoneStagingDir.mkdirs()
+                val dst = File(phoneStagingDir, "repair_${UUID.randomUUID()}.pdf")
+                val copied = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { ins ->
+                        dst.outputStream().use { out -> ins.copyTo(out) }
+                    }
+                    dst.exists() && dst.length() > 0L
+                }.getOrDefault(false)
+                if (!copied) return@withContext null
+                val failedNormal = runCatching {
+                    android.os.ParcelFileDescriptor.open(dst, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
+                        android.graphics.pdf.PdfRenderer(pfd).use { it.pageCount <= 0 }
+                    }
+                }.getOrDefault(true)
+                Triple(dst, name, failedNormal)
+            }
+            if (staged != null) {
+                repairStagedFile = staged.first
+                repairDisplayName = staged.second
+                repairSizeBytes = staged.first.length()
+                repairFailedOpen = staged.third
+                activeOptKind = io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.REPAIR
+                flow = ActiveToolFlow.OPTIMIZE_WORK
+            } else {
+                mergeErrorMsg = "Could not read that file."
+            }
+        }
+    }
+
     val editToolMultiPdfPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
@@ -228,7 +284,15 @@ fun ToolsScreen(
                 is MergeEngine.PhonePdfProbeResult.Ready -> {
                     val cfKind = activeConvertFromKind
                     val editKind = activeEditTool
-                    if (editKind != null) {
+                    val optKind = activeOptKind
+                    if (optKind != null) {
+                        optSource = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                            pdfFile = probe.pdf.unlockedFile,
+                            displayName = probe.pdf.displayName,
+                            pageCount = probe.pdf.pageCount,
+                        )
+                        flow = ActiveToolFlow.OPTIMIZE_WORK
+                    } else if (editKind != null) {
                         val src = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
                             pdfFile = probe.pdf.unlockedFile,
                             displayName = probe.pdf.displayName,
@@ -495,10 +559,34 @@ fun ToolsScreen(
             ToolCatalog.ToolId.FORMS -> {
                 activeOrgTool = null
                 activeConvertFromKind = null
+                activeOptKind = null
                 activeEditTool = io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.FORMS
                 editToolSources = emptyList()
                 editToolAppendMode = false
                 flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.COMPRESS -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.COMPRESS
+                optSource = null
+                flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.REPAIR -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.REPAIR
+                repairRawPdfPicker.launch(arrayOf("application/pdf", "application/octet-stream", "*/*"))
+            }
+            ToolCatalog.ToolId.MAKE_SEARCHABLE -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.MAKE_SEARCHABLE
+                optSource = null
+                flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG
             }
             ToolCatalog.ToolId.TRANSLATE -> {
                 pickedDocIds = emptyList()
@@ -727,6 +815,88 @@ fun ToolsScreen(
                     }
                 }
                 return
+            }
+        }
+        ActiveToolFlow.OPTIMIZE_PICK_DOC -> {
+            val pdfEligibleDocs = remember(allDocs) { allDocs.filter { it.kind != "EXPORT_FILE" } }
+            ToolPickDocsScreen(
+                docs = pdfEligibleDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = emptyList(),
+                minSelection = 1,
+                singlePick = true,
+                onToggleDoc = { docId ->
+                    val doc = pdfEligibleDocs.firstOrNull { it.id == docId }
+                    if (doc != null) {
+                        optSource = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc(
+                            docId = doc.id,
+                            displayName = doc.name,
+                            pageCount = doc.pageCount.coerceAtLeast(1),
+                        )
+                        flow = ActiveToolFlow.OPTIMIZE_WORK
+                    }
+                },
+                onCancel = { flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG },
+                onNext = {},
+            )
+            return
+        }
+        ActiveToolFlow.OPTIMIZE_WORK -> {
+            val optKind = activeOptKind
+            val closeOpt = {
+                activeOptKind = null
+                optSource = null
+                repairStagedFile = null
+                flow = ActiveToolFlow.NONE
+            }
+            when (optKind) {
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.COMPRESS -> {
+                    val src = optSource
+                    if (src != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.optimize.CompressToolScreen(
+                            source = src,
+                            container = container,
+                            onChangeSource = { flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG },
+                            onBack = closeOpt,
+                            onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.REPAIR -> {
+                    val rf = repairStagedFile
+                    if (rf != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.optimize.RepairPdfScreen(
+                            damagedFile = rf,
+                            displayName = repairDisplayName,
+                            sizeBytes = repairSizeBytes,
+                            failedNormalOpen = repairFailedOpen,
+                            container = container,
+                            onChangeFile = {
+                                repairRawPdfPicker.launch(arrayOf("application/pdf", "application/octet-stream", "*/*"))
+                            },
+                            onBack = closeOpt,
+                            onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.MAKE_SEARCHABLE -> {
+                    val src = optSource
+                    if (src != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.optimize.MakeSearchableScreen(
+                            source = src,
+                            defaultLanguages = appSettings.ocrLanguages,
+                            container = container,
+                            onChangeSource = { flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG },
+                            onBack = closeOpt,
+                            onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                null -> Unit
             }
         }
         ActiveToolFlow.PICK_FOR_TRANSLATE -> {
@@ -1521,6 +1691,7 @@ fun ToolsScreen(
                 onPickPhonePdfs = {
                     activeConvertFromKind = null
                     activeEditTool = null
+                    activeOptKind = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
@@ -1547,6 +1718,7 @@ fun ToolsScreen(
                 onPickPhonePdfs = {
                     activeOrgTool = null
                     activeEditTool = null
+                    activeOptKind = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
@@ -1580,12 +1752,37 @@ fun ToolsScreen(
                 onPickPhonePdfs = {
                     activeOrgTool = null
                     activeConvertFromKind = null
+                    activeOptKind = null
                     flow = ActiveToolFlow.NONE
                     if (editKind == io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK) {
                         editToolMultiPdfPicker.launch(arrayOf("application/pdf"))
                     } else {
                         singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                     }
+                },
+            )
+        }
+
+        if (flow == ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG) {
+            val optTitle = when (activeOptKind) {
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.COMPRESS -> stringResource(R.string.opt_compress_title)
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.REPAIR -> stringResource(R.string.opt_repair_title)
+                io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.MAKE_SEARCHABLE -> stringResource(R.string.opt_searchable_title)
+                null -> stringResource(R.string.tools_title)
+            }
+            ToolSourceDialog(
+                title = optTitle,
+                onDismiss = {
+                    activeOptKind = null
+                    flow = ActiveToolFlow.NONE
+                },
+                onPickSmscanner = { flow = ActiveToolFlow.OPTIMIZE_PICK_DOC },
+                onPickPhonePdfs = {
+                    activeOrgTool = null
+                    activeConvertFromKind = null
+                    activeEditTool = null
+                    flow = ActiveToolFlow.NONE
+                    singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
             )
         }
@@ -1629,7 +1826,14 @@ fun ToolsScreen(
                                 pendingLockedPdf = null
                                 pendingLockPassword = ""
                                 pendingLockError = false
-                                if (activeEditTool != null) {
+                                if (activeOptKind != null) {
+                                    optSource = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                                        pdfFile = res.pdf.unlockedFile,
+                                        displayName = res.pdf.displayName,
+                                        pageCount = res.pdf.pageCount,
+                                    )
+                                    flow = ActiveToolFlow.OPTIMIZE_WORK
+                                } else if (activeEditTool != null) {
                                     val src = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
                                         pdfFile = res.pdf.unlockedFile,
                                         displayName = res.pdf.displayName,
@@ -2298,6 +2502,12 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
             "M7 2.5 V17 H21.5 M2.5 7 H17 V21.5"
         ToolCatalog.ToolId.FORMS ->
             "M4 3.5 H20 V20.5 H4 Z M7 7.5 H9.5 V10 H7 Z M12 8.75 H17 M7 13.5 H9.5 V16 H7 Z M12 14.75 H17"
+        ToolCatalog.ToolId.COMPRESS ->
+            "M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5"
+        ToolCatalog.ToolId.REPAIR ->
+            "M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z"
+        ToolCatalog.ToolId.MAKE_SEARCHABLE ->
+            "M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11 M11.4 15 A3.6 3.6 0 1 0 18.6 15 A3.6 3.6 0 1 0 11.4 15 M17.6 17.6 L21 21"
         ToolCatalog.ToolId.TRANSLATE ->
             "M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"
         else -> ""
@@ -2332,6 +2542,7 @@ private fun sectionHeaderText(section: ToolCatalog.ToolSection): String = when (
     ToolCatalog.ToolSection.CONVERT_FROM_PDF -> stringResource(R.string.tools_sec_convert_from_pdf)
     ToolCatalog.ToolSection.ORGANIZE -> stringResource(R.string.tools_sec_organize)
     ToolCatalog.ToolSection.EDIT -> stringResource(R.string.tools_sec_edit)
+    ToolCatalog.ToolSection.OPTIMIZE -> stringResource(R.string.tools_sec_optimize)
     ToolCatalog.ToolSection.MORE -> stringResource(R.string.tools_sec_more)
     else -> section.name
 }
