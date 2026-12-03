@@ -163,6 +163,39 @@ object EditToolsRunner {
         )
     }
 
+    /**
+     * Saves an encrypted (password-protected) PDF to `Documents/SMscanner` and prepares a share URI
+     * without trying to rasterize or import it (since Android PdfRenderer cannot open encrypted PDFs).
+     */
+    suspend fun finalizeProtectedPdf(
+        context: Context,
+        container: AppContainer,
+        tempPdf: File,
+        sourceName: String,
+        suffix: String = "protected",
+    ): EditToolResult = withContext(Dispatchers.IO) {
+        val base = SafePaths.sanitizeFileName(IncomingFileValidator.stripExtension(sourceName)).ifBlank { "Document" }
+        val docName = "$base ($suffix)"
+        val fileName = "$docName.pdf"
+        val (savedLabel, _) = PdfPageExtractor.saveToDocumentsFolder(
+            context = context,
+            srcFile = tempPdf,
+            baseName = docName,
+            extension = "pdf",
+            mimeType = "application/pdf",
+        )
+        val shareCopy = container.fileStore.copyToShareCache(tempPdf, fileName)
+        val shareUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", shareCopy)
+        EditToolResult(
+            outputName = fileName,
+            outputFile = shareCopy,
+            savedDisplayPath = savedLabel,
+            shareUri = shareUri,
+            sizeBytes = tempPdf.length(),
+            docId = null,
+        )
+    }
+
     fun tempWorkPdf(context: Context, prefix: String): File {
         val dir = File(context.cacheDir, "edit_tools_tmp").apply { mkdirs() }
         return File(dir, "${prefix}_${UUID.randomUUID()}.pdf")

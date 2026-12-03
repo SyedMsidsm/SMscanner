@@ -2,6 +2,15 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.25.0-beta.1 (Block 25 — Security tools: Sign, Protect, Unlock, Redact, Compare)
+
+- Added all 5 Block 25 Security tools under **SECURITY** in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` icons (`tSign`, `tProtect`, `tUnlock`, `tRedact`, `tCompare`):
+- **25.1 Sign:** sign any phone PDF or SMscanner document using the reused Block 15.3 signature panel and transparent-PNG signature pad (up to 5 saved signatures, Black/Blue ink, drag/resize/delete on any page) and save a signed copy without importing first.
+- **25.2 Protect:** AES-256 PDF password protection (min 6 characters, typed twice with eye toggle) with optional **Block printing** and **Block copying text** enforced via a distinct random owner password; password is never stored or logged.
+- **25.3 Unlock:** accepts encrypted phone PDFs directly, verifies the current password (showing `"That password didn't open the PDF."` if wrong), and saves a password-free copy.
+- **25.4 Redact:** `MARK TEXT` (drags snap tightly to whole words) and `DRAW BOX` (opaque black boxes over text or pictures, selectable/movable/resizable/deletable across pages) with permanent confirmation dialog; rasterises redacted pages with black boxes burned into pixels so redacted text and pixels are physically destroyed and cannot be found or copied back.
+- **25.5 Compare:** compares any two SMscanner documents or phone PDFs side by side with page-by-page LCS diff highlights (Amber = changed, Red = removed, Green = added), numbered change list, and `< PREVIOUS | NEXT CHANGE >` stepping (`Block25SecurityToolsTest`).
+
 ## 0.24.0 (Block 24 — Optimize tools: Compress, Repair, Make searchable)
 
 - Closed Block 24 (24.1–24.3) after owner verification on Samsung Galaxy S24 Ultra: **Compress** (also reachable from **Document › More › Compress**, real image-based size estimates across `Smallest`, `Balanced`, `Under 5 MB`, `Under 2 MB`, crisp vector text preservation, iterative quality/resolution ladder, never larger than original), **Repair** (3-stage lenient PdfBox → `PdfRenderer` → raw JPEG recovery never touching the damaged original, **Repaired** dialog reporting recovered & unrecoverable pages), and **Make searchable** (automatic per-document language detection, skips pages that already have embedded text, embeds invisible word-positioned OCR text layer honoring crop and rotation).

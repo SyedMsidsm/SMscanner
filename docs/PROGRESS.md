@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 24 — Optimize tools (`✅ done`, closed `v0.24.0`)
-- **Current step:** Waiting for owner to say when to start Block 25 (Security tools — 25.1 to 25.5)
-- **Last test version:** `v0.24.0` (Block 24 — Optimize tools)
+- **Current block:** Block 25 — Security tools (`🧪 waiting for the owner's test`, `v0.25.0-beta.1`)
+- **Current step:** Waiting for owner verification on Samsung Galaxy S24 Ultra before closing Block 25 as `v0.25.0`
+- **Last test version:** `v0.25.0-beta.1` (Block 25 — Security tools)
 
 ## Owner's phone
 
@@ -49,7 +49,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 22 | Convert from PDF — 22.1 to 22.6 | ✅ | 2026-12-02 | everything works continue |
 | 23 | Edit tools — 23.1 to 23.4 | ✅ | 2026-12-03 | workss |
 | 24 | Optimize tools — 24.1 to 24.3 | ✅ | 2026-12-03 | everything works |
-| 25 | Security tools — 25.1 to 25.5 | ⬜ | | |
+| 25 | Security tools — 25.1 to 25.5 | 🧪 | | |
 | 26 | Copy to Google Drive | ⬜ | | |
 | 27 | Workflows | ⬜ | | |
 | 28 | Version 1.0 | ⬜ | | |
@@ -612,6 +612,30 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.71 MB`)
 - `assembleFdroidRelease`: **PASS** (`43.03 MB`, `FDROID_CLEAN=PASS`)
 
+### Block 25 — Security tools (25.1–25.5)
+
+**Design checklist (SPEC 0.3, step 3 — 08 Boards 32–36, Page Editor Boards 5–6, `AllTools.html`):**
+
+- **25.1 Sign (Page Editor Boards 5–6):**
+  - [x] **Tools › Security › Sign** (`tSign` icon), picks a phone PDF or SMscanner doc without importing first, reuses Block 15.3 `EditorSignPanel` & `NewSignaturePadOverlay` (up to 5 saved signatures, Black/Blue ink, drag/resize/delete per page)
+  - [x] Stamps transparent tinted signature PNGs onto PDF via `PdfSignEngine` preserving vector text & honoring crop/rotation; saves signed copy
+- **25.2 Protect (Board 32):**
+  - [x] **Tools › Security › Protect** (`tProtect` icon), `DOCUMENT`, `PASSWORD` (min 6 chars, typed twice, eye toggle), `ALSO` (`Block printing`, `Block copying text` ticked by default), amber warning note, lock button `PROTECT PDF`
+  - [x] AES-256 encryption via PdfBox with distinct random owner password when restrictions are enabled; password is never stored or logged
+- **25.3 Unlock (Board 33):**
+  - [x] **Tools › Security › Unlock** (`tUnlock` icon), raw PDF picker accepting encrypted PDFs, locked-page icon row, `Current password` with eye toggle, exact wrong-password error `"That password didn't open the PDF."`, `REMOVE PASSWORD` saving password-free copy
+- **25.4 Redact (Boards 34–35):**
+  - [x] **Tools › Security › Redact** (`tRedact` icon), `✕ CANCEL | ✓ REDACT` bar, amber warning banner, `MARK TEXT` (whole-word snap) and `DRAW BOX` tabs, selectable black boxes with 4 green corner resize handles + `✕` delete, page swipe/arrows, Board 35 `"Remove N areas for good?"` confirmation dialog
+  - [x] Truly destructive redaction: rasterises redacted pages at 2200 px, burns solid black boxes into pixels, replaces PDF page with raster-only copy, re-embeds only non-redacted words (zero redacted text/bytes survive)
+- **25.5 Compare (Board 36):**
+  - [x] **Tools › Security › Compare** (`tCompare` icon), pick any 2 SMscanner docs or phone PDFs, side-by-side page previews with Amber (changed) / Red (removed) / Green (added) highlight overlays, legend, `N CHANGES ON THIS PAGE | M in total`, numbered change list, `< PREVIOUS | NEXT CHANGE >`
+
+**Verification (`v0.25.0-beta.1`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (125/125 tests including `Block25SecurityToolsTest` covering Sign, AES-256 Protect + permissions + Unlock, destructive Redact byte/text verification, Compare LCS diff, and `ToolCatalog`)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.79 MB`)
+- `assembleFdroidRelease`: **PASS** (`43.11 MB`, `FDROID_CLEAN=PASS`)
+
 ## Log
 
 | Date | What happened |
@@ -653,3 +677,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-02 | Closed Block 22 (`v0.22.0`). Built **Convert from PDF 22.1–22.6** (`PdfPageExtractor`, `PdfToJpgConverter`, `PdfToMarkdownConverter`, `PdfToWordConverter`, `PdfToExcelConverter`, `PdfToPptxConverter`, `PdfToPdfaConverter`, `ConvertFromPdfScreens`, `Block22ConvertFromPdfTest`): **PDF to JPG** (Standard/High, Gallery/Share), **PDF to Markdown** (headings/lists/live preview), **PDF to Word** (pure-Kotlin `.docx`, Editable text & Text over picture, RTL), **PDF to Excel** (geometric table detector, `.xlsx`), **PDF to PowerPoint** (strict ECMA-376 `.pptx`, 16:9 & 4:3, full-slide JPEG + optional editable text boxes), and **PDF to PDF/A** (PDF/A-2b with embedded Roboto TTF subset, ICC sRGB `OutputIntent`, and `pdfaid` XMP metadata). Added exported files directly to Docs tab (`EXPORT_FILE`), pre-conversion `VIEW` page preview, color-coded left-side file-type badges (`PDF`, `PDF/A`, `DOC`, `XLS`, `PPT`, `MD`, `TXT`, `JPG`) on Home List & Grid views, universal English OCR cross-check + auto-heal across `OcrCoordinator`/`ReadTextWorker`/`ScanToolsEngine`/`Translator`/`TextViewScreen`/`MainActivity`, and fixed stuck `"Reading"` state for `PENDING` imported PDFs (110/110 tests, 64.56 MB GitHub / 42.87 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works continue"). Merged `block-22-convert-from-pdf` into `main` and tagged `v0.22.0`. Waiting for owner to say when to start Block 23. |
 | 2026-12-03 | Closed Block 23 (`v0.23.0`). Built **Edit tools 23.1–23.4** (`PageNumbersEngine`, `WatermarkToolEngine`, `CropPagesEngine`, `PdfFormEngine`, `EditToolsRunner`, `EditToolsScreens`, `Block23EditToolsTest`): **Page numbers** (live preview, 6 positions, 3 formats, custom start number, skip first page, Arabic-Indic digits `١ ٢ ٣`, 8–20 pt), **Watermark** (batch 1 or several SMscanner docs or phone PDFs with in-place `+ ADD` & removable document preview chips, `TEXT` or `PICTURE` via Photo Picker with strength 5–60% & picture size 20–90%, diagonal/straight, all or chosen pages), **Crop pages** (8 draggable green handles + interior drag, darkened exterior, `ALL PAGES`/`THIS PAGE`, `RESET`, lossless PDF `CropBox` with zero re-encoding), and **Forms** (PdfBox AcroForm inspection & filling for text, checkboxes, radio buttons, and choices with tappable page highlights, `‹ ›` field navigation, optional `Flatten when saving`, and honest no-fields message). All 4 tools wired under **Tools › Edit** with exact `AllTools.html` icons on both GitHub & F-Droid (115/115 tests, 64.65 MB GitHub / 42.97 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("workss"). Merged `block-23-edit-tools` into `main` and tagged `v0.23.0`. Waiting for owner to say when to start Block 24. |
 | 2026-12-03 | Closed Block 24 (`v0.24.0`). Built **Optimize tools 24.1–24.3** (`PdfCompressEngine`, `PdfRepairEngine`, `MakeSearchableEngine`, `OptimizeToolScreens`, `Block24OptimizeToolsTest`) under **Tools › Optimize** (and **Document › More › Compress**): **Compress** (4 presets with real embedded-image estimates, vector-text preservation, iterative target ladder, never larger than original), **Repair** (3-stage lenient PdfBox / `PdfRenderer` / raw-JPEG recovery never altering the damaged original, **Repaired** dialog reporting recovered & unrecoverable pages), and **Make searchable** (automatic per-document language detection, offline OCR invisible text layer honoring crop/rotation, skipping pages that already have embedded text). Also fixed stuck `"Reading text…"` on imported PDFs (immediate embedded-text import in `HtmlPdfPrinter`, `DocumentScreen` `PENDING` self-heal, `ReadTextWorker` `IMPORT_PDF` protection) and tightened `OcrCoordinator` against non-Latin-only hallucinations over clean English text (120/120 tests, 64.71 MB GitHub / 43.03 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("everything works"). Merged `block-24-optimize-tools` into `main` and tagged `v0.24.0`. Waiting for owner to say when to start Block 25. |
+| 2026-12-03 | Built Block 25 (`v0.25.0-beta.1`, branch `block-25-security-tools`): **Security tools 25.1–25.5** (`PdfSignEngine`, `PdfSecurityEngine`, `PdfRedactEngine`, `PdfCompareEngine`, `SecurityToolScreens`, `Block25SecurityToolsTest`) under **Tools › Security**: **Sign** (reused Block 15.3 signature panel & pad over phone PDFs without importing first), **Protect** (AES-256 encryption with distinct random owner password enforcing Block printing / Block copying text, never storing passwords), **Unlock** (raw encrypted PDF picker, password validation, password-free copy), **Redact** (`MARK TEXT` whole-word snap + `DRAW BOX`, permanent confirm dialog, raster-burned black boxes destroying underlying text/pixels with zero leaked bytes), and **Compare** (side-by-side page previews with Amber/Red/Green highlights, numbered change list, `< PREVIOUS | NEXT CHANGE >`). Verified 125/125 unit tests, 0 lint errors, 64.79 MB GitHub / 43.11 MB F-Droid `FDROID_CLEAN`. Installed debug APK + sample test PDFs on S24 Ultra for owner testing. |
