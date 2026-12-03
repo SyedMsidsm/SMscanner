@@ -2,6 +2,13 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.27.0-beta.1 (Block 27 — Workflows)
+
+- Added **Tools › AUTOMATE › Workflows** (free in both GitHub and F-Droid builds; exact `#tFlow` icon, Boards 37–43) for one-tap chains of up to 5 tools — run only when tapped (no timers or watched folders):
+- **Ready-made workflows (`READY-MADE`):** **Email-ready** (`Make searchable → Compress (under 5 MB)`), **Office copy** (`Page numbers → Watermark "COPY" → Protect`), **Receipt** (`Magic Color → Make searchable → Tag "Receipts" → Name with the date`), and **Read in English** (`To text → Translate to English → Save as Word`, GitHub version only; hidden on F-Droid).
+- **Make your own (`YOUR WORKFLOWS`):** create, name, edit, copy ready-made templates, reorder steps with drag grip or `⋮` menu, configure per-step options saved in `workflows.stepsJson`, and delete custom workflows.
+- **Atomic runner & security (`WorkflowRunner`):** runs on 1 or more picked documents (originals always kept untouched), asks for `Protect` passwords at run time without ever storing them, cancels cleanly with zero half-made files, and stops on any step error with a plain-English explanation naming the exact step.
+
 ## 0.26.0 (Block 26 — Copy to Google Drive, GitHub version)
 
 - Closed Block 26 after owner setup (O26.1–O26.3) and live verification on Samsung Galaxy S24 Ultra: **Copy to Google Drive** (GitHub version only; zero Google code/permissions on F-Droid `FDROID_CLEAN`) using Google Identity Services (`drive.file` scope only, zero stored tokens, server-side revocation on `STOP`), 2 MB chunked resumable HTTPS uploads into the `"SMscanner"` folder, direct **Upload only on Wi-Fi** toggle (keeping all Drive backups without pruning per owner request), and a live **Last Drive backup** status row showing real-time progress, exact date & time, **Success** / **Failed** status with plain-English reason, and one-tap **BACK UP NOW**.

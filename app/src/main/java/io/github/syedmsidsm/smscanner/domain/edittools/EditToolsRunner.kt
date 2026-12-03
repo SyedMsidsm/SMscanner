@@ -129,7 +129,7 @@ object EditToolsRunner {
         suffix: String,
     ): EditToolResult = withContext(Dispatchers.IO) {
         val base = SafePaths.sanitizeFileName(IncomingFileValidator.stripExtension(sourceName)).ifBlank { "Document" }
-        val docName = "$base ($suffix)"
+        val docName = if (suffix.isBlank()) base else "$base ($suffix)"
         val fileName = "$docName.pdf"
 
         val (savedLabel, _) = PdfPageExtractor.saveToDocumentsFolder(
@@ -177,7 +177,7 @@ object EditToolsRunner {
         suffix: String = "protected",
     ): EditToolResult = withContext(Dispatchers.IO) {
         val base = SafePaths.sanitizeFileName(IncomingFileValidator.stripExtension(sourceName)).ifBlank { "Document" }
-        val docName = "$base ($suffix)"
+        val docName = if (suffix.isBlank()) base else "$base ($suffix)"
         val fileName = "$docName.pdf"
         val (savedLabel, _) = PdfPageExtractor.saveToDocumentsFolder(
             context = context,

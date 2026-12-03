@@ -18,6 +18,7 @@ object ToolCatalog {
         CONVERT_FROM_PDF,
         OPTIMIZE,
         SECURITY,
+        AUTOMATE,
         MORE,
     }
 
@@ -58,6 +59,7 @@ object ToolCatalog {
         UNLOCK,
         REDACT,
         COMPARE,
+        WORKFLOWS,
         TRANSLATE,
     }
 
@@ -324,6 +326,13 @@ object ToolCatalog {
             name = "Compare",
             sectionLabel = "Security",
             keywords = listOf("compare", "diff", "differences", "changes", "versions", "side by side", "contract", "security", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.WORKFLOWS,
+            section = ToolSection.AUTOMATE,
+            name = "Workflows",
+            sectionLabel = "Automate",
+            keywords = listOf("workflow", "workflows", "automate", "chain", "macro", "batch", "routine", "pipeline", "steps"),
         ),
         ToolSpec(
             id = ToolId.TRANSLATE,
