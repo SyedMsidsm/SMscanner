@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.27.0 (Block 27 — Workflows)
+
+- Closed Block 27 after owner verification on Samsung Galaxy S24 Ultra: **Tools › AUTOMATE › Workflows** (free in both GitHub & F-Droid builds, exact `#tFlow` icon, 08 Boards 37–43) with 4 ready-made workflows (**Email-ready**, **Office copy**, **Receipt**, and **Read in English** on GitHub), custom up-to-5-step workflow builder (name, drag-to-reorder grip, `⋮` step options/remove, copy ready-made templates, delete custom workflows), atomic multi-document pipeline execution preserving originals, runtime-only `Protect` password prompt (never stored), clean cancel rollback, and plain-English failing-step dialog.
+
 ## 0.27.0-beta.1 (Block 27 — Workflows)
 
 - Added **Tools › AUTOMATE › Workflows** (free in both GitHub and F-Droid builds; exact `#tFlow` icon, Boards 37–43) for one-tap chains of up to 5 tools — run only when tapped (no timers or watched folders):

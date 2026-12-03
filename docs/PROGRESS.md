@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 27 — Workflows (`🧪 waiting for the owner's test`, `v0.27.0-beta.1`)
-- **Current step:** Waiting for the owner's test on Samsung Galaxy S24 Ultra before closing Block 27 as `v0.27.0`
-- **Last test version:** `v0.27.0-beta.1` (Block 27 — Workflows)
+- **Current block:** Block 27 — Workflows (`✅ done`, `v0.27.0`)
+- **Current step:** Waiting for the owner to say when to start Block 28 (Version 1.0)
+- **Last test version:** `v0.27.0` (Block 27 — Workflows)
 
 ## Owner's phone
 
@@ -51,7 +51,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 24 | Optimize tools — 24.1 to 24.3 | ✅ | 2026-12-03 | everything works |
 | 25 | Security tools — 25.1 to 25.5 | ✅ | 2026-12-03 | ok everything works |
 | 26 | Copy to Google Drive | ✅ | 2026-12-04 | ok now it works fine |
-| 27 | Workflows | 🧪 | | |
+| 27 | Workflows | ✅ | 2026-12-04 | it works fine |
 | 28 | Version 1.0 | ⬜ | | |
 
 ## Open questions
@@ -690,7 +690,7 @@ Each block adds its own section here when it starts: the checklist of elements f
 - **Board 43 — A step couldn't finish:**
   - [x] Stops immediately with zero partial outputs saved; dialog titles `"Step N couldn't finish"` and explains which step failed and why in plain English
 
-**Verification (`v0.27.0-beta.1`):**
+**Verification (`v0.27.0`):**
 - `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (135/135 tests on both flavors including `Block27WorkflowsTest` covering ready-made UUID v4/F-Droid filtering, repository CRUD, end-to-end 3-step PDF chain, missing Protect password failure reporting, cancellation rollback, and `ToolCatalog`)
 - `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
 - `assembleGithubRelease`: **PASS** (`64.95 MB`)
@@ -741,3 +741,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-03 | Built Block 26 (`v0.26.0-beta.1`, branch `block-26-google-drive`): **Copy to Google Drive** (`DriveCopy`, `DriveRestClient`, GitHub `FlavorDriveCopy` with Google Identity Services `play-services-auth:21.3.0` + `drive.file` scope only, F-Droid no-op stub, `DriveCopyWorker` chained from `AutoBackupWorker`, Settings Boards 7–8 + 07 Boards 34–35 dialogs, Home retry banner, `docs/index.html` & `docs/privacy.html`, `docs/security/block-26.md`, `Block26GoogleDriveTest`). Verified 128/128 unit tests, 0 lint errors, 64.86 MB GitHub / 43.13 MB F-Droid `FDROID_CLEAN`. Pushed branch and installed debug APK on S24 Ultra; waiting on owner items O26.1–O26.3 and owner testing. |
 | 2026-12-04 | Closed Block 26 (`v0.26.0`). Added live `Last Drive backup` status row (real-time uploading/waiting state, exact date & time, size, **Success** / **Failed** reason, one-tap **BACK UP NOW**), removed Drive backup pruning per owner request (`Upload only on Wi-Fi` toggle directly in GOOGLE DRIVE), fixed `BackupManager.snapshotLibrary()` empty-path crash on text-only pages + direct `file://` staging, and verified all checks (129/129 unit tests on both flavors, 0 lint errors, 64.87 MB GitHub / 43.14 MB F-Droid `FDROID_CLEAN`). Owner completed O26.1–O26.3 and verified live Drive backup on Samsung Galaxy S24 Ultra ("ok now it works fine"). Merged `block-26-google-drive` into `main` and tagged `v0.26.0`. Waiting for owner to say when to start Block 27. |
 | 2026-12-04 | Built Block 27 (`v0.27.0-beta.1`, branch `block-27-workflows`): **Workflows** (`WorkflowDao`, `WorkflowModels`, `WorkflowRepository`, atomic `WorkflowRunner`, `WorkflowScreens` covering 08 Boards 37–43, `AUTOMATE › Workflows` tile with `#tFlow` icon in `ToolCatalog` & `ToolsScreen`, `Block27WorkflowsTest`). Verified 135/135 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.21 MB F-Droid `FDROID_CLEAN`. Pushed branch and installed debug APK on S24 Ultra; waiting for owner testing. |
+| 2026-12-04 | Closed Block 27 (`v0.27.0`). Owner verified Block 27 Workflows on Samsung Galaxy S24 Ultra ("it works fine"). Re-verified 135/135 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.21 MB F-Droid `FDROID_CLEAN`. Merged `block-27-workflows` into `main` and tagged `v0.27.0`. Waiting for owner to say when to start Block 28 (Version 1.0). |
