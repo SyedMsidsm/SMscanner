@@ -479,20 +479,63 @@ object HtmlPdfPrinter {
         container.scanSessionStore.saveSession(session)
         val docId = container.addPagesUseCase.saveSession(
             session = session,
-            settings = settings,
+            settings = settings.copy(readText = runOcr || settings.readText),
             kind = "IMPORT_PDF",
             sourceName = "$docName.pdf",
         )
         container.scanSessionStore.discardSession(session.sessionId)
 
-        // Replace exported PDF with the original crisp vector PDF from WebView
+        // Replace exported PDF with the original crisp vector/optimized PDF
         val exportPdf = container.fileStore.pdfFile(docId)
         exportPdf.parentFile?.mkdirs()
         pdfFile.copyTo(exportPdf, overwrite = true)
         container.database.documentDao().markPdfBuilt(docId, System.currentTimeMillis())
 
-        if (runOcr) {
-            ReadTextWorker.enqueue(context.applicationContext, docId)
+        // Populate page text directly from any embedded PDF text layer (e.g. Make searchable,
+        // Word/Excel/PPT/Web to PDF, Compress, Repair) so pages are immediately DONE instead of
+        // hanging on "Reading text…", and enqueue ReadTextWorker for any image-only pages left PENDING.
+        val pageDao = container.database.pageDao()
+        val savedPages = pageDao.getPages(docId)
+        var anyEmbeddedText = false
+        var anyNeedsOcr = false
+        runCatching {
+            com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(context.applicationContext)
+            com.tom_roush.pdfbox.pdmodel.PDDocument.load(pdfFile).use { pd ->
+                for ((idx, pageEntity) in savedPages.withIndex()) {
+                    val pageNum = idx + 1
+                    val extracted = if (pageNum <= pd.numberOfPages) {
+                        runCatching {
+                            com.tom_roush.pdfbox.text.PDFTextStripper().apply {
+                                startPage = pageNum
+                                endPage = pageNum
+                            }.getText(pd).trim()
+                        }.getOrDefault("")
+                    } else {
+                        ""
+                    }
+                    if (extracted.count { it.isLetterOrDigit() } >= 6) {
+                        val langCode = io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
+                            .detectStoredLangCode(extracted, settings.ocrLanguages)
+                        pageDao.updateOcr(pageEntity.id, extracted, langCode, "DONE", null)
+                        anyEmbeddedText = true
+                    } else {
+                        anyNeedsOcr = true
+                    }
+                }
+            }
+        }.onFailure {
+            anyNeedsOcr = true
+        }
+        if (anyEmbeddedText) {
+            container.documentRepository.rebuildSearchIndex(docId)
+        }
+        if (anyNeedsOcr && (runOcr || settings.readText)) {
+            ReadTextWorker.enqueue(
+                context = context.applicationContext,
+                docId = docId,
+                keepExisting = true,
+                ignoreSetting = runOcr,
+            )
         }
         docId
     }

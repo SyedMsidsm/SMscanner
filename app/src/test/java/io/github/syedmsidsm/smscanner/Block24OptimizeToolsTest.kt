@@ -195,4 +195,31 @@ class Block24OptimizeToolsTest {
         assertTrue(ToolCatalog.search("corrupt").any { it.id == ToolCatalog.ToolId.REPAIR })
         assertTrue(ToolCatalog.search("searchable").any { it.id == ToolCatalog.ToolId.MAKE_SEARCHABLE })
     }
+
+    @Test
+    fun ocrCoordinatorRejectsNonLatinHallucinationOverCleanEnglish() {
+        val mlWords = listOf(
+            "SMscanner", "Receipt", "Customer", "Order", "Number", "Wireless",
+            "Mechanical", "Keyboard", "Braided", "Cable", "Total", "Paid", "Warranty", "Purchase",
+        ).map { OcrWord(it, 0, 0, 80, 20, 0.92f) }
+        val mlRes = io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+            text = mlWords.joinToString(" ") { it.text },
+            words = mlWords,
+            durationMs = 60L,
+            peakMemoryMb = 12.0,
+        )
+        // Simulated Tesseract ara+urd hallucination: 10 pure-Arabic-letter tokens with 0 English words
+        val fakeArWords = listOf("سم", "سكانر", "رسيت", "كسمر", "اوردر", "نمبر", "توتل", "بيد", "كيبورد", "سعر")
+            .map { OcrWord(it, 0, 0, 60, 20, 0.72f) }
+        val tessHallucination = io.github.syedmsidsm.smscanner.domain.ocr.OcrResult(
+            text = fakeArWords.joinToString(" ") { it.text },
+            words = fakeArWords,
+            durationMs = 400L,
+            peakMemoryMb = 36.0,
+        )
+        assertTrue(
+            "ML Kit English must win over ara+urd-only hallucination when ML Kit has more clean English words",
+            io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator.shouldPreferMlKitEnglish(mlRes, tessHallucination),
+        )
+    }
 }

@@ -437,6 +437,18 @@ fun DocumentScreen(
             val pendingOcrCount = localPages.count { it.ocrStatus == "PENDING" }
             var sawOcrRunning by remember(docId) { mutableStateOf(false) }
             var showTextReadyBanner by remember(docId) { mutableStateOf(false) }
+            var kickedPendingOcr by remember(docId) { mutableStateOf(false) }
+            LaunchedEffect(docId, pendingOcrCount) {
+                if (pendingOcrCount > 0 && !kickedPendingOcr) {
+                    kickedPendingOcr = true
+                    io.github.syedmsidsm.smscanner.work.ReadTextWorker.enqueue(
+                        context = context,
+                        docId = docId,
+                        keepExisting = true,
+                        ignoreSetting = true,
+                    )
+                }
+            }
             LaunchedEffect(pendingOcrCount, localPages.size, isDraggingAny) {
                 if (isDraggingAny) return@LaunchedEffect
                 if (pendingOcrCount > 0) {

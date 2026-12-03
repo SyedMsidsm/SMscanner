@@ -533,6 +533,7 @@ fun MakeSearchableScreen(
     var selectedLangs by remember {
         mutableStateOf(defaultLanguages.ifEmpty { setOf(OcrLanguage.ENGLISH) })
     }
+    var userEditedLangs by remember(source) { mutableStateOf(false) }
     var resolvedPdf by remember { mutableStateOf<File?>(null) }
     var thumbBmp by remember { mutableStateOf<Bitmap?>(null) }
 
@@ -541,6 +542,7 @@ fun MakeSearchableScreen(
     var donePair by remember { mutableStateOf<Pair<MakeSearchableEngine.SearchableResult, EditToolResult>?>(null) }
 
     fun toggleLang(lang: OcrLanguage, checked: Boolean) {
+        userEditedLangs = true
         val next = selectedLangs.toMutableSet()
         if (checked) {
             next += lang
@@ -551,14 +553,31 @@ fun MakeSearchableScreen(
     }
 
     LaunchedEffect(source) {
-        val (pdf, bmp) = withContext(Dispatchers.IO) {
+        val (pdf, bmp, detectedLangs) = withContext(Dispatchers.IO) {
             val f = runCatching { EditToolsRunner.resolveSourcePdf(context, container, source) }.getOrNull()
             val b = if (f != null) EditToolsRunner.renderPdfPagePreview(f, 0, maxWidthPx = 220) else null
-            f to b
+            val detected = if (f != null) {
+                val probeBmp = EditToolsRunner.renderPdfPagePreview(f, 0, maxWidthPx = 1200)
+                if (probeBmp != null) {
+                    try {
+                        container.ocrCoordinator.detectDocumentLanguages(probeBmp, defaultLanguages)
+                    } finally {
+                        probeBmp.recycle()
+                    }
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+            Triple(f, b, detected)
         }
         resolvedPdf = pdf
         thumbBmp?.recycle()
         thumbBmp = bmp
+        if (!userEditedLangs && !detectedLangs.isNullOrEmpty()) {
+            selectedLangs = detectedLangs
+        }
     }
     DisposableEffect(Unit) {
         onDispose {
