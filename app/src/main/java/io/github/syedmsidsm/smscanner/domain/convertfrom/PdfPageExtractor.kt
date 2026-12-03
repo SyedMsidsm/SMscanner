@@ -630,14 +630,22 @@ object PdfPageExtractor {
         val ext = parts.getOrNull(1)?.takeIf { it.isNotBlank() } ?: doc.name.substringAfterLast('.', "bin")
         val stored = io.github.syedmsidsm.smscanner.data.files.SafePaths.child(container.fileStore.docDir(doc.id), "export.$ext")
         if (!stored.exists()) return false
-        val shareCopy = container.fileStore.copyToShareCache(stored, doc.name)
+        val shareCopy = container.fileStore.copyToShareCache(stored, if (doc.name.endsWith(".$ext", ignoreCase = true)) doc.name else "${doc.name}.$ext")
         val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", shareCopy)
         val viewIntent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
             setDataAndType(uri, mime)
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         return runCatching {
-            context.startActivity(viewIntent)
+            if (mime == "application/pdf") {
+                context.startActivity(
+                    android.content.Intent.createChooser(viewIntent, doc.name).apply {
+                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    },
+                )
+            } else {
+                context.startActivity(viewIntent)
+            }
             true
         }.getOrElse {
             val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {

@@ -177,29 +177,31 @@ fun EditorSignPanel(
                 .height(50.dp)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BasicText(
                 text = stringResource(R.string.editor_sign_ink),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color(0xFFE6E6E6)),
             )
-            Spacer(modifier = Modifier.width(12.dp))
             InkSwatchBox(
                 color = Color(SignatureStore.INK_BLACK.toInt()),
                 selected = activeInkArgb == SignatureStore.INK_BLACK,
                 contentDesc = stringResource(R.string.editor_sign_ink_black),
                 onClick = { onSelectInk(SignatureStore.INK_BLACK) },
             )
-            Spacer(modifier = Modifier.width(10.dp))
             InkSwatchBox(
                 color = Color(SignatureStore.INK_BLUE.toInt()),
                 selected = activeInkArgb == SignatureStore.INK_BLUE,
                 contentDesc = stringResource(R.string.editor_sign_ink_blue),
                 onClick = { onSelectInk(SignatureStore.INK_BLUE) },
             )
-            Spacer(modifier = Modifier.weight(1f))
-            BasicText(
-                text = stringResource(R.string.editor_sign_hint),
-                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = Color(0xFFA8A8A8)),
+            HueGradientColorBar(
+                selectedColorArgb = activeInkArgb,
+                isHighlighter = false,
+                onColorChange = onSelectInk,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(34.dp),
             )
         }
     }
@@ -378,33 +380,39 @@ fun NewSignaturePadOverlay(
             }
         }
 
-        // Ink & CLEAR row (Board 6)
+        // Ink (Black, Blue + full HSV spectrum) & CLEAR row (Board 6)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BasicText(
                 text = stringResource(R.string.editor_sign_ink),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 14.sp, color = Color(0xFFE6E6E6)),
             )
-            Spacer(modifier = Modifier.width(12.dp))
             InkSwatchBox(
                 color = Color(SignatureStore.INK_BLACK.toInt()),
                 selected = inkArgb == SignatureStore.INK_BLACK,
                 contentDesc = stringResource(R.string.editor_sign_ink_black),
                 onClick = { inkArgb = SignatureStore.INK_BLACK },
             )
-            Spacer(modifier = Modifier.width(10.dp))
             InkSwatchBox(
                 color = Color(SignatureStore.INK_BLUE.toInt()),
                 selected = inkArgb == SignatureStore.INK_BLUE,
                 contentDesc = stringResource(R.string.editor_sign_ink_blue),
                 onClick = { inkArgb = SignatureStore.INK_BLUE },
             )
-            Spacer(modifier = Modifier.weight(1f))
+            HueGradientColorBar(
+                selectedColorArgb = inkArgb,
+                isHighlighter = false,
+                onColorChange = { inkArgb = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(34.dp),
+            )
             Box(
                 modifier = Modifier
                     .height(44.dp)
@@ -412,7 +420,7 @@ fun NewSignaturePadOverlay(
                         strokes.clear()
                         activeStroke = emptyList()
                     }
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(

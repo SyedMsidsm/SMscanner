@@ -674,7 +674,7 @@ fun ProtectPdfScreen(
                 activeJob = scope.launch {
                     val tmpOut = EditToolsRunner.tempWorkPdf(context, "protected")
                     try {
-                        PdfSecurityEngine.protectPdf(
+                        val protectRes = PdfSecurityEngine.protectPdf(
                             context = context,
                             inputPdf = inPdf,
                             outputPdf = tmpOut,
@@ -687,6 +687,7 @@ fun ProtectPdfScreen(
                             container = container,
                             tempPdf = tmpOut,
                             sourceName = source.displayName,
+                            pageCount = protectRes.pageCount,
                             suffix = "protected",
                         )
                         password = ""

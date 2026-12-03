@@ -684,7 +684,12 @@ fun ToolsScreen(
                 activeEditTool = null
                 activeOptKind = null
                 activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK
-                unlockRawPdfPicker.launch(arrayOf("application/pdf"))
+                val hasProtectedDocs = allDocs.any { it.sourceName.orEmpty().endsWith("|protected") }
+                if (hasProtectedDocs) {
+                    flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+                } else {
+                    unlockRawPdfPicker.launch(arrayOf("application/pdf"))
+                }
             }
             ToolCatalog.ToolId.REDACT -> {
                 activeOrgTool = null
@@ -1019,7 +1024,14 @@ fun ToolsScreen(
             }
         }
         ActiveToolFlow.SECURITY_PICK_DOC -> {
-            val pdfEligibleDocs = remember(allDocs) { allDocs.filter { it.kind != "EXPORT_FILE" } }
+            val isUnlockPick = activeSecKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK
+            val pdfEligibleDocs = remember(allDocs, isUnlockPick) {
+                if (isUnlockPick) {
+                    allDocs.filter { it.sourceName.orEmpty().endsWith("|protected") }
+                } else {
+                    allDocs.filter { it.kind != "EXPORT_FILE" }
+                }
+            }
             ToolPickDocsScreen(
                 docs = pdfEligibleDocs,
                 coverThumbPaths = coverThumbs,
@@ -1030,6 +1042,16 @@ fun ToolsScreen(
                 onToggleDoc = { docId ->
                     val doc = pdfEligibleDocs.firstOrNull { it.id == docId }
                     if (doc != null) {
+                        if (isUnlockPick) {
+                            val pdfFile = container.fileStore.pdfFile(doc.id).takeIf { it.exists() }
+                                ?: io.github.syedmsidsm.smscanner.data.files.SafePaths.child(container.fileStore.docDir(doc.id), "export.pdf")
+                            if (pdfFile.exists()) {
+                                unlockStagedFile = pdfFile
+                                unlockDisplayName = "${doc.name}.pdf"
+                                flow = ActiveToolFlow.SECURITY_WORK
+                            }
+                            return@ToolPickDocsScreen
+                        }
                         val picked = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc(
                             docId = doc.id,
                             displayName = doc.name,
@@ -2052,7 +2074,11 @@ fun ToolsScreen(
                     activeEditTool = null
                     activeOptKind = null
                     flow = ActiveToolFlow.NONE
-                    singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                    if (activeSecKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK) {
+                        unlockRawPdfPicker.launch(arrayOf("application/pdf"))
+                    } else {
+                        singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                    }
                 },
             )
         }
@@ -2795,15 +2821,15 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
         ToolCatalog.ToolId.COMPRESS ->
             "M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5"
         ToolCatalog.ToolId.REPAIR ->
-            "M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z"
+            "M15.6 4.0 L14.2 7.6 L16.4 9.8 L20.0 8.4 Q19.6 12.8 13.8 13.4 L7.0 20.2 L3.8 17.0 L10.6 10.2 Q11.2 4.4 15.6 4.0 Z"
         ToolCatalog.ToolId.MAKE_SEARCHABLE ->
-            "M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11 M11.4 15 A3.6 3.6 0 1 0 18.6 15 A3.6 3.6 0 1 0 11.4 15 M17.6 17.6 L21 21"
+            "M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11 M17.6 17.6 L21 21"
         ToolCatalog.ToolId.SIGN ->
             "M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21"
         ToolCatalog.ToolId.PROTECT ->
-            "M5 10.5 H19 V21 H5 Z M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5 M12 14.5 V17"
+            "M5 10.5 H19 V21 H5 Z M8 10.5 V7.5 C8 4.4 16 4.4 16 7.5 V10.5 M12 14.5 V17"
         ToolCatalog.ToolId.UNLOCK ->
-            "M5 10.5 H19 V21 H5 Z M8 10.5 V7.5 A4 4 0 0 1 15.6 5.8 M12 14.5 V17"
+            "M5 10.5 H19 V21 H5 Z M8 10.5 V7.5 C8 4.6 14.2 3.8 15.8 5.8 M12 14.5 V17"
         ToolCatalog.ToolId.REDACT ->
             "M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M8.5 12 H16.5 M8.5 16.5 H13.5"
         ToolCatalog.ToolId.COMPARE ->
@@ -2831,6 +2857,14 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
                     join = androidx.compose.ui.graphics.StrokeJoin.Round,
                 ),
             )
+            if (toolId == ToolCatalog.ToolId.MAKE_SEARCHABLE) {
+                drawCircle(
+                    color = ToolsGreen,
+                    radius = 3.6f,
+                    center = Offset(15f, 15f),
+                    style = Stroke(width = strokePx),
+                )
+            }
         }
     }
 }
