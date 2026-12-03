@@ -216,6 +216,27 @@ interface BackupDao {
     suspend fun insertWorkflows(items: List<WorkflowEntity>)
 }
 
+@Dao
+interface WorkflowDao {
+    @Query("SELECT * FROM workflows ORDER BY builtIn DESC, sortOrder ASC, createdAt ASC")
+    fun observeAll(): Flow<List<WorkflowEntity>>
+
+    @Query("SELECT * FROM workflows ORDER BY builtIn DESC, sortOrder ASC, createdAt ASC")
+    suspend fun getAll(): List<WorkflowEntity>
+
+    @Query("SELECT * FROM workflows WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): WorkflowEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(workflow: WorkflowEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissing(items: List<WorkflowEntity>)
+
+    @Query("DELETE FROM workflows WHERE id = :id AND builtIn = 0")
+    suspend fun deleteCustomById(id: String): Int
+}
+
 @Database(
     entities = [
         DocumentEntity::class,
@@ -235,6 +256,7 @@ abstract class SMscannerDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
     abstract fun pageDao(): PageDao
     abstract fun backupDao(): BackupDao
+    abstract fun workflowDao(): WorkflowDao
 
     companion object {
         private val STARTER_TAGS = listOf(

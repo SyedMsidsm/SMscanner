@@ -119,6 +119,7 @@ private enum class ActiveToolFlow {
     SECURITY_SOURCE_DIALOG,
     SECURITY_PICK_DOC,
     SECURITY_WORK,
+    WORKFLOWS,
 }
 
 /**
@@ -712,6 +713,9 @@ fun ToolsScreen(
                 secPickingSecondForCompare = false
                 flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
             }
+            ToolCatalog.ToolId.WORKFLOWS -> {
+                flow = ActiveToolFlow.WORKFLOWS
+            }
             ToolCatalog.ToolId.TRANSLATE -> {
                 pickedDocIds = emptyList()
                 flow = ActiveToolFlow.PICK_FOR_TRANSLATE
@@ -1075,6 +1079,19 @@ fun ToolsScreen(
                 },
                 onCancel = { flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG },
                 onNext = {},
+            )
+            return
+        }
+        ActiveToolFlow.WORKFLOWS -> {
+            WorkflowsFlowScreen(
+                container = container,
+                allDocs = allDocs,
+                coverThumbs = coverThumbs,
+                onBack = { flow = ActiveToolFlow.NONE },
+                onOpenDocument = { docId ->
+                    flow = ActiveToolFlow.NONE
+                    onOpenDocument(docId)
+                },
             )
             return
         }
@@ -2834,6 +2851,8 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
             "M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M8.5 12 H16.5 M8.5 16.5 H13.5"
         ToolCatalog.ToolId.COMPARE ->
             "M3 5 H10 V19 H3 Z M14 5 H21 V19 H14 Z M5.5 9 H7.5 M16.5 9 H18.5 M5.5 12.5 H7.5 M16.5 12.5 H18.5"
+        ToolCatalog.ToolId.WORKFLOWS ->
+            "M3.5 4 H10 V9.5 H3.5 Z M14 14.5 H20.5 V20 H14 Z M6.75 9.5 V17.25 H14 M17.25 14.5 V6.75 H10"
         ToolCatalog.ToolId.TRANSLATE ->
             "M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"
         else -> ""
@@ -2878,6 +2897,7 @@ private fun sectionHeaderText(section: ToolCatalog.ToolSection): String = when (
     ToolCatalog.ToolSection.EDIT -> stringResource(R.string.tools_sec_edit)
     ToolCatalog.ToolSection.OPTIMIZE -> stringResource(R.string.tools_sec_optimize)
     ToolCatalog.ToolSection.SECURITY -> stringResource(R.string.tools_sec_security)
+    ToolCatalog.ToolSection.AUTOMATE -> stringResource(R.string.tools_sec_automate)
     ToolCatalog.ToolSection.MORE -> stringResource(R.string.tools_sec_more)
     else -> section.name
 }

@@ -52,4 +52,7 @@ class AppContainer(context: Context) {
     val qrHistoryStore: io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore by lazy {
         io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore(appContext.filesDir)
     }
+    val workflowRepository: io.github.syedmsidsm.smscanner.domain.workflows.WorkflowRepository by lazy {
+        io.github.syedmsidsm.smscanner.domain.workflows.WorkflowRepository(database.workflowDao())
+    }
 }

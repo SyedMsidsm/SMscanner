@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 26 — Copy to Google Drive (`✅ done`, `v0.26.0`)
-- **Current step:** Waiting for the owner to say when to start Block 27 (Workflows)
-- **Last test version:** `v0.26.0` (Block 26 — Copy to Google Drive)
+- **Current block:** Block 27 — Workflows (`✅ done`, `v0.27.0`)
+- **Current step:** Waiting for the owner to say when to start Block 28 (Version 1.0)
+- **Last test version:** `v0.27.0` (Block 27 — Workflows)
 
 ## Owner's phone
 
@@ -51,7 +51,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 24 | Optimize tools — 24.1 to 24.3 | ✅ | 2026-12-03 | everything works |
 | 25 | Security tools — 25.1 to 25.5 | ✅ | 2026-12-03 | ok everything works |
 | 26 | Copy to Google Drive | ✅ | 2026-12-04 | ok now it works fine |
-| 27 | Workflows | ⬜ | | |
+| 27 | Workflows | ✅ | 2026-12-04 | it works fine |
 | 28 | Version 1.0 | ⬜ | | |
 
 ## Open questions
@@ -661,6 +661,41 @@ Each block adds its own section here when it starts: the checklist of elements f
 - `assembleGithubRelease`: **PASS** (`64.87 MB`)
 - `assembleFdroidRelease`: **PASS** (`43.14 MB`, `FDROID_CLEAN=PASS`)
 
+### Block 27 — Workflows
+
+**Design checklist (SPEC 0.3, step 3 — 08 Boards 37–43, AllTools AUTOMATE section, section 17.14):**
+
+- **Tools › AUTOMATE › Workflows (`AllTools.html` `#tFlow` icon):**
+  - [x] `AUTOMATE` section at bottom of Tools tab with `Workflows` tile (`#tFlow` icon), searchable by synonyms (`workflow`, `automate`, `chain`, `macro`, `batch`, `routine`)
+- **Board 37 — Workflows list:**
+  - [x] `READY-MADE` section: **Email-ready** (`Make searchable → Compress (under 5 MB)`), **Office copy** (`Page numbers → Watermark "COPY" → Protect`), **Receipt** (`Magic Color → Make searchable → Tag "Receipts" → Name with the date`), **Read in English** (`To text → Translate to English → Save as Word`, GitHub flavor only; hidden on F-Droid)
+  - [x] `YOUR WORKFLOWS` section showing user-created custom workflows
+  - [x] `▶` button on every row runs the workflow after picking 1+ documents; tapping a row opens Edit (ready-made workflows save as a copy and cannot be deleted; custom workflows can be edited or deleted)
+  - [x] Hint note `"Tap a workflow to see or change its steps. ▶ runs it on the documents you pick."` + bottom green **`+ NEW WORKFLOW`** button
+  - [x] No timers or watched folders — workflows run only when tapped
+- **Board 38 — Edit a workflow:**
+  - [x] Top bar `CANCEL | SAVE` (or `SAVE COPY` when opened from a ready-made workflow)
+  - [x] Editable `Name` field + `STEPS` header with `N of 5` count
+  - [x] Drag-to-reorder grip handle on each step + `⋮` step menu (`Options`, `Move up`, `Move down`, `Remove`)
+  - [x] `+ Add a step` row (up to 5 steps) + `"Steps run from top to bottom. Drag the grip to reorder. The result is a new document; the originals stay."` note + `DELETE WORKFLOW` action for custom workflows
+- **Board 39 — Add a step:**
+  - [x] Lists built workflow steps (`Make searchable`, `Compress`, `Page numbers`, `Watermark`, `Rotate`, `Magic Color / Filter`, `Merge`, `Protect`, `Tag`, `Name`, `To text`, `Translate` [GitHub only], `Save as Word`)
+- **Board 40 — Step options:**
+  - [x] Configurable options dialog per step saved in `workflows.stepsJson` (e.g., Compress presets, Watermark text/strength/diagonal, Page numbers position/format/skip-first/Arabic-Indic, Rotate angle, Filter choice, OCR languages, Tag name, Name pattern, Translate target language, Protect printing/copying restrictions — password NEVER stored!)
+- **Board 41 — Running a workflow:**
+  - [x] Picks 1+ documents (and prompts for Protect password right before running if workflow includes `Protect`)
+  - [x] Progress dialog showing workflow name, `Step X of Y · <Step name>`, `Document A of B`, progress bar & `%`, and `CANCEL` (clean rollback leaving zero half-made files)
+- **Board 42 — Workflow done:**
+  - [x] Summary of created document(s), size, password note if protected, `"The originals are still in Docs."`, and `SHARE | OPEN` buttons
+- **Board 43 — A step couldn't finish:**
+  - [x] Stops immediately with zero partial outputs saved; dialog titles `"Step N couldn't finish"` and explains which step failed and why in plain English
+
+**Verification (`v0.27.0`):**
+- `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (135/135 tests on both flavors including `Block27WorkflowsTest` covering ready-made UUID v4/F-Droid filtering, repository CRUD, end-to-end 3-step PDF chain, missing Protect password failure reporting, cancellation rollback, and `ToolCatalog`)
+- `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
+- `assembleGithubRelease`: **PASS** (`64.95 MB`)
+- `assembleFdroidRelease`: **PASS** (`43.21 MB`, `FDROID_CLEAN=PASS`)
+
 ## Log
 
 | Date | What happened |
@@ -705,3 +740,5 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-03 | Closed Block 25 (`v0.25.0`). Built **Security tools 25.1–25.5** (`PdfSignEngine`, `PdfSecurityEngine`, `PdfRedactEngine`, `PdfCompareEngine`, `SecurityToolScreens`, `Block25SecurityToolsTest`) under **Tools › Security**: **Sign** (reused Block 15.3 signature panel & pad over phone PDFs without importing first, upgraded with full HSV color spectrum beside quick Black/Blue ink swatches), **Protect** (AES-256 encryption with distinct random owner password enforcing Block printing / Block copying text, never storing passwords, also listed in SMscanner Docs with locked-PDF thumbnail & PDF viewer chooser), **Unlock** (picks protected PDFs from SMscanner Docs or phone storage, password validation, password-free copy), **Redact** (`MARK TEXT` whole-word snap + `DRAW BOX`, permanent confirm dialog, raster-burned black boxes destroying underlying text/pixels with zero leaked bytes), and **Compare** (side-by-side page previews with Amber/Red/Green highlights, numbered change list, `< PREVIOUS | NEXT CHANGE >`). Refined Optimize/Security icons (`Repair`, `Make searchable`, `Protect`, `Unlock`) to crisp deterministic curves/circles (125/125 tests, 64.79 MB GitHub / 43.11 MB F-Droid CLEAN). Owner verified on Samsung Galaxy S24 Ultra ("ok everything works"). Merged `block-25-security-tools` into `main` and tagged `v0.25.0`. Waiting for owner to say when to start Block 26. |
 | 2026-12-03 | Built Block 26 (`v0.26.0-beta.1`, branch `block-26-google-drive`): **Copy to Google Drive** (`DriveCopy`, `DriveRestClient`, GitHub `FlavorDriveCopy` with Google Identity Services `play-services-auth:21.3.0` + `drive.file` scope only, F-Droid no-op stub, `DriveCopyWorker` chained from `AutoBackupWorker`, Settings Boards 7–8 + 07 Boards 34–35 dialogs, Home retry banner, `docs/index.html` & `docs/privacy.html`, `docs/security/block-26.md`, `Block26GoogleDriveTest`). Verified 128/128 unit tests, 0 lint errors, 64.86 MB GitHub / 43.13 MB F-Droid `FDROID_CLEAN`. Pushed branch and installed debug APK on S24 Ultra; waiting on owner items O26.1–O26.3 and owner testing. |
 | 2026-12-04 | Closed Block 26 (`v0.26.0`). Added live `Last Drive backup` status row (real-time uploading/waiting state, exact date & time, size, **Success** / **Failed** reason, one-tap **BACK UP NOW**), removed Drive backup pruning per owner request (`Upload only on Wi-Fi` toggle directly in GOOGLE DRIVE), fixed `BackupManager.snapshotLibrary()` empty-path crash on text-only pages + direct `file://` staging, and verified all checks (129/129 unit tests on both flavors, 0 lint errors, 64.87 MB GitHub / 43.14 MB F-Droid `FDROID_CLEAN`). Owner completed O26.1–O26.3 and verified live Drive backup on Samsung Galaxy S24 Ultra ("ok now it works fine"). Merged `block-26-google-drive` into `main` and tagged `v0.26.0`. Waiting for owner to say when to start Block 27. |
+| 2026-12-04 | Built Block 27 (`v0.27.0-beta.1`, branch `block-27-workflows`): **Workflows** (`WorkflowDao`, `WorkflowModels`, `WorkflowRepository`, atomic `WorkflowRunner`, `WorkflowScreens` covering 08 Boards 37–43, `AUTOMATE › Workflows` tile with `#tFlow` icon in `ToolCatalog` & `ToolsScreen`, `Block27WorkflowsTest`). Verified 135/135 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.21 MB F-Droid `FDROID_CLEAN`. Pushed branch and installed debug APK on S24 Ultra; waiting for owner testing. |
+| 2026-12-04 | Closed Block 27 (`v0.27.0`). Owner verified Block 27 Workflows on Samsung Galaxy S24 Ultra ("it works fine"). Re-verified 135/135 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.21 MB F-Droid `FDROID_CLEAN`. Merged `block-27-workflows` into `main` and tagged `v0.27.0`. Waiting for owner to say when to start Block 28 (Version 1.0). |

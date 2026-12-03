@@ -1311,4 +1311,45 @@
     <string name="online_drive_on_no_email">On · change it in Backup &amp; restore</string>
     <string name="online_drive_on_no_email_status">On · Last backup: %1$s</string>
     <string name="online_drive_off">Off · change it in Backup &amp; restore</string>
+
+    <!-- Block 27: Workflows (08 Boards 37–43, AllTools AUTOMATE) -->
+    <string name="tools_sec_automate">AUTOMATE</string>
+    <string name="wf_title">Workflows</string>
+    <string name="wf_sec_ready_made">READY-MADE</string>
+    <string name="wf_sec_yours">YOUR WORKFLOWS</string>
+    <string name="wf_yours_empty">No custom workflows yet. Tap NEW WORKFLOW below to build one.</string>
+    <string name="wf_list_hint">Tap a workflow to see or change its steps. ▶ runs it on the documents you pick.</string>
+    <string name="wf_new_btn">NEW WORKFLOW</string>
+    <string name="wf_save_copy_btn">SAVE COPY</string>
+    <string name="wf_edit_name_label">Name</string>
+    <string name="wf_edit_name_hint">e.g. Send to accountant</string>
+    <string name="wf_edit_steps_header">STEPS</string>
+    <string name="wf_edit_steps_count">%1$d of %2$d</string>
+    <string name="wf_add_step">Add a step</string>
+    <string name="wf_edit_hint">Steps run from top to bottom. Drag the grip to reorder. The result is a new document; the originals stay.</string>
+    <string name="wf_edit_builtin_note">Ready-made workflows can’t be changed directly. Tap SAVE COPY to save your own version.</string>
+    <string name="wf_delete_btn">DELETE WORKFLOW</string>
+    <string name="wf_delete_confirm_title">Delete workflow?</string>
+    <string name="wf_delete_confirm_body">“%1$s” will be removed. Your documents are not affected.</string>
+    <string name="wf_github_version_tag">GitHub version</string>
+    <string name="wf_step_menu_options">Options</string>
+    <string name="wf_step_menu_up">Move up</string>
+    <string name="wf_step_menu_down">Move down</string>
+    <string name="wf_step_menu_remove">Remove</string>
+    <string name="wf_done_btn">DONE</string>
+    <string name="wf_run_btn">RUN</string>
+    <string name="wf_no_docs_toast">Add at least one document in Docs first.</string>
+    <string name="wf_protect_options_note">Protect asks for a password each time this workflow runs. The password is never saved.</string>
+    <string name="wf_protect_pw_title">Password for Protect</string>
+    <string name="wf_protect_pw_body">Type the password to lock the finished PDF. It won’t be saved.</string>
+    <string name="wf_protect_pw_min">Use at least %1$d characters.</string>
+    <string name="wf_running_step">Step %1$d of %2$d · %3$s</string>
+    <string name="wf_running_doc">Document %1$d of %2$d</string>
+    <string name="wf_running_note">The originals stay untouched. Tap CANCEL to stop without saving.</string>
+    <string name="wf_done_title">Done</string>
+    <string name="wf_done_one">“%1$s” made 1 new document: “%2$s”, %3$s.</string>
+    <string name="wf_done_one_protected">“%1$s” made 1 new document: “%2$s”, %3$s, with a password.</string>
+    <string name="wf_done_many">“%1$s” made %2$d new documents (%3$s total):</string>
+    <string name="wf_done_originals_kept">The originals are still in Docs.</string>
+    <string name="wf_failed_title">Step %1$d couldn’t finish</string>
 </resources>
