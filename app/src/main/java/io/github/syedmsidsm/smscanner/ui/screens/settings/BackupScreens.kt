@@ -112,7 +112,6 @@ fun BackupSettingsScreen(
     // Block 26: Google Drive dialogs & auth launcher (GitHub flavor only)
     var showDriveExplainDialog by remember { mutableStateOf(false) }
     var showDriveStopDialog by remember { mutableStateOf(false) }
-    var showDriveUploadOptionsDialog by remember { mutableStateOf(false) }
     var driveBusy by remember { mutableStateOf(false) }
     val driveConnectedToast = stringResource(R.string.drive_signed_in_toast)
     val driveStoppedToast = stringResource(R.string.drive_stopped_toast)
@@ -123,8 +122,10 @@ fun BackupSettingsScreen(
     }.collectAsState(initial = emptyList())
     val activeDriveWork = driveWorkInfos.firstOrNull { !it.state.isFinished }
     val driveIsRunning = activeDriveWork?.state == WorkInfo.State.RUNNING
-    val driveIsWaiting = activeDriveWork?.state == WorkInfo.State.ENQUEUED || activeDriveWork?.state == WorkInfo.State.BLOCKED
-    val driveWaitingForWifi = driveIsWaiting && (activeDriveWork?.tags?.contains(DriveCopyWorker.TAG_WIFI_ONLY) == true)
+    val driveIsWaiting = activeDriveWork != null &&
+        (activeDriveWork.state == WorkInfo.State.ENQUEUED || activeDriveWork.state == WorkInfo.State.BLOCKED) &&
+        activeDriveWork.runAttemptCount == 0
+    val driveWaitingForWifi = driveIsWaiting && activeDriveWork.tags.contains(DriveCopyWorker.TAG_WIFI_ONLY)
 
     fun triggerDriveBackupNow() {
         scope.launch {
@@ -134,6 +135,7 @@ fun BackupSettingsScreen(
                 backupUri = null,
                 fileName = null,
                 wifiOnly = false,
+                isManual = true,
             )
             Toast.makeText(context, driveQueuedToast, Toast.LENGTH_SHORT).show()
         }
@@ -376,21 +378,37 @@ fun BackupSettingsScreen(
                 )
                 BackupDivider()
 
-                val uploadSummary = when {
-                    settings.driveWifiOnly && settings.driveKeepLast > 0 ->
-                        stringResource(R.string.drive_upload_sub_wifi_keep, settings.driveKeepLast)
-                    settings.driveWifiOnly ->
-                        stringResource(R.string.drive_upload_sub_wifi_all)
-                    settings.driveKeepLast > 0 ->
-                        stringResource(R.string.drive_upload_sub_any_keep, settings.driveKeepLast)
-                    else ->
-                        stringResource(R.string.drive_upload_sub_any_all)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Checkbox) {
+                            scope.launch { settingsRepository.setDriveUploadOptions(!settings.driveWifiOnly, 0) }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 14.dp)) {
+                        BasicText(
+                            text = stringResource(R.string.drive_upload_wifi_only),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        BasicText(
+                            text = if (settings.driveWifiOnly) {
+                                stringResource(R.string.drive_upload_wifi_only_on_sub)
+                            } else {
+                                stringResource(R.string.drive_upload_wifi_only_off_sub)
+                            },
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
+                        )
+                    }
+                    HoloCheckbox(
+                        checked = settings.driveWifiOnly,
+                        onCheckedChange = { checked ->
+                            scope.launch { settingsRepository.setDriveUploadOptions(checked, 0) }
+                        },
+                    )
                 }
-                BackupPrefRow(
-                    title = stringResource(R.string.drive_upload_title),
-                    summary = uploadSummary,
-                    onClick = { showDriveUploadOptionsDialog = true },
-                )
                 BackupDivider()
 
                 if (settings.driveCopy) {
@@ -538,75 +556,6 @@ fun BackupSettingsScreen(
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, lineHeight = 21.sp, color = c.textStrong),
             )
-        }
-    }
-
-    if (showDriveUploadOptionsDialog) {
-        var wifiOnly by remember(settings.driveWifiOnly) { mutableStateOf(settings.driveWifiOnly) }
-        var keepCount by remember(settings.driveKeepLast) { mutableIntStateOf(settings.driveKeepLast) }
-        val keepChoices = listOf(1, 3, 5, 10, 0)
-        HoloDialog(
-            title = stringResource(R.string.drive_upload_dialog_title),
-            onDismissRequest = { showDriveUploadOptionsDialog = false },
-            negativeText = if (settings.driveCopy) stringResource(R.string.drive_upload_now_btn) else stringResource(R.string.dialog_cancel),
-            onNegative = {
-                showDriveUploadOptionsDialog = false
-                if (settings.driveCopy) {
-                    scope.launch {
-                        settingsRepository.setDriveUploadOptions(wifiOnly, keepCount)
-                        triggerDriveBackupNow()
-                    }
-                }
-            },
-            positiveText = stringResource(R.string.dialog_ok),
-            onPositive = {
-                showDriveUploadOptionsDialog = false
-                scope.launch { settingsRepository.setDriveUploadOptions(wifiOnly, keepCount) }
-            },
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(role = Role.Checkbox) { wifiOnly = !wifiOnly }
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BasicText(
-                        text = stringResource(R.string.drive_upload_wifi_only),
-                        modifier = Modifier.weight(1f),
-                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.5.sp, color = c.textStrong),
-                    )
-                    HoloCheckbox(checked = wifiOnly, onCheckedChange = { wifiOnly = it })
-                }
-                BackupDivider()
-                BasicText(
-                    text = stringResource(R.string.drive_upload_keep_label),
-                    modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 4.dp),
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = c.accent),
-                )
-                for (opt in keepChoices) {
-                    val label = if (opt == 0) {
-                        stringResource(R.string.drive_keep_all)
-                    } else {
-                        stringResource(R.string.drive_keep_last_n, opt)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(role = Role.RadioButton) { keepCount = opt }
-                            .padding(horizontal = 18.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BasicText(
-                            text = label,
-                            modifier = Modifier.weight(1f),
-                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, color = c.textStrong),
-                        )
-                        HoloRadio(selected = keepCount == opt, onClick = { keepCount = opt })
-                    }
-                }
-            }
         }
     }
 

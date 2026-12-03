@@ -53,6 +53,7 @@ class DriveCopyWorker(
 
         val requestedUriStr = inputData.getString(KEY_BACKUP_URI)
         val requestedName = inputData.getString(KEY_FILE_NAME)
+        val isManual = inputData.getBoolean(KEY_MANUAL, false)
 
         val (localFile, fileName) = try {
             prepareLocalBackupFile(
@@ -70,7 +71,7 @@ class DriveCopyWorker(
                 reason = "Could not prepare backup file",
             )
             if (fails >= 3) postFailureNotification()
-            return if (runAttemptCount < 2) Result.retry() else Result.success()
+            return if (!isManual && runAttemptCount < 2) Result.retry() else Result.success()
         }
 
         return try {
@@ -78,7 +79,7 @@ class DriveCopyWorker(
                 val outcome = container.driveCopy.uploadBackupFile(
                     localFile = localFile,
                     fileName = fileName,
-                    keepLast = settings.driveKeepLast,
+                    keepLast = 0, // Keep all backups in Google Drive without pruning
                     sessionStateFile = sessionStateFile,
                 )
             ) {
@@ -109,7 +110,7 @@ class DriveCopyWorker(
                         reason = shortReason,
                     )
                     if (fails >= 3) postFailureNotification()
-                    if (outcome.retryable && runAttemptCount < 2) {
+                    if (!isManual && outcome.retryable && runAttemptCount < 2) {
                         // Keep staged file + sessionStateFile so retry resumes at exact uploaded byte!
                         Result.retry()
                     } else {
@@ -126,7 +127,7 @@ class DriveCopyWorker(
                 reason = "Upload interrupted",
             )
             if (fails >= 3) postFailureNotification()
-            if (runAttemptCount < 2) Result.retry() else Result.success()
+            if (!isManual && runAttemptCount < 2) Result.retry() else Result.success()
         }
     }
 
@@ -153,48 +154,53 @@ class DriveCopyWorker(
             }
         }
 
-        // 2. Find newest automatic backup in the user's auto-backup folder
+        // 2. Find newest automatic backup in the user's auto-backup folder (best effort; fall back to fresh backup)
         if (!autoFolderUriStr.isNullOrBlank()) {
-            val treeUri = Uri.parse(autoFolderUriStr)
-            val treeDocId = DocumentsContract.getTreeDocumentId(treeUri)
-            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeDocId)
-            var newestName: String? = null
-            var newestDocId: String? = null
-            applicationContext.contentResolver.query(
-                childrenUri,
-                arrayOf(
-                    DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                ),
-                null,
-                null,
-                null,
-            )?.use { cursor ->
-                val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                if (idCol >= 0 && nameCol >= 0) {
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getString(idCol) ?: continue
-                        val name = cursor.getString(nameCol) ?: continue
-                        if (AutoBackupWorker.AUTO_BACKUP_NAME_REGEX.matches(name)) {
-                            if (newestName == null || name > newestName!!) {
-                                newestName = name
-                                newestDocId = id
+            val fromFolder = runCatching {
+                val treeUri = Uri.parse(autoFolderUriStr)
+                val treeDocId = DocumentsContract.getTreeDocumentId(treeUri)
+                val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeDocId)
+                var newestName: String? = null
+                var newestDocId: String? = null
+                applicationContext.contentResolver.query(
+                    childrenUri,
+                    arrayOf(
+                        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                    ),
+                    null,
+                    null,
+                    null,
+                )?.use { cursor ->
+                    val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                    val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                    if (idCol >= 0 && nameCol >= 0) {
+                        while (cursor.moveToNext()) {
+                            val id = cursor.getString(idCol) ?: continue
+                            val name = cursor.getString(nameCol) ?: continue
+                            if (AutoBackupWorker.AUTO_BACKUP_NAME_REGEX.matches(name)) {
+                                if (newestName == null || name > newestName) {
+                                    newestName = name
+                                    newestDocId = id
+                                }
                             }
                         }
                     }
                 }
-            }
-            if (newestName != null && newestDocId != null) {
-                val staged = File(stagingDir, newestName!!)
-                val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, newestDocId!!)
-                applicationContext.contentResolver.openInputStream(docUri)?.use { ins ->
-                    staged.outputStream().use { out -> ins.copyTo(out) }
+                val foundName = newestName
+                val foundId = newestDocId
+                if (foundName != null && foundId != null) {
+                    val staged = File(stagingDir, foundName)
+                    val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, foundId)
+                    applicationContext.contentResolver.openInputStream(docUri)?.use { ins ->
+                        staged.outputStream().use { out -> ins.copyTo(out) }
+                    }
+                    if (staged.exists() && staged.length() > 0L) staged to foundName else null
+                } else {
+                    null
                 }
-                if (staged.exists() && staged.length() > 0L) {
-                    return staged to newestName!!
-                }
-            }
+            }.getOrNull()
+            if (fromFolder != null) return fromFolder
         }
 
         // 3. Fallback: create a fresh unencrypted automatic backup directly into staging
@@ -235,6 +241,7 @@ class DriveCopyWorker(
         const val TAG_WIFI_ONLY = "drive_wifi_only"
         private const val KEY_BACKUP_URI = "backup_uri"
         private const val KEY_FILE_NAME = "file_name"
+        private const val KEY_MANUAL = "manual"
         private const val CHANNEL_ID = "smscanner_backup"
         private const val NOTIF_ID = 1002
 
@@ -253,6 +260,7 @@ class DriveCopyWorker(
             backupUri: Uri?,
             fileName: String?,
             wifiOnly: Boolean,
+            isManual: Boolean = false,
         ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
@@ -261,6 +269,7 @@ class DriveCopyWorker(
                 .apply {
                     if (backupUri != null) putString(KEY_BACKUP_URI, backupUri.toString())
                     if (!fileName.isNullOrBlank()) putString(KEY_FILE_NAME, fileName)
+                    putBoolean(KEY_MANUAL, isManual)
                 }
                 .build()
             val req = OneTimeWorkRequestBuilder<DriveCopyWorker>()

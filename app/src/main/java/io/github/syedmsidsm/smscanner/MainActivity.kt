@@ -578,6 +578,7 @@ class MainActivity : FragmentActivity() {
                                             backupUri = null,
                                             fileName = null,
                                             wifiOnly = false,
+                                            isManual = true,
                                         )
                                         android.widget.Toast.makeText(
                                             this@MainActivity,
