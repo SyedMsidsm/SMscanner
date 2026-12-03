@@ -577,7 +577,7 @@ class MainActivity : FragmentActivity() {
                                             context = applicationContext,
                                             backupUri = null,
                                             fileName = null,
-                                            wifiOnly = state.settings.driveWifiOnly,
+                                            wifiOnly = false,
                                         )
                                         android.widget.Toast.makeText(
                                             this@MainActivity,

@@ -302,9 +302,19 @@ fun OnlineUpdatesScreen(
 
             // BACKUP section (Settings Board 8 — GitHub flavor only)
             HoloSectionHeader(title = stringResource(R.string.online_sec_backup))
+            val driveLastLabel = if (settings.driveLastAttemptAt > 0L) {
+                val dt = SimpleDateFormat("dd MMM, hh:mm a", Locale.US).format(Date(settings.driveLastAttemptAt))
+                if (settings.driveLastSuccess) "$dt (Success)" else "$dt (Failed)"
+            } else {
+                null
+            }
             val driveSummary = when {
+                settings.driveCopy && !settings.driveAccountEmail.isNullOrBlank() && driveLastLabel != null ->
+                    stringResource(R.string.online_drive_on_email_status, settings.driveAccountEmail, driveLastLabel)
                 settings.driveCopy && !settings.driveAccountEmail.isNullOrBlank() ->
                     stringResource(R.string.online_drive_on_email, settings.driveAccountEmail)
+                settings.driveCopy && driveLastLabel != null ->
+                    stringResource(R.string.online_drive_on_no_email_status, driveLastLabel)
                 settings.driveCopy ->
                     stringResource(R.string.online_drive_on_no_email)
                 else ->

@@ -29,12 +29,15 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -115,6 +118,26 @@ fun BackupSettingsScreen(
     val driveStoppedToast = stringResource(R.string.drive_stopped_toast)
     val driveQueuedToast = stringResource(R.string.drive_upload_queued)
     val driveTitleForError = stringResource(R.string.drive_copy_title)
+    val driveWorkInfos by remember(context) {
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(DriveCopyWorker.UNIQUE_UPLOAD)
+    }.collectAsState(initial = emptyList())
+    val activeDriveWork = driveWorkInfos.firstOrNull { !it.state.isFinished }
+    val driveIsRunning = activeDriveWork?.state == WorkInfo.State.RUNNING
+    val driveIsWaiting = activeDriveWork?.state == WorkInfo.State.ENQUEUED || activeDriveWork?.state == WorkInfo.State.BLOCKED
+    val driveWaitingForWifi = driveIsWaiting && (activeDriveWork?.tags?.contains(DriveCopyWorker.TAG_WIFI_ONLY) == true)
+
+    fun triggerDriveBackupNow() {
+        scope.launch {
+            settingsRepository.clearDriveCopyFailure()
+            DriveCopyWorker.enqueueUpload(
+                context = context,
+                backupUri = null,
+                fileName = null,
+                wifiOnly = false,
+            )
+            Toast.makeText(context, driveQueuedToast, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     val driveConsentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
@@ -369,6 +392,85 @@ fun BackupSettingsScreen(
                     onClick = { showDriveUploadOptionsDialog = true },
                 )
                 BackupDivider()
+
+                if (settings.driveCopy) {
+                    val driveDateText = if (settings.driveLastAttemptAt > 0L) {
+                        formatBackupDateTime(settings.driveLastAttemptAt)
+                    } else {
+                        null
+                    }
+                    val (driveStatusText, driveStatusColor) = when {
+                        driveIsRunning ->
+                            stringResource(R.string.drive_status_uploading) to c.accent
+                        driveWaitingForWifi ->
+                            stringResource(R.string.drive_status_waiting_wifi) to c.unsureWord
+                        driveIsWaiting ->
+                            stringResource(R.string.drive_status_queued) to c.unsureWord
+                        driveDateText != null && settings.driveLastSuccess -> {
+                            val text = if (settings.driveLastSizeBytes > 0L) {
+                                stringResource(
+                                    R.string.drive_status_success_size,
+                                    driveDateText,
+                                    formatBackupSize(settings.driveLastSizeBytes),
+                                )
+                            } else {
+                                stringResource(R.string.drive_status_success, driveDateText)
+                            }
+                            text to c.accent
+                        }
+                        driveDateText != null -> {
+                            val err = settings.driveLastError
+                            val text = if (!err.isNullOrBlank()) {
+                                stringResource(R.string.drive_status_failed_reason, driveDateText, err)
+                            } else {
+                                stringResource(R.string.drive_status_failed, driveDateText)
+                            }
+                            text to c.error
+                        }
+                        else ->
+                            stringResource(R.string.drive_status_never) to c.secondaryText
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !driveIsRunning, role = Role.Button) {
+                                triggerDriveBackupNow()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            BasicText(
+                                text = stringResource(R.string.drive_status_title),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            BasicText(
+                                text = driveStatusText,
+                                style = TextStyle(
+                                    fontFamily = HoloFonts.Roboto,
+                                    fontSize = 13.5.sp,
+                                    lineHeight = 18.sp,
+                                    color = driveStatusColor,
+                                ),
+                            )
+                        }
+                        BasicText(
+                            text = if (driveIsRunning) {
+                                stringResource(R.string.drive_uploading_btn)
+                            } else {
+                                stringResource(R.string.drive_backup_now_btn)
+                            },
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = if (driveIsRunning) c.secondaryText else c.accent,
+                            ),
+                        )
+                    }
+                    BackupDivider()
+                }
             }
 
             HoloSectionHeader(title = stringResource(R.string.backup_sec_restore))
@@ -452,14 +554,7 @@ fun BackupSettingsScreen(
                 if (settings.driveCopy) {
                     scope.launch {
                         settingsRepository.setDriveUploadOptions(wifiOnly, keepCount)
-                        settingsRepository.clearDriveCopyFailure()
-                        DriveCopyWorker.enqueueUpload(
-                            context = context,
-                            backupUri = null,
-                            fileName = null,
-                            wifiOnly = wifiOnly,
-                        )
-                        Toast.makeText(context, driveQueuedToast, Toast.LENGTH_SHORT).show()
+                        triggerDriveBackupNow()
                     }
                 }
             },
@@ -891,11 +986,25 @@ fun AutoBackupScreen(
         }
     }
 
-    val lastStr = if (settings.lastBackupAt > 0L) {
-        val dt = SimpleDateFormat("EEE dd MMM yyyy, HH:mm", Locale.US).format(Date(settings.lastBackupAt))
-        if (settings.lastBackupSizeBytes > 0L) "$dt · ${formatBackupSize(settings.lastBackupSizeBytes)}" else dt
-    } else {
-        stringResource(R.string.settings_backup_summary_never)
+    val autoWorkInfos by remember(context) {
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(AutoBackupWorker.UNIQUE_FORCE)
+    }.collectAsState(initial = emptyList())
+    val autoIsRunning = autoWorkInfos.any { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
+
+    val (lastStr, lastColor) = when {
+        autoIsRunning ->
+            stringResource(R.string.backup_auto_running) to c.accent
+        settings.autoBackupFailed && settings.lastBackupAt > 0L ->
+            stringResource(R.string.backup_auto_status_failed, formatBackupDateTime(settings.lastBackupAt)) to c.error
+        settings.autoBackupFailed ->
+            stringResource(R.string.backup_auto_status_failed_never) to c.error
+        settings.lastBackupAt > 0L -> {
+            val dt = formatBackupDateTime(settings.lastBackupAt)
+            val detail = if (settings.lastBackupSizeBytes > 0L) "$dt · ${formatBackupSize(settings.lastBackupSizeBytes)}" else dt
+            stringResource(R.string.backup_auto_status_success, detail) to c.accent
+        }
+        else ->
+            stringResource(R.string.settings_backup_summary_never) to c.secondaryText
     }
 
     Column(
@@ -999,7 +1108,7 @@ fun AutoBackupScreen(
                 Spacer(modifier = Modifier.height(3.dp))
                 BasicText(
                     text = lastStr,
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = lastColor),
                 )
             }
             BackupDivider()
@@ -1261,6 +1370,9 @@ private fun formatBackupTime(hour24: Int, minute: Int): String {
     val h12 = when (val h = hour24 % 12) { 0 -> 12; else -> h }
     return String.format(Locale.US, "%02d:%02d %s", h12, minute.coerceIn(0, 59), if (isPm) "PM" else "AM")
 }
+
+private fun formatBackupDateTime(atMs: Long): String =
+    SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.US).format(Date(atMs))
 
 private fun formatBackupSize(bytes: Long): String {
     if (bytes < 1024L) return "$bytes B"

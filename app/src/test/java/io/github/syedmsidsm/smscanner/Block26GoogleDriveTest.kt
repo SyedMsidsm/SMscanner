@@ -208,4 +208,37 @@ class Block26GoogleDriveTest {
             server.stop(0)
         }
     }
+
+    @Test
+    fun `403 quota and disabled API errors report clear non-retryable reasons`() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        val base = "http://127.0.0.1:${server.address.port}"
+        var errorBody = """{"error":{"errors":[{"reason":"storageQuotaExceeded"}]}}"""
+        server.createContext("/drive/v3/files") { ex ->
+            val bytes = errorBody.toByteArray()
+            ex.sendResponseHeaders(403, bytes.size.toLong())
+            ex.responseBody.use { it.write(bytes) }
+            ex.close()
+        }
+        server.start()
+        try {
+            val client = DriveRestClient(apiBaseUrl = base, uploadBaseUrl = base, requireHttps = false)
+            val quotaErr = runCatching { client.findOrCreateFolder("tok") }.exceptionOrNull()
+            assertTrue(quotaErr is io.github.syedmsidsm.smscanner.domain.drive.DriveNonRetryableException)
+            assertEquals(
+                "Google Drive storage is full",
+                io.github.syedmsidsm.smscanner.work.DriveCopyWorker.sanitizeDriveFailureReason(quotaErr?.message, retryable = false),
+            )
+
+            errorBody = """{"error":{"errors":[{"reason":"accessNotConfigured"}]}}"""
+            val apiErr = runCatching { client.findOrCreateFolder("tok") }.exceptionOrNull()
+            assertTrue(apiErr is io.github.syedmsidsm.smscanner.domain.drive.DriveNonRetryableException)
+            assertEquals(
+                "Google Drive API is disabled",
+                io.github.syedmsidsm.smscanner.work.DriveCopyWorker.sanitizeDriveFailureReason(apiErr?.message, retryable = false),
+            )
+        } finally {
+            server.stop(0)
+        }
+    }
 }

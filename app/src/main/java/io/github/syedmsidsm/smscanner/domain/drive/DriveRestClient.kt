@@ -92,7 +92,7 @@ class DriveRestClient(
         val searchConn = openConn(searchUrl, "GET", accessToken)
         try {
             val code = searchConn.responseCode
-            if (code == 401 || code == 403) throw DriveUnauthorizedException("Drive authorization expired ($code)")
+            if (code == 401 || code == 403) throwForAuthOrQuota(searchConn, code)
             if (code !in 200..299) throw IOException("Drive folder lookup failed ($code)")
             val body = searchConn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             val files = json.parseToJsonElement(body).jsonObject["files"]?.jsonArray
@@ -111,7 +111,7 @@ class DriveRestClient(
             createConn.doOutput = true
             createConn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
             val code = createConn.responseCode
-            if (code == 401 || code == 403) throw DriveUnauthorizedException("Drive authorization expired ($code)")
+            if (code == 401 || code == 403) throwForAuthOrQuota(createConn, code)
             if (code !in 200..299) throw IOException("Could not create SMscanner folder ($code)")
             val body = createConn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             return json.parseToJsonElement(body).jsonObject["id"]?.jsonPrimitive?.content
@@ -199,7 +199,7 @@ class DriveRestClient(
                             onProgress(offset.coerceAtMost(totalBytes), totalBytes)
                         }
                         code == 401 || code == 403 -> {
-                            throw DriveUnauthorizedException("Drive authorization expired ($code)")
+                            throwForAuthOrQuota(conn, code)
                         }
                         code == 404 || code == 410 -> {
                             // Session expired on server; clear saved session so next retry starts fresh
@@ -306,7 +306,7 @@ class DriveRestClient(
             conn.doOutput = true
             conn.outputStream.use { it.write(meta.toByteArray(Charsets.UTF_8)) }
             val code = conn.responseCode
-            if (code == 401 || code == 403) throw DriveUnauthorizedException("Drive authorization expired ($code)")
+            if (code == 401 || code == 403) throwForAuthOrQuota(conn, code)
             if (code !in 200..299) throw IOException("Could not start Drive upload ($code)")
             val location = conn.getHeaderField("Location")
                 ?.takeIf { it.isNotBlank() }
@@ -353,6 +353,23 @@ class DriveRestClient(
         } finally {
             conn.disconnect()
         }
+    }
+
+    private fun throwForAuthOrQuota(conn: HttpURLConnection, code: Int): Nothing {
+        val errBody = runCatching {
+            conn.errorStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+        }.getOrNull().orEmpty()
+        if (code == 403) {
+            if (errBody.contains("storageQuotaExceeded", ignoreCase = true)) {
+                throw DriveNonRetryableException("Google Drive storage is full")
+            }
+            if (errBody.contains("accessNotConfigured", ignoreCase = true) ||
+                errBody.contains("has not been used in project", ignoreCase = true)
+            ) {
+                throw DriveNonRetryableException("Google Drive API is disabled")
+            }
+        }
+        throw DriveUnauthorizedException("Drive authorization expired ($code)")
     }
 
     private fun openConn(
@@ -412,3 +429,4 @@ class DriveRestClient(
 }
 
 class DriveUnauthorizedException(message: String) : IOException(message)
+class DriveNonRetryableException(message: String) : IOException(message)

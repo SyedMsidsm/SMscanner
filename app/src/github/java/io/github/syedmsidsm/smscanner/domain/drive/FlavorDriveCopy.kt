@@ -98,6 +98,8 @@ class FlavorDriveCopy(context: Context) : DriveCopy {
             )
         } catch (_: DriveUnauthorizedException) {
             DriveUploadOutcome.NeedsSignIn
+        } catch (e: DriveNonRetryableException) {
+            DriveUploadOutcome.Failed(e.message ?: "Google Drive upload failed.", retryable = false)
         } catch (e: IOException) {
             DriveUploadOutcome.Failed(e.message ?: "Network error during Google Drive upload.", retryable = true)
         } catch (t: Throwable) {

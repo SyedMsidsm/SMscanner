@@ -65,7 +65,10 @@ class DriveCopyWorker(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            val fails = container.settingsRepository.recordDriveUploadFailure()
+            val fails = container.settingsRepository.recordDriveUploadFailure(
+                atMs = System.currentTimeMillis(),
+                reason = "Could not prepare backup file",
+            )
             if (fails >= 3) postFailureNotification()
             return if (runAttemptCount < 2) Result.retry() else Result.success()
         }
@@ -80,20 +83,31 @@ class DriveCopyWorker(
                 )
             ) {
                 is DriveUploadOutcome.Uploaded -> {
-                    container.settingsRepository.recordDriveUploadSuccess(System.currentTimeMillis())
+                    container.settingsRepository.recordDriveUploadSuccess(
+                        atMs = System.currentTimeMillis(),
+                        sizeBytes = outcome.bytesUploaded,
+                    )
                     localFile.delete()
                     sessionStateFile.delete()
                     Result.success()
                 }
                 DriveUploadOutcome.NeedsSignIn -> {
-                    container.settingsRepository.recordDriveUploadFailure(forceShowBanner = true)
+                    container.settingsRepository.recordDriveUploadFailure(
+                        atMs = System.currentTimeMillis(),
+                        reason = "Sign in to Google again",
+                        forceShowBanner = true,
+                    )
                     postFailureNotification()
                     localFile.delete()
                     sessionStateFile.delete()
                     Result.success()
                 }
                 is DriveUploadOutcome.Failed -> {
-                    val fails = container.settingsRepository.recordDriveUploadFailure()
+                    val shortReason = sanitizeDriveFailureReason(outcome.message, outcome.retryable)
+                    val fails = container.settingsRepository.recordDriveUploadFailure(
+                        atMs = System.currentTimeMillis(),
+                        reason = shortReason,
+                    )
                     if (fails >= 3) postFailureNotification()
                     if (outcome.retryable && runAttemptCount < 2) {
                         // Keep staged file + sessionStateFile so retry resumes at exact uploaded byte!
@@ -107,7 +121,10 @@ class DriveCopyWorker(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            val fails = container.settingsRepository.recordDriveUploadFailure()
+            val fails = container.settingsRepository.recordDriveUploadFailure(
+                atMs = System.currentTimeMillis(),
+                reason = "Upload interrupted",
+            )
             if (fails >= 3) postFailureNotification()
             if (runAttemptCount < 2) Result.retry() else Result.success()
         }
@@ -214,11 +231,22 @@ class DriveCopyWorker(
     }
 
     companion object {
-        private const val UNIQUE_UPLOAD = "smscanner_drive_copy_upload"
+        const val UNIQUE_UPLOAD = "smscanner_drive_copy_upload"
+        const val TAG_WIFI_ONLY = "drive_wifi_only"
         private const val KEY_BACKUP_URI = "backup_uri"
         private const val KEY_FILE_NAME = "file_name"
         private const val CHANNEL_ID = "smscanner_backup"
         private const val NOTIF_ID = 1002
+
+        internal fun sanitizeDriveFailureReason(raw: String?, retryable: Boolean): String {
+            val msg = raw.orEmpty()
+            return when {
+                msg.contains("storage is full", ignoreCase = true) -> "Google Drive storage is full"
+                msg.contains("API is disabled", ignoreCase = true) -> "Google Drive API is disabled"
+                retryable -> "Connection problem"
+                else -> "Upload failed"
+            }
+        }
 
         fun enqueueUpload(
             context: Context,
@@ -238,6 +266,7 @@ class DriveCopyWorker(
             val req = OneTimeWorkRequestBuilder<DriveCopyWorker>()
                 .setConstraints(constraints)
                 .setInputData(data)
+                .apply { if (wifiOnly) addTag(TAG_WIFI_ONLY) }
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
                 .build()
             WorkManager.getInstance(context.applicationContext)

@@ -67,6 +67,10 @@ data class AppSettings(
     val driveFailedCount: Int = 0,
     val driveCopyFailed: Boolean = false,
     val driveLastUploadedAt: Long = 0L,
+    val driveLastAttemptAt: Long = 0L,
+    val driveLastSuccess: Boolean = false,
+    val driveLastSizeBytes: Long = 0L,
+    val driveLastError: String? = null,
     // App lock
     val lockOn: Boolean = false,
     val fingerprint: Boolean = true,

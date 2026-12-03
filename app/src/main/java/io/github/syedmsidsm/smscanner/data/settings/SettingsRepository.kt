@@ -70,6 +70,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             driveFailedCount = prefs[Keys.DRIVE_FAILED_COUNT] ?: 0,
             driveCopyFailed = prefs[Keys.DRIVE_COPY_FAILED] ?: false,
             driveLastUploadedAt = prefs[Keys.DRIVE_LAST_UPLOADED_AT] ?: 0L,
+            driveLastAttemptAt = prefs[Keys.DRIVE_LAST_ATTEMPT_AT] ?: (prefs[Keys.DRIVE_LAST_UPLOADED_AT] ?: 0L),
+            driveLastSuccess = prefs[Keys.DRIVE_LAST_SUCCESS] ?: ((prefs[Keys.DRIVE_LAST_UPLOADED_AT] ?: 0L) > 0L),
+            driveLastSizeBytes = prefs[Keys.DRIVE_LAST_SIZE] ?: 0L,
+            driveLastError = prefs[Keys.DRIVE_LAST_ERROR],
             lockOn = prefs[Keys.LOCK_ON] ?: defaults.lockOn,
             fingerprint = prefs[Keys.FINGERPRINT] ?: defaults.fingerprint,
             relockAfter = enumOrDefault(prefs[Keys.RELOCK_AFTER], defaults.relockAfter),
@@ -240,6 +244,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             prefs.remove(Keys.DRIVE_ACCOUNT_EMAIL)
             prefs[Keys.DRIVE_FAILED_COUNT] = 0
             prefs[Keys.DRIVE_COPY_FAILED] = false
+            prefs.remove(Keys.DRIVE_LAST_ATTEMPT_AT)
+            prefs.remove(Keys.DRIVE_LAST_SUCCESS)
+            prefs.remove(Keys.DRIVE_LAST_SIZE)
+            prefs.remove(Keys.DRIVE_LAST_ERROR)
         }
     }
 
@@ -250,19 +258,35 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    suspend fun recordDriveUploadSuccess(atMs: Long) {
+    suspend fun recordDriveUploadSuccess(atMs: Long, sizeBytes: Long = 0L) {
         dataStore.edit { prefs ->
             prefs[Keys.DRIVE_LAST_UPLOADED_AT] = atMs
+            prefs[Keys.DRIVE_LAST_ATTEMPT_AT] = atMs
+            prefs[Keys.DRIVE_LAST_SUCCESS] = true
+            prefs[Keys.DRIVE_LAST_SIZE] = sizeBytes.coerceAtLeast(0L)
+            prefs.remove(Keys.DRIVE_LAST_ERROR)
             prefs[Keys.DRIVE_FAILED_COUNT] = 0
             prefs[Keys.DRIVE_COPY_FAILED] = false
         }
     }
 
-    suspend fun recordDriveUploadFailure(forceShowBanner: Boolean = false): Int {
+    suspend fun recordDriveUploadFailure(
+        atMs: Long = System.currentTimeMillis(),
+        reason: String? = null,
+        forceShowBanner: Boolean = false,
+    ): Int {
         var nextCount = 0
         dataStore.edit { prefs ->
             nextCount = (prefs[Keys.DRIVE_FAILED_COUNT] ?: 0) + 1
             prefs[Keys.DRIVE_FAILED_COUNT] = nextCount
+            prefs[Keys.DRIVE_LAST_ATTEMPT_AT] = atMs
+            prefs[Keys.DRIVE_LAST_SUCCESS] = false
+            val cleanReason = reason?.trim()?.take(80)
+            if (cleanReason.isNullOrBlank()) {
+                prefs.remove(Keys.DRIVE_LAST_ERROR)
+            } else {
+                prefs[Keys.DRIVE_LAST_ERROR] = cleanReason
+            }
             if (forceShowBanner || nextCount >= 3) {
                 prefs[Keys.DRIVE_COPY_FAILED] = true
             }
@@ -371,6 +395,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val DRIVE_FAILED_COUNT = intPreferencesKey("driveFailedCount")
         val DRIVE_COPY_FAILED = booleanPreferencesKey("driveCopyFailed")
         val DRIVE_LAST_UPLOADED_AT = longPreferencesKey("driveLastUploadedAt")
+        val DRIVE_LAST_ATTEMPT_AT = longPreferencesKey("driveLastAttemptAt")
+        val DRIVE_LAST_SUCCESS = booleanPreferencesKey("driveLastSuccess")
+        val DRIVE_LAST_SIZE = longPreferencesKey("driveLastSize")
+        val DRIVE_LAST_ERROR = stringPreferencesKey("driveLastError")
         val LOCK_ON = booleanPreferencesKey("lockOn")
         val FINGERPRINT = booleanPreferencesKey("fingerprint")
         val RELOCK_AFTER = stringPreferencesKey("relockAfter")
