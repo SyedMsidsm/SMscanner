@@ -163,6 +163,126 @@ object EditToolsRunner {
         )
     }
 
+    /**
+     * Saves an encrypted (password-protected) PDF to `Documents/SMscanner`, registers it in SMscanner's
+     * Docs list (with a locked-PDF cover thumbnail so it appears right at the top of Docs without needing
+     * decryption), and prepares a read-only `FileProvider` share URI.
+     */
+    suspend fun finalizeProtectedPdf(
+        context: Context,
+        container: AppContainer,
+        tempPdf: File,
+        sourceName: String,
+        pageCount: Int = 1,
+        suffix: String = "protected",
+    ): EditToolResult = withContext(Dispatchers.IO) {
+        val base = SafePaths.sanitizeFileName(IncomingFileValidator.stripExtension(sourceName)).ifBlank { "Document" }
+        val docName = "$base ($suffix)"
+        val fileName = "$docName.pdf"
+        val (savedLabel, _) = PdfPageExtractor.saveToDocumentsFolder(
+            context = context,
+            srcFile = tempPdf,
+            baseName = docName,
+            extension = "pdf",
+            mimeType = "application/pdf",
+        )
+
+        val registeredDocId = runCatching {
+            registerProtectedPdfInDocs(container, tempPdf, docName, pageCount)
+        }.getOrNull()
+
+        val shareCopy = container.fileStore.copyToShareCache(tempPdf, fileName)
+        val shareUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", shareCopy)
+        EditToolResult(
+            outputName = fileName,
+            outputFile = shareCopy,
+            savedDisplayPath = savedLabel,
+            shareUri = shareUri,
+            sizeBytes = tempPdf.length(),
+            docId = registeredDocId,
+        )
+    }
+
+    private suspend fun registerProtectedPdfInDocs(
+        container: AppContainer,
+        encryptedPdf: File,
+        docName: String,
+        pageCount: Int,
+    ): String {
+        val docId = UUID.randomUUID().toString().lowercase()
+        val pageId = UUID.randomUUID().toString().lowercase()
+        val now = System.currentTimeMillis()
+        val docDir = container.fileStore.docDir(docId)
+        val storedExport = SafePaths.child(docDir, "export.pdf")
+        encryptedPdf.copyTo(storedExport, overwrite = true)
+        val mainPdf = container.fileStore.pdfFile(docId)
+        mainPdf.parentFile?.mkdirs()
+        encryptedPdf.copyTo(mainPdf, overwrite = true)
+
+        val thumbRel = container.fileStore.thumbRelPath(docId, pageId)
+        val renderedRel = container.fileStore.renderedRelPath(docId, pageId)
+        val srcRel = container.fileStore.srcRelPath(docId, pageId)
+        val thumbFile = container.fileStore.resolve(thumbRel)
+        val renderedFile = container.fileStore.resolve(renderedRel)
+        thumbFile.parentFile?.mkdirs()
+        renderedFile.parentFile?.mkdirs()
+
+        // Render a crisp locked-PDF cover thumbnail (matching Board 33 Unlock's locked document tile)
+        val bmp = Bitmap.createBitmap(420, 560, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(bmp)
+            canvas.drawColor(Color.rgb(34, 34, 34))
+            val bodyPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.rgb(51, 214, 155)
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = 14f
+                strokeCap = android.graphics.Paint.Cap.ROUND
+                strokeJoin = android.graphics.Paint.Join.ROUND
+            }
+            canvas.drawRoundRect(130f, 260f, 290f, 385f, 12f, 12f, bodyPaint)
+            canvas.drawArc(160f, 175f, 260f, 275f, 180f, 180f, false, bodyPaint)
+            canvas.drawLine(160f, 225f, 160f, 260f, bodyPaint)
+            canvas.drawLine(260f, 225f, 260f, 260f, bodyPaint)
+            canvas.drawLine(210f, 305f, 210f, 342f, bodyPaint)
+            java.io.FileOutputStream(thumbFile).use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            thumbFile.copyTo(renderedFile, overwrite = true)
+        } finally {
+            bmp.recycle()
+        }
+
+        val searchRowId = container.database.documentDao().nextSearchRowId()
+        val docEntity = io.github.syedmsidsm.smscanner.data.db.DocumentEntity(
+            id = docId,
+            searchRowId = searchRowId,
+            name = docName,
+            kind = "EXPORT_FILE",
+            createdAt = now,
+            updatedAt = now,
+            pageCount = pageCount.coerceAtLeast(1),
+            coverPageId = pageId,
+            pageSize = "A4",
+            pdfBuiltAt = now,
+            sourceName = "application/pdf|pdf|protected",
+        )
+        val pageEntity = io.github.syedmsidsm.smscanner.data.db.PageEntity(
+            id = pageId,
+            documentId = docId,
+            position = 0,
+            sourcePath = srcRel,
+            renderedPath = renderedRel,
+            thumbPath = thumbRel,
+            widthPx = 420,
+            heightPx = 560,
+            ocrText = null,
+            ocrStatus = "NONE",
+            createdAt = now,
+        )
+        container.database.documentDao().upsert(docEntity)
+        container.database.pageDao().insertAll(listOf(pageEntity))
+        container.documentRepository.rebuildSearchIndex(docId)
+        return docId
+    }
+
     fun tempWorkPdf(context: Context, prefix: String): File {
         val dir = File(context.cacheDir, "edit_tools_tmp").apply { mkdirs() }
         return File(dir, "${prefix}_${UUID.randomUUID()}.pdf")

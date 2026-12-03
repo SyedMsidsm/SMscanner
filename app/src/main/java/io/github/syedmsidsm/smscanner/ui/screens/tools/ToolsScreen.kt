@@ -116,6 +116,9 @@ private enum class ActiveToolFlow {
     OPTIMIZE_SOURCE_DIALOG,
     OPTIMIZE_PICK_DOC,
     OPTIMIZE_WORK,
+    SECURITY_SOURCE_DIALOG,
+    SECURITY_PICK_DOC,
+    SECURITY_WORK,
 }
 
 /**
@@ -191,6 +194,51 @@ fun ToolsScreen(
     var repairDisplayName by remember { mutableStateOf("") }
     var repairSizeBytes by remember { mutableStateOf(0L) }
     var repairFailedOpen by remember { mutableStateOf(true) }
+
+    // Block 25 Security tools state (Sign, Protect, Unlock, Redact, Compare)
+    var activeSecKind by remember { mutableStateOf<io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind?>(null) }
+    var secSource by remember { mutableStateOf<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource?>(null) }
+    var secCompareSecondSource by remember { mutableStateOf<io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource?>(null) }
+    var secPickingSecondForCompare by remember { mutableStateOf(false) }
+    var unlockStagedFile by remember { mutableStateOf<File?>(null) }
+    var unlockDisplayName by remember { mutableStateOf("") }
+
+    // Raw PDF picker for Unlock PDF: accepts password-protected PDFs without rejecting them on pick
+    val unlockRawPdfPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val staged = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                var name = "Document.pdf"
+                runCatching {
+                    context.contentResolver.query(uri, null, null, null, null)?.use { c ->
+                        if (c.moveToFirst()) {
+                            val idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                            if (idx >= 0) name = c.getString(idx) ?: name
+                        }
+                    }
+                }
+                phoneStagingDir.mkdirs()
+                val dst = File(phoneStagingDir, "unlock_${UUID.randomUUID()}.pdf")
+                val copied = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { ins ->
+                        dst.outputStream().use { out -> ins.copyTo(out) }
+                    }
+                    dst.exists() && dst.length() > 0L
+                }.getOrDefault(false)
+                if (!copied) null else dst to name
+            }
+            if (staged != null) {
+                unlockStagedFile = staged.first
+                unlockDisplayName = staged.second
+                activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK
+                flow = ActiveToolFlow.SECURITY_WORK
+            } else {
+                mergeErrorMsg = "Could not read that PDF."
+            }
+        }
+    }
 
     // Raw PDF picker for Repair PDF: copies even broken/corrupted PDFs without failing pre-validation
     val repairRawPdfPicker = rememberLauncherForActivityResult(
@@ -285,7 +333,28 @@ fun ToolsScreen(
                     val cfKind = activeConvertFromKind
                     val editKind = activeEditTool
                     val optKind = activeOptKind
-                    if (optKind != null) {
+                    val secKind = activeSecKind
+                    if (secKind != null) {
+                        val src = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                            pdfFile = probe.pdf.unlockedFile,
+                            displayName = probe.pdf.displayName,
+                            pageCount = probe.pdf.pageCount,
+                        )
+                        if (secKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.COMPARE) {
+                            if (!secPickingSecondForCompare) {
+                                secSource = src
+                                secPickingSecondForCompare = true
+                                flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+                            } else {
+                                secCompareSecondSource = src
+                                secPickingSecondForCompare = false
+                                flow = ActiveToolFlow.SECURITY_WORK
+                            }
+                        } else {
+                            secSource = src
+                            flow = ActiveToolFlow.SECURITY_WORK
+                        }
+                    } else if (optKind != null) {
                         optSource = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
                             pdfFile = probe.pdf.unlockedFile,
                             displayName = probe.pdf.displayName,
@@ -584,9 +653,64 @@ fun ToolsScreen(
                 activeOrgTool = null
                 activeConvertFromKind = null
                 activeEditTool = null
+                activeSecKind = null
                 activeOptKind = io.github.syedmsidsm.smscanner.ui.screens.optimize.Block24OptimizeKind.MAKE_SEARCHABLE
                 optSource = null
                 flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.SIGN -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = null
+                activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.SIGN
+                secSource = null
+                secPickingSecondForCompare = false
+                flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.PROTECT -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = null
+                activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.PROTECT
+                secSource = null
+                secPickingSecondForCompare = false
+                flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.UNLOCK -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = null
+                activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK
+                val hasProtectedDocs = allDocs.any { it.sourceName.orEmpty().endsWith("|protected") }
+                if (hasProtectedDocs) {
+                    flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+                } else {
+                    unlockRawPdfPicker.launch(arrayOf("application/pdf"))
+                }
+            }
+            ToolCatalog.ToolId.REDACT -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = null
+                activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.REDACT
+                secSource = null
+                secPickingSecondForCompare = false
+                flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+            }
+            ToolCatalog.ToolId.COMPARE -> {
+                activeOrgTool = null
+                activeConvertFromKind = null
+                activeEditTool = null
+                activeOptKind = null
+                activeSecKind = io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.COMPARE
+                secSource = null
+                secCompareSecondSource = null
+                secPickingSecondForCompare = false
+                flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
             }
             ToolCatalog.ToolId.TRANSLATE -> {
                 pickedDocIds = emptyList()
@@ -892,6 +1016,138 @@ fun ToolsScreen(
                             onChangeSource = { flow = ActiveToolFlow.OPTIMIZE_SOURCE_DIALOG },
                             onBack = closeOpt,
                             onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                null -> Unit
+            }
+        }
+        ActiveToolFlow.SECURITY_PICK_DOC -> {
+            val isUnlockPick = activeSecKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK
+            val pdfEligibleDocs = remember(allDocs, isUnlockPick) {
+                if (isUnlockPick) {
+                    allDocs.filter { it.sourceName.orEmpty().endsWith("|protected") }
+                } else {
+                    allDocs.filter { it.kind != "EXPORT_FILE" }
+                }
+            }
+            ToolPickDocsScreen(
+                docs = pdfEligibleDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = emptyList(),
+                minSelection = 1,
+                singlePick = true,
+                onToggleDoc = { docId ->
+                    val doc = pdfEligibleDocs.firstOrNull { it.id == docId }
+                    if (doc != null) {
+                        if (isUnlockPick) {
+                            val pdfFile = container.fileStore.pdfFile(doc.id).takeIf { it.exists() }
+                                ?: io.github.syedmsidsm.smscanner.data.files.SafePaths.child(container.fileStore.docDir(doc.id), "export.pdf")
+                            if (pdfFile.exists()) {
+                                unlockStagedFile = pdfFile
+                                unlockDisplayName = "${doc.name}.pdf"
+                                flow = ActiveToolFlow.SECURITY_WORK
+                            }
+                            return@ToolPickDocsScreen
+                        }
+                        val picked = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.SmscannerDoc(
+                            docId = doc.id,
+                            displayName = doc.name,
+                            pageCount = doc.pageCount.coerceAtLeast(1),
+                        )
+                        if (activeSecKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.COMPARE) {
+                            if (!secPickingSecondForCompare) {
+                                secSource = picked
+                                secPickingSecondForCompare = true
+                                flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+                            } else {
+                                secCompareSecondSource = picked
+                                secPickingSecondForCompare = false
+                                flow = ActiveToolFlow.SECURITY_WORK
+                            }
+                        } else {
+                            secSource = picked
+                            flow = ActiveToolFlow.SECURITY_WORK
+                        }
+                    }
+                },
+                onCancel = { flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG },
+                onNext = {},
+            )
+            return
+        }
+        ActiveToolFlow.SECURITY_WORK -> {
+            val secKind = activeSecKind
+            val closeSec = {
+                activeSecKind = null
+                secSource = null
+                secCompareSecondSource = null
+                secPickingSecondForCompare = false
+                unlockStagedFile = null
+                flow = ActiveToolFlow.NONE
+            }
+            when (secKind) {
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.SIGN -> {
+                    val src = secSource
+                    if (src != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.security.SignPdfToolScreen(
+                            source = src,
+                            container = container,
+                            onBack = closeSec,
+                            onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.PROTECT -> {
+                    val src = secSource
+                    if (src != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.security.ProtectPdfScreen(
+                            source = src,
+                            container = container,
+                            onChangeSource = { flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG },
+                            onBack = closeSec,
+                        )
+                        return
+                    }
+                }
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK -> {
+                    val f = unlockStagedFile
+                    if (f != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.security.UnlockPdfScreen(
+                            stagedFile = f,
+                            displayName = unlockDisplayName,
+                            container = container,
+                            onChangeFile = { unlockRawPdfPicker.launch(arrayOf("application/pdf")) },
+                            onBack = closeSec,
+                            onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.REDACT -> {
+                    val src = secSource
+                    if (src != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.security.RedactPdfScreen(
+                            source = src,
+                            container = container,
+                            onBack = closeSec,
+                            onOpenDocument = onOpenDocument,
+                        )
+                        return
+                    }
+                }
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.COMPARE -> {
+                    val first = secSource
+                    val second = secCompareSecondSource
+                    if (first != null && second != null) {
+                        io.github.syedmsidsm.smscanner.ui.screens.security.CompareDocsScreen(
+                            leftSource = first,
+                            rightSource = second,
+                            container = container,
+                            onBack = closeSec,
                         )
                         return
                     }
@@ -1692,6 +1948,7 @@ fun ToolsScreen(
                     activeConvertFromKind = null
                     activeEditTool = null
                     activeOptKind = null
+                    activeSecKind = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
@@ -1719,6 +1976,7 @@ fun ToolsScreen(
                     activeOrgTool = null
                     activeEditTool = null
                     activeOptKind = null
+                    activeSecKind = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
                 },
@@ -1753,6 +2011,7 @@ fun ToolsScreen(
                     activeOrgTool = null
                     activeConvertFromKind = null
                     activeOptKind = null
+                    activeSecKind = null
                     flow = ActiveToolFlow.NONE
                     if (editKind == io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK) {
                         editToolMultiPdfPicker.launch(arrayOf("application/pdf"))
@@ -1781,8 +2040,45 @@ fun ToolsScreen(
                     activeOrgTool = null
                     activeConvertFromKind = null
                     activeEditTool = null
+                    activeSecKind = null
                     flow = ActiveToolFlow.NONE
                     singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                },
+            )
+        }
+
+        if (flow == ActiveToolFlow.SECURITY_SOURCE_DIALOG) {
+            val secTitle = when (activeSecKind) {
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.SIGN -> stringResource(R.string.sec_sign_title)
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.PROTECT -> stringResource(R.string.sec_protect_title)
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK -> stringResource(R.string.sec_unlock_title)
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.REDACT -> stringResource(R.string.sec_redact_title)
+                io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.COMPARE -> if (!secPickingSecondForCompare) {
+                    stringResource(R.string.sec_compare_pick_first)
+                } else {
+                    stringResource(R.string.sec_compare_pick_second)
+                }
+                null -> stringResource(R.string.tools_title)
+            }
+            ToolSourceDialog(
+                title = secTitle,
+                onDismiss = {
+                    activeSecKind = null
+                    secPickingSecondForCompare = false
+                    flow = ActiveToolFlow.NONE
+                },
+                onPickSmscanner = { flow = ActiveToolFlow.SECURITY_PICK_DOC },
+                onPickPhonePdfs = {
+                    activeOrgTool = null
+                    activeConvertFromKind = null
+                    activeEditTool = null
+                    activeOptKind = null
+                    flow = ActiveToolFlow.NONE
+                    if (activeSecKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.UNLOCK) {
+                        unlockRawPdfPicker.launch(arrayOf("application/pdf"))
+                    } else {
+                        singlePhonePdfPicker.launch(arrayOf("application/pdf"))
+                    }
                 },
             )
         }
@@ -1826,7 +2122,27 @@ fun ToolsScreen(
                                 pendingLockedPdf = null
                                 pendingLockPassword = ""
                                 pendingLockError = false
-                                if (activeOptKind != null) {
+                                if (activeSecKind != null) {
+                                    val src = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
+                                        pdfFile = res.pdf.unlockedFile,
+                                        displayName = res.pdf.displayName,
+                                        pageCount = res.pdf.pageCount,
+                                    )
+                                    if (activeSecKind == io.github.syedmsidsm.smscanner.ui.screens.security.Block25SecurityKind.COMPARE) {
+                                        if (!secPickingSecondForCompare) {
+                                            secSource = src
+                                            secPickingSecondForCompare = true
+                                            flow = ActiveToolFlow.SECURITY_SOURCE_DIALOG
+                                        } else {
+                                            secCompareSecondSource = src
+                                            secPickingSecondForCompare = false
+                                            flow = ActiveToolFlow.SECURITY_WORK
+                                        }
+                                    } else {
+                                        secSource = src
+                                        flow = ActiveToolFlow.SECURITY_WORK
+                                    }
+                                } else if (activeOptKind != null) {
                                     optSource = io.github.syedmsidsm.smscanner.domain.edittools.EditToolSource.PhonePdf(
                                         pdfFile = res.pdf.unlockedFile,
                                         displayName = res.pdf.displayName,
@@ -2505,9 +2821,19 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
         ToolCatalog.ToolId.COMPRESS ->
             "M12 3 V9 M9 6 L12 9 L15 6 M12 21 V15 M9 18 L12 15 L15 18 M4.5 12 H19.5"
         ToolCatalog.ToolId.REPAIR ->
-            "M15 4.2 A5 5 0 0 0 10.4 10.6 L4 17 L7 20 L13.4 13.6 A5 5 0 0 0 19.8 9 L17 11.8 L14.4 11.6 L14.2 9 Z"
+            "M15.6 4.0 L14.2 7.6 L16.4 9.8 L20.0 8.4 Q19.6 12.8 13.8 13.4 L7.0 20.2 L3.8 17.0 L10.6 10.2 Q11.2 4.4 15.6 4.0 Z"
         ToolCatalog.ToolId.MAKE_SEARCHABLE ->
-            "M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11 M11.4 15 A3.6 3.6 0 1 0 18.6 15 A3.6 3.6 0 1 0 11.4 15 M17.6 17.6 L21 21"
+            "M13 3 H5 V21 H10 M13 3 L17 7 V9.5 M8 8 H12 M8 11 H11 M17.6 17.6 L21 21"
+        ToolCatalog.ToolId.SIGN ->
+            "M3 17 C6 17 6.5 9 9 9 C11.5 9 9.5 17 12.5 17 C14.5 17 14.5 13.5 16.5 13.5 C18 13.5 17.5 16 21 16 M3 20.5 H21"
+        ToolCatalog.ToolId.PROTECT ->
+            "M5 10.5 H19 V21 H5 Z M8 10.5 V7.5 C8 4.4 16 4.4 16 7.5 V10.5 M12 14.5 V17"
+        ToolCatalog.ToolId.UNLOCK ->
+            "M5 10.5 H19 V21 H5 Z M8 10.5 V7.5 C8 4.6 14.2 3.8 15.8 5.8 M12 14.5 V17"
+        ToolCatalog.ToolId.REDACT ->
+            "M6 3 H14 L19 8 V21 H6 Z M14 3 V8 H19 M8.5 12 H16.5 M8.5 16.5 H13.5"
+        ToolCatalog.ToolId.COMPARE ->
+            "M3 5 H10 V19 H3 Z M14 5 H21 V19 H14 Z M5.5 9 H7.5 M16.5 9 H18.5 M5.5 12.5 H7.5 M16.5 12.5 H18.5"
         ToolCatalog.ToolId.TRANSLATE ->
             "M3 5.5 H12 M7.5 3.5 V5.5 M5 5.5 C5.5 9 8 11.5 11.5 12.5 M10 5.5 C9.5 9 7 11.5 3.5 12.5 M13 20.5 L16.75 11 L20.5 20.5 M14.4 17 H19.1"
         else -> ""
@@ -2531,6 +2857,14 @@ private fun ToolGlyph(toolId: ToolCatalog.ToolId, modifier: Modifier = Modifier)
                     join = androidx.compose.ui.graphics.StrokeJoin.Round,
                 ),
             )
+            if (toolId == ToolCatalog.ToolId.MAKE_SEARCHABLE) {
+                drawCircle(
+                    color = ToolsGreen,
+                    radius = 3.6f,
+                    center = Offset(15f, 15f),
+                    style = Stroke(width = strokePx),
+                )
+            }
         }
     }
 }
@@ -2543,6 +2877,7 @@ private fun sectionHeaderText(section: ToolCatalog.ToolSection): String = when (
     ToolCatalog.ToolSection.ORGANIZE -> stringResource(R.string.tools_sec_organize)
     ToolCatalog.ToolSection.EDIT -> stringResource(R.string.tools_sec_edit)
     ToolCatalog.ToolSection.OPTIMIZE -> stringResource(R.string.tools_sec_optimize)
+    ToolCatalog.ToolSection.SECURITY -> stringResource(R.string.tools_sec_security)
     ToolCatalog.ToolSection.MORE -> stringResource(R.string.tools_sec_more)
     else -> section.name
 }

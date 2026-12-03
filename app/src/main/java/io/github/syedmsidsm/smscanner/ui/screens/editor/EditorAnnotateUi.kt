@@ -447,7 +447,7 @@ private fun AnnotModeTab(
 }
 
 @Composable
-private fun HueGradientColorBar(
+internal fun HueGradientColorBar(
     selectedColorArgb: Long,
     isHighlighter: Boolean,
     onColorChange: (Long) -> Unit,

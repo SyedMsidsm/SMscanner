@@ -53,6 +53,11 @@ object ToolCatalog {
         COMPRESS,
         REPAIR,
         MAKE_SEARCHABLE,
+        SIGN,
+        PROTECT,
+        UNLOCK,
+        REDACT,
+        COMPARE,
         TRANSLATE,
     }
 
@@ -284,6 +289,41 @@ object ToolCatalog {
             name = "Make searchable",
             sectionLabel = "Optimize",
             keywords = listOf("searchable", "ocr", "text", "invisible", "find", "copy", "scan", "optimize", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.SIGN,
+            section = ToolSection.SECURITY,
+            name = "Sign",
+            sectionLabel = "Security",
+            keywords = listOf("sign", "signature", "autograph", "initials", "approve", "security", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.PROTECT,
+            section = ToolSection.SECURITY,
+            name = "Protect",
+            sectionLabel = "Security",
+            keywords = listOf("protect", "password", "lock", "encrypt", "aes", "secure", "private", "security", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.UNLOCK,
+            section = ToolSection.SECURITY,
+            name = "Unlock",
+            sectionLabel = "Security",
+            keywords = listOf("unlock", "decrypt", "remove password", "unprotect", "open", "security", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.REDACT,
+            section = ToolSection.SECURITY,
+            name = "Redact",
+            sectionLabel = "Security",
+            keywords = listOf("redact", "hide", "blackout", "censor", "private", "sensitive", "account", "mask", "security", "pdf"),
+        ),
+        ToolSpec(
+            id = ToolId.COMPARE,
+            section = ToolSection.SECURITY,
+            name = "Compare",
+            sectionLabel = "Security",
+            keywords = listOf("compare", "diff", "differences", "changes", "versions", "side by side", "contract", "security", "pdf"),
         ),
         ToolSpec(
             id = ToolId.TRANSLATE,
