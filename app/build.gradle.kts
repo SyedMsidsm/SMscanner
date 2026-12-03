@@ -221,6 +221,9 @@ dependencies {
     // Block 20 On-device translation (GitHub flavor only; F-Droid stays 100% Google-free)
     "githubImplementation"(libs.mlkit.translate)
 
+    // Block 26 Copy to Google Drive (GitHub flavor only; Google Identity Services drive.file scope, SPEC S10)
+    "githubImplementation"(libs.play.services.auth)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 

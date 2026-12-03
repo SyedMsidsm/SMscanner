@@ -71,6 +71,14 @@ class AutoBackupWorker(
             if (settings.autoBackupKeep > 0) {
                 pruneOldAutomaticBackups(treeUri, treeDocId, keep = settings.autoBackupKeep)
             }
+            if (container.driveCopy.isSupported && settings.driveCopy) {
+                DriveCopyWorker.enqueueUpload(
+                    context = applicationContext,
+                    backupUri = childUri,
+                    fileName = fileName,
+                    wifiOnly = settings.driveWifiOnly,
+                )
+            }
             Result.success()
         } catch (e: CancellationException) {
             throw e
@@ -143,7 +151,7 @@ class AutoBackupWorker(
 
     companion object {
         private const val UNIQUE_PERIODIC = "smscanner_auto_backup"
-        private const val UNIQUE_FORCE = "smscanner_auto_backup_now"
+        const val UNIQUE_FORCE = "smscanner_auto_backup_now"
         private const val KEY_FORCE = "force"
         private const val CHANNEL_ID = "smscanner_backup"
         private const val NOTIF_ID = 1001

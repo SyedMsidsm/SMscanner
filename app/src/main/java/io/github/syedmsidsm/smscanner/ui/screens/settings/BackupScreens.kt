@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,12 +29,15 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +60,8 @@ import io.github.syedmsidsm.smscanner.domain.backup.BackupManager
 import io.github.syedmsidsm.smscanner.domain.backup.BackupWriteResult
 import io.github.syedmsidsm.smscanner.domain.backup.RestoreResult
 import io.github.syedmsidsm.smscanner.domain.backup.WrongBackupPasswordException
+import io.github.syedmsidsm.smscanner.domain.drive.DriveAuthOutcome
+import io.github.syedmsidsm.smscanner.domain.drive.DriveCopy
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
 import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
@@ -65,6 +71,7 @@ import io.github.syedmsidsm.smscanner.ui.holo.HoloSwitch
 import io.github.syedmsidsm.smscanner.ui.holo.HoloTheme
 import io.github.syedmsidsm.smscanner.ui.holo.SMscannerLogo
 import io.github.syedmsidsm.smscanner.work.AutoBackupWorker
+import io.github.syedmsidsm.smscanner.work.DriveCopyWorker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -80,10 +87,12 @@ fun BackupSettingsScreen(
     settings: AppSettings,
     settingsRepository: SettingsRepository,
     backupManager: BackupManager,
+    driveCopy: DriveCopy? = null,
     onBack: () -> Unit,
     onOpenAutoBackup: () -> Unit,
 ) {
     val c = HoloTheme.colors
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     var showCreatePasswordDialog by remember { mutableStateOf(false) }
@@ -99,6 +108,87 @@ fun BackupSettingsScreen(
     var pendingEncFile by remember { mutableStateOf<File?>(null) }
     var wrongPasswordError by remember { mutableStateOf(false) }
     var readyRestore by remember { mutableStateOf<BackupInspectResult.Ready?>(null) }
+
+    // Block 26: Google Drive dialogs & auth launcher (GitHub flavor only)
+    var showDriveExplainDialog by remember { mutableStateOf(false) }
+    var showDriveStopDialog by remember { mutableStateOf(false) }
+    var driveBusy by remember { mutableStateOf(false) }
+    val driveConnectedToast = stringResource(R.string.drive_signed_in_toast)
+    val driveStoppedToast = stringResource(R.string.drive_stopped_toast)
+    val driveQueuedToast = stringResource(R.string.drive_upload_queued)
+    val driveTitleForError = stringResource(R.string.drive_copy_title)
+    val driveWorkInfos by remember(context) {
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(DriveCopyWorker.UNIQUE_UPLOAD)
+    }.collectAsState(initial = emptyList())
+    val activeDriveWork = driveWorkInfos.firstOrNull { !it.state.isFinished }
+    val driveIsRunning = activeDriveWork?.state == WorkInfo.State.RUNNING
+    val driveIsWaiting = activeDriveWork != null &&
+        (activeDriveWork.state == WorkInfo.State.ENQUEUED || activeDriveWork.state == WorkInfo.State.BLOCKED) &&
+        activeDriveWork.runAttemptCount == 0
+    val driveWaitingForWifi = driveIsWaiting && activeDriveWork.tags.contains(DriveCopyWorker.TAG_WIFI_ONLY)
+
+    fun triggerDriveBackupNow() {
+        scope.launch {
+            settingsRepository.clearDriveCopyFailure()
+            DriveCopyWorker.enqueueUpload(
+                context = context,
+                backupUri = null,
+                fileName = null,
+                wifiOnly = false,
+                isManual = true,
+            )
+            Toast.makeText(context, driveQueuedToast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val driveConsentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { res ->
+        val dc = driveCopy ?: return@rememberLauncherForActivityResult
+        driveBusy = true
+        scope.launch {
+            try {
+                when (val outcome = dc.parseConsentResult(res.resultCode, res.data)) {
+                    is DriveAuthOutcome.Authorized -> {
+                        settingsRepository.enableDriveCopy(outcome.accountEmail)
+                        Toast.makeText(context, driveConnectedToast, Toast.LENGTH_SHORT).show()
+                    }
+                    DriveAuthOutcome.Cancelled -> Unit
+                    is DriveAuthOutcome.Failed -> {
+                        errorDialog = driveTitleForError to outcome.message
+                    }
+                    is DriveAuthOutcome.NeedsUserConsent -> Unit
+                }
+            } finally {
+                driveBusy = false
+            }
+        }
+    }
+
+    fun startDriveSignIn() {
+        val dc = driveCopy ?: return
+        if (driveBusy) return
+        driveBusy = true
+        scope.launch {
+            try {
+                when (val outcome = dc.authorizeInteractive()) {
+                    is DriveAuthOutcome.Authorized -> {
+                        settingsRepository.enableDriveCopy(outcome.accountEmail)
+                        Toast.makeText(context, driveConnectedToast, Toast.LENGTH_SHORT).show()
+                    }
+                    is DriveAuthOutcome.NeedsUserConsent -> {
+                        driveConsentLauncher.launch(IntentSenderRequest.Builder(outcome.intentSender).build())
+                    }
+                    DriveAuthOutcome.Cancelled -> Unit
+                    is DriveAuthOutcome.Failed -> {
+                        errorDialog = driveTitleForError to outcome.message
+                    }
+                }
+            } finally {
+                driveBusy = false
+            }
+        }
+    }
 
     val backupErrorTitle = stringResource(R.string.backup_error_title)
     val restoreErrorTitle = stringResource(R.string.restore_error_title)
@@ -230,6 +320,177 @@ fun BackupSettingsScreen(
             }
             BackupDivider()
 
+            // GOOGLE DRIVE section (Settings Board 7 — GitHub version only; hidden on F-Droid)
+            if (driveCopy?.isSupported == true) {
+                HoloSectionHeader(title = stringResource(R.string.drive_sec_header))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = !driveBusy, role = Role.Switch) {
+                            if (settings.driveCopy) {
+                                showDriveStopDialog = true
+                            } else {
+                                showDriveExplainDialog = true
+                            }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 14.dp)) {
+                        BasicText(
+                            text = stringResource(R.string.drive_copy_title),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        BasicText(
+                            text = stringResource(R.string.drive_copy_sub),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, lineHeight = 18.sp, color = c.secondaryText),
+                        )
+                    }
+                    HoloSwitch(
+                        checked = settings.driveCopy,
+                        onCheckedChange = { checked ->
+                            if (!driveBusy) {
+                                if (checked) showDriveExplainDialog = true else showDriveStopDialog = true
+                            }
+                        },
+                    )
+                }
+                BackupDivider()
+
+                val accountSummary = when {
+                    !settings.driveCopy -> stringResource(R.string.drive_account_none)
+                    !settings.driveAccountEmail.isNullOrBlank() -> settings.driveAccountEmail
+                    else -> stringResource(R.string.drive_account_signed_in)
+                }
+                BackupPrefRow(
+                    title = stringResource(R.string.drive_account_title),
+                    summary = accountSummary,
+                    onClick = {
+                        if (!driveBusy) {
+                            if (settings.driveCopy) {
+                                showDriveStopDialog = true
+                            } else {
+                                showDriveExplainDialog = true
+                            }
+                        }
+                    },
+                )
+                BackupDivider()
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Checkbox) {
+                            scope.launch { settingsRepository.setDriveUploadOptions(!settings.driveWifiOnly, 0) }
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 14.dp)) {
+                        BasicText(
+                            text = stringResource(R.string.drive_upload_wifi_only),
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        BasicText(
+                            text = if (settings.driveWifiOnly) {
+                                stringResource(R.string.drive_upload_wifi_only_on_sub)
+                            } else {
+                                stringResource(R.string.drive_upload_wifi_only_off_sub)
+                            },
+                            style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
+                        )
+                    }
+                    HoloCheckbox(
+                        checked = settings.driveWifiOnly,
+                        onCheckedChange = { checked ->
+                            scope.launch { settingsRepository.setDriveUploadOptions(checked, 0) }
+                        },
+                    )
+                }
+                BackupDivider()
+
+                if (settings.driveCopy) {
+                    val driveDateText = if (settings.driveLastAttemptAt > 0L) {
+                        formatBackupDateTime(settings.driveLastAttemptAt)
+                    } else {
+                        null
+                    }
+                    val (driveStatusText, driveStatusColor) = when {
+                        driveIsRunning ->
+                            stringResource(R.string.drive_status_uploading) to c.accent
+                        driveWaitingForWifi ->
+                            stringResource(R.string.drive_status_waiting_wifi) to c.unsureWord
+                        driveIsWaiting ->
+                            stringResource(R.string.drive_status_queued) to c.unsureWord
+                        driveDateText != null && settings.driveLastSuccess -> {
+                            val text = if (settings.driveLastSizeBytes > 0L) {
+                                stringResource(
+                                    R.string.drive_status_success_size,
+                                    driveDateText,
+                                    formatBackupSize(settings.driveLastSizeBytes),
+                                )
+                            } else {
+                                stringResource(R.string.drive_status_success, driveDateText)
+                            }
+                            text to c.accent
+                        }
+                        driveDateText != null -> {
+                            val err = settings.driveLastError
+                            val text = if (!err.isNullOrBlank()) {
+                                stringResource(R.string.drive_status_failed_reason, driveDateText, err)
+                            } else {
+                                stringResource(R.string.drive_status_failed, driveDateText)
+                            }
+                            text to c.error
+                        }
+                        else ->
+                            stringResource(R.string.drive_status_never) to c.secondaryText
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !driveIsRunning, role = Role.Button) {
+                                triggerDriveBackupNow()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            BasicText(
+                                text = stringResource(R.string.drive_status_title),
+                                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 17.sp, color = c.textStrong),
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            BasicText(
+                                text = driveStatusText,
+                                style = TextStyle(
+                                    fontFamily = HoloFonts.Roboto,
+                                    fontSize = 13.5.sp,
+                                    lineHeight = 18.sp,
+                                    color = driveStatusColor,
+                                ),
+                            )
+                        }
+                        BasicText(
+                            text = if (driveIsRunning) {
+                                stringResource(R.string.drive_uploading_btn)
+                            } else {
+                                stringResource(R.string.drive_backup_now_btn)
+                            },
+                            style = TextStyle(
+                                fontFamily = HoloFonts.Roboto,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = if (driveIsRunning) c.secondaryText else c.accent,
+                            ),
+                        )
+                    }
+                    BackupDivider()
+                }
+            }
+
             HoloSectionHeader(title = stringResource(R.string.backup_sec_restore))
             BackupPrefRow(
                 title = stringResource(R.string.backup_restore_title),
@@ -241,6 +502,63 @@ fun BackupSettingsScreen(
     }
 
     // 1. Set backup password dialog (07 Board 18)
+    if (showDriveExplainDialog) {
+        HoloDialog(
+            title = stringResource(R.string.drive_explain_title),
+            onDismissRequest = { showDriveExplainDialog = false },
+            negativeText = stringResource(R.string.dialog_cancel),
+            onNegative = { showDriveExplainDialog = false },
+            positiveText = stringResource(R.string.drive_sign_in_btn),
+            onPositive = {
+                showDriveExplainDialog = false
+                startDriveSignIn()
+            },
+        ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                BasicText(
+                    text = stringResource(R.string.drive_explain_lead),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, lineHeight = 21.sp, color = c.textStrong),
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                BasicText(
+                    text = stringResource(R.string.drive_explain_body),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, lineHeight = 19.sp, color = c.secondaryText),
+                )
+            }
+        }
+    }
+
+    if (showDriveStopDialog) {
+        HoloDialog(
+            title = stringResource(R.string.drive_stop_title),
+            onDismissRequest = { showDriveStopDialog = false },
+            negativeText = stringResource(R.string.dialog_cancel),
+            onNegative = { showDriveStopDialog = false },
+            positiveText = stringResource(R.string.drive_stop_btn),
+            onPositive = {
+                showDriveStopDialog = false
+                val dc = driveCopy
+                driveBusy = true
+                scope.launch {
+                    try {
+                        DriveCopyWorker.cancel(context)
+                        dc?.revokeAccess()
+                        settingsRepository.disableDriveCopy()
+                        Toast.makeText(context, driveStoppedToast, Toast.LENGTH_SHORT).show()
+                    } finally {
+                        driveBusy = false
+                    }
+                }
+            },
+        ) {
+            BasicText(
+                text = stringResource(R.string.drive_stop_body),
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, lineHeight = 21.sp, color = c.textStrong),
+            )
+        }
+    }
+
     if (showCreatePasswordDialog) {
         var pw1 by remember { mutableStateOf("") }
         var pw2 by remember { mutableStateOf("") }
@@ -617,11 +935,25 @@ fun AutoBackupScreen(
         }
     }
 
-    val lastStr = if (settings.lastBackupAt > 0L) {
-        val dt = SimpleDateFormat("EEE dd MMM yyyy, HH:mm", Locale.US).format(Date(settings.lastBackupAt))
-        if (settings.lastBackupSizeBytes > 0L) "$dt · ${formatBackupSize(settings.lastBackupSizeBytes)}" else dt
-    } else {
-        stringResource(R.string.settings_backup_summary_never)
+    val autoWorkInfos by remember(context) {
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(AutoBackupWorker.UNIQUE_FORCE)
+    }.collectAsState(initial = emptyList())
+    val autoIsRunning = autoWorkInfos.any { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
+
+    val (lastStr, lastColor) = when {
+        autoIsRunning ->
+            stringResource(R.string.backup_auto_running) to c.accent
+        settings.autoBackupFailed && settings.lastBackupAt > 0L ->
+            stringResource(R.string.backup_auto_status_failed, formatBackupDateTime(settings.lastBackupAt)) to c.error
+        settings.autoBackupFailed ->
+            stringResource(R.string.backup_auto_status_failed_never) to c.error
+        settings.lastBackupAt > 0L -> {
+            val dt = formatBackupDateTime(settings.lastBackupAt)
+            val detail = if (settings.lastBackupSizeBytes > 0L) "$dt · ${formatBackupSize(settings.lastBackupSizeBytes)}" else dt
+            stringResource(R.string.backup_auto_status_success, detail) to c.accent
+        }
+        else ->
+            stringResource(R.string.settings_backup_summary_never) to c.secondaryText
     }
 
     Column(
@@ -725,7 +1057,7 @@ fun AutoBackupScreen(
                 Spacer(modifier = Modifier.height(3.dp))
                 BasicText(
                     text = lastStr,
-                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.secondaryText),
+                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = lastColor),
                 )
             }
             BackupDivider()
@@ -987,6 +1319,9 @@ private fun formatBackupTime(hour24: Int, minute: Int): String {
     val h12 = when (val h = hour24 % 12) { 0 -> 12; else -> h }
     return String.format(Locale.US, "%02d:%02d %s", h12, minute.coerceIn(0, 59), if (isPm) "PM" else "AM")
 }
+
+private fun formatBackupDateTime(atMs: Long): String =
+    SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.US).format(Date(atMs))
 
 private fun formatBackupSize(bytes: Long): String {
     if (bytes < 1024L) return "$bytes B"

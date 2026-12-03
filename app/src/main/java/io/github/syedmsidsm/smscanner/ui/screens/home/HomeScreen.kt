@@ -141,6 +141,7 @@ fun HomeScreen(
     onOpenRecycleBin: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onFixAutoBackup: () -> Unit = {},
+    onRetryDriveCopy: () -> Unit = {},
     onToggleDocumentLock: (DocumentEntity) -> Unit = {},
     onOpenLockedDocument: (DocumentEntity) -> Unit = {},
     onOpenTools: () -> Unit = {},
@@ -508,6 +509,29 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     BasicText(
                         text = stringResource(R.string.backup_failed_fix),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = c.error),
+                    )
+                }
+            }
+
+            // Copy to Google Drive failed red banner (SPEC Block 26 step 3 & 17.13)
+            if (settings.driveCopyFailed && !isSelectMode && !isSearchMode) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(c.error.copy(alpha = 0.16f))
+                        .clickable(role = Role.Button, onClick = onRetryDriveCopy)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = stringResource(R.string.drive_failed_banner),
+                        modifier = Modifier.weight(1f),
+                        style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.5.sp, color = c.textStrong),
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    BasicText(
+                        text = stringResource(R.string.drive_failed_retry),
                         style = TextStyle(fontFamily = HoloFonts.Roboto, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = c.error),
                     )
                 }

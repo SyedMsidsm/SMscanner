@@ -10,6 +10,8 @@ import io.github.syedmsidsm.smscanner.data.repo.AddPagesUseCase
 import io.github.syedmsidsm.smscanner.data.repo.DocumentRepository
 import io.github.syedmsidsm.smscanner.data.settings.SettingsRepository
 import io.github.syedmsidsm.smscanner.domain.backup.BackupManager
+import io.github.syedmsidsm.smscanner.domain.drive.DriveCopy
+import io.github.syedmsidsm.smscanner.domain.drive.FlavorDriveCopy
 import io.github.syedmsidsm.smscanner.domain.ocr.OcrCoordinator
 import io.github.syedmsidsm.smscanner.domain.scan.DocAlignerEdgeFinder
 import io.github.syedmsidsm.smscanner.domain.scan.FlavorGoogleScanner
@@ -45,6 +47,7 @@ class AppContainer(context: Context) {
     }
     val googleScanner: GoogleScanner by lazy { FlavorGoogleScanner() }
     val updateChecker: UpdateChecker by lazy { FlavorUpdateChecker(appContext) }
+    val driveCopy: DriveCopy by lazy { FlavorDriveCopy(appContext) }
     val translator: DocumentTranslator by lazy { FlavorTranslator(appContext) }
     val qrHistoryStore: io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore by lazy {
         io.github.syedmsidsm.smscanner.domain.scantools.QrHistoryStore(appContext.filesDir)

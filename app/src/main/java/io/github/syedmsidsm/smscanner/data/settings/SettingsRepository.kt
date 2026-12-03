@@ -64,8 +64,16 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             lastBackupSizeBytes = prefs[Keys.LAST_BACKUP_SIZE] ?: 0L,
             autoBackupFailed = prefs[Keys.AUTO_BACKUP_FAILED] ?: false,
             driveCopy = prefs[Keys.DRIVE_COPY] ?: defaults.driveCopy,
+            driveAccountEmail = prefs[Keys.DRIVE_ACCOUNT_EMAIL],
             driveWifiOnly = prefs[Keys.DRIVE_WIFI_ONLY] ?: defaults.driveWifiOnly,
             driveKeepLast = prefs[Keys.DRIVE_KEEP_LAST] ?: defaults.driveKeepLast,
+            driveFailedCount = prefs[Keys.DRIVE_FAILED_COUNT] ?: 0,
+            driveCopyFailed = prefs[Keys.DRIVE_COPY_FAILED] ?: false,
+            driveLastUploadedAt = prefs[Keys.DRIVE_LAST_UPLOADED_AT] ?: 0L,
+            driveLastAttemptAt = prefs[Keys.DRIVE_LAST_ATTEMPT_AT] ?: (prefs[Keys.DRIVE_LAST_UPLOADED_AT] ?: 0L),
+            driveLastSuccess = prefs[Keys.DRIVE_LAST_SUCCESS] ?: ((prefs[Keys.DRIVE_LAST_UPLOADED_AT] ?: 0L) > 0L),
+            driveLastSizeBytes = prefs[Keys.DRIVE_LAST_SIZE] ?: 0L,
+            driveLastError = prefs[Keys.DRIVE_LAST_ERROR],
             lockOn = prefs[Keys.LOCK_ON] ?: defaults.lockOn,
             fingerprint = prefs[Keys.FINGERPRINT] ?: defaults.fingerprint,
             relockAfter = enumOrDefault(prefs[Keys.RELOCK_AFTER], defaults.relockAfter),
@@ -217,6 +225,82 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.AUTO_BACKUP_FAILED] = failed }
     }
 
+    suspend fun enableDriveCopy(accountEmail: String?) {
+        dataStore.edit { prefs ->
+            prefs[Keys.DRIVE_COPY] = true
+            if (accountEmail.isNullOrBlank()) {
+                prefs.remove(Keys.DRIVE_ACCOUNT_EMAIL)
+            } else {
+                prefs[Keys.DRIVE_ACCOUNT_EMAIL] = accountEmail.trim()
+            }
+            prefs[Keys.DRIVE_FAILED_COUNT] = 0
+            prefs[Keys.DRIVE_COPY_FAILED] = false
+        }
+    }
+
+    suspend fun disableDriveCopy() {
+        dataStore.edit { prefs ->
+            prefs[Keys.DRIVE_COPY] = false
+            prefs.remove(Keys.DRIVE_ACCOUNT_EMAIL)
+            prefs[Keys.DRIVE_FAILED_COUNT] = 0
+            prefs[Keys.DRIVE_COPY_FAILED] = false
+            prefs.remove(Keys.DRIVE_LAST_ATTEMPT_AT)
+            prefs.remove(Keys.DRIVE_LAST_SUCCESS)
+            prefs.remove(Keys.DRIVE_LAST_SIZE)
+            prefs.remove(Keys.DRIVE_LAST_ERROR)
+        }
+    }
+
+    suspend fun setDriveUploadOptions(wifiOnly: Boolean, keepLast: Int) {
+        dataStore.edit { prefs ->
+            prefs[Keys.DRIVE_WIFI_ONLY] = wifiOnly
+            prefs[Keys.DRIVE_KEEP_LAST] = keepLast.coerceAtLeast(0)
+        }
+    }
+
+    suspend fun recordDriveUploadSuccess(atMs: Long, sizeBytes: Long = 0L) {
+        dataStore.edit { prefs ->
+            prefs[Keys.DRIVE_LAST_UPLOADED_AT] = atMs
+            prefs[Keys.DRIVE_LAST_ATTEMPT_AT] = atMs
+            prefs[Keys.DRIVE_LAST_SUCCESS] = true
+            prefs[Keys.DRIVE_LAST_SIZE] = sizeBytes.coerceAtLeast(0L)
+            prefs.remove(Keys.DRIVE_LAST_ERROR)
+            prefs[Keys.DRIVE_FAILED_COUNT] = 0
+            prefs[Keys.DRIVE_COPY_FAILED] = false
+        }
+    }
+
+    suspend fun recordDriveUploadFailure(
+        atMs: Long = System.currentTimeMillis(),
+        reason: String? = null,
+        forceShowBanner: Boolean = false,
+    ): Int {
+        var nextCount = 0
+        dataStore.edit { prefs ->
+            nextCount = (prefs[Keys.DRIVE_FAILED_COUNT] ?: 0) + 1
+            prefs[Keys.DRIVE_FAILED_COUNT] = nextCount
+            prefs[Keys.DRIVE_LAST_ATTEMPT_AT] = atMs
+            prefs[Keys.DRIVE_LAST_SUCCESS] = false
+            val cleanReason = reason?.trim()?.take(80)
+            if (cleanReason.isNullOrBlank()) {
+                prefs.remove(Keys.DRIVE_LAST_ERROR)
+            } else {
+                prefs[Keys.DRIVE_LAST_ERROR] = cleanReason
+            }
+            if (forceShowBanner || nextCount >= 3) {
+                prefs[Keys.DRIVE_COPY_FAILED] = true
+            }
+        }
+        return nextCount
+    }
+
+    suspend fun clearDriveCopyFailure() {
+        dataStore.edit { prefs ->
+            prefs[Keys.DRIVE_FAILED_COUNT] = 0
+            prefs[Keys.DRIVE_COPY_FAILED] = false
+        }
+    }
+
     suspend fun setLockOn(enabled: Boolean) {
         dataStore.edit { it[Keys.LOCK_ON] = enabled }
     }
@@ -305,8 +389,16 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val LAST_BACKUP_SIZE = longPreferencesKey("lastBackupSize")
         val AUTO_BACKUP_FAILED = booleanPreferencesKey("autoBackupFailed")
         val DRIVE_COPY = booleanPreferencesKey("driveCopy")
+        val DRIVE_ACCOUNT_EMAIL = stringPreferencesKey("driveAccountEmail")
         val DRIVE_WIFI_ONLY = booleanPreferencesKey("driveWifiOnly")
         val DRIVE_KEEP_LAST = intPreferencesKey("driveKeepLast")
+        val DRIVE_FAILED_COUNT = intPreferencesKey("driveFailedCount")
+        val DRIVE_COPY_FAILED = booleanPreferencesKey("driveCopyFailed")
+        val DRIVE_LAST_UPLOADED_AT = longPreferencesKey("driveLastUploadedAt")
+        val DRIVE_LAST_ATTEMPT_AT = longPreferencesKey("driveLastAttemptAt")
+        val DRIVE_LAST_SUCCESS = booleanPreferencesKey("driveLastSuccess")
+        val DRIVE_LAST_SIZE = longPreferencesKey("driveLastSize")
+        val DRIVE_LAST_ERROR = stringPreferencesKey("driveLastError")
         val LOCK_ON = booleanPreferencesKey("lockOn")
         val FINGERPRINT = booleanPreferencesKey("fingerprint")
         val RELOCK_AFTER = stringPreferencesKey("relockAfter")

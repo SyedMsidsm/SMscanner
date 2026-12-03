@@ -396,21 +396,26 @@ class BackupManager(
             )
         }
 
+        fun resolveExistingFile(rel: String?): File? =
+            rel?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { fileStore.resolve(it) }.getOrNull() }
+                ?.takeIf { it.isFile }
+
         val files = mutableListOf<BackupArchiveFile>()
         val pageDtos = pages.map { p ->
-            val srcFile = fileStore.resolve(p.sourcePath)
-            if (srcFile.exists()) {
+            val srcFile = resolveExistingFile(p.sourcePath)
+            if (srcFile != null) {
                 files += BackupArchiveFile("files/docs/${p.documentId}/src/${p.id}.jpg", srcFile, stored = true)
             }
-            val origFile = p.originalPath?.let { fileStore.resolve(it) }?.takeIf { it.exists() }
+            val origFile = resolveExistingFile(p.originalPath)
             if (origFile != null) {
                 files += BackupArchiveFile("files/docs/${p.documentId}/orig/${p.id}.jpg", origFile, stored = true)
             }
-            val renderedFile = fileStore.resolve(p.renderedPath)
-            if (renderedFile.exists()) {
+            val renderedFile = resolveExistingFile(p.renderedPath)
+            if (renderedFile != null) {
                 files += BackupArchiveFile("files/docs/${p.documentId}/pages/${p.id}.jpg", renderedFile, stored = true)
             }
-            val ocrFile = p.ocrWordsPath?.let { fileStore.resolve(it) }?.takeIf { it.exists() }
+            val ocrFile = resolveExistingFile(p.ocrWordsPath)
             if (ocrFile != null) {
                 files += BackupArchiveFile("files/docs/${p.documentId}/ocr/${p.id}.json", ocrFile, stored = false)
             }
@@ -436,8 +441,8 @@ class BackupManager(
         }
 
         for (s in sigs) {
-            val sf = fileStore.resolve(s.path)
-            if (sf.exists() && SafePaths.isValidUuidV4(s.id)) {
+            val sf = resolveExistingFile(s.path)
+            if (sf != null && SafePaths.isValidUuidV4(s.id)) {
                 files += BackupArchiveFile("files/signatures/${s.id}.png", sf, stored = true)
             }
         }
@@ -507,8 +512,14 @@ class BackupManager(
     )
 
     private fun copyFileToUri(src: File, destUri: Uri): Long {
-        val os = appContext.contentResolver.openOutputStream(destUri, "w")
-            ?: throw IOException("Couldn't write to the chosen backup location.")
+        val os = if (destUri.scheme == "file" && !destUri.path.isNullOrBlank()) {
+            val f = File(destUri.path!!)
+            f.parentFile?.mkdirs()
+            FileOutputStream(f)
+        } else {
+            appContext.contentResolver.openOutputStream(destUri, "w")
+                ?: throw IOException("Couldn't write to the chosen backup location.")
+        }
         var total = 0L
         os.use { out ->
             FileInputStream(src).use { ins ->
