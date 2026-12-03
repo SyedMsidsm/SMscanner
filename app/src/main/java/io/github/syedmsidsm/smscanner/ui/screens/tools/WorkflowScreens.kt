@@ -55,6 +55,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -682,10 +684,12 @@ private fun WorkflowListRow(
                 style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 13.sp, lineHeight = 18.sp, color = c.secondaryText),
             )
         }
+        val runCd = stringResource(R.string.wf_run_cd, workflow.name)
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(RoundedCornerShape(4.dp))
+                .semantics { contentDescription = runCd }
                 .clickable(role = Role.Button, onClick = onRun),
             contentAlignment = Alignment.Center,
         ) {
@@ -825,10 +829,14 @@ private fun WorkflowEditScreen(
                         .padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val stepLabelForCd = WorkflowCodec.stepDisplayTitle(step)
+                    val dragCd = stringResource(R.string.wf_drag_reorder_cd, stepLabelForCd)
+                    val moreCd = stringResource(R.string.wf_step_options_cd, stepLabelForCd)
                     // 6-dot drag grip handle
                     Box(
                         modifier = Modifier
-                            .size(width = 36.dp, height = 44.dp)
+                            .size(width = 48.dp, height = 48.dp)
+                            .semantics { contentDescription = dragCd }
                             .pointerInput(step.id, steps.size) {
                                 detectDragGestures(
                                     onDragStart = {
@@ -879,7 +887,8 @@ private fun WorkflowEditScreen(
                     }
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(48.dp)
+                            .semantics { contentDescription = moreCd }
                             .clickable(role = Role.Button) { menuStepIndex = idx },
                         contentAlignment = Alignment.Center,
                     ) {

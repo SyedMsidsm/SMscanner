@@ -47,6 +47,15 @@ object SignatureStore {
         }
     }
 
+    /** Deletes a saved signature file strictly inside `filesDir/signatures/` (SPEC S1). */
+    fun deleteSaved(filesDir: File, file: File): Boolean {
+        val root = savedDir(filesDir).canonicalFile
+        val target = runCatching { file.canonicalFile }.getOrNull() ?: return false
+        val prefix = root.path.trimEnd(File.separatorChar) + File.separatorChar
+        if (!target.path.startsWith(prefix) || !target.isFile) return false
+        return target.delete()
+    }
+
     data class StrokeBounds(val minX: Float, val minY: Float, val maxX: Float, val maxY: Float)
 
     fun computeBounds(strokes: List<List<Pair<Float, Float>>>): StrokeBounds? {

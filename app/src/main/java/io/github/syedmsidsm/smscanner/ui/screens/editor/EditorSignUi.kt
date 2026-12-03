@@ -53,9 +53,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import io.github.syedmsidsm.smscanner.R
 import io.github.syedmsidsm.smscanner.domain.editor.SignatureStore
 import io.github.syedmsidsm.smscanner.ui.holo.HoloCheckbox
+import io.github.syedmsidsm.smscanner.ui.holo.HoloDialog
 import io.github.syedmsidsm.smscanner.ui.holo.HoloFonts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -77,10 +80,17 @@ fun EditorSignPanel(
     onSelectInk: (Long) -> Unit,
     onPlaceSignature: (File) -> Unit,
     onNewSignature: () -> Unit,
+    onDeleteSignature: ((File) -> Unit)? = null,
 ) {
     val thumbMap = remember { mutableStateMapOf<String, Bitmap>() }
+    var pendingDeleteFile by remember { mutableStateOf<File?>(null) }
+    val placeSigCd = stringResource(R.string.editor_sign_place_cd)
+    val deleteSigCd = stringResource(R.string.editor_sign_delete_cd)
+    val newSigCd = stringResource(R.string.editor_sign_new_cd)
 
     LaunchedEffect(savedFiles) {
+        val activePaths = savedFiles.mapTo(hashSetOf()) { it.absolutePath }
+        thumbMap.keys.toList().filterNot { it in activePaths }.forEach { thumbMap.remove(it) }
         for (f in savedFiles) {
             if (thumbMap.containsKey(f.absolutePath)) continue
             val bmp = withContext(Dispatchers.IO) {
@@ -119,28 +129,58 @@ fun EditorSignPanel(
             for (file in savedFiles) {
                 val bmp = thumbMap[file.absolutePath]
                 Box(
-                    modifier = Modifier
-                        .size(width = 112.dp, height = 54.dp)
-                        .background(Color.White)
-                        .border(2.dp, Color(0xFF3A3A3A))
-                        .clickable(role = Role.Button) { onPlaceSignature(file) }
-                        .padding(5.dp),
-                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(width = 118.dp, height = 60.dp),
                 ) {
-                    if (bmp != null) {
-                        Image(
-                            bitmap = bmp.asImageBitmap(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            colorFilter = ColorFilter.tint(Color(activeInkArgb.toInt())),
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .size(width = 112.dp, height = 54.dp)
+                            .background(Color.White)
+                            .border(2.dp, Color(0xFF3A3A3A))
+                            .semantics { contentDescription = placeSigCd }
+                            .clickable(role = Role.Button) { onPlaceSignature(file) }
+                            .padding(5.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                colorFilter = ColorFilter.tint(Color(activeInkArgb.toInt())),
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
+                    if (onDeleteSignature != null) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF1C1C1C))
+                                .border(1.2.dp, Color(0xFFEF5350), CircleShape)
+                                .semantics { contentDescription = deleteSigCd }
+                                .clickable(role = Role.Button) { pendingDeleteFile = file },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            BasicText(
+                                text = "✕",
+                                style = TextStyle(
+                                    fontFamily = HoloFonts.Roboto,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp,
+                                    color = Color(0xFFEF5350),
+                                ),
+                            )
+                        }
                     }
                 }
             }
             Box(
                 modifier = Modifier
                     .size(width = 96.dp, height = 54.dp)
+                    .semantics { contentDescription = newSigCd }
                     .clickable(role = Role.Button, onClick = onNewSignature),
                 contentAlignment = Alignment.Center,
             ) {
@@ -202,6 +242,28 @@ fun EditorSignPanel(
                 modifier = Modifier
                     .weight(1f)
                     .height(34.dp),
+            )
+        }
+    }
+
+    val delTarget = pendingDeleteFile
+    if (delTarget != null && onDeleteSignature != null) {
+        HoloDialog(
+            title = stringResource(R.string.editor_sign_delete_title),
+            onDismissRequest = { pendingDeleteFile = null },
+            negativeText = stringResource(R.string.dialog_cancel),
+            onNegative = { pendingDeleteFile = null },
+            positiveText = stringResource(R.string.editor_pages_delete),
+            onPositive = {
+                pendingDeleteFile = null
+                thumbMap.remove(delTarget.absolutePath)
+                onDeleteSignature(delTarget)
+            },
+        ) {
+            BasicText(
+                text = stringResource(R.string.editor_sign_delete_body),
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 15.sp, lineHeight = 21.sp, color = Color(0xFFF2F2F2)),
             )
         }
     }

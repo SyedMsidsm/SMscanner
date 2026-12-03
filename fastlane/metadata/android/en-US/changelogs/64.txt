@@ -1,0 +1,5 @@
+SMscanner 1.0.0 release candidate:
+• Complete offline document scanner & PDF toolkit (Scan, Organize, Convert, Edit, Optimize, Security, and one-tap Workflows)
+• Delete saved signatures anytime in Sign (Edit PDF and Tools › Security › Sign)
+• Whole-app 1.0 security review, accessibility polish, and 300-document / 150-page stress testing
+• F-Droid build remains 100% offline with zero internet permission and zero Google libraries

@@ -485,6 +485,13 @@ fun SignPdfToolScreen(
             },
             onPlaceSignature = { file -> placeSignatureFile(file, activeInkArgb) },
             onNewSignature = { showNewSigPad = true },
+            onDeleteSignature = { file ->
+                scope.launch(Dispatchers.IO) {
+                    SignatureStore.deleteSaved(container.fileStore.filesDir, file)
+                    val updated = SignatureStore.listSaved(container.fileStore.filesDir)
+                    withContext(Dispatchers.Main) { savedSigFiles = updated }
+                }
+            },
         )
     }
 
