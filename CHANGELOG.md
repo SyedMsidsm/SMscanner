@@ -2,6 +2,11 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.26.0 (Block 26 — Copy to Google Drive, GitHub version)
+
+- Closed Block 26 after owner setup (O26.1–O26.3) and live verification on Samsung Galaxy S24 Ultra: **Copy to Google Drive** (GitHub version only; zero Google code/permissions on F-Droid `FDROID_CLEAN`) using Google Identity Services (`drive.file` scope only, zero stored tokens, server-side revocation on `STOP`), 2 MB chunked resumable HTTPS uploads into the `"SMscanner"` folder, direct **Upload only on Wi-Fi** toggle (keeping all Drive backups without pruning per owner request), and a live **Last Drive backup** status row showing real-time progress, exact date & time, **Success** / **Failed** status with plain-English reason, and one-tap **BACK UP NOW**.
+- Fixed `BackupManager.snapshotLibrary()` crashing on text-only pages with empty image paths (`""`), direct `file://` staging, and immediate status feedback for manual Drive backups.
+
 ## 0.26.0-beta.1 (Block 26 — Copy to Google Drive, GitHub version)
 
 - Added **Copy to Google Drive** behind the flavor-isolated `DriveCopy` interface (GitHub version only; completely hidden and zero-Google on F-Droid `FDROID_CLEAN`):
