@@ -444,8 +444,10 @@ fun PageNumbersToolScreen(
 @Composable
 fun WatermarkToolScreen(
     sources: List<EditToolSource>,
+    allDocs: List<io.github.syedmsidsm.smscanner.data.db.DocumentEntity>,
+    coverThumbs: Map<String, String>,
+    phoneStagingDir: File,
     container: AppContainer,
-    onAddMoreSources: () -> Unit,
     onBack: () -> Unit,
     onOpenDocument: (String) -> Unit,
 ) {
@@ -453,6 +455,12 @@ fun WatermarkToolScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val failedMsg = stringResource(R.string.edit_tool_failed)
+
+    var batchSources by remember { mutableStateOf(sources) }
+    var activePreviewIdx by remember { mutableIntStateOf(0) }
+    var showAddSourceDialog by remember { mutableStateOf(false) }
+    var showAddDocsPicker by remember { mutableStateOf(false) }
+    var addPickedDocIds by remember { mutableStateOf<List<String>>(emptyList()) }
 
     var kind by remember { mutableStateOf(WatermarkToolEngine.Kind.TEXT) }
     var text by remember { mutableStateOf("COPY") }
@@ -467,9 +475,10 @@ fun WatermarkToolScreen(
     var working by remember { mutableStateOf(false) }
     var doneResult by remember { mutableStateOf<EditToolResult?>(null) }
 
-    val firstSource = sources.firstOrNull()
-    LaunchedEffect(firstSource) {
-        val src = firstSource ?: return@LaunchedEffect
+    val safePreviewIdx = activePreviewIdx.coerceIn(0, (batchSources.size - 1).coerceAtLeast(0))
+    val activeSource = batchSources.getOrNull(safePreviewIdx)
+    LaunchedEffect(activeSource) {
+        val src = activeSource ?: return@LaunchedEffect
         val bmp = withContext(Dispatchers.IO) {
             runCatching {
                 val pdf = EditToolsRunner.resolveSourcePdf(context, container, src)
@@ -483,6 +492,45 @@ fun WatermarkToolScreen(
         onDispose {
             previewBmp?.recycle()
             pictureBmp?.recycle()
+        }
+    }
+
+    val addPhonePdfsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        scope.launch {
+            val added = ArrayList<EditToolSource>()
+            for (u in uris) {
+                when (val probe = io.github.syedmsidsm.smscanner.domain.tools.MergeEngine.stageAndProbePhonePdf(context, u, phoneStagingDir)) {
+                    is io.github.syedmsidsm.smscanner.domain.tools.MergeEngine.PhonePdfProbeResult.Ready -> {
+                        added.add(
+                            EditToolSource.PhonePdf(
+                                pdfFile = probe.pdf.unlockedFile,
+                                displayName = probe.pdf.displayName,
+                                pageCount = probe.pdf.pageCount,
+                            ),
+                        )
+                    }
+                    is io.github.syedmsidsm.smscanner.domain.tools.MergeEngine.PhonePdfProbeResult.Failed -> {
+                        Toast.makeText(context, probe.reason, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> Unit
+                }
+            }
+            if (added.isNotEmpty()) {
+                val existingNames = batchSources
+                    .filterIsInstance<EditToolSource.PhonePdf>()
+                    .map { it.displayName to it.pageCount }
+                    .toSet()
+                val fresh = added.filter {
+                    it !is EditToolSource.PhonePdf || (it.displayName to it.pageCount) !in existingNames
+                }
+                if (fresh.isNotEmpty()) {
+                    batchSources = batchSources + fresh
+                    activePreviewIdx = batchSources.lastIndex
+                }
+            }
         }
     }
 
@@ -511,94 +559,152 @@ fun WatermarkToolScreen(
         }
     }
 
-    BackHandler(enabled = !working) { onBack() }
+    BackHandler(enabled = !working) {
+        when {
+            showAddDocsPicker -> showAddDocsPicker = false
+            showAddSourceDialog -> showAddSourceDialog = false
+            else -> onBack()
+        }
+    }
 
-    val canRun = !working && sources.isNotEmpty() && when (kind) {
+    val canRun = !working && batchSources.isNotEmpty() && when (kind) {
         WatermarkToolEngine.Kind.TEXT -> text.isNotBlank()
         WatermarkToolEngine.Kind.PICTURE -> pictureBmp != null
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(c.page)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-    ) {
-        EditToolTopBar(
-            title = stringResource(R.string.edit_wm_title),
-            subtitle = if (sources.size > 1) {
-                stringResource(R.string.edit_tool_docs_count, sources.size)
-            } else {
-                val s = firstSource
-                if (s == null) "" else if (s.pageCount == 1) {
-                    stringResource(R.string.edit_tool_pages_sub_one, s.displayName)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(c.page)
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+        ) {
+            EditToolTopBar(
+                title = stringResource(R.string.edit_wm_title),
+                subtitle = if (batchSources.size > 1) {
+                    stringResource(R.string.edit_tool_docs_count, batchSources.size)
                 } else {
-                    stringResource(R.string.edit_tool_pages_sub, s.displayName, s.pageCount)
-                }
-            },
-            actionLabel = stringResource(R.string.edit_tool_add_more),
-            onAction = { if (!working) onAddMoreSources() },
-            onBack = { if (!working) onBack() },
-        )
+                    val s = activeSource
+                    if (s == null) "" else if (s.pageCount == 1) {
+                        stringResource(R.string.edit_tool_pages_sub_one, s.displayName)
+                    } else {
+                        stringResource(R.string.edit_tool_pages_sub, s.displayName, s.pageCount)
+                    }
+                },
+                actionLabel = stringResource(R.string.edit_tool_add_more),
+                onAction = { if (!working) showAddSourceDialog = true },
+                onBack = { if (!working) onBack() },
+            )
 
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            // Live watermark preview (Board 25)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(220.dp)
-                    .background(PreviewDark)
-                    .padding(vertical = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
+            Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                // Live watermark preview (Board 25)
                 Box(
                     modifier = Modifier
-                        .fillMaxHeight()
-                        .aspectRatio(0.71f)
-                        .background(Color.White)
-                        .border(1.dp, Color(0xFF333333)),
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .background(PreviewDark)
+                        .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    previewBmp?.let { bmp ->
-                        Image(
-                            bitmap = bmp.asImageBitmap(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                    val alphaVal = strength.coerceIn(5, 60) / 100f
-                    val rotDeg = if (diagonal) -35f else 0f
-                    if (kind == WatermarkToolEngine.Kind.TEXT && text.isNotBlank()) {
-                        BasicText(
-                            text = text.trim(),
-                            maxLines = 2,
-                            modifier = Modifier
-                                .graphicsLayer { rotationZ = rotDeg }
-                                .alpha(alphaVal)
-                                .padding(horizontal = 6.dp),
-                            style = TextStyle(
-                                fontFamily = HoloFonts.Roboto,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = (32f / (text.trim().length.coerceAtLeast(4) / 4f).coerceIn(1f, 2.5f)).sp,
-                                color = Color.Black,
-                                textAlign = TextAlign.Center,
-                            ),
-                        )
-                    } else if (kind == WatermarkToolEngine.Kind.PICTURE && pictureBmp != null) {
-                        Image(
-                            bitmap = pictureBmp!!.asImageBitmap(),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth(pictureSize / 100f)
-                                .graphicsLayer { rotationZ = rotDeg }
-                                .alpha(alphaVal),
-                        )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .aspectRatio(0.71f)
+                            .background(Color.White)
+                            .border(1.dp, Color(0xFF333333)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        previewBmp?.let { bmp ->
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                        val alphaVal = strength.coerceIn(5, 60) / 100f
+                        val rotDeg = if (diagonal) -35f else 0f
+                        if (kind == WatermarkToolEngine.Kind.TEXT && text.isNotBlank()) {
+                            BasicText(
+                                text = text.trim(),
+                                maxLines = 2,
+                                modifier = Modifier
+                                    .graphicsLayer { rotationZ = rotDeg }
+                                    .alpha(alphaVal)
+                                    .padding(horizontal = 6.dp),
+                                style = TextStyle(
+                                    fontFamily = HoloFonts.Roboto,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = (32f / (text.trim().length.coerceAtLeast(4) / 4f).coerceIn(1f, 2.5f)).sp,
+                                    color = Color.Black,
+                                    textAlign = TextAlign.Center,
+                                ),
+                            )
+                        } else if (kind == WatermarkToolEngine.Kind.PICTURE && pictureBmp != null) {
+                            Image(
+                                bitmap = pictureBmp!!.asImageBitmap(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth(pictureSize / 100f)
+                                    .graphicsLayer { rotationZ = rotDeg }
+                                    .alpha(alphaVal),
+                            )
+                        }
                     }
                 }
-            }
+
+                // Batch document chips — tap to preview that document, tap ✕ to remove when > 1
+                if (batchSources.size > 1) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(c.panel)
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        batchSources.forEachIndexed { idx, src ->
+                            val isSel = idx == safePreviewIdx
+                            Row(
+                                modifier = Modifier
+                                    .background(if (isSel) Color(0xFF13261F) else c.page, RoundedCornerShape(3.dp))
+                                    .border(1.dp, if (isSel) EditGreen else c.divider, RoundedCornerShape(3.dp))
+                                    .clickable { activePreviewIdx = idx }
+                                    .padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                BasicText(
+                                    text = src.displayName.take(22),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        fontFamily = HoloFonts.Roboto,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSel) EditGreen else c.textStrong,
+                                    ),
+                                )
+                                BasicText(
+                                    text = "✕",
+                                    modifier = Modifier
+                                        .clickable(role = Role.Button) {
+                                            if (batchSources.size > 1) {
+                                                batchSources = batchSources.filterIndexed { i, _ -> i != idx }
+                                                activePreviewIdx = activePreviewIdx.coerceIn(0, (batchSources.size - 1).coerceAtLeast(0))
+                                            }
+                                        }
+                                        .padding(horizontal = 4.dp),
+                                    style = TextStyle(fontFamily = HoloFonts.Roboto, fontSize = 12.sp, color = c.secondaryText),
+                                )
+                            }
+                        }
+                    }
+                    Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(c.divider))
+                }
 
             // TEXT | PICTURE tabs
             HoloSegmentedTabs(
@@ -716,7 +822,7 @@ fun WatermarkToolScreen(
 
         val btnLabel = when {
             working -> stringResource(R.string.edit_tool_working)
-            sources.size > 1 -> stringResource(R.string.edit_wm_btn_many, sources.size)
+            batchSources.size > 1 -> stringResource(R.string.edit_wm_btn_many, batchSources.size)
             else -> stringResource(R.string.edit_wm_btn_one)
         }
         EditPrimaryBottomButton(
@@ -726,8 +832,8 @@ fun WatermarkToolScreen(
                 working = true
                 scope.launch {
                     try {
-                        val results = ArrayList<EditToolResult>(sources.size)
-                        for (src in sources) {
+                        val results = ArrayList<EditToolResult>(batchSources.size)
+                        for (src in batchSources) {
                             val selectedSet = parseChosenPagesSet(pagesSpec, src.pageCount)
                             val cfg = WatermarkToolEngine.Config(
                                 kind = kind,
@@ -759,6 +865,62 @@ fun WatermarkToolScreen(
                 }
             },
         )
+        }
+
+        // In-place + ADD source dialog (never unmounts WatermarkToolScreen or loses user settings)
+        if (showAddSourceDialog) {
+            io.github.syedmsidsm.smscanner.ui.screens.tools.ToolSourceDialog(
+                title = stringResource(R.string.edit_wm_title),
+                onDismiss = { showAddSourceDialog = false },
+                onPickSmscanner = {
+                    showAddSourceDialog = false
+                    addPickedDocIds = emptyList()
+                    showAddDocsPicker = true
+                },
+                onPickPhonePdfs = {
+                    showAddSourceDialog = false
+                    addPhonePdfsLauncher.launch(arrayOf("application/pdf"))
+                },
+            )
+        }
+
+        // In-place SMscanner multi-doc picker overlay
+        if (showAddDocsPicker) {
+            val alreadyIds = remember(batchSources) {
+                batchSources.filterIsInstance<EditToolSource.SmscannerDoc>().map { it.docId }.toSet()
+            }
+            val remainingDocs = remember(allDocs, alreadyIds) {
+                allDocs.filter { it.kind != "EXPORT_FILE" && it.id !in alreadyIds }
+            }
+            io.github.syedmsidsm.smscanner.ui.screens.tools.ToolPickDocsScreen(
+                docs = remainingDocs,
+                coverThumbPaths = coverThumbs,
+                fileStore = container.fileStore,
+                selectedOrderedIds = addPickedDocIds,
+                minSelection = 1,
+                singlePick = false,
+                onToggleDoc = { docId ->
+                    addPickedDocIds = if (docId in addPickedDocIds) addPickedDocIds - docId else addPickedDocIds + docId
+                },
+                onCancel = { showAddDocsPicker = false },
+                onNext = {
+                    val chosen = addPickedDocIds.mapNotNull { id ->
+                        remainingDocs.firstOrNull { it.id == id }?.let { doc ->
+                            EditToolSource.SmscannerDoc(
+                                docId = doc.id,
+                                displayName = doc.name,
+                                pageCount = doc.pageCount.coerceAtLeast(1),
+                            )
+                        }
+                    }
+                    if (chosen.isNotEmpty()) {
+                        batchSources = batchSources + chosen
+                        activePreviewIdx = batchSources.lastIndex
+                    }
+                    showAddDocsPicker = false
+                },
+            )
+        }
     }
 
     if (showPagesDialog) {

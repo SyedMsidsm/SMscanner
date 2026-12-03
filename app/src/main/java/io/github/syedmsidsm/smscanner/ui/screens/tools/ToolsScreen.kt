@@ -700,11 +700,10 @@ fun ToolsScreen(
                     io.github.syedmsidsm.smscanner.ui.screens.edittools.Block23EditToolKind.WATERMARK -> {
                         io.github.syedmsidsm.smscanner.ui.screens.edittools.WatermarkToolScreen(
                             sources = editToolSources,
+                            allDocs = allDocs,
+                            coverThumbs = coverThumbs,
+                            phoneStagingDir = phoneStagingDir,
                             container = container,
-                            onAddMoreSources = {
-                                editToolAppendMode = true
-                                flow = ActiveToolFlow.EDIT_TOOL_SOURCE_DIALOG
-                            },
                             onBack = closeEditTool,
                             onOpenDocument = onOpenDocument,
                         )

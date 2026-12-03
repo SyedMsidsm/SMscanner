@@ -2,6 +2,10 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.23.0 (Block 23 — Edit tools: Page numbers, Watermark, Crop pages, Forms)
+
+- Closed Block 23 (23.1–23.4) after owner verification on Samsung Galaxy S24 Ultra: **Page numbers** (6 positions, 3 formats, start number, skip first page, Arabic-Indic digits, 8–20 pt, live preview), **Watermark** (batch 1 or several SMscanner docs & phone PDFs with in-place `+ ADD` & removable document preview chips, `TEXT` or `PICTURE` with strength 5–60% & picture size 20–90%, diagonal/straight, all or chosen pages), **Crop pages** (8 draggable handles, darkened exterior, `ALL PAGES`/`THIS PAGE`, `RESET`, lossless PDF `CropBox` with zero re-encoding), and **Forms** (PdfBox AcroForm inspection & filling for text, checkboxes, radio buttons, and choices with tappable page highlights, `‹ ›` field stepping, optional `Flatten when saving`, and honest no-fields message).
+
 ## 0.23.0-beta.1 (Block 23 — Edit tools: Page numbers, Watermark, Crop pages, Forms)
 
 - Added all 4 Block 23 Edit tools under **EDIT** in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` icons:
