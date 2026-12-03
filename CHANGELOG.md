@@ -2,6 +2,11 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 0.24.0 (Block 24 — Optimize tools: Compress, Repair, Make searchable)
+
+- Closed Block 24 (24.1–24.3) after owner verification on Samsung Galaxy S24 Ultra: **Compress** (also reachable from **Document › More › Compress**, real image-based size estimates across `Smallest`, `Balanced`, `Under 5 MB`, `Under 2 MB`, crisp vector text preservation, iterative quality/resolution ladder, never larger than original), **Repair** (3-stage lenient PdfBox → `PdfRenderer` → raw JPEG recovery never touching the damaged original, **Repaired** dialog reporting recovered & unrecoverable pages), and **Make searchable** (automatic per-document language detection, skips pages that already have embedded text, embeds invisible word-positioned OCR text layer honoring crop and rotation).
+- Hardened imported PDF text handling and OCR language accuracy: `HtmlPdfPrinter.importGeneratedPdfAsDocument` populates embedded PDF text immediately as `DONE` and enqueues `ReadTextWorker` for image-only pages; `DocumentScreen` self-heals stuck `PENDING` pages; `ReadTextWorker` preserves `IMPORT_PDF` files without overwriting them; and `OcrCoordinator` rejects non-Latin-only hallucinations over clean English text.
+
 ## 0.24.0-beta.1 (Block 24 — Optimize tools: Compress, Repair, Make searchable)
 
 - Added all 3 Block 24 Optimize tools under **OPTIMIZE** in Tools (works offline in both GitHub and F-Droid builds) with exact `AllTools.html` icons (`tCompress`, `tRepair`, `tOcr`):
