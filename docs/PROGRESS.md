@@ -4,9 +4,9 @@ Read `docs/SPEC.md` section 0 first. This file says where we are. Update it afte
 
 ## Now
 
-- **Current block:** Block 28 — Version 1.0 (`🧪 waiting for the owner's test`, `v1.0.0-beta.1`)
-- **Current step:** Waiting for the owner's 1.0 release candidate sign-off (`docs/TEST-1.0.md`) on S24 Ultra (and low-RAM phone O28.1 if available) before merging and tagging `v1.0.0`
-- **Last test version:** `v1.0.0-beta.1` (Block 28 — Version 1.0 RC)
+- **Current block:** Block 28 — Version 1.0 (`✅ done`, `v1.0.0`)
+- **Current step:** All 28 blocks complete — **SMscanner 1.0.0** released!
+- **Last test version:** `v1.0.0` (SMscanner 1.0)
 
 ## Owner's phone
 
@@ -52,7 +52,7 @@ Status: ⬜ not started · 🟡 in progress · 🧪 waiting for the owner's test
 | 25 | Security tools — 25.1 to 25.5 | ✅ | 2026-12-03 | ok everything works |
 | 26 | Copy to Google Drive | ✅ | 2026-12-04 | ok now it works fine |
 | 27 | Workflows | ✅ | 2026-12-04 | it works fine |
-| 28 | Version 1.0 | 🧪 | | |
+| 28 | Version 1.0 | ✅ | 2026-12-04 | everythin works fine |
 
 ## Open questions
 
@@ -713,9 +713,9 @@ Each block adds its own section here when it starts: the checklist of elements f
 - [x] **Step 3 — Big-library test:** `Block28ReleaseReadinessTest` builds 300 documents (one with 150 pages = 449 pages total), verifies `SearchNormalizer` query, full `BackupArchive` write + inspect round-trip, and 160-page PdfBox merge with zero OOM
 - [x] **Step 4 — Accessibility pass:** verified WCAG AA contrast ratios (`≥ 4.5:1`) in both Dark and Light Holo themes (`Block28ReleaseReadinessTest`), added TalkBack `contentDescription` labels & 48 dp touch targets on Sign and Workflows controls
 - [x] **Step 5 — Final security review (S15):** whole-app S1–S15 review documented in [`docs/security/1.0.md`](security/1.0.md); fixed F1 (`android:usesCleartextTraffic="false"` for API 26–27), F2 (scrubbed raw exception messages from 11 `Log.e` calls per S12), and F3 (S1 canonical path containment in `SignatureStore.deleteSaved`)
-- [x] **Step 6 — F-Droid & Fastlane metadata:** updated `fastlane/metadata/android/en-US/full_description.txt`, added `changelogs/64.txt`, updated `fdroid/io.github.syedmsidsm.smscanner.yml`
+- [x] **Step 6 — F-Droid & Fastlane metadata:** updated `fastlane/metadata/android/en-US/full_description.txt`, added `changelogs/64.txt` & `65.txt`, updated `fdroid/io.github.syedmsidsm.smscanner.yml` to `1.0.0` (`versionCode=65`)
 
-**Verification (`v1.0.0-beta.1`):**
+**Verification (`v1.0.0`):**
 - `testGithubDebugUnitTest` + `testFdroidDebugUnitTest`: **PASS** (139/139 tests on both flavors including `Block28ReleaseReadinessTest`)
 - `lintGithubRelease` + `lintFdroidRelease`: **PASS** (0 errors)
 - `assembleGithubRelease`: **PASS** (`64.95 MB`)
@@ -768,3 +768,4 @@ Each block adds its own section here when it starts: the checklist of elements f
 | 2026-12-04 | Built Block 27 (`v0.27.0-beta.1`, branch `block-27-workflows`): **Workflows** (`WorkflowDao`, `WorkflowModels`, `WorkflowRepository`, atomic `WorkflowRunner`, `WorkflowScreens` covering 08 Boards 37–43, `AUTOMATE › Workflows` tile with `#tFlow` icon in `ToolCatalog` & `ToolsScreen`, `Block27WorkflowsTest`). Verified 135/135 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.21 MB F-Droid `FDROID_CLEAN`. Pushed branch and installed debug APK on S24 Ultra; waiting for owner testing. |
 | 2026-12-04 | Closed Block 27 (`v0.27.0`). Owner verified Block 27 Workflows on Samsung Galaxy S24 Ultra ("it works fine"). Re-verified 135/135 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.21 MB F-Droid `FDROID_CLEAN`. Merged `block-27-workflows` into `main` and tagged `v0.27.0`. Waiting for owner to say when to start Block 28 (Version 1.0). |
 | 2026-12-04 | Built Block 28 (`v1.0.0-beta.1`, branch `block-28-v1`): added saved-signature deletion across both Sign screens (`SignatureStore.deleteSaved` + `✕` badge & confirmation dialog), `docs/TEST-1.0.md`, whole-app S15 security review `docs/security/1.0.md` (with `usesCleartextTraffic="false"` and S12 `Log.e` hardening), accessibility WCAG AA & 48 dp / TalkBack pass, 300-doc / 150-page big-library stress test (`Block28ReleaseReadinessTest`), and updated Fastlane/F-Droid metadata. Verified 139/139 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.22 MB F-Droid `FDROID_CLEAN`. Pushed branch and tagged `v1.0.0-beta.1` RC for owner testing. |
+| 2026-12-04 | Closed Block 28 and released **SMscanner `v1.0.0`** (`versionCode=65`). Measured live budgets on Samsung Galaxy S24 Ultra (`0.20 s` R8 release cold start) and installed/verified on second device Samsung Galaxy Tab S7 FE (`SM-T733`, Android 14, 3.3 GB usable RAM). Owner verified both devices ("everythin works fine"). Re-verified 139/139 unit tests on both flavors, 0 lint errors, 64.95 MB GitHub / 43.22 MB F-Droid `FDROID_CLEAN`. Merged `block-28-v1` into `main` and tagged **`v1.0.0`**. All 28 blocks complete! |
