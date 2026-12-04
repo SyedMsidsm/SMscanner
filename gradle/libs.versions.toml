@@ -25,7 +25,7 @@ mlkitTranslate = "17.0.3"
 playServicesAuth = "21.3.0"
 camerax = "1.7.0"
 exifinterface = "1.4.2"
-opencv = "4.14.0"
+opencv = "5.1.0"
 pdfboxAndroid = "2.0.27.0"
 zxingCore = "3.5.3"
 
