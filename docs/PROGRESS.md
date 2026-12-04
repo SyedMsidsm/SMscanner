@@ -709,6 +709,7 @@ Each block adds its own section here when it starts: the checklist of elements f
   - Live page-edge detection: **14.4 ms/frame** measured in Block 3 benchmark (**PASS**)
   - Memory (100+ page doc): 150-page + 10-page merge & 300-doc / 449-page backup verified without OOM (**PASS**)
   - Cold start to Home (S24 Ultra, 3-run `am start -W` average): **`0.20 s`** (`178–233 ms`) on R8 release / **`1.52 s`** (`1487–1565 ms`) unoptimized debug (budget ≤ 1.5 s — **PASS**)
+  - Second device (**Samsung Galaxy Tab S7 FE**, `SM-T733`, Android 14, `3.3 GB` usable RAM): installed `v1.0.0-beta.1` cleanly; unoptimized debug cold start **`1.53 s`** (warm **`1.09 s`**) — ready for owner testing
 - [x] **Step 3 — Big-library test:** `Block28ReleaseReadinessTest` builds 300 documents (one with 150 pages = 449 pages total), verifies `SearchNormalizer` query, full `BackupArchive` write + inspect round-trip, and 160-page PdfBox merge with zero OOM
 - [x] **Step 4 — Accessibility pass:** verified WCAG AA contrast ratios (`≥ 4.5:1`) in both Dark and Light Holo themes (`Block28ReleaseReadinessTest`), added TalkBack `contentDescription` labels & 48 dp touch targets on Sign and Workflows controls
 - [x] **Step 5 — Final security review (S15):** whole-app S1–S15 review documented in [`docs/security/1.0.md`](security/1.0.md); fixed F1 (`android:usesCleartextTraffic="false"` for API 26–27), F2 (scrubbed raw exception messages from 11 `Log.e` calls per S12), and F3 (S1 canonical path containment in `SignatureStore.deleteSaved`)
