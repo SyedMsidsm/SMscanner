@@ -329,7 +329,7 @@ private fun PdfToJpgScreen(
                             doneGalleryCount = res.exportedCount
                         }
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertFromPdf", "PDF to JPG failed", e)
+                        android.util.Log.e("ConvertFromPdf", "PDF to JPG failed: ${e.javaClass.simpleName}")
                         isWorking = false
                         Toast.makeText(context, R.string.convfrom_failed_toast, Toast.LENGTH_LONG).show()
                     }
@@ -437,7 +437,7 @@ private fun PdfToWordScreen(
                         isWorking = false
                         outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertFromPdf", "PDF to Word failed", e)
+                        android.util.Log.e("ConvertFromPdf", "PDF to Word failed: ${e.javaClass.simpleName}")
                         isWorking = false
                         Toast.makeText(context, R.string.convfrom_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
@@ -597,7 +597,7 @@ private fun PdfToExcelScreen(
                         isWorking = false
                         outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertFromPdf", "PDF to Excel failed", e)
+                        android.util.Log.e("ConvertFromPdf", "PDF to Excel failed: ${e.javaClass.simpleName}")
                         isWorking = false
                         Toast.makeText(context, R.string.convfrom_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
@@ -772,7 +772,7 @@ private fun PdfToPptxScreen(
                         isWorking = false
                         outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertFromPdf", "PDF to PowerPoint failed", e)
+                        android.util.Log.e("ConvertFromPdf", "PDF to PowerPoint failed: ${e.javaClass.simpleName}")
                         isWorking = false
                         Toast.makeText(context, R.string.convfrom_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
@@ -926,7 +926,7 @@ private fun PdfToMarkdownScreen(
                         isWorking = false
                         outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertFromPdf", "PDF to Markdown failed", e)
+                        android.util.Log.e("ConvertFromPdf", "PDF to Markdown failed: ${e.javaClass.simpleName}")
                         isWorking = false
                         Toast.makeText(context, R.string.convfrom_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
@@ -1043,7 +1043,7 @@ private fun PdfToPdfaScreen(
                         isWorking = false
                         outcome = ExportedFileOutcome(savedName, "Docs & Documents › SMscanner", shareCopy, mime)
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertFromPdf", "PDF to PDF/A failed", e)
+                        android.util.Log.e("ConvertFromPdf", "PDF to PDF/A failed: ${e.javaClass.simpleName}")
                         isWorking = false
                         Toast.makeText(context, R.string.convfrom_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {

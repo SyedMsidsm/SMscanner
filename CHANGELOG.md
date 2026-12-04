@@ -2,6 +2,20 @@
 
 All user-visible changes to SMscanner are listed here in plain English.
 
+## 1.0.0 (SMscanner 1.0 — Complete Release)
+
+- Closed Block 28 and released **SMscanner 1.0.0** after end-to-end owner verification on both **Samsung Galaxy S24 Ultra** (Android 17, `0.20 s` release cold start) and **Samsung Galaxy Tab S7 FE** (Android 14, 3.3 GB usable RAM):
+  - Complete offline document scanner & PDF toolkit across all 28 blocks: smart edge detection + 8-handle crop + 7 filters, multilingual offline OCR (English, Arabic, Urdu, Kannada) & searchable PDFs, full-text search, Tags, Recycle bin, Page editor (with saved & deletable signatures and full ink spectrum), Scan / Organize / Convert / Edit / Optimize / Security tools, one-tap Workflows, encrypted `.smbackup` backups, App lock (PIN + fingerprint), optional Copy to Google Drive & in-app verified updates (GitHub version), and 100% offline zero-Google F-Droid build (`FDROID_CLEAN`).
+  - Whole-app security review (`docs/security/1.0.md`), full 1.0 owner test checklist (`docs/TEST-1.0.md`), accessibility WCAG AA & TalkBack/48 dp pass, 300-document / 150-page stress verification, and updated F-Droid/Fastlane store metadata.
+
+## 1.0.0-beta.1 (Block 28 — Version 1.0 Release Candidate)
+
+- **Saved signature deletion:** added a red `✕` delete badge with confirmation dialog (`Delete saved signature?`) on every saved signature tile in both **Edit PDF › Sign** and **Tools › Security › Sign** (strictly S1-contained inside `filesDir/signatures/`).
+- **Full 1.0 release test checklist (`docs/TEST-1.0.md`):** consolidated every block's owner test (Blocks 0–28, 37 checks grouped by area + low-RAM phone checks).
+- **Final whole-app security review (`docs/security/1.0.md`, SPEC S15):** audited every trust boundary across S1–S15; added explicit `android:usesCleartextTraffic="false"` for API 26–27 hardening and scrubbed raw `Throwable` messages from 11 `Log.e` calls (S12).
+- **Accessibility & big-library readiness (`Block28ReleaseReadinessTest`):** verified WCAG AA contrast ratios (`≥ 4.5:1`) across both Dark and Light Holo themes, 48 dp touch targets & TalkBack labels, and 300-document / 150-page search, backup/inspect, and 160-page merge without OOM.
+- **F-Droid store listing & metadata:** updated `fastlane/metadata/android/en-US/` and `fdroid/io.github.syedmsidsm.smscanner.yml` (`FDROID_CLEAN=PASS`, zero `INTERNET`, zero `REQUEST_INSTALL_PACKAGES`).
+
 ## 0.27.0 (Block 27 — Workflows)
 
 - Closed Block 27 after owner verification on Samsung Galaxy S24 Ultra: **Tools › AUTOMATE › Workflows** (free in both GitHub & F-Droid builds, exact `#tFlow` icon, 08 Boards 37–43) with 4 ready-made workflows (**Email-ready**, **Office copy**, **Receipt**, and **Read in English** on GitHub), custom up-to-5-step workflow builder (name, drag-to-reorder grip, `⋮` step options/remove, copy ready-made templates, delete custom workflows), atomic multi-document pipeline execution preserving originals, runtime-only `Protect` password prompt (never stored), clean cancel rollback, and plain-English failing-step dialog.

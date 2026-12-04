@@ -1,17 +1,20 @@
-SMscanner scans paper documents, reads the words inside them, and saves searchable PDFs — all right on your phone, with no cloud account, no ads, and no tracking.
+SMscanner scans paper documents, reads the words inside them, and gives you a full offline PDF toolkit — all right on your phone, with no cloud account, no ads, and no tracking.
 
 What SMscanner does:
 • Smart page-edge detection with optional auto-shutter and manual 8-handle crop with magnifier
 • 7 clean document filters (Original, No shadow, Lighten, Magic colour, Greyscale, Black & white, Eco)
-• Offline text recognition (OCR) in English, Arabic, Urdu, and Kannada
-• Searchable PDF export in 8 page sizes (A4, Letter, Legal, A3, A5, B5, Business card, Auto)
-• Full-text search across document names and every scanned page
-• Tags, sorting, list & grid view, and a 30-day Recycle bin
-• One-file encrypted backups (.smbackup with optional AES-256-GCM password) and automatic scheduled backups
+• Offline text recognition (OCR) in English, Arabic, Urdu, and Kannada with searchable PDFs
+• Full-text search across document names and every scanned page, plus Tags, sorting, List/Grid view, and a 30-day Recycle bin
+• Page editor (Edit PDF): crop, rotate, filter, adjust, pages grid, signatures (save up to 5 or delete anytime, full colour ink), text, draw, highlight, and watermark
+• Scan tools: Scan to PDF, ID card, Book split, QR code & history, To text, Collage
+• Organize tools: Merge, Split, Remove pages, Extract pages, Organize pages, Rotate
+• Convert tools: Pictures, Word (.docx), Excel (.xlsx), and PowerPoint (.pptx) to PDF; PDF to JPG, Word, Excel, PowerPoint, Markdown, and PDF/A
+• Edit, Optimize & Security tools: Page numbers (with Arabic-Indic digits), batch Watermark, Crop pages, Fill forms, Compress, Repair, Make searchable, Sign, AES-256 Protect, Unlock, permanent Redact, and side-by-side Compare
+• Workflows: ready-made and custom up-to-5-step chains run with one tap
+• One-file encrypted backups (.smbackup with AES-256-GCM) and automatic scheduled backups
 • App lock with 4–8 digit PIN, fingerprint unlock, per-document lock, and Hide in recent apps
-• Optional New screenshot card on Home to scan screenshots in one tap
 • Dark and Light Android Holo themes
 
 Privacy first:
-• Works 100% offline — the F-Droid version has no internet permission, no Google libraries, and no self-updater
+• Works 100% offline — the F-Droid version has zero internet permission, zero Google libraries, and zero self-updater
 • Free and open-source software licensed under GNU AGPL-3.0

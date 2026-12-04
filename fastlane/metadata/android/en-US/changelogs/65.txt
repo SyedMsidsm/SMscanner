@@ -1,0 +1,6 @@
+SMscanner 1.0.0:
+• Complete offline Android document scanner & PDF toolkit — free, open-source (GNU AGPL-3.0), zero ads, zero tracking
+• Smart page-edge detection, 8-handle crop with magnifier, 7 filters, and offline OCR in English, Arabic, Urdu, and Kannada
+• Full PDF toolkit: Edit PDF (crop, rotate, filter, adjust, pages, saved/deletable signatures, text, draw, watermark), Scan tools, Organize tools, Convert to/from PDF, Edit/Optimize/Security tools, and one-tap Workflows
+• Encrypted .smbackup backups, automatic backups, App lock (PIN + fingerprint), Dark & Light Holo themes
+• F-Droid build is 100% offline with zero internet permission and zero Google libraries

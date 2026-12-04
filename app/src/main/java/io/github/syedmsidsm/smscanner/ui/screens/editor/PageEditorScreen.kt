@@ -1251,6 +1251,13 @@ fun PageEditorScreen(
                         selectedMarkId = newMark.id
                     },
                     onNewSignature = { showNewSignaturePad = true },
+                    onDeleteSignature = { file ->
+                        scope.launch(Dispatchers.IO) {
+                            SignatureStore.deleteSaved(fileStore.filesDir, file)
+                            val updated = SignatureStore.listSaved(fileStore.filesDir)
+                            withContext(Dispatchers.Main) { savedSignatures = updated }
+                        }
+                    },
                 )
             } else if (activeTool == EditorTool.TEXT && currentDraft != null) {
                 val selTextMark = currentDraft.marks.firstOrNull { it.id == selectedMarkId && it.type == MarkType.TEXT }

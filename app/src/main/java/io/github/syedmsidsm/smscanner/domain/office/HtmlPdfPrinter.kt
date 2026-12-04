@@ -178,7 +178,7 @@ object HtmlPdfPrinter {
                 pdf.close()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "renderHtmlToPdfFile failed", e)
+            Log.e(TAG, "renderHtmlToPdfFile failed: ${e.javaClass.simpleName}")
             false
         } finally {
             runCatching {
@@ -270,7 +270,7 @@ object HtmlPdfPrinter {
                 pdf.close()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "renderLiveWebViewToPdfFile failed", e)
+            Log.e(TAG, "renderLiveWebViewToPdfFile failed: ${e.javaClass.simpleName}")
             false
         } finally {
             runCatching {

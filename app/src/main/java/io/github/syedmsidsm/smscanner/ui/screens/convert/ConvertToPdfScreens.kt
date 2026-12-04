@@ -595,11 +595,11 @@ fun OfficeToPdfScreen(
                             Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                         }
                     } catch (e: UnsafeOfficeFileException) {
-                        android.util.Log.e("ConvertToPdf", "Unsafe office file", e)
+                        android.util.Log.e("ConvertToPdf", "Unsafe office file: ${e.javaClass.simpleName}")
                         isConverting = false
                         Toast.makeText(context, e.message ?: "File refused for safety", Toast.LENGTH_LONG).show()
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertToPdf", "Office conversion failed", e)
+                        android.util.Log.e("ConvertToPdf", "Office conversion failed: ${e.javaClass.simpleName}")
                         isConverting = false
                         Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {
@@ -1094,7 +1094,7 @@ fun WebToPdfScreen(
                             Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                         }
                     } catch (e: Exception) {
-                        android.util.Log.e("ConvertToPdf", "Web to PDF failed", e)
+                        android.util.Log.e("ConvertToPdf", "Web to PDF failed: ${e.javaClass.simpleName}")
                         isSaving = false
                         Toast.makeText(context, R.string.conv_failed_toast, Toast.LENGTH_LONG).show()
                     } finally {

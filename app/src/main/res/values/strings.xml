@@ -1352,4 +1352,14 @@
     <string name="wf_done_many">“%1$s” made %2$d new documents (%3$s total):</string>
     <string name="wf_done_originals_kept">The originals are still in Docs.</string>
     <string name="wf_failed_title">Step %1$d couldn’t finish</string>
+
+    <!-- Block 28: Saved signature deletion & accessibility labels -->
+    <string name="editor_sign_place_cd">Place saved signature</string>
+    <string name="editor_sign_delete_cd">Delete saved signature</string>
+    <string name="editor_sign_new_cd">Draw a new signature</string>
+    <string name="editor_sign_delete_title">Delete saved signature?</string>
+    <string name="editor_sign_delete_body">This signature will be removed from your saved list. Documents you already signed are not changed.</string>
+    <string name="wf_run_cd">Run workflow %1$s</string>
+    <string name="wf_step_options_cd">Step options for %1$s</string>
+    <string name="wf_drag_reorder_cd">Drag to reorder %1$s</string>
 </resources>
