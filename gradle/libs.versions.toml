@@ -6,7 +6,7 @@ compileSdk = "37"
 targetSdk = "37"
 minSdk = "26"
 
-composeBom = "2026.11.01"
+composeBom = "2026.12.00"
 coreKtx = "1.19.1"
 activityCompose = "1.13.0"
 fragmentKtx = "1.9.1"
